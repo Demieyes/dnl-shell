@@ -323,20 +323,18 @@ export const BANNER_SLOTS = WIN_TIERS.map((tier) => ({
 	use: `Lettered "${tier}" win banner.`,
 }));
 
-/** Sixteen sounds. MP3, 44.1 kHz. Music loops must loop cleanly. */
+/** Fourteen sounds. Pressing spin and the bonus tease are silent, as in Vampire Bride: the reel stops and the rising bonus-symbol notes carry them. MP3, 44.1 kHz. Music loops must loop cleanly. */
 /** @type {Slot[]} */
 export const AUDIO_SLOTS = [
 	['music.base', 'audio/music-base.mp3', 'Main game music loop. Instrumental.'],
 	['music.bonus', 'audio/music-bonus.mp3', 'Bonus music loop. Instrumental.'],
 	['stinger.bigwin', 'audio/stinger-bigwin.mp3', 'Plays under Nice to Mega win banners.'],
 	['stinger.maxwin', 'audio/stinger-maxwin.mp3', 'Plays under Insane and Max win banners.'],
-	['sfx.spin', 'audio/sfx-spin.mp3', 'Spin pressed. Short; not a continuous spinning sound.'],
 	['sfx.reelstop', 'audio/sfx-reelstop.mp3', 'A reel lands. A soft thud.'],
 	['sfx.win', 'audio/sfx-win.mp3', 'Symbols connect. A soft thud with a mellow note.'],
 	['sfx.bonusland', 'audio/sfx-bonusland.mp3', 'A bonus symbol lands.'],
 	['sfx.wildland', 'audio/sfx-wildland.mp3', 'A wild lands.'],
 	['sfx.bonustrigger', 'audio/sfx-bonustrigger.mp3', 'Bonus triggered.'],
-	['sfx.tease', 'audio/sfx-tease.mp3', 'Loop while the last reels spin on with the bonus one symbol away.'],
 	['sfx.transition', 'audio/sfx-transition.mp3', 'Scene change into and out of the bonus.'],
 	['sfx.countup', 'audio/sfx-countup.mp3', 'Loop while a win amount counts up.'],
 	['sfx.countend', 'audio/sfx-countend.mp3', 'The count-up lands on its total.'],

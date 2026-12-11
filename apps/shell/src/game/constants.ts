@@ -51,7 +51,8 @@ const SPIN_OPTIONS_SHARED = {
 	reelBounceBackSpeed: 0.15,
 	reelSpinSpeedBeforeBounce: 4,
 	reelPaddingMultiplierNormal: 1.2,
-	reelPaddingMultiplierAnticipated: 10,
+	// how much longer a teasing reel spins: about a second a reel in Vampire Bride
+	reelPaddingMultiplierAnticipated: 5,
 	reelSpinDelay: 145,
 };
 

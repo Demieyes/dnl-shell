@@ -20,7 +20,6 @@ const primaryMachines = createPrimaryMachines<Bet>({
 	},
 	onNewGameStart: async () => {
 		stateShell.spinWin = 0;
-		audio.play('sfx.spin');
 		// At the fastest speed the reels skip the wind-up.
 		if (stateShell.turbo === 2) return;
 		await stateGameDerived.enhancedBoard.preSpin({

@@ -10,8 +10,8 @@
 	const layout = $derived(context.stateGameDerived.boardLayout());
 	// Tinted glass, as on the Bride: the scene shows through the reel window.
 	const glass = {
-		color: Number.parseInt((game.glass?.color ?? '#141a3a').replace('#', ''), 16),
-		alpha: game.glass?.alpha ?? 0.5,
+		color: Number.parseInt((game.glass?.color ?? '#0c0d22').replace('#', ''), 16),
+		alpha: game.glass?.alpha ?? 0.8,
 	};
 </script>
 

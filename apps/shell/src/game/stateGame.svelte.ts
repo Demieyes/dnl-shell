@@ -30,7 +30,6 @@ export const endTease = () => {
 	if (stateGame.teaseFrom === null) return;
 	stateGame.teaseFrom = null;
 	stateShell.zoom = false;
-	audio.stop('sfx.tease');
 };
 
 export const planLandingSounds = (revealBoard: RawSymbol[][], anticipation: number[] = []) => {
@@ -50,10 +49,7 @@ const onReelLand = (reelIndex: number) => {
 	// The tease: the next reel spins on with the bonus one symbol away. The lit outline
 	// covers the reels still to land and shrinks as each one stops.
 	if ((landing.anticipation[reelIndex + 1] ?? 0) > 0) {
-		if (stateGame.teaseFrom === null) {
-			audio.play('sfx.tease');
-			stateShell.zoom = true;
-		}
+		if (stateGame.teaseFrom === null) stateShell.zoom = true;
 		stateGame.teaseFrom = reelIndex + 1;
 	} else if (stateGame.teaseFrom !== null) {
 		endTease();

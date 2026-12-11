@@ -106,7 +106,6 @@ Images are PNG with transparency unless the path ends in .jpg. Character clips a
 | `audio/music-bonus.mp3` |  | To ship | Bonus music loop. Instrumental. |
 | `audio/stinger-bigwin.mp3` |  | To ship | Plays under Nice to Mega win banners. |
 | `audio/stinger-maxwin.mp3` |  | To ship | Plays under Insane and Max win banners. |
-| `audio/sfx-spin.mp3` |  | To ship | Spin pressed. Short; not a continuous spinning sound. |
 | `audio/sfx-reelstop.mp3` |  | To ship | A reel lands. A soft thud. |
 | `audio/sfx-win.mp3` |  | To ship | Symbols connect. A soft thud with a mellow note. |
 | `audio/sfx-bonusland.mp3` |  | To ship | A bonus symbol lands. |
