@@ -20,9 +20,31 @@ import {
 import { stateShell } from '../shell/stateShell.svelte';
 import { audio } from '../shell/audio';
 
-const onSymbolLand = ({ rawSymbol }: { rawSymbol: RawSymbol }) => {
-	if (rawSymbol.scatter) audio.play('sfx.bonusland');
-	if (rawSymbol.wild) audio.play('sfx.wildland');
+// Landing sounds for the spin in play. Set from the reveal before the reels move, so only
+// symbols that end up in view make a sound, and each bonus symbol can sound a step higher
+// than the one before it: the build-up towards a bonus.
+const BONUS_STEPS = [0, 2, 4, 5, 7, 9]; // semitones above the first bonus symbol
+const landing = { plan: [] as { scatters: number; wilds: number }[], done: [] as boolean[], step: 0 };
+
+export const planLandingSounds = (revealBoard: RawSymbol[][]) => {
+	landing.plan = revealBoard.map((reel) => {
+		const inView = reel.slice(1, 1 + BOARD_DIMENSIONS.y);
+		return { scatters: inView.filter((s) => s.scatter).length, wilds: inView.filter((s) => s.wild).length };
+	});
+	landing.done = revealBoard.map(() => false);
+	landing.step = 0;
+};
+
+const onReelLand = (reelIndex: number) => {
+	const plan = landing.plan[reelIndex];
+	if (!plan || landing.done[reelIndex]) return;
+	landing.done[reelIndex] = true;
+	if (plan.wilds) audio.play('sfx.wildland');
+	for (let i = 0; i < plan.scatters; i += 1) {
+		const semitones = BONUS_STEPS[Math.min(landing.step, BONUS_STEPS.length - 1)];
+		audio.play('sfx.bonusland', 2 ** (semitones / 12));
+		landing.step += 1;
+	}
 };
 
 const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
@@ -32,7 +54,7 @@ const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
 		initialSymbols: INITIAL_BOARD[reelIndex],
 		initialSymbolState: INITIAL_SYMBOL_STATE,
 		onReelStopping: () => audio.play('sfx.reelstop'),
-		onSymbolLand,
+		onSymbolLand: () => onReelLand(reelIndex),
 	});
 
 	reel.reelState.spinOptions = () => {

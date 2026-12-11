@@ -37,8 +37,12 @@ const get = (id: SoundId) => {
 };
 
 export const audio = {
-	play: (id: SoundId) => {
-		get(id)?.play();
+	/** `rate` above 1 plays the sound higher and a little shorter (1.12 is about two notes up). */
+	play: (id: SoundId, rate = 1) => {
+		const howl = get(id);
+		if (!howl) return;
+		const playing = howl.play();
+		howl.rate(rate, playing);
 	},
 	stop: (id: SoundId) => {
 		howls.get(id)?.stop();

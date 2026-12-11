@@ -9,7 +9,7 @@ import { waitForTimeout } from 'utils-shared/wait';
 
 import { eventEmitter } from './eventEmitter';
 import { playBookEvent } from './utils';
-import { stateGame, stateGameDerived } from './stateGame.svelte';
+import { stateGame, stateGameDerived, planLandingSounds } from './stateGame.svelte';
 import { game, features, paddingReels } from './gameConfig';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
@@ -46,6 +46,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			return;
 		}
 		stateShell.canStop = !stateShellDerived.jurisdiction().disabledSlamstop;
+		planLandingSounds(bookEvent.board);
 		await stateGameDerived.enhancedBoard.spin({
 			revealEvent: bookEvent,
 			paddingBoard: paddingReels[bookEvent.gameType],
