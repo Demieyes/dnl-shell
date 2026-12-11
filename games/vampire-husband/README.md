@@ -2,12 +2,11 @@
 
 Runs in the DNL shell: `DNL_GAME=vampire-husband pnpm dev`.
 
-## Stand-in maths
+## Maths
 
-`math/` and `dev-books/` are copies of the sample lines maths (5x3, 20 lines,
-free spins with multiplier wilds, 5,000x). They are there so the art, bar and
-bonus menu can be judged in the shell. Vampire Husband's own maths (5x4, the
-nine-feature ladder at 96.70%, Bat Swarm walking wilds, 50,000x) is not built.
+`math/` and `dev-books/` come from `maths/vampire-husband` (see its README for the run and
+the results): 5x4, 1,024 ways, Bat Swarm walking wilds, nine ladder features, 96.70% in
+every mode, 50,000x. `dev-books/` holds 150 rounds per mode for the dev server only.
 
 ## Where the assets came from
 
@@ -20,9 +19,10 @@ Imported on 11 December 2026 from the earlier Vampire Husband page
 | `symbols/H1` to `H4`, `W`, `S` | `art/H1..H4, Wgold, B` | 320 px enlarged to 512. WILD and BONUS are painted in. |
 | `backgrounds/base*` | `art/bg-land`, `art/bg-port` | Enlarged. |
 | `backgrounds/bonus*` | derived from the base scenes | A red colour grade, not painted art. Stand-in. |
-| `frame/reels.png` | `art/frame` | Stretched to the 5x3 window; drawn for a 5x4 board. |
+| `frame/reels.png` | `art/frame` | Stretched to the shell's frame slot. |
 | `character/*.webm`, `poster.png` | `clips/idle, win_big, bonus_trigger, win_epic` | Packed colour-plus-matte MP4 converted to VP9 with alpha, 24 fps. |
-| `titles/*`, `banners/*`, `cards/*` | `art/logo`, `art/ui/*` | Enlarged. No "amazing" banner; that tier is skipped in `game.js`. |
+| `titles/*`, `banners/*`, `cards/feature-1`, `-7`, callouts | `art/logo`, `art/ui/*` | Enlarged. No "amazing" banner; that tier is skipped in `game.js`. |
+| `cards/feature-2` to `-6`, `-8`, `-9` | derived from cards 1 and 7 | Crops with a colour tint. Stand-ins until each feature has its own card. |
 | `audio/*` | `snd/*` | stop, win, bell, wild, bonus, bat, click, bigwin, both music tracks. |
 | `ui/dnl-mark.png` | `art/dnl-mark.png` | |
 

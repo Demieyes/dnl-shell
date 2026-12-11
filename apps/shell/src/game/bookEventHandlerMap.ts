@@ -20,8 +20,9 @@ import { audio } from '../shell/audio';
 const animateSymbols = (positions: Position[]) =>
 	eventEmitter.broadcastAsync({ type: 'boardWithAnimateSymbols', symbolPositions: positions });
 
-const armedFeatureSlot = () =>
-	features.find((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance')?.slot;
+const armedPurchase = () =>
+	features.find((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance');
+const armedFeatureSlot = () => armedPurchase()?.slot;
 
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
@@ -45,7 +46,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
 		stateShell.spinWin = bookEvent.amount;
-		const tier = stateShellDerived.tierForMultiple(bookAmountToMultiple(bookEvent.amount));
+		const multiple = bookAmountToMultiple(bookEvent.amount);
+		// House rule: on a bought round a win is only celebrated from twice the price paid.
+		const price = armedPurchase()?.cost ?? 0;
+		const tier = multiple >= price * 2 ? stateShellDerived.tierForMultiple(multiple) : null;
 		if (tier) {
 			stateShellDerived.react(['nice', 'amazing'].includes(tier) ? 'win' : 'bigwin');
 			await stateShellDerived.present({ type: 'banner', tier, amount: bookEvent.amount });
@@ -71,7 +75,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await animateSymbols(bookEvent.positions);
 		await stateShellDerived.present({
 			type: 'title',
-			name: game.bonus.name,
+			name: game.bonus.tiers?.[bookEvent.positions.length] ?? game.bonus.name,
 			spins: bookEvent.totalFs,
 			retrigger: false,
 			featureSlot: armedFeatureSlot(),
@@ -103,6 +107,14 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShell.freeSpins = null;
 		stateShellDerived.setScene('base');
 		await waitForTimeout(500);
+	},
+	batSwarm: async (bookEvent: BookEventOfType<'batSwarm'>) => {
+		// The bats are already on the board of the reveal that follows. Until the walk is
+		// animated, a new bat is marked by its sound and the character's reaction.
+		if (bookEvent.bats.some((bat) => bat.isNew)) {
+			audio.play('sfx.wildland');
+			stateShellDerived.react('win');
+		}
 	},
 	finalWin: async () => {
 		// The balance is updated from the RGS when the round ends.

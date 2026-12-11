@@ -1,24 +1,21 @@
 // Vampire Husband on the DNL shell.
 //
-// STAND-IN MATHS. This build plays Stake Engine's sample "lines" maths
-// (5x3, 20 lines, free spins with multiplier wilds, 5,000x), not Vampire
-// Husband's own. It exists so the art, the bar and the bonus menu can be seen
-// and judged in the shell. The real maths (the nine-feature ladder at 96.70%,
-// Bat Swarm walking wilds) replaces games/vampire-husband/math when built.
-// Everything a player would read below describes what this maths really does.
+// Maths: maths/vampire-husband in this repo (Stake Engine Math SDK game). 5 reels x 4 rows,
+// 1,024 ways, walking-wild bats, the nine-feature DNL ladder, 96.70% in every mode, 50,000x.
+// Everything a player reads below describes what that maths does.
 
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
 export default {
 	id: 'vampire-husband',
 	title: 'Vampire Husband',
-	version: '0.2.0',
+	version: '0.3.0',
 
 	questionnaire: {
 		character: 'A vampire groom in a caped tailcoat, a rose on his lapel',
 		setting: 'A castle hall under a full moon, dressed for a wedding',
-		mathsModel: 'STAND-IN: Stake Engine sample lines maths, 5x3, 20 lines',
-		twist: 'STAND-IN: multiplier wilds in the free spins',
-		maxWin: 5000,
+		mathsModel: '5x4, 1,024 ways, left to right',
+		twist: 'Bat Swarm: wild bats with multipliers that walk one reel left every free spin',
+		maxWin: 50000,
 	},
 
 	palette: { primary: '#c40b0d', secondary: '#e8be64' },
@@ -28,41 +25,43 @@ export default {
 
 	intro: {
 		callouts: [
-			{ title: 'Bat Swarm', line: 'Three bonus coffins start the free spins.' },
-			{ title: 'Multiplier Wilds', line: 'In the free spins every wild carries a multiplier.' },
+			{ title: 'Bat Swarm', line: 'Wild bats walk one reel left on every free spin.' },
+			{ title: 'Bat Multipliers', line: 'Every bat carries a multiplier that grows as it walks.' },
 		],
 	},
 
 	features: [
-		{
-			slot: 1,
-			mode: 'ante',
-			name: 'Bonus Boost',
-			line: 'A higher chance to enter the free spins on every spin.',
-			rating: 3,
-		},
-		{
-			slot: 7,
-			mode: 'bonus',
-			name: 'Bat Swarm',
-			line: 'Free spins. Every wild carries a multiplier that applies to the lines it completes.',
-			rating: 4,
-		},
+		{ slot: 1, mode: 'boost', name: 'Bonus Boost', line: 'Bat Swarm lands about five times as often.', rating: 2 },
+		{ slot: 2, mode: 'blood', name: 'Blood Moon', line: 'Every bonus that lands is Super or Royal Bat Swarm.', rating: 3 },
+		{ slot: 3, mode: 'crown', name: 'Royal Hunt', line: 'Every bonus that lands is Royal Bat Swarm.', rating: 4 },
+		{ slot: 4, mode: 'attack', name: 'Bat Attack', line: 'One spin with a wild bat on reels 2 and 3, sometimes reel 4.', rating: 4 },
+		{ slot: 5, mode: 'spins', name: 'Bat Swarm Spin', line: 'One spin with a wild bat on reels 2, 3 and 4, sometimes reel 5.', rating: 5 },
+		{ slot: 6, mode: 'maxh', name: 'Max Husband', line: 'One spin of high symbols only, with a wild bat on reels 2 to 5.', rating: 5 },
+		{ slot: 7, mode: 'swarm', name: 'Bat Swarm', line: '10 free spins. Two bats start on reel 5.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Super Bat Swarm', line: '12 free spins. Three bats start on reel 5 and more bats land.', rating: 4 },
+		{ slot: 9, mode: 'mystery', name: 'Mystery Coffin', line: 'Always a bonus: Bat Swarm, Super or Royal Bat Swarm.', rating: 5 },
 	],
 
-	// The stand-in maths was not built to the ladder's prices.
-	strictLadder: false,
+	strictLadder: true,
 
-	bonus: { name: 'Bat Swarm', triggerSymbol: 'S', triggerCount: 3 },
+	bonus: {
+		name: 'Bat Swarm',
+		triggerSymbol: 'S',
+		triggerCount: 3,
+		tiers: { 3: 'Bat Swarm', 4: 'Super Bat Swarm', 5: 'Royal Bat Swarm' },
+	},
 
 	rules: [
-		'Wins pay on 20 fixed lines, left to right, starting from the first reel.',
-		'Only the highest win on each line is paid.',
-		'The wild substitutes for every symbol except the bonus symbol.',
-		'Three or more bonus symbols start the free spins.',
-		'In the free spins every wild carries a multiplier that applies to the lines it completes.',
+		'Wins pay for 3, 4 or 5 of the same symbol on reels next to each other, starting from the first reel, in any row: 1,024 ways.',
+		'The wild substitutes for every symbol except the bonus symbol. Wilds land on reels 2, 3 and 4.',
+		'A wild can carry a multiplier. Its multiplier applies to every win it is part of; multipliers on different reels multiply each other.',
+		'3 bonus symbols start Bat Swarm with 10 free spins, 4 start Super Bat Swarm with 12, and 5 start Royal Bat Swarm with 15.',
+		'In the free spins wilds are bats. Bats start on reel 5 and more can land on reels 3, 4 and 5.',
+		'Before every free spin each bat moves one reel to the left and its multiplier goes up by 1. A bat on reel 2 flies away.',
+		'A bat that lands on another bat joins it and their multipliers are added, up to x100.',
+		'Bat Attack, Bat Swarm Spin and Max Husband are single spins with guaranteed wild bats. They do not start free spins.',
+		'The most a round can pay is 50,000x the bet. The round ends if that is reached.',
 	],
 
-	// This game has no "amazing" banner, so that tier shares the epic threshold and never shows.
 	winTiers: { nice: 10, amazing: 50, epic: 50, mega: 100, insane: 500 },
 };

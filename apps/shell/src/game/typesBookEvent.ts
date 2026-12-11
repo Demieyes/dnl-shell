@@ -36,6 +36,13 @@ type FreeSpinRetrigger = {
 };
 type UpdateFreeSpin = { index: number; type: 'updateFreeSpin'; amount: number; total: number };
 type FreeSpinEnd = { index: number; type: 'freeSpinEnd'; amount: number; winLevel: number };
+// Walking wilds (Vampire Husband's bats). Sent before a reveal; the reveal's board already
+// has the bats on it as wilds, so a game that ignores this event still pays correctly.
+type BatSwarm = {
+	index: number;
+	type: 'batSwarm';
+	bats: { reel: number; row: number; multiplier: number; isNew: boolean }[];
+};
 // Made by the shell when a round is resumed part-way through a bonus.
 type CreateBonusSnapshot = { index: number; type: 'createBonusSnapshot'; bookEvents: BookEvent[] };
 
@@ -50,6 +57,7 @@ export type BookEvent =
 	| FreeSpinRetrigger
 	| UpdateFreeSpin
 	| FreeSpinEnd
+	| BatSwarm
 	| CreateBonusSnapshot;
 
 export type Bet = BetType<BookEvent>;

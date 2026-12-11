@@ -32,7 +32,8 @@ export type GameDefinition = {
 	features: FeatureDefinition[];
 	/** False only for test games whose maths was not built to the ladder's prices. */
 	strictLadder?: boolean;
-	bonus: { name: string; triggerSymbol: string; triggerCount: number };
+	/** `tiers` names the bonus by how many trigger symbols landed, when more of them gives a better bonus. */
+	bonus: { name: string; triggerSymbol: string; triggerCount: number; tiers?: Record<number, string> };
 	rules: string[];
 	winTiers: Record<Exclude<WinTier, 'max'>, number>;
 };

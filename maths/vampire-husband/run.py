@@ -1,0 +1,30 @@
+"""Simulate, optimise to 96.70% and write the files for Vampire Husband.
+
+    python games/dnl_vampire_husband/run.py            dev run (readable books)
+    python games/dnl_vampire_husband/run.py publish    compressed books for upload
+    python games/dnl_vampire_husband/run.py nosims only=swarm,super   re-optimise some modes from existing books
+"""
+import sys
+from gamestate import GameState
+from game_config import GameConfig
+from game_optimization import OptimizationSetup
+from optimization_program.run_script import OptimizationExecution
+from src.state.run_sims import create_books
+from src.write_data.write_configs import generate_configs
+
+if __name__ == "__main__":
+    publish = "publish" in sys.argv
+    skip_sims = "nosims" in sys.argv
+    num_threads = 2
+    sims = {"base": 100000, "boost": 100000, "blood": 100000, "crown": 100000,
+            "attack": 50000, "spins": 50000, "maxh": 50000, "swarm": 50000, "super": 50000, "mystery": 50000}
+
+    config = GameConfig()
+    gamestate = GameState(config)
+    OptimizationSetup(config)
+    if not skip_sims:
+        create_books(gamestate, config, sims, 50000, num_threads, publish, False)
+    generate_configs(gamestate)
+    only = next((a[5:].split(",") for a in sys.argv if a.startswith("only=")), list(sims))
+    OptimizationExecution().run_all_modes(config, only, num_threads)
+    generate_configs(gamestate)

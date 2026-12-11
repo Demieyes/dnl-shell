@@ -34,11 +34,16 @@ export const MAIN_SIZES_MAP = {
 };
 
 /** Where the centre of the board sits in each layout, in main-layout units. */
+// The placements were set for a three-row board. A taller board is scaled down in the wide
+// layouts so its frame still clears the logo above and the bar below; a wider one is scaled
+// to fit the upright layouts.
+const tallFit = Math.min(1, 3.4 / numRows);
+const wideFit = Math.min(1, 5 / numReels);
 export const BOARD_PLACEMENT = {
-	desktop: { x: 800, y: 392, scale: 1 },
-	landscape: { x: 800, y: 372, scale: 1 },
-	tablet: { x: 600, y: 520, scale: 1.2 },
-	portrait: { x: 450, y: 720, scale: 1 },
+	desktop: { x: 800, y: 392, scale: Math.min(tallFit, wideFit * 1.2) },
+	landscape: { x: 800, y: 372, scale: Math.min(tallFit, wideFit * 1.2) },
+	tablet: { x: 600, y: 520, scale: 1.2 * Math.min(tallFit, wideFit) },
+	portrait: { x: 450, y: 720, scale: wideFit },
 };
 
 const SPIN_OPTIONS_SHARED = {

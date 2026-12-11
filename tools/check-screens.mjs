@@ -41,6 +41,21 @@ const enterGame = async () => {
 	await page.waitForSelector('.hud .bar');
 	await page.waitForTimeout(500);
 };
+const gameId = process.env.DNL_GAME || 'sample-lines';
+const { default: game } = await import(`../games/${gameId}/game.js`);
+const { LADDER } = await import('../manifest/ladder.js');
+const kindOf = (feature) => LADDER.find((entry) => entry.slot === feature.slot).kind;
+// The bonus buy (ladder slot 7) is the feature the walk buys; its button is found by name.
+const buy = game.features.find((feature) => feature.slot === 7) ?? game.features.find((feature) => kindOf(feature) !== 'chance');
+const buttonFor = (feature) => new RegExp(`^[A-Z]+ ${feature.name}$`);
+/** Presses through any title card, banner or summary until the round is over. */
+const playOut = async (limit = 600) => {
+	for (let i = 0; i < limit; i += 1) {
+		if (await page.locator('.banner, .card .spins, .card .amount').count()) await page.keyboard.press('Enter');
+		else if (i > 8 && !(await page.locator('.spin.is-stop, .spin:disabled').count())) return;
+		await page.waitForTimeout(250);
+	}
+};
 const books = (mode) => JSON.parse(fs.readFileSync(path.join(out, '..', '..', 'games', process.env.DNL_GAME || 'sample-lines', 'dev-books', `${mode}.json`), 'utf8'));
 const has = (book, type) => book.events.some((event) => event.type === type);
 
@@ -80,7 +95,7 @@ await page.keyboard.press('Escape');
 await press('Bonus menu');
 await page.waitForTimeout(300);
 await shot('08-features');
-await press(/^(BUY|PLAY) /);
+await press(buttonFor(buy));
 await page.waitForTimeout(300);
 await shot('09-confirm');
 await press('CONFIRM');
@@ -88,11 +103,13 @@ await page.waitForTimeout(300);
 await shot('10-armed');
 
 // bought bonus: title card, bonus scene, banner, summary
-const bonus = books('bonus').filter((book) => book.payoutMultiplier >= 3000).sort((a, b) => a.events.length - b.events.length)[0] ?? books('bonus')[0];
+// big enough that a banner shows: on a bought round that is twice the price in one spin
+const bannerFrom = Math.max(3000, LADDER.find((entry) => entry.slot === buy.slot).cost * 400);
+const bonus = books(buy.mode).filter((book) => book.payoutMultiplier >= bannerFrom).sort((a, b) => a.events.length - b.events.length)[0] ?? books(buy.mode)[0];
 await open(`&book=${bonus.id}`);
 await enterGame();
 await press('Bonus menu');
-await press(/^(BUY|PLAY) /);
+await press(buttonFor(buy));
 await press('CONFIRM');
 await press(/^Buy$|^Play$/);
 await page.waitForSelector('.card .spins', { timeout: 30000 });
@@ -119,6 +136,37 @@ await page.keyboard.press('Enter');
 await page.waitForTimeout(2200);
 await shot('15-back-in-main');
 
-console.log(JSON.stringify({ layout, bonusBook: bonus.id, sawBanner, errors: [...new Set(errors)].slice(0, 10), externalHosts: [...external] }, null, 1));
+// every other bought feature: one round each, start to finish
+const played = [];
+for (const feature of game.features.filter((f) => kindOf(f) !== 'chance' && f !== buy)) {
+	const book = books(feature.mode).sort((a, b) => a.events.length - b.events.length)[0];
+	await open(`&book=${book.id}`);
+	await enterGame();
+	await press('Bonus menu');
+	await press(buttonFor(feature));
+	await press('CONFIRM');
+	await press(/^Buy$|^Play$/);
+	await page.waitForTimeout(2500);
+	await shot(`16-feature-${feature.slot}`);
+	await playOut();
+	played.push(feature.mode);
+}
+
+// a chance feature: switch it on and spin once
+const chance = game.features.find((f) => kindOf(f) === 'chance');
+if (chance) {
+	await open('');
+	await enterGame();
+	await press('Bonus menu');
+	await press(buttonFor(chance));
+	await press('CONFIRM');
+	await page.keyboard.press('Space');
+	await page.waitForTimeout(2500);
+	await shot('17-chance-on');
+	await playOut();
+	played.push(chance.mode);
+}
+
+console.log(JSON.stringify({ layout, played, bonusBook: bonus.id, sawBanner, errors: [...new Set(errors)].slice(0, 10), externalHosts: [...external] }, null, 1));
 await browser.close();
 process.exit(errors.length ? 1 : 0);

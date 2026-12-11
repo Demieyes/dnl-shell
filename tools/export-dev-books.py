@@ -21,31 +21,58 @@ max_wins = {k: v["max_win"] for k, v in json.loads(fe.read_text())["betModes"].i
 (game / "dev-books").mkdir(parents=True, exist_ok=True)
 (game / "math").mkdir(parents=True, exist_ok=True)
 
+def iter_books(path):
+    """Yields books one at a time. A full run's books file is one line of several hundred MB,
+    too large to load whole."""
+    decoder, buffer = json.JSONDecoder(), ""
+    with open(path) as f:
+        while True:
+            chunk = f.read(1 << 22)
+            buffer += chunk
+            while True:
+                buffer = buffer.lstrip("[, \n")
+                if not buffer or buffer[0] == "]":
+                    break
+                try:
+                    book, end = decoder.raw_decode(buffer)
+                except json.JSONDecodeError:
+                    break  # the book runs past this chunk
+                buffer = buffer[end:]
+                yield book
+            if not chunk:
+                return
+
+
 for mode in index["modes"]:
     name = mode["name"]
-    books = json.loads((lib / "books" / f"books_{name}.json").read_text())
-    by_id = {b["id"]: b for b in books}
-    with open(lib / "lookup_tables" / f"lookUpTable_{name}.csv") as f:
+    # The final, optimised weights.
+    with open(lib / "publish_files" / mode["weights"]) as f:
         rows = [(int(r[0]), int(r[1])) for r in csv.reader(f)]
     ids = random.choices([r[0] for r in rows], weights=[r[1] for r in rows], k=count)
     has_bonus = lambda b: any(e["type"] == "freeSpinTrigger" for e in b["events"])
+    wanted, by_id, bonus_ids, payout, shortest = set(ids), {}, set(), {}, []
+    for book in iter_books(lib / "books" / f"books_{name}.json"):
+        payout[book["id"]] = book["payoutMultiplier"]
+        if has_bonus(book):
+            bonus_ids.add(book["id"])
+            shortest.append(book)
+            shortest = sorted(shortest, key=lambda b: len(b["events"]))[:4]
+        if book["id"] in wanted:
+            by_id[book["id"]] = book
     # Odds shown on the bonus menu cards, from the whole lookup table (payouts are in hundredths of the bet).
     total = sum(w for _, w in rows)
-    payout = {b["id"]: b["payoutMultiplier"] for b in books}
     cost = mode["cost"]
     max_win = max_wins.get(name, 0)
     one_in = lambda weight: round(total / weight, 1) if weight else None
     stats[name] = {
         "profitChance": sum(w for i, w in rows if payout[i] > cost * 100) / total,
-        "anyBonusOneIn": None if mode.get("buy") else one_in(sum(w for i, w in rows if has_bonus(by_id[i]))),
+        "anyBonusOneIn": None if mode.get("buy") else one_in(sum(w for i, w in rows if i in bonus_ids)),
         "maxWinOneIn": one_in(sum(w for i, w in rows if max_win and payout[i] >= max_win * 100)),
         "rounds": len(rows),
     }
     picked = [by_id[i] for i in ids]
     if not mode.get("buy") and sum(map(has_bonus, picked)) < 4:
-        extra = [b for b in books if has_bonus(b)]
-        extra.sort(key=lambda b: len(b["events"]))
-        picked[: min(4, len(extra))] = extra[:4]
+        picked[: len(shortest)] = shortest
         random.shuffle(picked)
     out = [{"id": b["id"], "payoutMultiplier": b["payoutMultiplier"], "events": b["events"]} for b in picked]
     (game / "dev-books" / f"{name}.json").write_text(json.dumps(out, separators=(",", ":")))
