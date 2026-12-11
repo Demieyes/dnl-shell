@@ -1,0 +1,186 @@
+/* DNL shell look. A game changes only --primary and --secondary (its two
+   palette colours); sizes are in --u, one main-layout unit in CSS pixels,
+   so every screen scales with the game canvas. */
+@import '@fontsource/cinzel/700.css';
+@import '@fontsource/cinzel/900.css';
+@import '@fontsource/barlow-condensed/500.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+.dnl {
+	--ink: #0b080d;
+	--panel: rgba(13, 10, 16, 0.92);
+	--panel-soft: rgba(13, 10, 16, 0.72);
+	--text: #f4ecdd;
+	--muted: #b9ad9c;
+	--display: 'Cinzel', 'Times New Roman', serif;
+	--ui: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	color: var(--text);
+	font-family: var(--ui);
+	font-size: calc(22 * var(--u));
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.dnl *,
+.dnl *::before,
+.dnl *::after {
+	box-sizing: border-box;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.dnl button {
+	font: inherit;
+	color: inherit;
+	border: 0;
+	padding: 0;
+	margin: 0;
+	background: none;
+	cursor: pointer;
+	outline: none;
+	touch-action: manipulation;
+}
+
+.dnl button:focus-visible {
+	outline: calc(3 * var(--u)) solid var(--secondary);
+	outline-offset: calc(2 * var(--u));
+}
+
+.dnl button:disabled {
+	cursor: default;
+	opacity: 0.4;
+}
+
+.dnl .display {
+	font-family: var(--display);
+	font-weight: 900;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	background: linear-gradient(180deg, #fff6d8 0%, var(--secondary) 48%, #7a5418 100%);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	filter: drop-shadow(0 calc(3 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, 0.75));
+}
+
+.dnl .label {
+	font-size: calc(15 * var(--u));
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+.dnl .plate {
+	background: var(--panel);
+	border: calc(1.5 * var(--u)) solid color-mix(in srgb, var(--secondary) 70%, transparent);
+	border-radius: calc(14 * var(--u));
+	box-shadow:
+		0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(0, 0, 0, 0.6),
+		inset 0 0 0 calc(1 * var(--u)) rgba(255, 255, 255, 0.05);
+}
+
+.dnl .btn {
+	min-height: calc(52 * var(--u));
+	padding: 0 calc(26 * var(--u));
+	border-radius: calc(10 * var(--u));
+	font-weight: 700;
+	font-size: calc(22 * var(--u));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: #1b1005;
+	background: linear-gradient(180deg, #fff1c2 0%, var(--secondary) 55%, #8a6220 100%);
+	box-shadow:
+		0 calc(3 * var(--u)) 0 rgba(0, 0, 0, 0.5),
+		inset 0 calc(1 * var(--u)) 0 rgba(255, 255, 255, 0.6);
+	transition:
+		transform 80ms ease,
+		filter 120ms ease;
+}
+
+.dnl .btn:not(:disabled):hover {
+	filter: brightness(1.08);
+}
+
+.dnl .btn:not(:disabled):active {
+	transform: translateY(calc(2 * var(--u)));
+}
+
+.dnl .btn.quiet {
+	color: var(--text);
+	background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 85%, #fff 0%) 0%, color-mix(in srgb, var(--primary) 60%, #000) 100%);
+	box-shadow:
+		0 calc(3 * var(--u)) 0 rgba(0, 0, 0, 0.5),
+		inset 0 0 0 calc(1 * var(--u)) color-mix(in srgb, var(--secondary) 55%, transparent);
+}
+
+.dnl .scrim {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	background: rgba(5, 3, 7, 0.78);
+	animation: dnl-fade 180ms ease both;
+}
+
+.dnl .press {
+	font-size: max(calc(20 * var(--u)), 13px);
+	font-weight: 700;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	color: var(--text);
+	animation: dnl-pulse 1.6s ease-in-out infinite;
+}
+
+/* On upright screens the canvas unit is small (the board is fitted to the
+   width), so panels, the intro and the control bar take their unit from the
+   screen width instead. That keeps text readable and buttons finger-sized. */
+.dnl[data-layout='portrait'] :is(.panel, .intro, .bar) {
+	--u: calc(100vw / 560);
+}
+
+.dnl[data-layout='tablet'] :is(.panel, .intro, .bar) {
+	--u: calc(100vw / 900);
+}
+
+@keyframes dnl-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes dnl-rise {
+	from {
+		opacity: 0;
+		transform: translateY(calc(18 * var(--u))) scale(0.97);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes dnl-pulse {
+	0%,
+	100% {
+		opacity: 0.55;
+	}
+	50% {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dnl *,
+	.dnl *::before,
+	.dnl *::after {
+		animation-duration: 1ms !important;
+		transition-duration: 1ms !important;
+	}
+}

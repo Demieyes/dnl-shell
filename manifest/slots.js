@@ -1,0 +1,301 @@
+// DNL asset manifest.
+//
+// Every game is made by filling these slots. The slot names never change from
+// game to game; only the files inside games/<game-id>/assets/ change.
+// The shell, the validator (tools/validate-assets.mjs) and the placeholder
+// generator (tools/make-placeholders.mjs) all read this one file.
+//
+// Fields
+//   path      file path inside games/<game-id>/assets/
+//   kind      image | video | audio
+//   size      [width, height] in pixels of the full-size file (images, video)
+//   required  true  = the build fails validation without it
+//             false = the shell has a fallback and still runs
+//   mobile    true  = a half-size copy is exported to assets/mobile/<path>
+//   use       what the shell does with it
+//
+// Symbol slots are generated from the game's own symbol list (see symbolSlots),
+// so a game with four high symbols has four high slots, not five.
+
+/** @typedef {{ id: string, path: string, kind: 'image'|'video'|'audio', size?: [number, number], required: boolean, mobile?: boolean, use: string }} Slot */
+
+export const SYMBOL_SIZE = [512, 512];
+
+/** Symbol ids the maths may use. H = high, L = low, W = wild, S = bonus (scatter). */
+export const SYMBOL_IDS = ['H1', 'H2', 'H3', 'H4', 'H5', 'L1', 'L2', 'L3', 'L4', 'L5', 'W', 'S'];
+
+/**
+ * @param {string[]} symbolIds symbols this game's maths uses
+ * @returns {Slot[]}
+ */
+export const symbolSlots = (symbolIds) =>
+	symbolIds.flatMap((id) => [
+		{
+			id: `symbol.${id}`,
+			path: `symbols/${id}.png`,
+			kind: 'image',
+			size: SYMBOL_SIZE,
+			required: true,
+			mobile: true,
+			use: `Symbol ${id}: the whole painting, transparent background. Used on the reels and in the paytable.`,
+		},
+		{
+			id: `symbol.${id}.mid`,
+			path: `symbols/${id}.mid.png`,
+			kind: 'image',
+			size: SYMBOL_SIZE,
+			required: false,
+			mobile: true,
+			use: `Symbol ${id}, optional middle layer of the same painting. Moves a little more than the base when the symbol wins.`,
+		},
+		{
+			id: `symbol.${id}.front`,
+			path: `symbols/${id}.front.png`,
+			kind: 'image',
+			size: SYMBOL_SIZE,
+			required: false,
+			mobile: true,
+			use: `Symbol ${id}, optional front layer (highlights, gems). Moves the most when the symbol wins.`,
+		},
+	]);
+
+/** @type {Slot[]} */
+export const BACKGROUND_SLOTS = [
+	{
+		id: 'background.base',
+		path: 'backgrounds/base.jpg',
+		kind: 'image',
+		size: [2560, 1440],
+		required: true,
+		mobile: true,
+		use: 'Main game scene behind the reels (desktop and landscape).',
+	},
+	{
+		id: 'background.bonus',
+		path: 'backgrounds/bonus.jpg',
+		kind: 'image',
+		size: [2560, 1440],
+		required: true,
+		mobile: true,
+		use: 'Bonus scene: the same setting at a different time or place.',
+	},
+	{
+		id: 'background.base.portrait',
+		path: 'backgrounds/base.portrait.jpg',
+		kind: 'image',
+		size: [1440, 2560],
+		required: true,
+		mobile: true,
+		use: 'Main game scene for phones held upright.',
+	},
+	{
+		id: 'background.bonus.portrait',
+		path: 'backgrounds/bonus.portrait.jpg',
+		kind: 'image',
+		size: [1440, 2560],
+		required: true,
+		mobile: true,
+		use: 'Bonus scene for phones held upright.',
+	},
+];
+
+/** @type {Slot[]} */
+export const FRAME_SLOTS = [
+	{
+		id: 'frame.reels',
+		path: 'frame/reels.png',
+		kind: 'image',
+		size: [1400, 900],
+		required: true,
+		mobile: true,
+		use: 'Ornate frame around the reels. The centre must be transparent; the reel window is the inner 1200 x 720.',
+	},
+	{
+		id: 'frame.backing',
+		path: 'frame/backing.png',
+		kind: 'image',
+		size: [1200, 720],
+		required: false,
+		mobile: true,
+		use: 'Panel behind the symbols. Without it the shell draws a dark translucent panel.',
+	},
+];
+
+/** Character clips. Video with transparency: WebM (VP9 + alpha), 60 fps. */
+/** @type {Slot[]} */
+export const CHARACTER_SLOTS = [
+	{
+		id: 'character.poster',
+		path: 'character/poster.png',
+		kind: 'image',
+		size: [900, 1400],
+		required: true,
+		mobile: false,
+		use: 'Still of the character. Shown while clips load and wherever video cannot play.',
+	},
+	{
+		id: 'character.idle',
+		path: 'character/idle.webm',
+		kind: 'video',
+		size: [900, 1400],
+		required: false,
+		use: 'Looping idle clip beside the reels.',
+	},
+	{
+		id: 'character.win',
+		path: 'character/win.webm',
+		kind: 'video',
+		size: [900, 1400],
+		required: false,
+		use: 'Reaction to a win banner (Nice and above). Plays once, then back to idle.',
+	},
+	{
+		id: 'character.bonus',
+		path: 'character/bonus.webm',
+		kind: 'video',
+		size: [900, 1400],
+		required: false,
+		use: 'Reaction when a bonus triggers. Falls back to the win clip.',
+	},
+	{
+		id: 'character.bigwin',
+		path: 'character/bigwin.webm',
+		kind: 'video',
+		size: [900, 1400],
+		required: false,
+		use: 'Reaction to Epic and above. Falls back to the win clip.',
+	},
+];
+
+/** Pre-rendered lettering. One image per title, in the house lettering. */
+/** @type {Slot[]} */
+export const TITLE_SLOTS = [
+	{
+		id: 'title.logo',
+		path: 'titles/logo.png',
+		kind: 'image',
+		size: [1200, 600],
+		required: true,
+		mobile: true,
+		use: 'Game logo. Intro card and the top corner of the main game.',
+	},
+	{
+		id: 'title.studio',
+		path: 'titles/studio.png',
+		kind: 'image',
+		size: [600, 300],
+		required: true,
+		mobile: true,
+		use: 'DNL Studios logo. Loading screen and intro card. Same file in every game.',
+	},
+	...[1, 2, 3, 4, 5, 6].map((n) => ({
+		id: `title.feature.${n}`,
+		path: `titles/feature-${n}.png`,
+		kind: /** @type {'image'} */ ('image'),
+		size: /** @type {[number, number]} */ ([1000, 300]),
+		required: false,
+		mobile: true,
+		use: `Lettered name of feature ${n} for its title card. Without it the shell sets the name in the display font.`,
+	})),
+	{
+		id: 'title.totalwin',
+		path: 'titles/total-win.png',
+		kind: 'image',
+		size: [1000, 300],
+		required: false,
+		mobile: true,
+		use: 'Lettering for the bonus summary card. Without it the shell sets "Total win" in the display font.',
+	},
+];
+
+/** Feature menu card art and intro callout art. */
+/** @type {Slot[]} */
+export const CARD_SLOTS = [
+	...[1, 2, 3, 4, 5, 6].map((n) => ({
+		id: `card.feature.${n}`,
+		path: `cards/feature-${n}.jpg`,
+		kind: /** @type {'image'} */ ('image'),
+		size: /** @type {[number, number]} */ ([640, 400]),
+		required: true,
+		mobile: true,
+		use: `Art for feature ${n}: features menu card and its confirm card. Required for every feature the game defines.`,
+	})),
+	...[1, 2].map((n) => ({
+		id: `card.callout.${n}`,
+		path: `cards/callout-${n}.jpg`,
+		kind: /** @type {'image'} */ ('image'),
+		size: /** @type {[number, number]} */ ([640, 400]),
+		required: true,
+		mobile: true,
+		use: `Art for intro card callout ${n}.`,
+	})),
+];
+
+/** Win banners. Six tiers; the first four are used by every game. */
+export const WIN_TIERS = ['nice', 'amazing', 'epic', 'mega', 'insane', 'max'];
+
+/** @type {Slot[]} */
+export const BANNER_SLOTS = WIN_TIERS.map((tier) => ({
+	id: `banner.${tier}`,
+	path: `banners/${tier}.png`,
+	kind: 'image',
+	size: [1400, 500],
+	required: ['nice', 'amazing', 'epic', 'mega', 'max'].includes(tier),
+	mobile: true,
+	use: `Lettered "${tier}" win banner.`,
+}));
+
+/** Fifteen sounds. MP3, 44.1 kHz. Music loops must loop cleanly. */
+/** @type {Slot[]} */
+export const AUDIO_SLOTS = [
+	['music.base', 'audio/music-base.mp3', 'Main game music loop. Instrumental.'],
+	['music.bonus', 'audio/music-bonus.mp3', 'Bonus music loop. Instrumental.'],
+	['stinger.bigwin', 'audio/stinger-bigwin.mp3', 'Plays under Nice to Mega win banners.'],
+	['stinger.maxwin', 'audio/stinger-maxwin.mp3', 'Plays under Insane and Max win banners.'],
+	['sfx.spin', 'audio/sfx-spin.mp3', 'Spin pressed. Short; not a continuous spinning sound.'],
+	['sfx.reelstop', 'audio/sfx-reelstop.mp3', 'A reel lands. A soft thud.'],
+	['sfx.win', 'audio/sfx-win.mp3', 'Symbols connect. A soft thud with a mellow note.'],
+	['sfx.bonusland', 'audio/sfx-bonusland.mp3', 'A bonus symbol lands.'],
+	['sfx.wildland', 'audio/sfx-wildland.mp3', 'A wild lands.'],
+	['sfx.bonustrigger', 'audio/sfx-bonustrigger.mp3', 'Bonus triggered.'],
+	['sfx.transition', 'audio/sfx-transition.mp3', 'Scene change into and out of the bonus.'],
+	['sfx.countup', 'audio/sfx-countup.mp3', 'Loop while a win amount counts up.'],
+	['sfx.countend', 'audio/sfx-countend.mp3', 'The count-up lands on its total.'],
+	['sfx.click', 'audio/sfx-click.mp3', 'Any button.'],
+	['sfx.confirm', 'audio/sfx-confirm.mp3', 'Confirm on a feature card.'],
+].map(([id, path, use]) => ({
+	id,
+	path,
+	kind: /** @type {'audio'} */ ('audio'),
+	required: false,
+	use,
+}));
+
+/**
+ * The whole manifest for one game.
+ * @param {{ symbolIds: string[], featureCount: number }} game
+ * @returns {Slot[]}
+ */
+export const buildManifest = ({ symbolIds, featureCount }) => {
+	const unknown = symbolIds.filter((id) => !SYMBOL_IDS.includes(id));
+	if (unknown.length) throw new Error(`Symbols without a manifest slot: ${unknown.join(', ')}`);
+
+	const featureInUse = (/** @type {Slot} */ slot) => {
+		const match = slot.id.match(/feature\.(\d)$/);
+		return !match || Number(match[1]) <= featureCount;
+	};
+
+	return [
+		...symbolSlots(symbolIds),
+		...BACKGROUND_SLOTS,
+		...FRAME_SLOTS,
+		...CHARACTER_SLOTS,
+		...TITLE_SLOTS.filter(featureInUse),
+		...CARD_SLOTS.filter(featureInUse),
+		...BANNER_SLOTS,
+		...AUDIO_SLOTS,
+	];
+};
+
+/** Audio is the only group where every slot is optional in code but required to ship. */
+export const SHIP_REQUIRED_PREFIXES = ['music.', 'stinger.', 'sfx.'];

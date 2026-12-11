@@ -1,0 +1,63 @@
+// Fifteen named sounds, one file each (manifest/slots.js, AUDIO_SLOTS).
+// An empty slot is silent, so the shell runs before a game has its audio.
+import { Howl, Howler } from 'howler';
+
+import { assetUrl } from '../game/assets';
+
+export type SoundId =
+	| 'music.base'
+	| 'music.bonus'
+	| 'stinger.bigwin'
+	| 'stinger.maxwin'
+	| 'sfx.spin'
+	| 'sfx.reelstop'
+	| 'sfx.win'
+	| 'sfx.bonusland'
+	| 'sfx.wildland'
+	| 'sfx.bonustrigger'
+	| 'sfx.transition'
+	| 'sfx.countup'
+	| 'sfx.countend'
+	| 'sfx.click'
+	| 'sfx.confirm';
+
+const LOOPS: SoundId[] = ['music.base', 'music.bonus', 'sfx.countup'];
+const VOLUME: Partial<Record<SoundId, number>> = { 'music.base': 0.5, 'music.bonus': 0.5 };
+
+const howls = new Map<SoundId, Howl>();
+let music: SoundId | undefined;
+
+const get = (id: SoundId) => {
+	if (howls.has(id)) return howls.get(id);
+	const src = assetUrl(id);
+	if (!src) return undefined;
+	const howl = new Howl({ src: [src], loop: LOOPS.includes(id), volume: VOLUME[id] ?? 1 });
+	howls.set(id, howl);
+	return howl;
+};
+
+export const audio = {
+	play: (id: SoundId) => {
+		get(id)?.play();
+	},
+	stop: (id: SoundId) => {
+		howls.get(id)?.stop();
+	},
+	/** Cross-fades to a music loop. */
+	music: (id: 'music.base' | 'music.bonus') => {
+		if (music === id) return;
+		const previous = music && howls.get(music);
+		if (previous) {
+			previous.fade(previous.volume(), 0, 600);
+			previous.once('fade', () => previous.stop());
+		}
+		music = id;
+		const next = get(id);
+		if (next) {
+			next.volume(0);
+			next.play();
+			next.fade(0, VOLUME[id] ?? 1, 600);
+		}
+	},
+	setMuted: (muted: boolean) => Howler.mute(muted),
+};

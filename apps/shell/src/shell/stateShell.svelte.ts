@@ -1,0 +1,117 @@
+// State of the DNL shell screens. The Pixi board never reads this; the HTML
+// layer and the book event handlers do.
+import { stateBet, stateBetDerived, stateConfig } from 'state-shared';
+
+import { game, getMode, maxWin, BASE_MODE, type Mode } from '../game/gameConfig';
+import type { WinTier } from '../game/gameTypes';
+import { audio } from './audio';
+
+export type Overlay =
+	| { type: 'title'; name: string; spins: number; retrigger: boolean; featureSlot?: number }
+	| { type: 'banner'; tier: WinTier; amount: number }
+	| { type: 'summary'; amount: number };
+
+export type TurboLevel = 0 | 1 | 2;
+
+export const stateShell = $state({
+	screen: 'loading' as 'loading' | 'intro' | 'game',
+	/** Which panel is open over the game. */
+	panel: null as null | 'features' | 'confirm' | 'rules' | 'menu' | 'autoplay',
+	/** Feature picked in the menu and waiting on its confirm card. */
+	pendingMode: null as string | null,
+	/** Bet mode the next spin will play. Stays set after a buy so it can be repeated. */
+	armedMode: BASE_MODE,
+	overlay: null as Overlay | null,
+	turbo: 0 as TurboLevel,
+	muted: false,
+	scene: 'base' as 'base' | 'bonus',
+	freeSpins: null as null | { current: number; total: number },
+	/** Win of the current spin, in book units, for the win field. */
+	spinWin: 0,
+	/** True while the board may be slam-stopped. */
+	canStop: false,
+	characterClip: 'idle' as 'idle' | 'win' | 'bonus' | 'bigwin',
+});
+
+let resolveOverlay: (() => void) | undefined;
+
+/** Shows a card or banner and waits until the player moves on. */
+const present = (overlay: Overlay) =>
+	new Promise<void>((resolve) => {
+		stateShell.overlay = overlay;
+		resolveOverlay = resolve;
+	});
+
+const dismissOverlay = () => {
+	stateShell.overlay = null;
+	const resolve = resolveOverlay;
+	resolveOverlay = undefined;
+	resolve?.();
+};
+
+const jurisdiction = () => (stateConfig.jurisdiction || {}) as Record<string, boolean | number>;
+
+const armedMode = (): Mode => getMode(stateShell.armedMode);
+const spinCost = () => stateBet.betAmount * armedMode().cost;
+const canAfford = () => spinCost() > 0 && spinCost() <= stateBet.balanceAmount;
+
+const arm = (modeKey: string) => {
+	stateShell.armedMode = modeKey;
+	stateBet.activeBetModeKey = modeKey.toUpperCase();
+};
+
+const maxTurbo = (): TurboLevel => {
+	if (jurisdiction().disabledTurbo) return 0;
+	if (jurisdiction().disabledSuperTurbo) return 1;
+	return 2;
+};
+
+const setTurbo = (level: TurboLevel) => {
+	stateShell.turbo = Math.min(level, maxTurbo()) as TurboLevel;
+	stateBetDerived.updateIsTurbo(stateShell.turbo > 0, { persistent: true });
+};
+
+const cycleTurbo = () => setTurbo(((stateShell.turbo + 1) % (maxTurbo() + 1)) as TurboLevel);
+
+/** Card and banner timings shorten with turbo, never to zero. */
+const pace = () => [1, 0.6, 0.35][stateShell.turbo];
+
+const tierForMultiple = (multiple: number): WinTier | null => {
+	if (multiple >= maxWin) return 'max';
+	const tiers = game.winTiers;
+	if (multiple >= tiers.insane) return 'insane';
+	if (multiple >= tiers.mega) return 'mega';
+	if (multiple >= tiers.epic) return 'epic';
+	if (multiple >= tiers.amazing) return 'amazing';
+	if (multiple >= tiers.nice) return 'nice';
+	return null;
+};
+
+const setScene = (scene: 'base' | 'bonus') => {
+	if (stateShell.scene === scene) return;
+	stateShell.scene = scene;
+	audio.play('sfx.transition');
+	audio.music(scene === 'bonus' ? 'music.bonus' : 'music.base');
+};
+
+/** Plays a character reaction once; the Character component returns to idle. */
+const react = (clip: 'win' | 'bonus' | 'bigwin') => {
+	stateShell.characterClip = clip;
+};
+
+export const stateShellDerived = {
+	present,
+	dismissOverlay,
+	jurisdiction,
+	armedMode,
+	spinCost,
+	canAfford,
+	arm,
+	maxTurbo,
+	setTurbo,
+	cycleTurbo,
+	pace,
+	tierForMultiple,
+	setScene,
+	react,
+};

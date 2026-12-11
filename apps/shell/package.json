@@ -1,0 +1,44 @@
+{
+	"name": "shell",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev --host --port 3001",
+		"build": "vite build",
+		"preview": "vite preview --port 3002",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-static": "3.0.8",
+		"@sveltejs/vite-plugin-svelte": "5.0.3",
+		"config-ts": "workspace:*",
+		"svelte-check": "4.1.4",
+		"typescript": "5.7.3"
+	},
+	"dependencies": {
+		"@fontsource/barlow-condensed": "5.2.5",
+		"@fontsource/cinzel": "5.2.5",
+		"@sveltejs/kit": "2.17.3",
+		"@types/lodash": "4.17.16",
+		"components-layout": "workspace:*",
+		"components-pixi": "workspace:*",
+		"components-shared": "workspace:*",
+		"constants-shared": "workspace:*",
+		"howler": "2.2.4",
+		"@types/howler": "2.2.12",
+		"lodash": "4.17.16",
+		"pixi-svelte": "workspace:*",
+		"rgs-requests": "workspace:*",
+		"state-shared": "workspace:*",
+		"svelte": "5.20.5",
+		"utils-bet": "workspace:*",
+		"utils-book": "workspace:*",
+		"utils-event-emitter": "workspace:*",
+		"utils-layout": "workspace:*",
+		"utils-shared": "workspace:*",
+		"utils-slots": "workspace:*",
+		"utils-xstate": "workspace:*",
+		"vite": "6.2.0"
+	}
+}

@@ -1,0 +1,32 @@
+{
+	"name": "dnl-shell",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "DNL Studios reusable slot game shell for Stake Engine",
+	"scripts": {
+		"postinstall": "pnpm --filter pixi-svelte build",
+		"dev": "pnpm --filter shell dev",
+		"build": "pnpm --filter shell build",
+		"check": "pnpm --filter shell check",
+		"assets:validate": "node tools/validate-assets.mjs",
+		"assets:placeholders": "node tools/make-placeholders.mjs",
+		"assets:mobile": "node tools/make-mobile.mjs",
+		"screens": "node tools/check-screens.mjs"
+	},
+	"devDependencies": {
+		"playwright": "1.56.1",
+		"sharp": "0.34.4"
+	},
+	"engines": {
+		"node": ">=22.16.0"
+	},
+	"packageManager": "pnpm@10.5.0",
+	"pnpm": {
+		"onlyBuiltDependencies": [
+			"esbuild",
+			"svelte-preprocess",
+			"sharp"
+		]
+	}
+}

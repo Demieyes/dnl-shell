@@ -1,0 +1,57 @@
+import type { BetType } from 'rgs-requests';
+
+import type { RawSymbol, GameType, Position } from './types';
+
+// Events written by the Math SDK's lines games. A new maths model adds its
+// events here and a handler for each in bookEventHandlerMap.ts.
+type Reveal = {
+	index: number;
+	type: 'reveal';
+	board: RawSymbol[][];
+	paddingPositions: number[];
+	anticipation: number[];
+	gameType: GameType;
+};
+type WinInfo = {
+	index: number;
+	type: 'winInfo';
+	totalWin: number;
+	wins: { symbol: string; kind: number; win: number; positions: Position[] }[];
+};
+type SetWin = { index: number; type: 'setWin'; amount: number; winLevel: number };
+type SetTotalWin = { index: number; type: 'setTotalWin'; amount: number };
+type FinalWin = { index: number; type: 'finalWin'; amount: number };
+type WinCap = { index: number; type: 'wincap'; amount: number };
+type FreeSpinTrigger = {
+	index: number;
+	type: 'freeSpinTrigger';
+	totalFs: number;
+	positions: Position[];
+};
+type FreeSpinRetrigger = {
+	index: number;
+	type: 'freeSpinRetrigger';
+	totalFs: number;
+	positions: Position[];
+};
+type UpdateFreeSpin = { index: number; type: 'updateFreeSpin'; amount: number; total: number };
+type FreeSpinEnd = { index: number; type: 'freeSpinEnd'; amount: number; winLevel: number };
+// Made by the shell when a round is resumed part-way through a bonus.
+type CreateBonusSnapshot = { index: number; type: 'createBonusSnapshot'; bookEvents: BookEvent[] };
+
+export type BookEvent =
+	| Reveal
+	| WinInfo
+	| SetWin
+	| SetTotalWin
+	| FinalWin
+	| WinCap
+	| FreeSpinTrigger
+	| FreeSpinRetrigger
+	| UpdateFreeSpin
+	| FreeSpinEnd
+	| CreateBonusSnapshot;
+
+export type Bet = BetType<BookEvent>;
+export type BookEventOfType<T> = Extract<BookEvent, { type: T }>;
+export type BookEventContext = { bookEvents: BookEvent[] };

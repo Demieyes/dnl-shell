@@ -1,0 +1,51 @@
+<script lang="ts">
+	// The setting behind the reels. Step 3 of the bonus flow is this component
+	// cross-fading from the base scene to the bonus scene.
+	import { getContext } from '../game/context';
+	import { assetUrl } from '../game/assets';
+	import { stateShell } from './stateShell.svelte';
+
+	const context = getContext();
+	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
+	const base = $derived(assetUrl(portrait ? 'background.base.portrait' : 'background.base'));
+	const bonus = $derived(assetUrl(portrait ? 'background.bonus.portrait' : 'background.bonus'));
+
+	// The scene drifts a few pixels with the pointer.
+	let dx = $state(0);
+	let dy = $state(0);
+	const onpointermove = (event: PointerEvent) => {
+		if (event.pointerType !== 'mouse') return;
+		dx = (event.clientX / window.innerWidth - 0.5) * -14;
+		dy = (event.clientY / window.innerHeight - 0.5) * -10;
+	};
+</script>
+
+<svelte:window {onpointermove} />
+
+<div class="scene" style:transform="translate({dx}px, {dy}px) scale(1.03)">
+	{#if base}<img src={base} alt="" class:show={stateShell.scene === 'base'} draggable="false" />{/if}
+	{#if bonus}<img src={bonus} alt="" class:show={stateShell.scene === 'bonus'} draggable="false" />{/if}
+</div>
+
+<style>
+	.scene {
+		position: absolute;
+		inset: 0;
+		background: #07060a;
+		transition: transform 500ms ease-out;
+	}
+
+	img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0;
+		transition: opacity 900ms ease;
+	}
+
+	img.show {
+		opacity: 1;
+	}
+</style>

@@ -1,0 +1,9 @@
+node_modules
+.svelte-kit
+build
+dist
+.turbo
+vendor
+*.log
+.DS_Store
+tools/shots

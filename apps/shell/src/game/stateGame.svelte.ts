@@ -1,0 +1,90 @@
+// Reel state. Built on the Web SDK's spinning-reel helpers (utils-slots),
+// following the structure of its "lines" sample.
+import _ from 'lodash';
+
+import { createEnhanceBoard, createReelForSpinning } from 'utils-slots';
+
+import type { GameType, RawSymbol, SymbolState } from './types';
+import { stateLayoutDerived } from './stateLayout';
+import {
+	SYMBOL_SIZE,
+	BOARD_SIZES,
+	INITIAL_BOARD,
+	BOARD_DIMENSIONS,
+	BOARD_PLACEMENT,
+	SPIN_OPTIONS_DEFAULT,
+	SPIN_OPTIONS_FAST,
+	SPIN_OPTIONS_FASTEST,
+	INITIAL_SYMBOL_STATE,
+} from './constants';
+import { stateShell } from '../shell/stateShell.svelte';
+import { audio } from '../shell/audio';
+
+const onSymbolLand = ({ rawSymbol }: { rawSymbol: RawSymbol }) => {
+	if (rawSymbol.scatter) audio.play('sfx.bonusland');
+	if (rawSymbol.wild) audio.play('sfx.wildland');
+};
+
+const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
+	const reel = createReelForSpinning<RawSymbol, SymbolState>({
+		reelIndex,
+		symbolHeight: SYMBOL_SIZE,
+		initialSymbols: INITIAL_BOARD[reelIndex],
+		initialSymbolState: INITIAL_SYMBOL_STATE,
+		onReelStopping: () => audio.play('sfx.reelstop'),
+		onSymbolLand,
+	});
+
+	reel.reelState.spinOptions = () => {
+		if (reel.reelState.spinType !== 'fast') return SPIN_OPTIONS_DEFAULT;
+		return stateShell.turbo === 2 ? SPIN_OPTIONS_FASTEST : SPIN_OPTIONS_FAST;
+	};
+
+	return reel;
+});
+
+export type Reel = (typeof board)[number];
+export type ReelSymbol = Reel['reelState']['symbols'][number];
+
+export const stateGame = $state({
+	board,
+	gameType: 'basegame' as GameType,
+});
+
+/** Centre, scale and size of the board in main-layout units. */
+const boardLayout = () => {
+	const placement = BOARD_PLACEMENT[stateLayoutDerived.layoutType()];
+	return {
+		...placement,
+		pivot: { x: BOARD_SIZES.width / 2, y: BOARD_SIZES.height / 2 },
+		...BOARD_SIZES,
+	};
+};
+
+/** The board's rectangle in CSS pixels, so the HTML layer can line up with it. */
+const boardRect = () => {
+	const main = stateLayoutDerived.mainLayout();
+	const canvas = stateLayoutDerived.canvasSizes();
+	const layout = boardLayout();
+	const width = layout.width * layout.scale * main.scale;
+	const height = layout.height * layout.scale * main.scale;
+	const centreX = canvas.width / 2 + (layout.x - main.width / 2) * main.scale;
+	const centreY = canvas.height / 2 + (layout.y - main.height / 2) * main.scale;
+	return {
+		left: centreX - width / 2,
+		top: centreY - height / 2,
+		width,
+		height,
+		/** CSS pixels per main-layout unit. */
+		unit: main.scale,
+	};
+};
+
+const { enhanceBoard } = createEnhanceBoard();
+const enhancedBoard = enhanceBoard({ board: stateGame.board });
+
+export const stateGameDerived = {
+	boardLayout,
+	boardRect,
+	enhancedBoard,
+};

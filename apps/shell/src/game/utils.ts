@@ -1,0 +1,32 @@
+import { createPlayBookUtils } from 'utils-book';
+
+import { SYMBOL_SIZE, REEL_PADDING } from './constants';
+import type { Bet, BookEventOfType } from './typesBookEvent';
+import { bookEventHandlerMap } from './bookEventHandlerMap';
+import { stateShell } from '../shell/stateShell.svelte';
+
+export const { playBookEvent, playBookEvents } = createPlayBookUtils({ bookEventHandlerMap });
+
+export const playBet = async (bet: Bet) => {
+	stateShell.spinWin = 0;
+	await playBookEvents(bet.state);
+	stateShell.canStop = false;
+};
+
+// A round interrupted part-way (a reload during a bonus) resumes from the event
+// the RGS last recorded. Events before it that carry state are replayed silently.
+const EVENTS_KEPT_FOR_SNAPSHOT = ['freeSpinTrigger', 'updateFreeSpin', 'setTotalWin'];
+
+export const convertToResumableBet = (betToResume: Bet): Bet => {
+	const resumingIndex = Number(betToResume.event);
+	const before = betToResume.state.filter((_, index) => index < resumingIndex);
+	const after = betToResume.state.filter((_, index) => index >= resumingIndex);
+	const snapshot: BookEventOfType<'createBonusSnapshot'> = {
+		index: 0,
+		type: 'createBonusSnapshot',
+		bookEvents: before.filter((bookEvent) => EVENTS_KEPT_FOR_SNAPSHOT.includes(bookEvent.type)),
+	};
+	return { ...betToResume, state: [snapshot, ...after] };
+};
+
+export const getSymbolX = (reelIndex: number) => SYMBOL_SIZE * (reelIndex + REEL_PADDING);

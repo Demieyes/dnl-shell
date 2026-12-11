@@ -1,0 +1,53 @@
+// Turns the manifest slots into URLs. The game's asset folder is served next to
+// index.html, so every URL is relative and the build works from any folder.
+import { files } from 'virtual:dnl-assets';
+import { buildManifest, type Slot } from '$manifest';
+
+import { game, symbolIds } from './gameConfig';
+
+const present = new Set(files);
+
+export const manifest: Slot[] = buildManifest({
+	symbolIds,
+	featureCount: game.features.length,
+});
+
+const slotById = new Map(manifest.map((slot) => [slot.id, slot]));
+
+// Phones get the half-size copies when the art pipeline has exported them.
+const useMobile =
+	typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) <= 480;
+
+const baseUrl = () => (typeof document === 'undefined' ? '/' : document.baseURI);
+
+/** True when the slot's file is in the game's asset folder. */
+export const hasAsset = (id: string) => {
+	const slot = slotById.get(id);
+	return Boolean(slot && present.has(slot.path));
+};
+
+/** URL of a slot's file, or undefined when the slot is empty. */
+export const assetUrl = (id: string) => {
+	const slot = slotById.get(id);
+	if (!slot || !present.has(slot.path)) return undefined;
+	const path =
+		useMobile && slot.mobile && present.has(`mobile/${slot.path}`) ? `mobile/${slot.path}` : slot.path;
+	return new URL(path, baseUrl()).href;
+};
+
+export const missingRequired = manifest.filter((slot) => slot.required && !present.has(slot.path));
+
+const pixiSlots = manifest.filter(
+	(slot) => (slot.id.startsWith('symbol.') || slot.id.startsWith('frame.')) && present.has(slot.path),
+);
+
+/** Assets drawn on the Pixi canvas: symbols and the reel frame. Everything else is HTML. */
+export const pixiAssets = Object.fromEntries(
+	pixiSlots.map((slot) => [slot.id, { type: 'sprite' as const, src: assetUrl(slot.id)!, preload: false }]),
+);
+
+/** Images the HTML layer needs before the intro card can show. */
+export const htmlPreloadUrls = manifest
+	.filter((slot) => slot.kind === 'image' && !slot.id.startsWith('symbol.') && !slot.id.startsWith('frame.'))
+	.map((slot) => assetUrl(slot.id))
+	.filter((url): url is string => Boolean(url));
