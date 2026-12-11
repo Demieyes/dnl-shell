@@ -247,6 +247,50 @@ export const UI_SLOTS = [
 	},
 ];
 
+/**
+ * Decorations: painted pieces that give a game's scene depth. All optional; a game without
+ * them simply has a plainer scene.
+ */
+/** @type {Slot[]} */
+export const DECOR_SLOTS = [
+	{
+		id: 'decor.garland',
+		path: 'decor/garland.png',
+		kind: 'image',
+		size: [900, 360],
+		required: false,
+		mobile: true,
+		use: 'Hangs over the top of the reel frame on wide screens and sways. Transparent PNG.',
+	},
+	{
+		id: 'decor.bush',
+		path: 'decor/bush.png',
+		kind: 'image',
+		size: [512, 440],
+		required: false,
+		mobile: true,
+		use: 'Foreground piece for the bottom-left corner, rooted at the ground; mirrored for the right. Transparent PNG.',
+	},
+	{
+		id: 'decor.cardframe',
+		path: 'decor/card-frame.png',
+		kind: 'image',
+		size: [600, 906],
+		required: false,
+		mobile: true,
+		use: 'Upright frame behind each feature callout on the start screen. Transparent PNG.',
+	},
+	{
+		id: 'ui.digits',
+		path: 'ui/digits.png',
+		kind: 'image',
+		size: [1088, 111],
+		required: false,
+		mobile: false,
+		use: 'Painted number sheet for win amounts: 0-9 . , x and currency signs in one row. The cut for each glyph is listed in game.js under digits.',
+	},
+];
+
 /** Win banners. Six tiers. A game that skips a tier sets its threshold equal to the next one in game.js. */
 export const WIN_TIERS = ['nice', 'amazing', 'epic', 'mega', 'insane', 'max'];
 
@@ -309,6 +353,7 @@ export const buildManifest = ({ symbolIds, featureSlots }) => {
 		...TITLE_SLOTS.filter(featureInUse),
 		...CARD_SLOTS.filter(featureInUse),
 		...UI_SLOTS,
+		...DECOR_SLOTS,
 		...BANNER_SLOTS,
 		...AUDIO_SLOTS,
 	];

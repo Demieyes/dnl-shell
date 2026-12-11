@@ -15,6 +15,8 @@ export type FeatureDefinition = {
 
 export type WinTier = 'nice' | 'amazing' | 'epic' | 'mega' | 'insane' | 'max';
 
+export type IntroCallout = { title: string; line: string; featureSlot?: number };
+
 export type GameDefinition = {
 	id: string;
 	title: string;
@@ -28,7 +30,18 @@ export type GameDefinition = {
 	};
 	palette: { primary: string; secondary: string };
 	character: { side: 'left' | 'right' };
-	intro: { callouts: [{ title: string; line: string }, { title: string; line: string }] };
+	intro: {
+		/** Volatility shown on the start screen, 1 to 5. */
+		volatility?: number;
+		/** Two features to show off. `featureSlot` gives the callout that feature's lettering and picture. */
+		callouts: [IntroCallout, IntroCallout];
+	};
+	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
+	ambient?: { petals?: number; petalColor?: string };
+	/** The cuts of ui/digits.png: sheet size, and [x, y, width, height] for each character. */
+	digits?: { width: number; height: number; glyphs: Record<string, [number, number, number, number]> };
+	/** The tint of the reel window, which the scene shows through. */
+	glass?: { color: string; alpha: number };
 	features: FeatureDefinition[];
 	/** False only for test games whose maths was not built to the ladder's prices. */
 	strictLadder?: boolean;

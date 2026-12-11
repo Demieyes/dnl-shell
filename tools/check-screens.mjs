@@ -37,6 +37,8 @@ const press = (label) => page.getByRole('button', { name: label }).first().click
 const enterGame = async () => {
 	await page.waitForSelector('.intro', { timeout: 60000 });
 	await shot('01-intro');
+	await page.waitForTimeout(700);
+	if (!fs.existsSync(path.join(out, `${layout}-01-intro.png`)) || !enterGame.shot) { await shot('01-intro'); enterGame.shot = true; }
 	await page.locator('.intro').click();
 	await page.waitForSelector('.hud .bar');
 	await page.waitForTimeout(500);
@@ -157,6 +159,7 @@ for (const feature of game.features.filter((f) => kindOf(f) !== 'chance' && f !=
 	}
 	if (await skipButton.count()) {
 		await skipButton.click();
+		await page.getByRole('button', { name: 'Skip', exact: true }).click();
 		await page.waitForSelector('.card .amount', { timeout: 8000 });
 		await shot(`16-feature-${feature.slot}-skipped`);
 		skipped.push(feature.mode);

@@ -1,16 +1,16 @@
 <script lang="ts">
 	// Step 4 of the bonus flow, and any large win in the main game. The amount
 	// counts up and the banner climbs through the tiers as it passes each
-	// threshold; the game's own symbols fall as confetti. One press finishes
+	// threshold; gold sparkles twinkle over the lightly dimmed board. One press finishes
 	// the count, a second moves on. Turbo does not shorten a banner.
 	import { onMount } from 'svelte';
 
 	import { assetUrl } from '../game/assets';
-	import { symbolIds } from '../game/gameConfig';
 	import type { WinTier } from '../game/gameTypes';
 	import { stateShellDerived, type Overlay } from './stateShell.svelte';
 	import { formatMoney, bookAmountToMoney, bookAmountToMultiple } from './format';
 	import { audio } from './audio';
+	import PaintedNumber from './PaintedNumber.svelte';
 
 	type Props = { overlay: Extract<Overlay, { type: 'banner' }> };
 	const props: Props = $props();
@@ -37,16 +37,13 @@
 	);
 	const lettering = $derived(assetUrl(`banner.${tier}`));
 
-	const confetti = symbolIds
-		.map((id) => assetUrl(`symbol.${id}`))
-		.filter((url): url is string => Boolean(url));
-	const pieces = Array.from({ length: 22 }, (_, index) => ({
-		src: confetti[index % Math.max(confetti.length, 1)],
-		left: (index * 37) % 100,
-		delay: (index * 173) % 2600,
-		fall: 2600 + ((index * 311) % 1800),
-		size: 46 + ((index * 29) % 44),
-		spin: index % 2 ? 1 : -1,
+	// gold sparkles twinkle around the lettering; the board stays visible behind
+	const pieces = Array.from({ length: 26 }, (_, index) => ({
+		left: 6 + ((index * 37) % 88),
+		top: 14 + ((index * 53) % 66),
+		delay: (index * 173) % 2200,
+		life: 1100 + ((index * 311) % 1100),
+		size: 18 + ((index * 29) % 34),
 	}));
 
 	const finish = () => {
@@ -91,18 +88,13 @@
 <button class="scrim banner" data-tier={tier} onclick={press} aria-label="Win {formatMoney(bookAmountToMoney(target))}">
 	<div class="confetti" aria-hidden="true">
 		{#each pieces as piece}
-			{#if piece.src}
-				<img
-					src={piece.src}
-					alt=""
-					draggable="false"
-					style:left="{piece.left}%"
-					style:width="calc({piece.size} * var(--u))"
-					style:animation-delay="{piece.delay}ms"
-					style:animation-duration="{piece.fall}ms"
-					style:--spin={piece.spin}
-				/>
-			{/if}
+			<i
+				style:left="{piece.left}%"
+				style:top="{piece.top}%"
+				style:width="calc({piece.size} * var(--u))"
+				style:animation-delay="{piece.delay}ms"
+				style:animation-duration="{piece.life}ms"
+			></i>
 		{/each}
 	</div>
 
@@ -114,7 +106,7 @@
 				<h2 class="display">{tier === 'max' ? 'Max win' : tier}</h2>
 			{/if}
 		{/key}
-		<strong class="amount display" class:done>{formatMoney(bookAmountToMoney(counted))}</strong>
+		<strong class="amount" class:done><PaintedNumber text={formatMoney(bookAmountToMoney(counted))} height="calc(96 * var(--u))" /></strong>
 	</div>
 </button>
 
@@ -122,11 +114,12 @@
 	.banner {
 		width: 100%;
 		height: 100%;
-		background: radial-gradient(ellipse at center, rgba(5, 3, 7, 0.55) 0%, rgba(5, 3, 7, 0.88) 75%);
+		background: radial-gradient(ellipse at center, rgba(5, 3, 7, 0.34) 0%, rgba(5, 3, 7, 0.6) 80%);
 	}
 
 	.inner {
 		position: relative;
+		filter: drop-shadow(0 calc(10 * var(--u)) calc(26 * var(--u)) rgba(0, 0, 0, 0.75));
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -166,19 +159,24 @@
 		pointer-events: none;
 	}
 
-	.confetti img {
+	.confetti i {
 		position: absolute;
-		top: -14%;
-		height: auto;
-		animation: fall linear infinite both;
+		aspect-ratio: 1;
+		background: radial-gradient(circle, #fff 0 8%, #ffe9a6 14%, rgba(255, 214, 110, 0) 60%);
+		clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+		opacity: 0;
+		animation: twinkle ease-in-out infinite both;
 	}
 
-	@keyframes fall {
-		from {
-			transform: translateY(0) rotate(0deg);
+	@keyframes twinkle {
+		0%,
+		100% {
+			opacity: 0;
+			transform: scale(0.2) rotate(0deg);
 		}
-		to {
-			transform: translateY(125vh) rotate(calc(var(--spin) * 300deg));
+		50% {
+			opacity: 1;
+			transform: scale(1) rotate(45deg);
 		}
 	}
 

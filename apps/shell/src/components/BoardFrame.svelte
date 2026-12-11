@@ -3,10 +3,16 @@
 
 	import { getContext } from '../game/context';
 	import { hasAsset } from '../game/assets';
+	import { game } from '../game/gameConfig';
 	import { BOARD_SIZES, FRAME_SIZES } from '../game/constants';
 
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
+	// Tinted glass, as on the Bride: the scene shows through the reel window.
+	const glass = {
+		color: Number.parseInt((game.glass?.color ?? '#141a3a').replace('#', ''), 16),
+		alpha: game.glass?.alpha ?? 0.5,
+	};
 </script>
 
 <Container x={layout.x} y={layout.y} scale={layout.scale}>
@@ -17,8 +23,8 @@
 			anchor={0.5}
 			width={BOARD_SIZES.width}
 			height={BOARD_SIZES.height}
-			backgroundColor={0x07060a}
-			backgroundAlpha={0.72}
+			backgroundColor={glass.color}
+			backgroundAlpha={glass.alpha}
 		/>
 	{/if}
 	{#if hasAsset('frame.reels')}

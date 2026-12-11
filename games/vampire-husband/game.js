@@ -24,10 +24,26 @@ export default {
 	character: { side: 'right' },
 
 	intro: {
+		volatility: 4,
 		callouts: [
-			{ title: 'Bat Swarm', line: 'Wild bats walk one reel left on every free spin.' },
-			{ title: 'Bat Multipliers', line: 'Every bat carries a multiplier that grows as it walks.' },
+			{ title: 'Bat Attack', line: 'One spin with wild bats on reels 2 and 3', featureSlot: 4 },
+			{ title: 'Max Husband', line: 'One spin of high symbols and wild bats, up to 50,000x', featureSlot: 6 },
 		],
+	},
+
+	// Rose petals drift down the scene.
+	ambient: { petals: 16, petalColor: '#d3243e' },
+
+	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
+	digits: {
+		width: 1088,
+		height: 111,
+		glyphs: {
+			0: [2, 2, 68, 96], 1: [74, 2, 48, 96], 2: [126, 2, 60, 96], 3: [190, 2, 60, 96], 4: [254, 2, 60, 96],
+			5: [318, 2, 56, 96], 6: [378, 2, 64, 96], 7: [446, 2, 51, 96], 8: [501, 2, 60, 96], 9: [565, 2, 63, 96],
+			'.': [632, 59, 41, 39], ',': [677, 67, 39, 44], x: [720, 18, 86, 80],
+			$: [810, 2, 72, 109], '€': [886, 2, 90, 99], '¥': [980, 2, 102, 98],
+		},
 	},
 
 	features: [

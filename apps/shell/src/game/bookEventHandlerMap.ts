@@ -100,7 +100,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 		audio.play('sfx.bonustrigger');
 		stateShellDerived.react('bonus');
+		stateShell.zoom = true;
 		await animateSymbols(bookEvent.positions);
+		await waitForTimeout(350);
+		stateShell.zoom = false;
 		await stateShellDerived.present({
 			type: 'title',
 			name: game.bonus.tiers?.[bookEvent.positions.length] ?? game.bonus.name,

@@ -36,8 +36,8 @@
 	:global(.dnl[data-layout='tablet']) .logo {
 		left: 50%;
 		right: auto;
-		top: calc(var(--board-top) - 56 * var(--u) - 230 * var(--u));
-		width: calc(430 * var(--u));
+		top: calc(var(--board-top) - 56 * var(--u) - 268 * var(--u));
+		width: calc(560 * var(--u));
 		transform: translateX(-50%);
 	}
 

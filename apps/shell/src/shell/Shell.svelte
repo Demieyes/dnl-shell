@@ -4,11 +4,13 @@
 	import './theme.css';
 
 	import { getContext } from '../game/context';
-	import { game, configProblems } from '../game/gameConfig';
+	import { game, configProblems, features } from '../game/gameConfig';
+	import { bookAmountToMultiple } from './format';
 	import { missingRequired } from '../game/assets';
 	import Game from '../components/Game.svelte';
 	import { stateShell } from './stateShell.svelte';
 	import Scene from './Scene.svelte';
+	import Ambient from './Ambient.svelte';
 	import Character from './Character.svelte';
 	import Logo from './Logo.svelte';
 	import ControlBar from './ControlBar.svelte';
@@ -25,10 +27,21 @@
 	const rect = $derived(context.stateGameDerived.boardRect());
 	const layoutType = $derived(context.stateLayoutDerived.layoutType());
 	// Skip settles the rest of the bonus at once; the summary card still waits for the player.
+	// It asks first, and says so when a big win is still to come so the player can watch it:
+	// at least twice the price of a bought bonus, or 200x the bet for one that was spun in.
+	let asking = $state(false);
+	const bigWinAhead = $derived.by(() => {
+		const bought = features.find((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance');
+		return bookAmountToMultiple(stateShell.roundWin) >= (bought ? bought.cost * 2 : 200);
+	});
 	const skip = () => {
+		asking = false;
 		stateShell.skipping = true;
 		if (stateShell.canStop) context.eventEmitter.broadcast({ type: 'boardStop' });
 	};
+	$effect(() => {
+		if (!stateShell.freeSpins) asking = false;
+	});
 	const problems = [...configProblems, ...missingRequired.map((slot) => `Empty required slot: ${slot.path}`)];
 </script>
 
@@ -43,19 +56,37 @@
 	style:--board-width="{rect.width}px"
 	style:--board-height="{rect.height}px"
 >
-	<Scene />
+	<div class="stage" class:zoom={stateShell.zoom}>
+		<Scene />
 
-	<div class="canvas"><Game /></div>
+		<div class="canvas"><Game /></div>
+
+		{#if stateShell.screen === 'game'}
+			{#if layoutType === 'desktop' || layoutType === 'landscape'}
+				<Character />
+			{/if}
+			<Logo />
+			<Ambient />
+		{/if}
+	</div>
 
 	{#if stateShell.screen === 'game'}
-		{#if layoutType === 'desktop' || layoutType === 'landscape'}
-			<Character />
-		{/if}
-		<Logo />
 		<ControlBar />
 
 		{#if stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
-			<button type="button" class="skip" onclick={skip}>Skip bonus</button>
+			<button type="button" class="skip" onclick={() => (asking = true)}>Skip bonus</button>
+		{/if}
+		{#if asking && stateShell.freeSpins}
+			<div class="ask" role="dialog" aria-modal="true" aria-label="Skip bonus">
+				<div>
+					<h2>{bigWinAhead ? 'A big win is coming' : 'Skip the bonus?'}</h2>
+					<p>{bigWinAhead ? 'This bonus ends in a big win. Keep watching, or skip straight to the total?' : 'The rest of the bonus is settled at once and you go to the total.'}</p>
+					<div class="btns">
+						<button type="button" onclick={() => (asking = false)}>Keep watching</button>
+						<button type="button" class="yes" onclick={skip}>Skip</button>
+					</div>
+				</div>
+			</div>
 		{/if}
 
 		{#if stateShell.overlay?.type === 'banner'}
@@ -95,6 +126,17 @@
 </div>
 
 <style>
+	.stage {
+		position: absolute;
+		inset: 0;
+		transform-origin: calc(var(--board-left) + var(--board-width) / 2) calc(var(--board-top) + var(--board-height) / 2);
+		transition: transform 700ms cubic-bezier(0.3, 0, 0.2, 1);
+	}
+
+	.stage.zoom {
+		transform: scale(1.16);
+	}
+
 	.canvas {
 		position: absolute;
 		inset: 0;
@@ -117,6 +159,55 @@
 		-webkit-tap-highlight-color: transparent;
 		z-index: 5;
 	}
+	.ask {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		background: rgba(5, 3, 12, 0.6);
+		z-index: 32;
+		font-family: 'Titan One', 'Rubik', sans-serif;
+		color: #fff;
+		text-align: center;
+	}
+	.ask > div {
+		width: min(86vw, 380px);
+		padding: 20px 18px 16px;
+		background: #1a0812;
+		border: 3px solid #ffd98a;
+		border-radius: 16px;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+	}
+	.ask h2 {
+		margin: 0 0 8px;
+		font-size: 22px;
+		font-weight: 400;
+		color: #ffd21f;
+	}
+	.ask p {
+		margin: 0 0 14px;
+		font: 500 14px/1.4 'Rubik', sans-serif;
+	}
+	.ask .btns {
+		display: flex;
+		gap: 10px;
+	}
+	.ask button {
+		flex: 1;
+		min-height: 44px;
+		font: 400 15px 'Titan One', sans-serif;
+		text-transform: uppercase;
+		color: #fff;
+		background: #3a2140;
+		border: 2px solid rgba(255, 255, 255, 0.4);
+		border-radius: 10px;
+		cursor: pointer;
+	}
+	.ask button.yes {
+		background: var(--primary);
+		border-color: #ff6a5c;
+	}
+
 	.skip:hover {
 		background: rgba(12, 8, 14, 0.95);
 	}

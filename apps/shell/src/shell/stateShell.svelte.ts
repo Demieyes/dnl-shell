@@ -35,6 +35,10 @@ export const stateShell = $state({
 	characterClip: 'idle' as 'idle' | 'win' | 'bonus' | 'bigwin',
 	/** The player pressed Skip: the rest of the bonus is settled without being played out. */
 	skipping: false,
+	// camera pushes in on the reels while a bonus trigger plays
+	zoom: false,
+	/** What the round in play pays in the end, in book units: lets Skip warn when a big win is still to come. */
+	roundWin: 0,
 });
 
 let resolveOverlay: (() => void) | undefined;
