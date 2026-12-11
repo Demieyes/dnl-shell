@@ -83,6 +83,10 @@
 
 	<MessagePanel />
 
+	{#if import.meta.env.VITE_DNL_DEMO === '1'}
+		<div class="demo">Demo · pretend money</div>
+	{/if}
+
 	{#if import.meta.env.DEV && problems.length}
 		<ul class="problems">
 			{#each problems as problem}<li>{problem}</li>{/each}
@@ -118,6 +122,21 @@
 	}
 	:global(.dnl[data-layout='portrait']) .skip {
 		font-size: calc(var(--u) * 34);
+	}
+
+	.demo {
+		position: absolute;
+		left: 50%;
+		bottom: 2px;
+		transform: translateX(-50%);
+		padding: 1px 8px;
+		font: 600 10px/1.4 system-ui, sans-serif;
+		letter-spacing: 0.04em;
+		color: rgba(255, 255, 255, 0.75);
+		background: rgba(0, 0, 0, 0.45);
+		border-radius: 6px;
+		pointer-events: none;
+		z-index: 90;
 	}
 
 	.problems {

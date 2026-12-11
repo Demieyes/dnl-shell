@@ -36,8 +36,16 @@
 	);
 
 	// Dev server only: ?rgs_url=local plays from games/<id>/dev-books instead of Stake Engine.
-	let rgsReady = $state(!import.meta.env.DEV);
-	if (import.meta.env.DEV) {
+	// A demo build does the same from its bundled sample rounds, whatever address it is opened at.
+	const demo = import.meta.env.VITE_DNL_DEMO === '1';
+	let rgsReady = $state(!import.meta.env.DEV && !demo);
+	if (demo) {
+		(async () => {
+			const { installLocalRgs } = await import('../dev/localRgs');
+			installLocalRgs({ demo: true });
+			rgsReady = true;
+		})();
+	} else if (import.meta.env.DEV) {
 		(async () => {
 			if (!stateUrlDerived.rgsUrl()) {
 				const url = new URL(location.href);

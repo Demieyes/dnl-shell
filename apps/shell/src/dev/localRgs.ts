@@ -1,8 +1,11 @@
-// Local stand-in for Stake Engine's RGS, for the dev server only.
+// Local stand-in for Stake Engine's RGS, for the dev server and for demo builds.
 //
-// Open the game with ?rgs_url=local and every RGS request is answered here from
-// the small book sets in games/<id>/dev-books. Nothing in a production build
-// reaches this file: it is loaded behind import.meta.env.DEV.
+// Dev server: open the game with ?rgs_url=local and every RGS request is answered here
+// from the small book sets in games/<id>/dev-books.
+// Demo build (tools/build-demo.mjs): every RGS request is answered here from the same
+// book sets, copied beside the page as demo-books/. Pretend money, no server.
+// A normal production build never reaches this file: it is loaded only behind
+// import.meta.env.DEV or the demo flag.
 import mathIndex from '$gameMath';
 
 const API = 1_000_000;
@@ -17,7 +20,8 @@ const costs = Object.fromEntries(
 const books = new Map<string, Book[]>();
 const loadBooks = async (mode: string) => {
 	if (!books.has(mode)) {
-		const response = await realFetch!(new URL(`__dev-books/${mode}.json`, document.baseURI));
+		const folder = demoMode ? 'demo-books' : '__dev-books';
+		const response = await realFetch!(new URL(`${folder}/${mode}.json`, document.baseURI));
 		books.set(mode, response.ok ? await response.json() : []);
 	}
 	return books.get(mode)!;
@@ -27,6 +31,7 @@ let balance = 5000 * API;
 let round: null | { payout: number } = null;
 let betId = 0;
 let realFetch: typeof fetch | undefined;
+let demoMode = false;
 
 const respond = (body: unknown) =>
 	new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -81,15 +86,19 @@ const handlers: Record<string, (body: Record<string, any>) => Promise<unknown>> 
 	'/bet/event': async (body) => ({ event: body.event }),
 };
 
-export const installLocalRgs = () => {
+export const installLocalRgs = (options: { demo?: boolean } = {}) => {
 	if (realFetch) return;
+	demoMode = Boolean(options.demo);
 	const original = window.fetch.bind(window);
 	realFetch = original;
 	window.fetch = async (input, init) => {
-		const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url, location.href);
-		if (url.hostname !== 'local') return original(input, init);
-		const handler = handlers[url.pathname];
+		const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+		// A demo has no rgs_url, so its requests are recognised by their path alone.
+		const endpoint = Object.keys(handlers).find((key) => raw.split('?')[0].endsWith(key));
+		const isLocal = demoMode ? Boolean(endpoint) : /^https?:\/\/local\//.test(raw);
+		if (!isLocal) return original(input, init);
+		const handler = endpoint ? handlers[endpoint] : undefined;
 		const body = init?.body ? JSON.parse(String(init.body)) : {};
-		return respond(handler ? await handler(body) : { error: { message: `No handler for ${url.pathname}` } });
+		return respond(handler ? await handler(body) : { error: { message: `No handler for ${raw}` } });
 	};
 };

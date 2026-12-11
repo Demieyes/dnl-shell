@@ -6,12 +6,14 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const game = process.env.DNL_GAME || 'sample-lines';
 const gameDir = path.join(root, 'games', game);
+// A demo build (tools/build-demo.mjs) plays from bundled sample rounds and goes to its own folder.
+const out = process.env.VITE_DNL_DEMO === '1' ? `build/${game}-demo` : `build/${game}`;
 
 /** @type {import('@sveltejs/kit').Config} */
 export default {
 	preprocess: vitePreprocess(),
 	kit: {
-		adapter: adapter({ pages: `build/${game}`, assets: `build/${game}`, fallback: undefined }),
+		adapter: adapter({ pages: out, assets: out, fallback: undefined }),
 		// The game's asset folder is served as the site's static files,
 		// so a slot at assets/symbols/H1.png is fetched from ./symbols/H1.png.
 		files: { assets: path.join(gameDir, 'assets') },
@@ -23,6 +25,8 @@ export default {
 			$ladder: path.join(root, 'manifest', 'ladder.js'),
 		},
 		paths: { relative: true },
+		// Some hosts reserve names starting with an underscore, so a demo keeps its code in app/.
+		...(process.env.VITE_DNL_DEMO === '1' ? { appDir: 'app' } : {}),
 		output: { bundleStrategy: 'single' },
 	},
 };
