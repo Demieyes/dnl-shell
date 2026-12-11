@@ -23,9 +23,10 @@ Imported on 11 December 2026 from the earlier Vampire Husband page
 | `character/*.webm`, `poster.png` | `clips/idle, win_big, bonus_trigger, win_epic` | Packed colour-plus-matte MP4 converted to VP9 with alpha, 24 fps. |
 | `titles/*`, `banners/*`, `cards/feature-1`, `-7`, callouts | `art/logo`, `art/ui/*` | Enlarged. No "amazing" banner; that tier is skipped in `game.js`. |
 | `cards/feature-2` to `-6`, `-8`, `-9` | `source/cards/*.jpg` (Layer, GPT Image 2.6 Sunburst, 11 December 2026) | Painted from a written description of cards 1 and 7, not from the images themselves, so the groom is drawn a little older and more detailed than on those two. Cropped to 1.6:1. |
-| `audio/*` | `snd/*` | win, bell, wild, bonus, bat, click, bigwin, the bonus music track. |
+| `audio/*` | `snd/*` | win, bell, wild, bonus, bat, click, bigwin. |
 | `audio/sfx-spin`, `sfx-countup`, `sfx-countend`, `stinger-maxwin` | Layer, ElevenLabs Sound Effects v3, 11 December 2026 | Picked by ear on the sound picker page (spin take B, count-up finish take B). Trimmed and levelled. |
 | `audio/music-base.mp3` | Layer, ElevenLabs Music, 11 December 2026 | Slow wedding waltz for string quartet, 96 BPM, cut to exactly 16 bars (30 s). Picked by ear. The first build's track is kept in `source/audio`. |
+| `audio/music-bonus.mp3` | made from `audio/music-base.mp3` | The main-game waltz 20% faster at the same pitch (115 BPM), 16 bars, 25 s. Picked by ear. The first build's track is kept in `source/audio`. |
 | `audio/sfx-bonustrigger.mp3` | `source/audio/sfx-bonustrigger-first-build.mp3` | The first build's bonus sound with the drum hits at its end (from 1.34 s) cut off and the swell left to ring out. |
 | `audio/sfx-reelstop.mp3` | `source/audio/reelstop-lifted-from-vampire-bride.wav` | The Vampire Bride reel stop, lifted from a screen recording of the live game by averaging 116 stops so the music under them cancels. The Voodoo Doll one and the first build's stop are kept beside it. |
 | `ui/dnl-mark.png` | `art/dnl-mark.png` | |
