@@ -199,6 +199,15 @@ export const TITLE_SLOTS = [
 		mobile: true,
 		use: `Lettered name of feature ${n} for its title card. Without it the shell sets the name in the display font.`,
 	})),
+	...[3, 4, 5].map((n) => ({
+		id: `title.tier.${n}`,
+		path: `titles/tier-${n}.png`,
+		kind: /** @type {'image'} */ ('image'),
+		size: /** @type {[number, number]} */ ([1000, 460]),
+		required: false,
+		mobile: true,
+		use: `Lettered name of the bonus won with ${n} trigger symbols, for its start card, when that bonus has no feature of its own to borrow lettering from.`,
+	})),
 	{
 		id: 'title.totalwin',
 		path: 'titles/total-win.png',

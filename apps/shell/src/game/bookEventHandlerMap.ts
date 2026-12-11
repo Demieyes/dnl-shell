@@ -118,6 +118,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			featureSlot: game.bonus.tierSlots?.[bookEvent.positions.length] ?? armedFeatureSlot(),
 			line: game.bonus.tierLines?.[bookEvent.positions.length],
 			symbols: bookEvent.positions.length,
+			lettering: `title.tier.${bookEvent.positions.length}`,
 		});
 		await stateShellDerived.wipe(() => {
 			stateGame.gameType = 'freegame';

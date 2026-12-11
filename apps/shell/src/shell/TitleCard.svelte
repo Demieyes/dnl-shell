@@ -13,7 +13,11 @@
 	const props: Props = $props();
 
 	const slot = $derived(props.overlay.featureSlot);
-	const lettering = $derived(slot ? assetUrl(`title.feature.${slot}`) : undefined);
+	// a tier's own lettering wins over the lettering of the feature it borrows its slot from
+	const lettering = $derived(
+		(props.overlay.lettering ? assetUrl(props.overlay.lettering) : undefined) ??
+			(slot ? assetUrl(`title.feature.${slot}`) : undefined),
+	);
 	const symbol = assetUrl(`symbol.${game.bonus.triggerSymbol}`);
 	const symbols = $derived(props.overlay.retrigger ? 0 : Math.min(props.overlay.symbols ?? 3, 5));
 
