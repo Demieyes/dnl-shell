@@ -46,6 +46,16 @@
 		size: 18 + ((index * 29) % 34),
 	}));
 
+	// from Epic up, gold coins are thrown up from behind the lettering
+	const coins = Array.from({ length: 24 }, (_, index) => ({
+		x: ((index * 47) % 100) - 50,
+		up: 30 + ((index * 31) % 34),
+		delay: (index * 137) % 1800,
+		life: 1500 + ((index * 211) % 900),
+		size: 30 + ((index * 23) % 26),
+	}));
+	const rich = $derived(['epic', 'mega', 'insane', 'max'].includes(tier));
+
 	const finish = () => {
 		if (done) return;
 		cancelAnimationFrame(frame);
@@ -98,6 +108,21 @@
 		{/each}
 	</div>
 
+	<div class="rays" aria-hidden="true"></div>
+	{#if rich}
+		<div class="coins" aria-hidden="true">
+			{#each coins as coin}
+				<i
+					style:--x="{coin.x}vw"
+					style:--up="-{coin.up}vh"
+					style:width="calc({coin.size} * var(--u))"
+					style:animation-delay="{coin.delay}ms"
+					style:animation-duration="{coin.life}ms"
+				></i>
+			{/each}
+		</div>
+	{/if}
+
 	<div class="inner">
 		{#key tier}
 			{#if lettering}
@@ -111,10 +136,57 @@
 </button>
 
 <style>
+	/* under the control bar, which stays lit as in Vampire Bride */
 	.banner {
+		z-index: 4;
 		width: 100%;
 		height: 100%;
 		background: radial-gradient(ellipse at center, rgba(5, 3, 7, 0.34) 0%, rgba(5, 3, 7, 0.6) 80%);
+	}
+
+	/* slow turning beams of light behind the lettering, as in Vampire Bride */
+	.rays {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 150vmax;
+		aspect-ratio: 1;
+		margin: -75vmax 0 0 -75vmax;
+		background: repeating-conic-gradient(rgba(255, 236, 190, 0.2) 0deg 9deg, rgba(255, 236, 190, 0) 9deg 30deg);
+		-webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 18%, transparent 42%);
+		mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 18%, transparent 42%);
+		mix-blend-mode: screen;
+		animation: turn 26s linear infinite;
+		pointer-events: none;
+	}
+
+	.coins {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.coins i {
+		position: absolute;
+		left: 50%;
+		top: 52%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: radial-gradient(circle at 35% 30%, #fff3b0 0 12%, #ffc21f 40%, #d97a06 78%, #8a4a02 100%);
+		box-shadow: inset 0 0 0 calc(3 * var(--u)) rgba(255, 226, 120, 0.9);
+		opacity: 0;
+		animation: toss cubic-bezier(0.2, 0.7, 0.4, 1) infinite both;
+	}
+
+	@keyframes turn {
+		to { transform: rotate(360deg); }
+	}
+	@keyframes toss {
+		0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4) rotateY(0deg); }
+		12% { opacity: 1; }
+		55% { transform: translate3d(calc(var(--x) * 0.7), var(--up), 0) scale(1) rotateY(540deg); }
+		100% { opacity: 0; transform: translate3d(var(--x), 40vh, 0) scale(1) rotateY(1080deg); }
 	}
 
 	.inner {

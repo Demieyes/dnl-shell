@@ -1,15 +1,14 @@
 <script lang="ts">
 	// Step 5 of the bonus flow: total win, press to continue. The game waits
 	// here; it does not return to the main game on its own.
-	import { assetUrl } from '../game/assets';
 	import { stateShellDerived, type Overlay } from './stateShell.svelte';
-	import { formatMoney, bookAmountToMoney, bookAmountToMultiple, formatMultiple } from './format';
+	import { formatMoney, bookAmountToMoney } from './format';
+	import Backdrop from './Backdrop.svelte';
+	import PaintedNumber from './PaintedNumber.svelte';
 	import { audio } from './audio';
 
 	type Props = { overlay: Extract<Overlay, { type: 'summary' }> };
 	const props: Props = $props();
-
-	const lettering = assetUrl('title.totalwin');
 
 	let ready = $state(false);
 	$effect(() => {
@@ -26,63 +25,80 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="scrim card" onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
+<button class="card" onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
+	<Backdrop />
 	<div class="inner">
-		{#if lettering}
-			<img class="lettering" src={lettering} alt="Total win" draggable="false" />
-		{:else}
-			<h2 class="display">Total win</h2>
-		{/if}
-		<strong class="amount display">{formatMoney(bookAmountToMoney(props.overlay.amount))}</strong>
-		<span class="multiple">{formatMultiple(bookAmountToMultiple(props.overlay.amount))}</span>
-		<span class="press" class:ready>Press to continue</span>
+		<h2>Total win</h2>
+		<strong class="amount"><PaintedNumber text={formatMoney(bookAmountToMoney(props.overlay.amount))} height="calc(23 * var(--c))" /></strong>
 	</div>
+	<span class="tap" class:ready>Press to continue</span>
 </button>
 
 <style>
 	.card {
-		width: 100%;
-		height: 100%;
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: #fff;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		z-index: 30;
+		animation: fade 420ms ease both;
+		--c: calc(min(64vw, 46vh, 520px) / 100);
 	}
 
 	.inner {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: calc(10 * var(--u));
-		animation: dnl-rise 320ms ease both;
+		margin-top: -6vh;
+		animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 	}
 
 	h2 {
 		margin: 0;
-		font-size: calc(64 * var(--u));
-	}
-
-	.lettering {
-		width: calc(620 * var(--u));
-		max-width: 86vw;
-		height: auto;
+		font: 400 calc(12 * var(--c)) / 1 'Titan One', sans-serif;
+		text-transform: uppercase;
+		-webkit-text-stroke: calc(1.4 * var(--c)) #241a36;
+		paint-order: stroke fill;
 	}
 
 	.amount {
-		font-size: calc(128 * var(--u));
-		line-height: 1.05;
-		font-variant-numeric: tabular-nums;
+		margin-top: calc(3 * var(--c));
+		font: 400 calc(18 * var(--c)) / 1.05 'Titan One', sans-serif;
+		color: #ffb81f;
 	}
 
-	.multiple {
-		font-size: calc(30 * var(--u));
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		color: var(--muted);
-	}
-
-	.press {
-		margin-top: calc(22 * var(--u));
+	.tap {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 9vh;
+		font: 400 max(calc(4.6 * var(--c)), 13px) / 1 'Titan One', sans-serif;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		text-align: center;
 		visibility: hidden;
+		animation: pulse 1.6s ease-in-out infinite;
 	}
 
-	.press.ready {
+	.tap.ready {
 		visibility: visible;
+	}
+
+	@keyframes fade {
+		from { opacity: 0; }
+	}
+	@keyframes pop {
+		from { transform: scale(0.6); opacity: 0; }
+	}
+	@keyframes pulse {
+		0%, 100% { opacity: 0.35; }
+		50% { opacity: 1; }
 	}
 </style>

@@ -113,6 +113,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			// The card shows the bonus that was won, which for a mystery buy is the reveal.
 			featureSlot: game.bonus.tierSlots?.[bookEvent.positions.length] ?? armedFeatureSlot(),
 			line: game.bonus.tierLines?.[bookEvent.positions.length],
+			symbols: bookEvent.positions.length,
 		});
 		await stateShellDerived.wipe(() => {
 			stateGame.gameType = 'freegame';
