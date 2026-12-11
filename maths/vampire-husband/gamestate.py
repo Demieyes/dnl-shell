@@ -19,6 +19,10 @@ class GameState(GameStateOverride):
                 self.win_manager.update_gametype_wins(self.gametype)
                 if self.check_fs_condition() and self.check_freespin_entry():
                     self.run_freespin_from_base()
+                elif self.win_manager.running_bet_win > self.get_current_betmode().get_cost():
+                    # A plain spin that pays more than it cost. Marked so the optimiser can set
+                    # how often these come up (game_optimization.py, "profit").
+                    self.record({"profit": "1", "gametype": self.gametype})
             self.evaluate_finalwin()
             self.check_repeat()
         self.imprint_wins()

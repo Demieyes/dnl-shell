@@ -1,7 +1,13 @@
 """Optimiser targets. Every mode is set to 96.70%.
 
 Groups are filled in the order written: max win, zero, then each bonus tier by its
-number of bonus symbols, then whatever is left. `hr` is "one in this many rounds";
+number of bonus symbols, then "profit" (plain spins that pay more than the mode costs),
+then whatever is left. Giving "profit" its own group is what sets the profit chance of
+the main game and the cheaper chance features.
+
+A "profit" group's average win (hr x rtp x cost) must stay within about 20% of what the
+reels give for those spins, or the optimiser stops with "failed to converge". Royal Hunt
+has no such group: plain spins paying over 20x are too rare to build one from. `hr` is "one in this many rounds";
 "x" means "all remaining rounds". A group's average win is hr x rtp x mode cost, so
 each hr below is chosen to sit close to what the reels produce on their own.
 """
@@ -28,13 +34,14 @@ def tier(count):
     return {"symbol": "scatter", "kind": str(count)}
 
 
+PROFIT = {"profit": "1"}  # plain spins paying more than the mode costs
 ZERO = ConstructConditions(rtp=0, av_win=0, search_conditions=0).return_dict()
 
 # rtp shares per mode. Each row adds up to 0.967.
 MODES = {
-    "base": {"wincap": wincap(0.002), "0": ZERO, "royal": cond(0.065, 15400, tier(5)), "super": cond(0.10, 2300, tier(4)), "freegame": cond(0.30, 390, tier(3)), "basegame": cond(0.50, 3.2)},
-    "boost": {"wincap": wincap(0.0023), "0": ZERO, "royal": cond(0.108, 3086, tier(5)), "super": cond(0.19, 403, tier(4)), "freegame": cond(0.50, 78, tier(3)), "basegame": cond(0.1667, 3.2)},
-    "blood": {"wincap": wincap(0.0037), "0": ZERO, "royal": cond(0.33, 505, tier(5)), "super": cond(0.55, 70, tier(4)), "basegame": cond(0.0833, 3.2)},
+    "base": {"wincap": wincap(0.002), "0": ZERO, "royal": cond(0.065, 15400, tier(5)), "super": cond(0.10, 2300, tier(4)), "freegame": cond(0.30, 390, tier(3)), "profit": cond(0.44, 6.8, PROFIT), "basegame": cond(0.06, 5.5)},
+    "boost": {"wincap": wincap(0.0023), "0": ZERO, "royal": cond(0.108, 3086, tier(5)), "super": cond(0.19, 403, tier(4)), "freegame": cond(0.50, 78, tier(3)), "profit": cond(0.14, 14, PROFIT), "basegame": cond(0.0267, 4.5)},
+    "blood": {"wincap": wincap(0.0037), "0": ZERO, "royal": cond(0.33, 505, tier(5)), "super": cond(0.55, 70, tier(4)), "profit": cond(0.0583, 30, PROFIT), "basegame": cond(0.025, 4)},
     "crown": {"wincap": wincap(0.007), "0": ZERO, "royal": cond(0.935, 53.5, tier(5)), "basegame": cond(0.025, 3.2)},
     "attack": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
     "spins": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
@@ -64,8 +71,7 @@ class OptimizationSetup:
                     ]
                     if COSTS[name] >= 50
                     else [
-                        {"criteria": "basegame", "scale_factor": 2.0, "win_range": (1, 3), "probability": 1.0},
-                        {"criteria": "basegame", "scale_factor": 1.5, "win_range": (3, 10), "probability": 1.0},
+                        {"criteria": "basegame", "scale_factor": 1.5, "win_range": (0.5, COSTS[name]), "probability": 1.0},
                     ]
                 ).return_dict(),
                 "parameters": ConstructParameters(

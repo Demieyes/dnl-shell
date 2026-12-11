@@ -43,9 +43,9 @@ The readable books come to about 4.6 GB and are not kept in this repo.
 
 ```
 mode       cost    rtp %  zero %  profit %  hit 1 in  1000x 1 in  max win 1 in   top x   books
-base          1   96.700    68.4       5.2      3.17      30,156    25,000,015   50000  100000  
-boost         3   96.700    67.2       5.7      3.05       5,938     7,246,381   50000  100000  
-blood         6   96.700    67.1       4.0      3.04       1,978     2,252,252   50000  100000  
+base          1   96.700    66.8      15.0      3.01      34,019    25,000,015   50000  100000  
+boost         3   96.700    69.1       8.7      3.23       5,477     7,246,381   50000  100000  
+blood         6   96.700    70.0       5.0      3.34       1,487     2,252,252   50000  100000  
 crown        20   96.700    66.9       2.2      3.02         127       357,143   50000  100000  
 attack      250   96.700     0.0      38.6      1.00          52        20,000   50000   50000  
 spins      1000   96.700     0.0      36.0      1.00           3         5,000   50000   50000  
@@ -59,6 +59,12 @@ PASS
 Bonus frequency: any Bat Swarm 1 in 314 spins in the main game, 1 in 63 with Bonus Boost,
 1 in 61 with Blood Moon (Super or Royal only), 1 in 54 with Royal Hunt (Royal only).
 
-Not done yet: the compressed `publish` run for upload, Stake Engine's own upload checks,
-and a second look at the main game's profit share (5%), which is low because most ways
-wins are under 1x.
+Not done yet: the compressed `publish` run for upload and Stake Engine's own upload checks.
+
+Profit share: plain spins that pay more than the mode costs are marked in the books and
+given their own optimiser group ("profit" in `game_optimization.py`). That took the main
+game from 5% to 15%, Bonus Boost from 6% to 9% and Blood Moon from 4% to 5%. Royal Hunt
+stays at 2%: at 20x a spin, almost only a Royal Bat Swarm pays it back.
+
+If the optimiser stops with "failed to converge", read the note in `game_optimization.py`.
+`run.py` hides that message; run `cargo run --release` in `optimization_program` to see it.

@@ -12,7 +12,7 @@
 - The shell plays it. `tools/check-screens.mjs` now buys the slot-7 bonus, then plays one round of every other bought feature and one chance-feature spin. Vampire Husband passes at 1440 x 810 and 430 x 932 with no console errors and no outside requests.
 - Bats show as wilds with their multiplier in the right places on every spin. The walk itself is not animated: a bat is simply one reel further left on the next spin.
 - Win banners on a bought round now only show from twice the price paid.
-- Weak points in the maths: only 5% of main-game spins pay more than the bet, and a Royal Hunt spin (20x) profits 2% of the time. The compressed upload run and Stake Engine's upload checks are not done.
+- Profit share (rounds paying more than they cost): main game 15%, Bonus Boost 9%, Blood Moon 5%, Royal Hunt 2%, every buy 30 to 39%. Royal Hunt is the weak one. The compressed upload run and Stake Engine's upload checks are not done.
 - Feature cards 2 to 6, 8 and 9 are tinted crops of cards 1 and 7.
 
 ## Control bar

@@ -2,7 +2,7 @@
 
     python games/dnl_vampire_husband/run.py            dev run (readable books)
     python games/dnl_vampire_husband/run.py publish    compressed books for upload
-    python games/dnl_vampire_husband/run.py nosims only=swarm,super   re-optimise some modes from existing books
+    python games/dnl_vampire_husband/run.py only=base,boost         just these modes; add nosims to re-optimise from existing books
 """
 import sys
 from gamestate import GameState
@@ -22,9 +22,9 @@ if __name__ == "__main__":
     config = GameConfig()
     gamestate = GameState(config)
     OptimizationSetup(config)
-    if not skip_sims:
-        create_books(gamestate, config, sims, 50000, num_threads, publish, False)
-    generate_configs(gamestate)
     only = next((a[5:].split(",") for a in sys.argv if a.startswith("only=")), list(sims))
+    if not skip_sims:
+        create_books(gamestate, config, {m: n for m, n in sims.items() if m in only}, 50000, num_threads, publish, False)
+    generate_configs(gamestate)
     OptimizationExecution().run_all_modes(config, only, num_threads)
     generate_configs(gamestate)
