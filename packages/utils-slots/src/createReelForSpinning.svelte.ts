@@ -59,6 +59,9 @@ export function createReelForSpinning<TRawSymbol extends object, TSymbolState ex
 
 	// interruptible
 	const interruptible = createInterruptible();
+	// DNL: a stop pressed at any moment of the round, even before the result is in, is remembered
+	// until the reel has landed, so the reel lands as soon as it can.
+	let stopRequested = false;
 
 	// reactive states
 	const reelY = new Tween(defaultY);
@@ -152,7 +155,7 @@ export function createReelForSpinning<TRawSymbol extends object, TSymbolState ex
 		placeY(defaultY + reelOptions.symbolHeight * reelState.spinOptions().reelBounceSizeMulti);
 		await slideY({
 			reelY: defaultY,
-			speed: reelState.spinOptions().reelBounceBackSpeed,
+			speed: reelState.spinOptions().reelBounceBackSpeed * (stopRequested ? 4 : 1),
 			easing: sineOut,
 		});
 		setSymbolsWithReelSymbols(targetSymbols);
@@ -184,7 +187,7 @@ export function createReelForSpinning<TRawSymbol extends object, TSymbolState ex
 	}) => {
 		let started = false;
 		while (isPreSpinning) {
-			const speed = started
+			const speed = started || stopRequested
 				? reelState.spinOptions().reelSpinSpeed
 				: reelState.spinOptions().reelPreSpinSpeed;
 			const easing = started || isTurboBeforeAll ? linear : backIn;
@@ -212,6 +215,7 @@ export function createReelForSpinning<TRawSymbol extends object, TSymbolState ex
 		const preSpinPaddingRawReel = preSpinPaddingReel;
 
 		isPreSpinning = true;
+		stopRequested = false;
 		reelState.spinType = isTurboBeforeAll ? 'fast' : 'normal';
 		await preSpinPadding({ preSpinPaddingRawReel });
 		if (!isTurboBeforeAll) await delaySpinByReelIndex();
@@ -231,8 +235,11 @@ export function createReelForSpinning<TRawSymbol extends object, TSymbolState ex
 
 		// Q: When to skip the slideDown?
 		// A: When it's preSpinning(isSpinning) and stop button is clicked(isTurbo) and is noStop is false
-		if (noStop) {
-			await slideDown();
+		// DNL: a teasing reel can be stopped by the player too (the SDK made it wait the tease out)
+		if (stopRequested) {
+			// skip
+		} else if (noStop) {
+			await interruptible.add(slideDown);
 		} else if (stateBet.isTurbo && isSpinning) {
 			// skip
 		} else {
@@ -331,6 +338,7 @@ export function createReelForSpinning<TRawSymbol extends object, TSymbolState ex
 		await SPIN_MAP[reelState.spinType]();
 
 		interruptible.clear();
+		stopRequested = false;
 	};
 
 	const setSymbolsWithReelSymbols = (reelSymbols?: ReelSymbol[]) => {
@@ -350,6 +358,7 @@ export function createReelForSpinning<TRawSymbol extends object, TSymbolState ex
 	};
 
 	const stop = () => {
+		stopRequested = true;
 		interruptible.interrupt();
 	};
 

@@ -44,7 +44,8 @@
 		const send = () => {
 			const count = 2 + Math.floor(Math.random() * 3);
 			const back = Math.random() < 0.5;
-			const top = 5 + Math.random() * 15;
+			// above the reel frame on wide screens, across the window on upright ones
+			const top = wide ? 1 + Math.random() * 5 : 5 + Math.random() * 15;
 			const time = 5.5 + Math.random() * 2;
 			flock = Array.from({ length: count }, (_, index) => ({
 				id: (flockId += 1),
@@ -60,13 +61,40 @@
 		return () => clearTimeout(timer);
 	});
 
-	const petals = Array.from({ length: game.ambient?.petals ?? 0 }, (_, index) => ({
-		left: (index * 61 + 7) % 100,
-		size: 30 + ((index * 37) % 18),
-		fall: 14 + ((index * 53) % 10),
-		delay: -((index * 97) % 24),
-		drift: index % 2 ? 1 : -1,
-	}));
+	// Petals fall in three depths, as on the Bride: small, slow and dim far away; large, fast
+	// and soft close to the eye. Each one drifts on the air and tumbles as it falls.
+	const petalArt = assetUrl('decor.petals');
+	const DEPTHS = [
+		{ share: 0.45, size: [1.6, 2.4], fall: [15, 21], dim: 0.62, blur: 0 },
+		{ share: 0.38, size: [2.8, 4.0], fall: [10, 14], dim: 0.9, blur: 0 },
+		{ share: 0.17, size: [5.6, 8.0], fall: [6.5, 8.5], dim: 1, blur: 1.4 },
+	];
+	const seeded = (n: number) => {
+		const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+		return x - Math.floor(x);
+	};
+	const count = game.ambient?.petals ?? 0;
+	const petals = Array.from({ length: count }, (_, index) => {
+		const at = (index + 0.5) / Math.max(count, 1);
+		const depth = at < DEPTHS[0].share ? 0 : at < DEPTHS[0].share + DEPTHS[1].share ? 1 : 2;
+		const layer = DEPTHS[depth];
+		const r = (k: number) => seeded(index * 7 + k);
+		const fall = layer.fall[0] + r(1) * (layer.fall[1] - layer.fall[0]);
+		return {
+			depth,
+			left: r(2) * 104 - 2,
+			size: layer.size[0] + r(3) * (layer.size[1] - layer.size[0]),
+			fall,
+			delay: -r(4) * fall,
+			sway: 2.6 + r(5) * 2.4,
+			swing: (r(6) < 0.5 ? -1 : 1) * (3 + r(7) * 5),
+			tumble: 2.2 + r(8) * 3,
+			turn: r(9) * 360,
+			kind: Math.floor(r(10) * 6),
+			dim: layer.dim,
+			blur: layer.blur,
+		};
+	});
 </script>
 
 <div class="ambient" class:wide aria-hidden="true" bind:clientWidth={width} bind:clientHeight={height}>
@@ -87,17 +115,41 @@
 		><b style:background-image="url({flyer})"></b></i>
 	{/each}
 	{#each petals as petal}
-		<svg
+		<span
 			class="petal"
-			viewBox="0 0 64 64"
-			style:left="{petal.left}%"
-			style:width="{(petal.size * 0.11).toFixed(2)}vmin"
-			style:animation-duration="{petal.fall}s"
-			style:animation-delay="{petal.delay}s"
-			style:--drift={petal.drift}
+			style:left="{petal.left.toFixed(1)}%"
+			style:width="{petal.size.toFixed(2)}vmin"
+			style:animation-duration="{petal.fall.toFixed(1)}s"
+			style:animation-delay="{petal.delay.toFixed(1)}s"
+			style:opacity={petal.dim}
+			style:filter={petal.blur ? `blur(${petal.blur}px)` : undefined}
+			style:z-index={petal.depth}
 		>
-			<path d="M32 4C60 14 58 50 32 60C8 48 6 16 32 4Z" fill={game.ambient?.petalColor ?? '#d3243e'} stroke="rgba(40,0,10,.55)" stroke-width="2.5" />
-		</svg>
+			<span class="sway" style:animation-duration="{petal.sway.toFixed(1)}s" style:--swing="{petal.swing.toFixed(1)}vw">
+				{#if petalArt}
+					<i
+						class="art"
+						style:background-image="url({petalArt})"
+						style:background-position="{(petal.kind % 3) * 50}% {Math.floor(petal.kind / 3) * 100}%"
+						style:animation-duration="{petal.tumble.toFixed(1)}s"
+						style:--turn="{petal.turn.toFixed(0)}deg"
+					></i>
+				{:else}
+					<svg viewBox="0 0 64 64" style:animation-duration="{petal.tumble.toFixed(1)}s" style:--turn="{petal.turn.toFixed(0)}deg">
+						<defs>
+							<radialGradient id="petal-{petal.kind}" cx="38%" cy="30%" r="75%">
+								<stop offset="0" stop-color="#ff6b7d" />
+								<stop offset="0.45" stop-color={game.ambient?.petalColor ?? '#d3243e'} />
+								<stop offset="1" stop-color="#6d0a1c" />
+							</radialGradient>
+						</defs>
+						<path d="M32 3C58 10 62 44 34 61C30 54 8 50 6 30C5 16 18 4 32 3Z" fill="url(#petal-{petal.kind})" />
+						<path d="M30 10C22 24 22 42 33 58" fill="none" stroke="rgba(60,0,14,.45)" stroke-width="1.6" stroke-linecap="round" />
+						<path d="M36 9C48 14 52 28 47 38" fill="none" stroke="rgba(255,190,200,.5)" stroke-width="2" stroke-linecap="round" />
+					</svg>
+				{/if}
+			</span>
+		</span>
 	{/each}
 
 	{#if garland && wide}
@@ -192,10 +244,28 @@
 
 	.petal {
 		position: absolute;
-		top: -8%;
-		height: auto;
-		opacity: 0.9;
+		top: -12%;
+		aspect-ratio: 1;
 		animation: fall linear infinite;
+		will-change: transform;
+	}
+	.petal .sway {
+		display: block;
+		width: 100%;
+		height: 100%;
+		animation: sway ease-in-out infinite alternate;
+	}
+	.petal svg,
+	.petal .art {
+		display: block;
+		width: 100%;
+		height: 100%;
+		animation: tumble linear infinite;
+	}
+	/* decor/petals.png: six painted petals, three across and two down */
+	.petal .art {
+		background-size: 300% 200%;
+		background-repeat: no-repeat;
 	}
 
 	/* the frame art overhangs the reel window by a twelfth of its width on each side */
@@ -216,7 +286,7 @@
 		height: 36vh;
 		width: auto;
 		transform-origin: 0 100%;
-		animation: sway 9s ease-in-out infinite;
+		animation: bush 9s ease-in-out infinite;
 		filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.4));
 	}
 	.bush.left {
@@ -225,7 +295,7 @@
 	.bush.right {
 		right: -2vh;
 		transform-origin: 50% 100%;
-		animation-name: sway-right;
+		animation-name: bush-right;
 		animation-delay: -4s;
 	}
 
@@ -243,15 +313,22 @@
 	}
 
 	@keyframes fall {
-		from { transform: translate3d(0, 0, 0) rotate(0deg) scaleY(1); }
-		50% { transform: translate3d(calc(var(--drift) * 4vw), 58vh, 0) rotate(200deg) scaleY(0.3); }
-		to { transform: translate3d(0, 116vh, 0) rotate(400deg) scaleY(1); }
+		from { transform: translate3d(0, 0, 0); }
+		to { transform: translate3d(0, 128vh, 0); }
 	}
 	@keyframes sway {
+		from { transform: translateX(calc(var(--swing) * -1)); }
+		to { transform: translateX(var(--swing)); }
+	}
+	@keyframes tumble {
+		from { transform: rotate(var(--turn)) rotate3d(1, 0.4, 0, 0deg); }
+		to { transform: rotate(calc(var(--turn) + 360deg)) rotate3d(1, 0.4, 0, 720deg); }
+	}
+	@keyframes bush {
 		0%, 100% { transform: skewX(0deg) rotate(0deg); }
 		50% { transform: skewX(-1.6deg) rotate(0.8deg); }
 	}
-	@keyframes sway-right {
+	@keyframes bush-right {
 		0%, 100% { transform: scaleX(-1) skewX(0deg) rotate(0deg); }
 		50% { transform: scaleX(-1) skewX(-1.6deg) rotate(0.8deg); }
 	}

@@ -8,7 +8,8 @@ the main game and the cheaper chance features.
 A "profit" group's average win (hr x rtp x cost) must stay within about 20% of what the
 reels give for those spins, or the optimiser stops with "failed to converge". Royal Hunt
 has no such group: plain spins paying over 20x are too rare to build one from. `hr` is "one in this many rounds";
-"x" means "all remaining rounds". A group's average win is hr x rtp x mode cost, so
+"x" means "all remaining rounds". A Royal Bat Swarm is floored at 1,000x (gamestate.py), which
+puts its average near 2,690x; the royal groups are sized to that. A group's average win is hr x rtp x mode cost, so
 each hr below is chosen to sit close to what the reels produce on their own.
 """
 
@@ -39,17 +40,19 @@ ZERO = ConstructConditions(rtp=0, av_win=0, search_conditions=0).return_dict()
 
 # rtp shares per mode. Each row adds up to 0.967.
 MODES = {
-    "base": {"wincap": wincap(0.002), "0": ZERO, "royal": cond(0.045, 20000, tier(5)), "super": cond(0.08, 3750, tier(4)), "freegame": cond(0.27, 381, tier(3)), "profit": cond(0.501, 6.5, PROFIT), "basegame": cond(0.069, 5.5)},
-    "boost": {"wincap": wincap(0.0023), "0": ZERO, "royal": cond(0.09, 3333, tier(5)), "super": cond(0.16, 625, tier(4)), "freegame": cond(0.50, 68.7, tier(3)), "profit": cond(0.1595, 14, PROFIT), "basegame": cond(0.0552, 4)},
-    "blood": {"wincap": wincap(0.0037), "0": ZERO, "royal": cond(0.31, 484, tier(5)), "super": cond(0.54, 92.6, tier(4)), "profit": cond(0.0628, 30, PROFIT), "basegame": cond(0.0505, 3.7)},
-    "crown": {"wincap": wincap(0.007), "0": ZERO, "royal": cond(0.93, 48.4, tier(5)), "basegame": cond(0.03, 3.4)},
+    "base": {"wincap": wincap(0.002), "0": ZERO, "royal": cond(0.045, 59800, tier(5)), "super": cond(0.08, 3750, tier(4)), "freegame": cond(0.27, 381, tier(3)), "profit": cond(0.501, 6.5, PROFIT), "basegame": cond(0.069, 5.5)},
+    "boost": {"wincap": wincap(0.0023), "0": ZERO, "royal": cond(0.09, 9963, tier(5)), "super": cond(0.16, 625, tier(4)), "freegame": cond(0.50, 68.7, tier(3)), "profit": cond(0.1595, 14, PROFIT), "basegame": cond(0.0552, 4)},
+    "blood": {"wincap": wincap(0.0037), "0": ZERO, "royal": cond(0.31, 1446, tier(5)), "super": cond(0.54, 92.6, tier(4)), "profit": cond(0.0628, 30, PROFIT), "basegame": cond(0.0505, 3.7)},
+    # Royal Hunt: every Royal pays 1,000x or more, which is 50x the cost, so Stake's tail check (no more
+    # than 90% of the return from wins of 40x cost or more) caps the royal share; plain spins carry 8%.
+    "crown": {"wincap": wincap(0.007), "0": ZERO, "royal": cond(0.88, 152.8, tier(5)), "basegame": cond(0.08, 2.0)},
     "attack": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
     "spins": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
     # "big" is Max Husband spins paying 5,000x or more, held at 1 in 30 (3.3%; Stake's cap is 5%).
     "maxh": {"wincap": wincap(0.01), "big": cond(0.10585, 30, {"big": "1"}), "basegame": cond(0.85115, "x")},
     "swarm": {"wincap": wincap(0.01), "freegame": cond(0.957, "x")},
     "super": {"wincap": wincap(0.01), "super": cond(0.957, "x")},
-    "mystery": {"wincap": wincap(0.0102), "royal": cond(0.7118, 2.439, tier(5)), "super": cond(0.1907, 3.0303, tier(4)), "freegame": cond(0.0543, "x")},
+    "mystery": {"wincap": wincap(0.0102), "royal": cond(0.6188, 8.7, tier(5)), "super": cond(0.2419, 2.439, tier(4)), "freegame": cond(0.0961, "x")},
 }
 
 # Stake's risk checks cap how often a mode may pay 5,000x or more (5%) and 10,000x or more (1%).

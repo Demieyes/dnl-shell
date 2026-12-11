@@ -34,7 +34,7 @@ export default {
 	// Rose petals drift down the scene.
 	// each symbol's own small movement while it rests on the reels
 	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
-	ambient: { petals: 16, petalColor: '#d3243e',
+	ambient: { petals: 26, petalColor: '#d3243e',
 		rays: 5,
 		candles: { wide: [[0.18, 0.3], [0.82, 0.3]], tall: [[0.105, 0.33], [0.895, 0.33]] },
 		flocks: true,
@@ -76,7 +76,7 @@ export default {
 		tierLines: {
 			3: '10 free spins · 2 bats to start · they step one reel left each spin',
 			4: '12 free spins · 3 bats to start · they step one reel left each spin',
-			5: '15 free spins · 4 bats to start · they step one reel left each spin',
+			5: '15 free spins · 4 bats to start · pays at least 1,000x',
 		},
 	},
 
@@ -85,6 +85,7 @@ export default {
 		'The wild substitutes for every symbol except the bonus symbol. Wilds land on reels 2, 3 and 4.',
 		'A wild can carry a multiplier. Its multiplier applies to every win it is part of; multipliers on different reels multiply each other.',
 		'3 bonus symbols start Bat Swarm with 10 free spins, 4 start Super Bat Swarm with 12, and 5 start Royal Bat Swarm with 15.',
+		'Royal Bat Swarm always pays at least 1,000x the bet.',
 		'In the free spins wilds are bats. Bats start on reel 5 and more can land on reels 3, 4 and 5.',
 		'Before every free spin each bat moves one reel to the left and its multiplier goes up by 1. A bat on reel 2 flies away.',
 		'A bat that lands on another bat joins it and their multipliers are added, up to x100.',

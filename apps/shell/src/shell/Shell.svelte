@@ -133,6 +133,11 @@
 	.stage {
 		position: absolute;
 		inset: 0;
+		/* the scene and everything in it stays behind the control bar and the cards */
+		isolation: isolate;
+		z-index: 0;
+		/* the character's feet and the bushes run past the bottom edge: clip them, never scroll */
+		overflow: hidden;
 		transform-origin: calc(var(--board-left) + var(--board-width) / 2) calc(var(--board-top) + var(--board-height) / 2);
 		transition: transform 700ms cubic-bezier(0.3, 0, 0.2, 1);
 	}

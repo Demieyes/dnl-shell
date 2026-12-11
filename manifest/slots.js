@@ -281,6 +281,15 @@ export const DECOR_SLOTS = [
 		use: 'Foreground piece for the bottom-left corner, rooted at the ground; mirrored for the right. Transparent PNG.',
 	},
 	{
+		id: 'decor.petals',
+		path: 'decor/petals.png',
+		kind: 'image',
+		size: [768, 512],
+		required: false,
+		mobile: true,
+		use: 'Six painted petals (or leaves, embers, snowflakes) that fall through the scene: three across and two down, 256 px each, each centred in its cell. Transparent PNG. Without it the shell draws a shaded petal in the game colour.',
+	},
+	{
 		id: 'decor.flyer',
 		path: 'decor/flyer.png',
 		kind: 'image',

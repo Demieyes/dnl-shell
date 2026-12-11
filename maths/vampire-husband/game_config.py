@@ -70,6 +70,8 @@ class GameConfig(Config):
         self.special_symbols = {"wild": ["W"], "scatter": ["S"], "multiplier": ["W"]}
 
         self.bonus_tiers = BONUS_TIERS
+        # the least a Royal Bat Swarm pays, in bets (gamestate.run_spin)
+        self.royal_floor = 1000
         self.feature_spins = FEATURE_SPINS
         self.max_bat_mult = 100
         self.freespin_triggers = {

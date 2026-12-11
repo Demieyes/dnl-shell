@@ -47,10 +47,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 		stateShell.canStop = !stateShellDerived.jurisdiction().disabledSlamstop;
 		planLandingSounds(bookEvent.board, bookEvent.anticipation);
-		await stateGameDerived.enhancedBoard.spin({
+		const spinning = stateGameDerived.enhancedBoard.spin({
 			revealEvent: bookEvent,
 			paddingBoard: paddingReels[bookEvent.gameType],
 		});
+		// a press that came before the result did stops these reels as soon as they can stop
+		if (stateShell.hurry) stateGameDerived.enhancedBoard.stop();
+		await spinning;
 		stateShell.canStop = false;
 		endTease();
 		landBats();
@@ -97,6 +100,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>) => {
 		lastBats = [];
 		stateShell.skipping = false;
+		stateShell.hurry = false;
 		const spunIn = !armedFeatureSlot();
 		if (spunIn) {
 			// A bonus that lands during play ends autoplay and starts at normal speed.
@@ -140,6 +144,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (stateShell.freeSpins) stateShell.freeSpins.total = bookEvent.totalFs;
 	},
 	updateFreeSpin: async (bookEvent: BookEventOfType<'updateFreeSpin'>) => {
+		// each free spin plays at its own pace until the player presses again
+		stateShell.hurry = false;
 		stateShell.freeSpins = { current: bookEvent.amount + 1, total: bookEvent.total };
 	},
 	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {

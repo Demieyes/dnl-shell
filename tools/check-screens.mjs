@@ -10,7 +10,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const SIZES = { desktop: [1440, 810], portrait: [430, 932], tablet: [1024, 1024], small: [1200, 675] };
+// The last seven are the sizes Stake Engine's own preview offers.
+const SIZES = {
+	desktop: [1440, 810], portrait: [430, 932], tablet: [1024, 1024], small: [1200, 675],
+	'stake-desktop': [1200, 675], 'stake-laptop': [1024, 576], 'stake-popout-s': [400, 225], 'stake-popout-l': [800, 450],
+	'stake-mobile-l': [425, 812], 'stake-mobile-m': [375, 667], 'stake-mobile-s': [320, 568],
+};
 const layout = process.argv[2] || 'desktop';
 const [width, height] = SIZES[layout];
 const out = path.join(path.dirname(fileURLToPath(import.meta.url)), 'shots');

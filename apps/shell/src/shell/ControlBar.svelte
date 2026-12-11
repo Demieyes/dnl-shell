@@ -84,7 +84,11 @@
 			return;
 		}
 		if (!idle) {
-			if (stateShell.canStop) context.eventEmitter.broadcast({ type: 'boardStop' });
+			// any press during a round stops the reels at once, teasing or not, and hurries what follows
+			// (not where the jurisdiction forbids stopping the reels early)
+			if (jurisdiction.disabledSlamstop) return;
+			stateShell.hurry = true;
+			context.eventEmitter.broadcast({ type: 'boardStop' });
 			return;
 		}
 		if (!stateShellDerived.canAfford()) return;
@@ -380,8 +384,9 @@
 	.corner,
 	.studioTag {
 		position: absolute;
-		top: 10px;
-		font-size: 11px;
+		top: min(10px, 2.6vh);
+		/* the smallest pop-out is 225 px tall: the line shrinks with it */
+		font-size: clamp(7px, 3.2vh, 11px);
 		letter-spacing: 0.02em;
 		color: var(--dim);
 		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.6);

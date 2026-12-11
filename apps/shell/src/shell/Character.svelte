@@ -46,22 +46,26 @@
 </div>
 
 <style>
+	/* He stands on the floor in front of the reels, large enough that his feet are below
+	   the bottom of the screen and behind the foreground bushes, so he never floats.
+	   Sideways he is centred in the space between the reel frame and the edge of the screen. */
 	.character {
 		position: absolute;
-		/* 900 x 1400 art, feet level with the bottom of the reel frame */
-		height: calc(660 * var(--u));
-		aspect-ratio: 900 / 1400;
-		top: calc(var(--board-top) + var(--board-height) + 56 * var(--u) - 660 * var(--u));
+		--h: 100vh;
+		--w: calc(var(--h) * 900 / 1400);
+		--frame: calc(var(--board-width) / 12);
+		height: var(--h);
+		width: var(--w);
+		top: 15vh;
 		pointer-events: none;
 	}
 
 	.character[data-side='left'] {
-		/* overlaps the frame slightly, as a cape or sleeve would */
-		left: calc(var(--board-left) - 62 * var(--u) - 660 * var(--u) * 900 / 1400 + 34 * var(--u));
+		left: calc((var(--board-left) - var(--frame)) / 2 - var(--w) / 2);
 	}
 
 	.character[data-side='right'] {
-		left: calc(var(--board-left) + var(--board-width) + 62 * var(--u) - 34 * var(--u));
+		left: calc((var(--board-left) + var(--board-width) + var(--frame) + 100vw) / 2 - var(--w) / 2);
 	}
 
 	img,

@@ -9,10 +9,12 @@ export const { playBookEvent, playBookEvents } = createPlayBookUtils({ bookEvent
 
 export const playBet = async (bet: Bet) => {
 	stateShell.spinWin = 0;
+	stateShell.hurry = false;
 	const last = [...bet.state].reverse().find((event) => event.type === 'finalWin');
 	stateShell.roundWin = last && 'amount' in last ? last.amount : 0;
 	await playBookEvents(bet.state);
 	stateShell.canStop = false;
+	stateShell.hurry = false;
 };
 
 // A round interrupted part-way (a reload during a bonus) resumes from the event

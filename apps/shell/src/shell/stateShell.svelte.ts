@@ -37,6 +37,8 @@ export const stateShell = $state({
 	skipping: false,
 	// camera pushes in on the reels while a bonus trigger plays
 	zoom: false,
+	// the player pressed spin during a round: stop the reels and cut the waits short
+	hurry: false,
 	// counts up each time the scene wipe plays; 0 while none is on screen
 	wipe: 0,
 	/** What the round in play pays in the end, in book units: lets Skip warn when a big win is still to come. */
@@ -84,7 +86,7 @@ const setTurbo = (level: TurboLevel) => {
 const cycleTurbo = () => setTurbo(((stateShell.turbo + 1) % (maxTurbo() + 1)) as TurboLevel);
 
 /** Card and banner timings shorten with turbo, never to zero. */
-const pace = () => [1, 0.6, 0.35][stateShell.turbo];
+const pace = () => (stateShell.hurry ? 0.12 : [1, 0.6, 0.35][stateShell.turbo]);
 
 const tierForMultiple = (multiple: number): WinTier | null => {
 	if (multiple >= maxWin) return 'max';

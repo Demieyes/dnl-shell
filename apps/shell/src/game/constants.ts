@@ -53,7 +53,8 @@ const SPIN_OPTIONS_SHARED = {
 	reelPaddingMultiplierNormal: 1.2,
 	// how much longer a teasing reel spins: about a second a reel in Vampire Bride
 	reelPaddingMultiplierAnticipated: 5,
-	reelSpinDelay: 145,
+	// reels land this far apart: 0.115 s in Vampire Bride
+	reelSpinDelay: 115,
 };
 
 export const SPIN_OPTIONS_DEFAULT = {

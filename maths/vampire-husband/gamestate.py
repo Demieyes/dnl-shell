@@ -25,6 +25,12 @@ class GameState(GameStateOverride):
                     self.record({"profit": "1", "gametype": self.gametype})
             self.evaluate_finalwin()
             self.check_repeat()
+            # House rule: a Royal Bat Swarm (5 bonus symbols) never pays less than 1,000x the bet,
+            # nor less than twice the price of the mode it landed in. A round that falls short is drawn again.
+            if not self.repeat and self.criteria == "royal":
+                floor = max(self.config.royal_floor, 2 * self.get_current_betmode().get_cost())
+                if self.final_win < floor:
+                    self.repeat = True
         self.imprint_wins()
 
     def run_feature_spin(self) -> None:
