@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import { Tween } from 'svelte/motion';
-import { sineOut, backIn, linear } from 'svelte/easing';
+import { sineOut, linear, cubicIn } from 'svelte/easing';
 
 import { stateBet } from 'state-shared';
 import { waitForTimeout } from 'utils-shared/wait';
@@ -190,7 +190,9 @@ export function createReelForSpinning<TRawSymbol extends object, TSymbolState ex
 			const speed = started || stopRequested
 				? reelState.spinOptions().reelSpinSpeed
 				: reelState.spinOptions().reelPreSpinSpeed;
-			const easing = started || isTurboBeforeAll ? linear : backIn;
+			// DNL: the SDK's wind-up (backIn) pulled the reel up first, which flashed the hidden symbol
+			// under the bottom row into view. The reel now simply eases into its spin.
+			const easing = started || isTurboBeforeAll ? linear : cubicIn;
 			await slideY({ reelY: defaultY, speed, easing });
 			await preSpinPadding({ preSpinPaddingRawReel });
 			if (!started) {
