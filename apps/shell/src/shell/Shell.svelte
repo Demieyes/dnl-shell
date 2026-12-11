@@ -13,7 +13,6 @@
 	import Logo from './Logo.svelte';
 	import ControlBar from './ControlBar.svelte';
 	import FeaturesMenu from './FeaturesMenu.svelte';
-	import ConfirmCard from './ConfirmCard.svelte';
 	import RulesPage from './RulesPage.svelte';
 	import TitleCard from './TitleCard.svelte';
 	import WinBanner from './WinBanner.svelte';
@@ -60,8 +59,6 @@
 
 		{#if stateShell.panel === 'features'}
 			<FeaturesMenu />
-		{:else if stateShell.panel === 'confirm'}
-			<ConfirmCard />
 		{:else if stateShell.panel === 'rules'}
 			<RulesPage />
 		{/if}

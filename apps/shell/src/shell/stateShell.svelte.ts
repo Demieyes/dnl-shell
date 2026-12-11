@@ -16,7 +16,7 @@ export type TurboLevel = 0 | 1 | 2;
 export const stateShell = $state({
 	screen: 'loading' as 'loading' | 'intro' | 'game',
 	/** Which panel is open over the game. */
-	panel: null as null | 'features' | 'confirm' | 'rules',
+	panel: null as null | 'features' | 'rules',
 	/** Feature picked in the menu and waiting on its confirm card. */
 	pendingMode: null as string | null,
 	/** Bet mode the next spin will play. Stays set after a buy so it can be repeated. */

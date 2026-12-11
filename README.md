@@ -20,6 +20,7 @@ Node 22.16 or later and pnpm 10.
 | Path | What it is |
 | --- | --- |
 | `manifest/slots.js` | The asset manifest: every slot a game fills. |
+| `manifest/ladder.js` | The feature ladder: nine bonus menu slots and their prices, the same in every game. |
 | `games/<id>/game.js` | Questionnaire answers, palette, features, rules text. |
 | `games/<id>/math/` | Front-end config written by the Math SDK. |
 | `games/<id>/assets/` | The game's art and audio, one file per slot. |

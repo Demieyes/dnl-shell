@@ -14,7 +14,10 @@ lib, game = Path(sys.argv[1]), Path(sys.argv[2])
 count = int(sys.argv[3]) if len(sys.argv) > 3 else 150
 random.seed(7)
 
+stats = {}
 index = json.loads((lib / "publish_files" / "index.json").read_text())
+fe = next((lib / "configs").glob("config_fe_*.json"))
+max_wins = {k: v["max_win"] for k, v in json.loads(fe.read_text())["betModes"].items()}
 (game / "dev-books").mkdir(parents=True, exist_ok=True)
 (game / "math").mkdir(parents=True, exist_ok=True)
 
@@ -26,6 +29,18 @@ for mode in index["modes"]:
         rows = [(int(r[0]), int(r[1])) for r in csv.reader(f)]
     ids = random.choices([r[0] for r in rows], weights=[r[1] for r in rows], k=count)
     has_bonus = lambda b: any(e["type"] == "freeSpinTrigger" for e in b["events"])
+    # Odds shown on the bonus menu cards, from the whole lookup table (payouts are in hundredths of the bet).
+    total = sum(w for _, w in rows)
+    payout = {b["id"]: b["payoutMultiplier"] for b in books}
+    cost = mode["cost"]
+    max_win = max_wins.get(name, 0)
+    one_in = lambda weight: round(total / weight, 1) if weight else None
+    stats[name] = {
+        "profitChance": sum(w for i, w in rows if payout[i] > cost * 100) / total,
+        "anyBonusOneIn": None if mode.get("buy") else one_in(sum(w for i, w in rows if has_bonus(by_id[i]))),
+        "maxWinOneIn": one_in(sum(w for i, w in rows if max_win and payout[i] >= max_win * 100)),
+        "rounds": len(rows),
+    }
     picked = [by_id[i] for i in ids]
     if not mode.get("buy") and sum(map(has_bonus, picked)) < 4:
         extra = [b for b in books if has_bonus(b)]
@@ -36,6 +51,7 @@ for mode in index["modes"]:
     (game / "dev-books" / f"{name}.json").write_text(json.dumps(out, separators=(",", ":")))
     print(name, len(out), "books,", sum(map(has_bonus, picked)), "with a bonus")
 
-fe = next((lib / "configs").glob("config_fe_*.json"))
 shutil.copy(fe, game / "math" / "config_fe.json")
 shutil.copy(lib / "publish_files" / "index.json", game / "math" / "index.json")
+(game / "math" / "mode_stats.json").write_text(json.dumps(stats, indent=1))
+print(json.dumps(stats))

@@ -17,6 +17,8 @@
 // Symbol slots are generated from the game's own symbol list (see symbolSlots),
 // so a game with four high symbols has four high slots, not five.
 
+import { FEATURE_SLOTS } from './ladder.js';
+
 /** @typedef {{ id: string, path: string, kind: 'image'|'video'|'audio', size?: [number, number], required: boolean, mobile?: boolean, use: string }} Slot */
 
 export const SYMBOL_SIZE = [512, 512];
@@ -188,7 +190,7 @@ export const TITLE_SLOTS = [
 		mobile: true,
 		use: 'DNL Studios logo. Loading screen and intro card. Same file in every game.',
 	},
-	...[1, 2, 3, 4, 5, 6].map((n) => ({
+	...FEATURE_SLOTS.map((n) => ({
 		id: `title.feature.${n}`,
 		path: `titles/feature-${n}.png`,
 		kind: /** @type {'image'} */ ('image'),
@@ -211,14 +213,14 @@ export const TITLE_SLOTS = [
 /** Feature menu card art and intro callout art. */
 /** @type {Slot[]} */
 export const CARD_SLOTS = [
-	...[1, 2, 3, 4, 5, 6].map((n) => ({
+	...FEATURE_SLOTS.map((n) => ({
 		id: `card.feature.${n}`,
 		path: `cards/feature-${n}.jpg`,
 		kind: /** @type {'image'} */ ('image'),
 		size: /** @type {[number, number]} */ ([640, 400]),
 		required: true,
 		mobile: true,
-		use: `Art for feature ${n}: features menu card and its confirm card. Required for every feature the game defines.`,
+		use: `Art for ladder slot ${n} (manifest/ladder.js): its bonus menu card and confirm card. Required for every slot the game fills.`,
 	})),
 	...[1, 2].map((n) => ({
 		id: `card.callout.${n}`,
@@ -287,16 +289,16 @@ export const AUDIO_SLOTS = [
 
 /**
  * The whole manifest for one game.
- * @param {{ symbolIds: string[], featureCount: number }} game
+ * @param {{ symbolIds: string[], featureSlots: number[] }} game featureSlots: the ladder slots the game fills
  * @returns {Slot[]}
  */
-export const buildManifest = ({ symbolIds, featureCount }) => {
+export const buildManifest = ({ symbolIds, featureSlots }) => {
 	const unknown = symbolIds.filter((id) => !SYMBOL_IDS.includes(id));
 	if (unknown.length) throw new Error(`Symbols without a manifest slot: ${unknown.join(', ')}`);
 
 	const featureInUse = (/** @type {Slot} */ slot) => {
 		const match = slot.id.match(/feature\.(\d)$/);
-		return !match || Number(match[1]) <= featureCount;
+		return !match || featureSlots.includes(Number(match[1]));
 	};
 
 	return [

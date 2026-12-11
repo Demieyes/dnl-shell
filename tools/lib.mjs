@@ -15,6 +15,6 @@ export const loadGame = async (gameId = process.argv[2] || process.env.DNL_GAME 
 	const symbolEntries = Array.isArray(math.symbols) ? math.symbols.flatMap((s) => Object.keys(s)) : Object.keys(math.symbols);
 	const rank = (id) => (id.startsWith('H') ? 0 : id.startsWith('L') ? 100 : 200) + Number(id.slice(1) || 0);
 	const symbolIds = symbolEntries.sort((a, b) => rank(a) - rank(b));
-	const manifest = buildManifest({ symbolIds, featureCount: game.features.length });
+	const manifest = buildManifest({ symbolIds, featureSlots: game.features.map((feature) => feature.slot) });
 	return { gameId, gameDir, assetsDir: path.join(gameDir, 'assets'), game, math, symbolIds, manifest };
 };

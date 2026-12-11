@@ -3,7 +3,7 @@
 // This is the one file a new game fills in besides its art and maths.
 // It runs on Stake Engine's sample "lines" maths (Math SDK, games/0_0_lines),
 // so it only has the two features that maths defines. A real DNL game fills
-// all six feature slots.
+// all nine ladder slots.
 
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
 export default {
@@ -34,26 +34,29 @@ export default {
 		],
 	},
 
-	// Features menu. `slot` is the position in the six-slot ladder (1-6) and picks
-	// the card art (cards/feature-<slot>.jpg). `mode` is the bet mode name in the maths.
+	// Bonus menu. `slot` is the position in the DNL feature ladder
+	// (manifest/ladder.js), which fixes the kind of feature, its price and its
+	// card art (cards/feature-<slot>.jpg). `mode` is the bet mode in the maths.
 	features: [
 		{
 			slot: 1,
 			mode: 'ante',
-			kind: 'activate',
-			name: 'Bonus Hunt',
-			line: 'Raises the chance of the free spins on every spin.',
-			rating: 2,
+			name: 'Extra Chance',
+			line: 'A higher chance to enter the free spins on every spin.',
+			rating: 3,
 		},
 		{
-			slot: 2,
+			slot: 7,
 			mode: 'bonus',
-			kind: 'buy',
 			name: 'Free Spins',
-			line: 'Buys straight into the free spins.',
-			rating: 4,
+			line: 'Free spins. Every wild carries a multiplier that applies to the lines it completes.',
+			rating: 3,
 		},
 	],
+
+	// The sample maths was not built to the ladder (its ante is 2x, not 3x), so
+	// the price check is off for this game only.
+	strictLadder: false,
 
 	// Bonus title card.
 	bonus: {

@@ -18,7 +18,9 @@ export default {
 		alias: {
 			$game: path.join(gameDir, 'game.js'),
 			$gameMath: path.join(gameDir, 'math', 'config_fe.json'),
+			$gameStats: path.join(gameDir, 'math', 'mode_stats.json'),
 			$manifest: path.join(root, 'manifest', 'slots.js'),
+			$ladder: path.join(root, 'manifest', 'ladder.js'),
 		},
 		paths: { relative: true },
 		output: { bundleStrategy: 'single' },

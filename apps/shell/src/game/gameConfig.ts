@@ -2,6 +2,8 @@
 // front-end config the Math SDK writes (games/<id>/math/config_fe.json).
 import game from '$game';
 import mathConfig from '$gameMath';
+import modeStatsFile from '$gameStats';
+import { LADDER, type LadderSlot } from '$ladder';
 
 import type { FeatureDefinition } from './gameTypes';
 
@@ -79,10 +81,28 @@ export const BASE_MODE = 'base';
 export const getMode = (key: string) =>
 	modes.find((mode) => mode.key.toLowerCase() === key.toLowerCase()) ?? modes[0];
 
+const ladderBySlot = new Map(LADDER.map((entry) => [entry.slot, entry]));
+
+/** The game's features, each joined to its ladder slot. The cost shown and charged is the maths' own. */
 export const features = game.features
 	.slice()
 	.sort((a, b) => a.slot - b.slot)
-	.map((feature) => ({ ...feature, cost: getMode(feature.mode).cost }));
+	.map((feature) => ({
+		...feature,
+		kind: (ladderBySlot.get(feature.slot) as LadderSlot).kind,
+		ladderCost: (ladderBySlot.get(feature.slot) as LadderSlot).cost,
+		cost: getMode(feature.mode).cost,
+	}));
+
+export type Feature = (typeof features)[number];
+
+/** Ladder slots this game has not filled. Shown as empty cards on the dev server only. */
+export const emptyLadderSlots = LADDER.filter((entry) => !game.features.some((feature) => feature.slot === entry.slot));
+
+/** Odds per bet mode, computed from the maths by tools/export-dev-books.py. */
+export type ModeStats = { profitChance: number; anyBonusOneIn: number | null; maxWinOneIn: number | null; rounds: number };
+const modeStats = modeStatsFile as unknown as Record<string, ModeStats>;
+export const getModeStats = (key: string): ModeStats | undefined => modeStats[key.toLowerCase()];
 
 // Checked at start-up so a game definition that names a mode the maths does not
 // have fails loudly instead of selling a feature that cannot be played.
@@ -93,7 +113,14 @@ export const configProblems: string[] = [
 	...(modes.some((mode) => mode.maxWin !== game.questionnaire.maxWin)
 		? [`Max win in game.js (${game.questionnaire.maxWin}x) does not match the maths for every mode.`]
 		: []),
-	...(game.features.length > 6 ? ['A game has at most six feature slots.'] : []),
+	...(game.strictLadder === false
+		? []
+		: features
+				.filter((feature) => feature.mode in math.betModes && feature.cost !== feature.ladderCost)
+				.map((feature) => `"${feature.name}" costs ${feature.cost}x in the maths; ladder slot ${feature.slot} is ${feature.ladderCost}x.`)),
+	...(new Set(game.features.map((feature) => feature.slot)).size !== game.features.length
+		? ['Two features use the same ladder slot.']
+		: []),
 ];
 
 export const numReels = math.numReels;

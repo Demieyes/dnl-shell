@@ -9,7 +9,7 @@ const present = new Set(files);
 
 export const manifest: Slot[] = buildManifest({
 	symbolIds,
-	featureCount: game.features.length,
+	featureSlots: game.features.map((feature) => feature.slot),
 });
 
 const slotById = new Map(manifest.map((slot) => [slot.id, slot]));

@@ -31,8 +31,10 @@
 	const busy = $derived(!idle || stateShell.overlay !== null);
 	const lock = $derived(busy || autoRunning || stateShell.panel !== null);
 	const armed = $derived(stateShellDerived.armedMode());
-	const armedFeature = $derived(armed.feature);
+	const armedFeature = $derived(features.find((feature) => feature.mode === armed.key));
 	const special = $derived(Boolean(armedFeature));
+	// Everything but a chance feature is one priced round, started by hand each time.
+	const handStarted = $derived(Boolean(armedFeature) && armedFeature?.kind !== 'chance');
 	const jurisdiction = $derived(stateShellDerived.jurisdiction());
 	const social = $derived(Boolean(jurisdiction.socialCasino));
 	const hasFeatures = $derived(features.length > 0 && !jurisdiction.disabledBuyFeature);
@@ -143,7 +145,7 @@
 	const spinLabel = $derived.by(() => {
 		if (autoRunning) return 'Stop autoplay';
 		if (!idle) return 'Stop';
-		if (armedFeature?.kind === 'buy') return social ? 'Play' : 'Buy';
+		if (handStarted) return social ? 'Play' : 'Buy';
 		return 'Spin';
 	});
 	const turboLabels = ['Turbo: off', 'Turbo: on', 'Super turbo: on'];
@@ -256,7 +258,7 @@
 				class="cell ibtn auto"
 				class:is-on={autoRunning}
 				aria-label={autoRunning ? 'Stop autoplay' : 'Autoplay'}
-				disabled={!autoRunning && (busy || inBonus || armedFeature?.kind === 'buy' || stateShell.panel !== null)}
+				disabled={!autoRunning && (busy || inBonus || handStarted || stateShell.panel !== null)}
 				onclick={auto}
 			>
 				{@render icon('autoplay', 2.2)}
@@ -285,7 +287,7 @@
 			class="spin"
 			class:is-stop={!idle && !autoRunning}
 			class:is-auto={autoRunning}
-			class:is-armed={armedFeature?.kind === 'buy' && idle && !autoRunning}
+			class:is-armed={handStarted && idle && !autoRunning}
 			aria-label={spinLabel}
 			disabled={stateShell.panel !== null || stateShell.overlay !== null}
 			onclick={spin}

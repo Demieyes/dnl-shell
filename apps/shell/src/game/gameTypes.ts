@@ -1,16 +1,15 @@
-export type FeatureKind = 'activate' | 'buy';
+export type FeatureKind = 'chance' | 'spin' | 'buy' | 'mystery';
 
 export type FeatureDefinition = {
-	/** Position in the six-slot ladder, 1 to 6. Picks the card art. */
-	slot: 1 | 2 | 3 | 4 | 5 | 6;
+	/** Slot in the DNL feature ladder (manifest/ladder.js), 1 to 9. Fixes the kind, the cost and the card art. */
+	slot: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 	/** Bet mode name in the maths. */
 	mode: string;
-	/** activate = costs more per spin; buy = one priced round. */
-	kind: FeatureKind;
+	/** The feature's name in this game's theme. */
 	name: string;
-	/** One plain line. Shown on the card and on the confirm card. */
+	/** One or two plain sentences. Shown on the confirm card. */
 	line: string;
-	/** Volatility rating, 1 to 5. */
+	/** Volatility, 1 to 5 bolts. */
 	rating: 1 | 2 | 3 | 4 | 5;
 };
 
@@ -31,6 +30,8 @@ export type GameDefinition = {
 	character: { side: 'left' | 'right' };
 	intro: { callouts: [{ title: string; line: string }, { title: string; line: string }] };
 	features: FeatureDefinition[];
+	/** False only for test games whose maths was not built to the ladder's prices. */
+	strictLadder?: boolean;
 	bonus: { name: string; triggerSymbol: string; triggerCount: number };
 	rules: string[];
 	winTiers: Record<Exclude<WinTier, 'max'>, number>;

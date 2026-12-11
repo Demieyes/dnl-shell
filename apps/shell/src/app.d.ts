@@ -15,10 +15,15 @@ declare module '$manifest' {
 	};
 	export const SYMBOL_IDS: string[];
 	export const WIN_TIERS: string[];
-	export const buildManifest: (game: { symbolIds: string[]; featureCount: number }) => Slot[];
+	export const buildManifest: (game: { symbolIds: string[]; featureSlots: number[] }) => Slot[];
 }
 
 declare module '$game' {
 	const game: import('./game/gameTypes').GameDefinition;
 	export default game;
+}
+
+declare module '$ladder' {
+	export type LadderSlot = { slot: number; kind: 'chance' | 'spin' | 'buy' | 'mystery'; cost: number; role: string };
+	export const LADDER: LadderSlot[];
 }

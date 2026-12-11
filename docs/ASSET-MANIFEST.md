@@ -1,6 +1,6 @@
 # DNL asset manifest
 
-Generated from `manifest/slots.js` for `sample-lines`. Files go in `games/<game-id>/assets/`. Symbol slots follow the game's own symbol list; feature slots follow its feature count (up to six).
+Generated from `manifest/slots.js` for `sample-lines`. Files go in `games/<game-id>/assets/`. Symbol slots follow the game's own symbol list; feature slots follow its feature count (up to nine, see `manifest/ladder.js`).
 
 Images are PNG with transparency unless the path ends in .jpg. Character clips are WebM (VP9 with alpha), 60 fps. Audio is MP3.
 

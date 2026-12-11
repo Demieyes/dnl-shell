@@ -80,10 +80,10 @@ await page.keyboard.press('Escape');
 await press('Bonus menu');
 await page.waitForTimeout(300);
 await shot('08-features');
-await press(/^Buy$|^Play$/);
+await press(/^(BUY|PLAY) /);
 await page.waitForTimeout(300);
 await shot('09-confirm');
-await press('Confirm');
+await press('CONFIRM');
 await page.waitForTimeout(300);
 await shot('10-armed');
 
@@ -92,8 +92,8 @@ const bonus = books('bonus').filter((book) => book.payoutMultiplier >= 3000).sor
 await open(`&book=${bonus.id}`);
 await enterGame();
 await press('Bonus menu');
-await press(/^Buy$|^Play$/);
-await press('Confirm');
+await press(/^(BUY|PLAY) /);
+await press('CONFIRM');
 await press(/^Buy$|^Play$/);
 await page.waitForSelector('.card .spins', { timeout: 30000 });
 await page.waitForTimeout(900);

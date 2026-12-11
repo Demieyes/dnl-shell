@@ -21,7 +21,7 @@ const animateSymbols = (positions: Position[]) =>
 	eventEmitter.broadcastAsync({ type: 'boardWithAnimateSymbols', symbolPositions: positions });
 
 const armedFeatureSlot = () =>
-	features.find((feature) => feature.mode === stateShell.armedMode && feature.kind === 'buy')?.slot;
+	features.find((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance')?.slot;
 
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {

@@ -105,6 +105,7 @@ const card = (w, h, label, n) =>
 
 const draw = (slot) => {
 	const [group, a, b] = slot.id.split('.');
+	if (group === 'ui') return null; // the DNL mark is real art, never a placeholder
 	const [w, h] = slot.size || [0, 0];
 	if (group === 'symbol') return b ? null : symbol(a); // layer slots stay empty
 	if (group === 'background') return scene(w, h, a === 'bonus', slot.id);
