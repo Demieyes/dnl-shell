@@ -15,7 +15,7 @@ declare module '$manifest' {
 	};
 	export const SYMBOL_IDS: string[];
 	export const WIN_TIERS: string[];
-	export const buildManifest: (game: { symbolIds: string[]; featureSlots: number[] }) => Slot[];
+	export const buildManifest: (game: { symbolIds: string[]; featureSlots: number[]; rows?: number }) => Slot[];
 }
 
 declare module '$game' {

@@ -110,7 +110,7 @@ export const FRAME_SLOTS = [
 		size: [1400, 900],
 		required: true,
 		mobile: true,
-		use: 'Ornate frame around the reels. The centre must be transparent; the reel window is the inner 1200 x 720.',
+		use: 'Ornate frame around the reels. The centre must be transparent; the reel window is the inner 1200 wide, 240 px a row (1200 x 720 for three rows, 1200 x 960 for four), inside a 100 px side and 90 px top and bottom border.',
 	},
 	{
 		id: 'frame.backing',
@@ -352,10 +352,10 @@ export const AUDIO_SLOTS = [
 
 /**
  * The whole manifest for one game.
- * @param {{ symbolIds: string[], featureSlots: number[] }} game featureSlots: the ladder slots the game fills
+ * @param {{ symbolIds: string[], featureSlots: number[], rows?: number }} game featureSlots: the ladder slots the game fills; rows: symbols a reel shows
  * @returns {Slot[]}
  */
-export const buildManifest = ({ symbolIds, featureSlots }) => {
+export const buildManifest = ({ symbolIds, featureSlots, rows = 3 }) => {
 	const unknown = symbolIds.filter((id) => !SYMBOL_IDS.includes(id));
 	if (unknown.length) throw new Error(`Symbols without a manifest slot: ${unknown.join(', ')}`);
 
@@ -367,7 +367,11 @@ export const buildManifest = ({ symbolIds, featureSlots }) => {
 	return [
 		...symbolSlots(symbolIds),
 		...BACKGROUND_SLOTS,
-		...FRAME_SLOTS,
+		// the frame keeps its border and grows with the rows: 240 px a row inside a 90 px top and bottom border
+		...FRAME_SLOTS.map((slot) => ({
+			...slot,
+			size: /** @type {[number, number]} */ (slot.id === 'frame.reels' ? [1400, 240 * rows + 180] : [1200, 240 * rows]),
+		})),
 		...CHARACTER_SLOTS,
 		...TITLE_SLOTS.filter(featureInUse),
 		...CARD_SLOTS.filter(featureInUse),

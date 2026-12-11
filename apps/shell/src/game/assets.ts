@@ -3,13 +3,14 @@
 import { files } from 'virtual:dnl-assets';
 import { buildManifest, type Slot } from '$manifest';
 
-import { game, symbolIds } from './gameConfig';
+import { game, symbolIds, numRows } from './gameConfig';
 
 const present = new Set(files);
 
 export const manifest: Slot[] = buildManifest({
 	symbolIds,
 	featureSlots: game.features.map((feature) => feature.slot),
+	rows: numRows,
 });
 
 const slotById = new Map(manifest.map((slot) => [slot.id, slot]));

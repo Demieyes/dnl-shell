@@ -12,10 +12,11 @@ export const BOARD_SIZES = {
 	height: SYMBOL_SIZE * BOARD_DIMENSIONS.y,
 };
 
-// The frame art is 1400 x 900 around a 1200 x 720 reel window (manifest/slots.js).
+// The frame art has a 100 px side and 90 px top and bottom border around a reel window of
+// 240 px a symbol (manifest/slots.js), so the border keeps its thickness whatever the rows.
 export const FRAME_SIZES = {
 	width: (BOARD_SIZES.width * 1400) / 1200,
-	height: (BOARD_SIZES.height * 900) / 720,
+	height: BOARD_SIZES.height + (SYMBOL_SIZE * 180) / 240,
 };
 
 // The board shown before the first spin: the top of each base-game reel strip,
