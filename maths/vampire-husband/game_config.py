@@ -15,9 +15,9 @@ CAP = {25: 1, 50: 2, 100: 1}
 
 # The three Bat Swarm tiers, by number of bonus symbols.
 BONUS_TIERS = {
-    3: {"name": "swarm", "spins": 10, "seed": 2, "bat_chance": 0.045, "mults": BLUE},
-    4: {"name": "super", "spins": 12, "seed": 3, "bat_chance": 0.050, "mults": SILVER},
-    5: {"name": "royal", "spins": 15, "seed": 4, "bat_chance": 0.060, "mults": MIXED},
+    3: {"name": "swarm", "spins": 10, "seed": 2, "bat_chance": 0.020, "mults": BLUE},
+    4: {"name": "super", "spins": 12, "seed": 3, "bat_chance": 0.030, "mults": SILVER},
+    5: {"name": "royal", "spins": 15, "seed": 4, "bat_chance": 0.045, "mults": SILVER},
 }
 
 # One-spin features: which reels (0-based) always get a bat, and how rich the bats are.
@@ -52,16 +52,17 @@ class GameConfig(Config):
         self.num_rows = [4] * self.num_reels
 
         # Pay per way, x bet. H1 ring, H2 chalice, H3 top hat, H4 pocket watch; L1 A ... L5 10.
+        # Stake Engine only accepts payouts in steps of 0.1x, so every pay is a multiple of 0.1.
         pays = {
-            "H1": (0.14, 0.38, 1.32),
-            "H2": (0.10, 0.26, 0.68),
-            "H3": (0.08, 0.16, 0.38),
-            "H4": (0.06, 0.14, 0.26),
-            "L1": (0.04, 0.08, 0.16),
-            "L2": (0.04, 0.06, 0.14),
-            "L3": (0.02, 0.06, 0.14),
-            "L4": (0.02, 0.06, 0.12),
-            "L5": (0.02, 0.04, 0.10),
+            "H1": (0.4, 1.0, 3.0),
+            "H2": (0.3, 0.7, 2.0),
+            "H3": (0.2, 0.5, 1.5),
+            "H4": (0.2, 0.4, 1.0),
+            "L1": (0.1, 0.3, 0.6),
+            "L2": (0.1, 0.3, 0.6),
+            "L3": (0.1, 0.2, 0.5),
+            "L4": (0.1, 0.2, 0.4),
+            "L5": (0.1, 0.2, 0.4),
         }
         self.paytable = {(kind, sym): pay[kind - 3] for sym, pay in pays.items() for kind in (3, 4, 5)}
 
@@ -87,7 +88,7 @@ class GameConfig(Config):
         self.padding_reels[self.freegame_type] = self.reels["FR0"]
 
         base_reels = {self.basegame_type: {"BR0": 1}, self.freegame_type: {"FR0": 1}}
-        plain = {"reel_weights": base_reels, "force_wincap": False, "force_freegame": False, "mult_values": {1: 40, 2: 35, 3: 25}}
+        plain = {"reel_weights": base_reels, "force_wincap": False, "force_freegame": False, "mult_values": {1: 85, 2: 12, 3: 3}}
 
         def bonus(criteria, quota, scatters, **extra):
             return Distribution(
@@ -181,9 +182,9 @@ class GameConfig(Config):
             mode("blood", 6.0, [wincap(0.001), bonus("royal", 0.05, 5), bonus("super", 0.25, 4), zero, basegame]),
             mode("crown", 20.0, [wincap(0.002), bonus("royal", 0.3, 5), zero, basegame]),
             # ladder slots 4-6: feature spins
-            spin_mode("attack", 250.0, {5: 40, 10: 42, 15: 15, 25: 3}),
-            spin_mode("spins", 1000.0, {3: 35, 5: 30, 10: 23, 15: 8, 25: 4}),
-            spin_mode("maxh", 2000.0, {2: 27, 3: 29, 5: 26, 10: 14, 15: 4}),
+            spin_mode("attack", 250.0, {2: 10, 3: 25, 5: 35, 10: 22, 15: 8}),
+            spin_mode("spins", 1000.0, {2: 18, 3: 30, 5: 30, 10: 18, 15: 4}),
+            spin_mode("maxh", 2000.0, {2: 20, 3: 50, 5: 30}),
             # ladder slots 7-8: bonus buys
             mode("swarm", 100.0, [wincap(0.002), bonus("freegame", 0.998, 3)], feature=False, buy=True),
             mode("super", 300.0, [wincap(0.002), bonus("super", 0.998, 4)], feature=False, buy=True),

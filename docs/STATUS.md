@@ -8,12 +8,12 @@
 
 ## Vampire Husband on its own maths
 
-- `maths/vampire-husband` is the first full DNL maths game: 5x4, 1,024 ways, walking-wild bats, all nine ladder features. `tools/check-maths.py` passes: every mode is 96.700% from the optimised lookup tables, every mode can reach 1,000x and 50,000x, and no buy pays nothing. Full table in `maths/vampire-husband/README.md`.
+- `maths/vampire-husband` is the first full DNL maths game: 5x4, 1,024 ways, walking-wild bats, all nine ladder features, pays in 0.1x steps. Every mode is 96.700% from the optimised tables and reaches 50,000x. The Math SDK's upload checks pass on the compressed books and Stake's risk checks pass 6 of 6. Table in `maths/vampire-husband/README.md`; the rules it was built to are in `docs/MATHS-RULES.md`.
 - The shell plays it. `tools/check-screens.mjs` now buys the slot-7 bonus, then plays one round of every other bought feature and one chance-feature spin. Vampire Husband passes at 1440 x 810 and 430 x 932 with no console errors and no outside requests.
 - Bats lift off, fly one reel left (or away from reel 2) before each free spin and hold their cell over the spinning reel. Wilds and bonus symbols bump when they land, and symbols outside a win dim while it plays. Three or more wins on a spin are shown together.
 - Skip bonus: a button under the reels during free spins settles the rest of the bonus and goes to the summary card. The screen walk presses it on two features.
 - Win banners on a bought round now only show from twice the price paid.
-- Profit share (rounds paying more than they cost): main game 15%, Bonus Boost 9%, Blood Moon 5%, Royal Hunt 2%, every buy 30 to 39%. Royal Hunt is the weak one. The compressed upload run and Stake Engine's upload checks are not done.
+- Profit share (rounds paying more than they cost): main game 15%, Bonus Boost 9%, Blood Moon 5%, Royal Hunt 3% (kept as the high-risk feature), buys 23 to 41%. Not uploaded to Stake Engine: the upload files are built but have not been through Stake's own site.
 - Feature cards 2 to 6, 8 and 9 are tinted crops of cards 1 and 7.
 
 ## Control bar

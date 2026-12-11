@@ -37,6 +37,6 @@ def write(name, reels):
         csv.writer(f).writerows(zip(*reels))
 
 
-write("BR0", [strip(PAY, {"S": 3, **({"W": 7} if reel in (1, 2, 3) else {})}) for reel in range(5)])
+write("BR0", [strip(PAY, {"S": 3, **({"W": 3} if reel in (1, 2, 3) else {})}) for reel in range(5)])
 write("FR0", [strip(PAY, {}) for _ in range(5)])
 write("HR0", [strip(HIGH, {}) for _ in range(5)])

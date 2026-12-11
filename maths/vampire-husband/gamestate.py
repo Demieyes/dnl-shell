@@ -41,6 +41,9 @@ class GameState(GameStateOverride):
         self.reveal_with_bats(new_bats)
         self.evaluate_ways_board()
         self.win_manager.update_gametype_wins(self.gametype)
+        if self.win_manager.running_bet_win >= 5000:
+            # Marked so the optimiser can hold these under Stake's 5% cap (game_optimization.py, "big").
+            self.record({"big": "1", "gametype": self.gametype})
 
     def run_freespin(self) -> None:
         """Bat Swarm. Bats start on reel 5, step one reel left before each spin, and more land as it goes."""

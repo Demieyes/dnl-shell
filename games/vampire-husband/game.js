@@ -8,7 +8,7 @@
 export default {
 	id: 'vampire-husband',
 	title: 'Vampire Husband',
-	version: '0.3.0',
+	version: '0.4.0',
 
 	questionnaire: {
 		character: 'A vampire groom in a caped tailcoat, a rose on his lapel',

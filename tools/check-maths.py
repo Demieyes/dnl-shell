@@ -5,8 +5,10 @@ usage: python3 tools/check-maths.py <math-sdk game library dir> [target rtp, def
 For every mode it reads publish_files/lookUpTable_<mode>_0.csv (book id, weight, payout in
 hundredths of the bet) and reports: RTP, share of rounds paying nothing, share paying more
 than the mode costs, whether 1,000x and the max win can be reached, and the largest payout.
-Fails if any mode is more than 0.05 points off target, cannot reach the max win, or is a
-buy that pays nothing on half its rounds or more.
+Fails if any mode is more than 0.05 points off target, cannot reach the max win, is a buy
+that pays nothing on half its rounds or more, has a payout that is not a multiple of 0.1x,
+or pays 5,000x or more too often for Stake's risk checks. The Math SDK's own upload checks
+(run.py publish) are the full test; this one is quick and needs no SDK.
 """
 import csv, json, sys
 from pathlib import Path
@@ -28,7 +30,9 @@ for mode in index["modes"]:
     zero, profit, big, top = share(lambda p: p == 0), share(lambda p: p > cost), share(lambda p: p >= 1000), share(lambda p: p >= cap)
     one_in = lambda s: f"{1 / s:,.0f}" if s else "never"
     problems = []
+    if any(round(p * 100) % 10 for _, p in rows): problems.append("payouts not in steps of 0.1x (Stake rejects the upload)")
     if abs(rtp - target) > 0.0005: problems.append("RTP off target")
+    if share(lambda p: p >= 5000) > 0.05 or share(lambda p: p >= 10000) > 0.01: problems.append("pays 5,000x+ on over 5% or 10,000x+ on over 1% of rounds (Stake risk check)")
     if not top: problems.append("cannot reach max win")
     if not big: problems.append("cannot reach 1,000x")
     if cost >= 50 and zero >= 0.5: problems.append("buy pays nothing half the time")

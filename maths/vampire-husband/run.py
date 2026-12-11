@@ -31,6 +31,6 @@ if __name__ == "__main__":
     if "noopt" not in sys.argv:
         OptimizationExecution().run_all_modes(config, only, num_threads)
         generate_configs(gamestate)
-    if publish:
+    if publish and "notest" not in sys.argv:
         from utils.rgs_verification import execute_all_tests
         execute_all_tests(config)

@@ -39,17 +39,28 @@ ZERO = ConstructConditions(rtp=0, av_win=0, search_conditions=0).return_dict()
 
 # rtp shares per mode. Each row adds up to 0.967.
 MODES = {
-    "base": {"wincap": wincap(0.002), "0": ZERO, "royal": cond(0.065, 15400, tier(5)), "super": cond(0.10, 2300, tier(4)), "freegame": cond(0.30, 390, tier(3)), "profit": cond(0.44, 6.8, PROFIT), "basegame": cond(0.06, 5.5)},
-    "boost": {"wincap": wincap(0.0023), "0": ZERO, "royal": cond(0.108, 3086, tier(5)), "super": cond(0.19, 403, tier(4)), "freegame": cond(0.50, 78, tier(3)), "profit": cond(0.14, 14, PROFIT), "basegame": cond(0.0267, 4.5)},
-    "blood": {"wincap": wincap(0.0037), "0": ZERO, "royal": cond(0.33, 505, tier(5)), "super": cond(0.55, 70, tier(4)), "profit": cond(0.0583, 30, PROFIT), "basegame": cond(0.025, 4)},
-    "crown": {"wincap": wincap(0.007), "0": ZERO, "royal": cond(0.935, 53.5, tier(5)), "basegame": cond(0.025, 3.2)},
+    "base": {"wincap": wincap(0.002), "0": ZERO, "royal": cond(0.045, 20000, tier(5)), "super": cond(0.08, 3750, tier(4)), "freegame": cond(0.27, 381, tier(3)), "profit": cond(0.501, 6.5, PROFIT), "basegame": cond(0.069, 5.5)},
+    "boost": {"wincap": wincap(0.0023), "0": ZERO, "royal": cond(0.09, 3333, tier(5)), "super": cond(0.16, 625, tier(4)), "freegame": cond(0.50, 68.7, tier(3)), "profit": cond(0.1595, 14, PROFIT), "basegame": cond(0.0552, 4)},
+    "blood": {"wincap": wincap(0.0037), "0": ZERO, "royal": cond(0.31, 484, tier(5)), "super": cond(0.54, 92.6, tier(4)), "profit": cond(0.0628, 30, PROFIT), "basegame": cond(0.0505, 3.7)},
+    "crown": {"wincap": wincap(0.007), "0": ZERO, "royal": cond(0.93, 48.4, tier(5)), "basegame": cond(0.03, 3.4)},
     "attack": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
     "spins": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
-    "maxh": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
+    # "big" is Max Husband spins paying 5,000x or more, held at 1 in 30 (3.3%; Stake's cap is 5%).
+    "maxh": {"wincap": wincap(0.01), "big": cond(0.10585, 30, {"big": "1"}), "basegame": cond(0.85115, "x")},
     "swarm": {"wincap": wincap(0.01), "freegame": cond(0.957, "x")},
     "super": {"wincap": wincap(0.01), "super": cond(0.957, "x")},
-    "mystery": {"wincap": wincap(0.0102), "royal": cond(0.7186, 2.7778, tier(5)), "super": cond(0.1632, 2.9412, tier(4)), "freegame": cond(0.075, "x")},
+    "mystery": {"wincap": wincap(0.0102), "royal": cond(0.7118, 2.439, tier(5)), "super": cond(0.1907, 3.0303, tier(4)), "freegame": cond(0.0543, "x")},
 }
+
+# Stake's risk checks cap how often a mode may pay 5,000x or more (5%) and 10,000x or more (1%).
+# The dearest modes sit close to those caps, so their biggest wins are leaned down.
+TRIM_BIG_WINS = ("spins", "maxh", "mystery")
+
+
+# How far the average win may sit above the middle win (mean / median). The optimiser's usual
+# 4 to 8 suits the main game. The bonuses come off the reels at 2.5 to 3 and Max Husband at 1.2;
+# forcing those up to 4 only makes them harsher and fattens the top end, so they keep their own.
+M2M = {"swarm": (2, 4), "super": (2, 4), "mystery": (2, 4.5), "maxh": (1.1, 1.8)}
 
 
 class OptimizationSetup:
@@ -62,13 +73,18 @@ class OptimizationSetup:
             last = list(conditions)[-1]
             params[name] = {
                 "conditions": conditions,
-                # Lean each mode towards rounds that pay back more than they cost, at the expense
-                # of the smallest wins. This is what raises the "profit chance".
+                # Lean each buy towards rounds that pay back more than they cost.
                 "scaling": ConstructScaling(
-                    [
-                        {"criteria": last, "scale_factor": 2.0, "win_range": (COSTS[name], COSTS[name] * 3), "probability": 1.0},
-                        {"criteria": last, "scale_factor": 1.5, "win_range": (COSTS[name] * 3, COSTS[name] * 10), "probability": 1.0},
-                    ]
+                    (
+                        [
+                            {"criteria": last, "scale_factor": 2.0, "win_range": (COSTS[name], COSTS[name] * 2.4), "probability": 1.0},
+                        ]
+                        + (
+                            [{"criteria": c, "scale_factor": 0.5, "win_range": (5000, WINCAP - 1), "probability": 1.0} for c in conditions if c != "wincap"]
+                            if name in TRIM_BIG_WINS
+                            else [{"criteria": last, "scale_factor": 1.5, "win_range": (COSTS[name] * 3, COSTS[name] * 10), "probability": 1.0}]
+                        )
+                    )
                     if COSTS[name] >= 50
                     else [
                         {"criteria": "basegame", "scale_factor": 1.5, "win_range": (0.5, COSTS[name]), "probability": 1.0},
@@ -77,8 +93,8 @@ class OptimizationSetup:
                 "parameters": ConstructParameters(
                     num_show=5000,
                     num_per_fence=10000,
-                    min_m2m=4,
-                    max_m2m=8,
+                    min_m2m=M2M.get(name, (4, 8))[0],
+                    max_m2m=M2M.get(name, (4, 8))[1],
                     pmb_rtp=1.0,
                     sim_trials=5000,
                     test_spins=[50, 100, 200] if name in ("base", "boost", "blood", "crown") else [10, 20, 50],
