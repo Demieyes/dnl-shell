@@ -1,6 +1,8 @@
 <script lang="ts">
-	// Rules page: headline numbers, short rules, paytable for high and low
-	// symbols, RTP for every mode, general terms. All numbers come from the
+	// The info page, in Vampire Bride's order: headline numbers, how it plays, pays, how
+	// ways (or lines) count, features, every mode with its cost and return, controls, and
+	// the small print. Everything on it has a little life: each symbol moves its own way,
+	// winning cells pulse in reel order, mode pictures drift. All numbers come from the
 	// maths config, so the page cannot disagree with the maths files.
 	import { stateBet } from 'state-shared';
 
@@ -8,215 +10,721 @@
 	import { assetUrl } from '../game/assets';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { formatMoney, formatMultiple } from './format';
-	import Panel from './Panel.svelte';
 
 	const social = $derived(Boolean(stateShellDerived.jurisdiction().socialCasino));
-	const baseRtp = modes[0].rtp;
-	const groups = [
-		{ title: 'High symbols', items: symbols.filter((symbol) => symbol.group === 'high') },
-		{ title: 'Low symbols', items: symbols.filter((symbol) => symbol.group === 'low') },
+	const betWord = $derived(social ? 'play amount' : 'bet');
+	const close = () => (stateShell.panel = null);
+
+	const percent = (rtp: number) => `${(rtp * 100).toFixed(2)}%`;
+	const ways = paylines.length ? 0 : numRows ** numReels;
+	const figures = [
+		ways
+			? { value: ways.toLocaleString('en-US'), label: 'Ways to win' }
+			: { value: String(paylines.length), label: 'Lines' },
+		{ value: percent(modes[0].rtp), label: 'Return to player' },
+		{ value: formatMultiple(maxWin), label: 'Max win' },
 	];
+
+	const paying = symbols.filter((symbol) => symbol.group !== 'special' && symbol.pays.length);
 	const wild = symbols.find((symbol) => symbol.wild);
 	const bonus = symbols.find((symbol) => symbol.bonus);
-	const modeName = (key: string) =>
-		modes.find((mode) => mode.key === key)?.feature?.name ?? 'Main game';
+	const picture = (name: string) => assetUrl(`symbol.${name}`);
+
+	// Three small boards showing how ways are counted, drawn with the game's own symbols.
+	const star = paying[0]?.name;
+	const filler = paying.slice(1).map((symbol) => symbol.name);
+	const demo = (sum: string, caption: string, on: string[], wildAt?: string) => ({
+		sum,
+		caption,
+		cells: Array.from({ length: numRows * numReels }, (_, index) => {
+			const reel = index % numReels;
+			const row = Math.floor(index / numReels);
+			const cell = `${reel},${row}`;
+			const hit = on.includes(cell);
+			return {
+				hit,
+				delay: reel * 0.22,
+				name: cell === wildAt && wild ? wild.name : hit ? star : filler[(row * numReels + reel * 3) % Math.max(filler.length, 1)],
+			};
+		}),
+	});
+	const demos = ways
+		? [
+				demo('1 way', 'One symbol on each of the first three reels.', ['0,1', '1,2', '2,0']),
+				demo('2 × 1 × 2 = 4 ways', 'Count the matching symbols on each reel and multiply.', ['0,0', '0,2', '1,1', '2,1', '2,3']),
+				...(wild ? [demo('Wild', 'A wild stands in for the symbol and completes the way.', ['0,1', '1,2', '2,1'], '1,2')] : []),
+			]
+		: [];
+
+	const tiers = Object.entries(game.bonus.tiers ?? {}).map(([count, name]) => ({
+		count: Number(count),
+		name,
+		line: game.bonus.tierLines?.[Number(count)],
+	}));
+
+	const cards = $derived(modes.map((mode) => ({
+		key: mode.key,
+		name: mode.feature?.name ?? 'Main game',
+		line: mode.feature?.line ?? 'The standard game. Every bonus can land.',
+		art: mode.feature ? assetUrl(`card.feature.${mode.feature.slot}`) : undefined,
+		lettering: mode.feature ? assetUrl(`title.feature.${mode.feature.slot}`) : undefined,
+		facts: [
+			['Cost', `${formatMultiple(mode.cost)} ${social ? 'play' : 'bet'}`],
+			['Return', percent(mode.rtp)],
+			['Max win', formatMultiple(mode.maxWin)],
+		],
+	})));
+
+	const controls = $derived([
+		['SPIN', 'Spin. Press again, or press space, to stop the reels early. It never changes the result.'],
+		['FEATURES', 'Choose a feature, confirm it, then press spin. Nothing starts until you press spin, and a chosen feature stays chosen until you switch it off.'],
+		['− +', `Lower or raise the ${social ? 'play amount' : 'bet'}.`],
+		['AUTO', 'Play a number of rounds in a row. Autoplay stops when a bonus is won.'],
+		['TURBO', 'Press once for faster spins and twice for the fastest. A bonus that lands starts at normal speed, and win banners are never sped up.'],
+		['SKIP', 'Shown during free spins. It asks first, and tells you if a big win is still to come so you can watch it.'],
+		['MENU', 'This page, and sound.'],
+	]);
 </script>
 
-<Panel title="Rules" wide onclose={() => (stateShell.panel = null)}>
-	<ul class="headline">
-		<li><span class="label">Max win</span><strong>{formatMultiple(maxWin)}</strong></li>
-		<li><span class="label">RTP</span><strong>{(baseRtp * 100).toFixed(2)}%</strong></li>
-		<li><span class="label">Reels</span><strong>{numReels} x {numRows}</strong></li>
-		{#if paylines.length}
-			<li><span class="label">Lines</span><strong>{paylines.length}</strong></li>
-		{/if}
-	</ul>
+<svelte:window onkeydown={(event) => event.key === 'Escape' && close()} />
 
-	<h3>How to play</h3>
-	<ol class="rules">
-		{#each game.rules as rule}<li>{rule}</li>{/each}
-	</ol>
+<section class="info" role="dialog" aria-modal="true" aria-label="Game info">
+	<header>
+		<h2>Info</h2>
+		<button class="close" aria-label="Close" onclick={close}>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+		</button>
+	</header>
 
-	{#each groups as group}
-		<h3>{group.title}</h3>
-		<ul class="paytable">
-			{#each group.items as symbol}
-				<li>
-					<img src={assetUrl(`symbol.${symbol.name}`)} alt={symbol.name} draggable="false" />
-					<table>
-						<tbody>
-							{#each symbol.pays as row}
-								<tr><th>{row.kind}</th><td>{formatMoney(row.pay * stateBet.betAmount)}</td></tr>
-							{/each}
-						</tbody>
-					</table>
-				</li>
-			{/each}
-		</ul>
-	{/each}
+	<div class="scroll">
+		<div class="pages">
+			<section>
+				<div class="figures">
+					{#each figures as figure}
+						<div class="figure"><span class="value">{figure.value}</span><span class="label">{figure.label}</span></div>
+					{/each}
+				</div>
+				<div class="prose">
+					<p><b>{game.title}</b> is played on {numReels} reels and {numRows} rows.</p>
+				</div>
+			</section>
 
-	<h3>Special symbols</h3>
-	<ul class="paytable">
-		{#if wild}
-			<li>
-				<img src={assetUrl(`symbol.${wild.name}`)} alt="Wild" draggable="false" />
-				<div>
-					<strong>Wild</strong>
-					{#if wild.pays.length}
-						<table>
-							<tbody>
-								{#each wild.pays as row}
-									<tr><th>{row.kind}</th><td>{formatMoney(row.pay * stateBet.betAmount)}</td></tr>
+			<section>
+				<h3>Pays</h3>
+				<p class="note">Shown at the current {betWord} of {formatMoney(stateBet.betAmount)}{ways ? ', for one way' : ''}.</p>
+				<div class="pays">
+					{#each paying as symbol, index}
+						<div class="pay wood">
+							<img
+								class="move-{game.idle?.[symbol.name] ?? 'breathe'}"
+								style:animation-delay="{-((index * 0.7) % 2.4)}s"
+								src={picture(symbol.name)}
+								alt={symbol.name}
+								draggable="false"
+							/>
+							<dl>
+								{#each symbol.pays as row}
+									<div><dt>{row.kind}</dt><dd>{formatMoney(row.pay * stateBet.betAmount)}</dd></div>
 								{/each}
-							</tbody>
-						</table>
+							</dl>
+						</div>
+					{/each}
+				</div>
+			</section>
+
+			{#if demos.length}
+				<section>
+					<h3>{ways.toLocaleString('en-US')} ways</h3>
+					<div class="demos">
+						{#each demos as board}
+							<figure class="wood">
+								<div class="sum">{board.sum}</div>
+								<div class="board" style:grid-template-columns="repeat({numReels}, 1fr)">
+									{#each board.cells as cell}
+										<div class="cell" class:on={cell.hit} style:--d="{cell.delay}s">
+											{#if cell.name}<img src={picture(cell.name)} alt="" draggable="false" />{/if}
+										</div>
+									{/each}
+								</div>
+								<figcaption>{board.caption}</figcaption>
+							</figure>
+						{/each}
+					</div>
+				</section>
+			{/if}
+
+			<section>
+				<h3>Features</h3>
+				<div class="feats">
+					{#if wild}
+						<article class="feat wood">
+							<img class="icon move-{game.idle?.[wild.name] ?? 'breathe'}" src={picture(wild.name)} alt="" draggable="false" />
+							<div><h4>Wild</h4><p>Stands in for every symbol except the bonus symbol.</p></div>
+						</article>
+					{/if}
+					{#if bonus}
+						<article class="feat wood">
+							<img class="icon move-{game.idle?.[bonus.name] ?? 'breathe'}" src={picture(bonus.name)} alt="" draggable="false" />
+							<div>
+								<h4>Bonus</h4>
+								{#if tiers.length}
+									{#each tiers as tier}<p><b>{tier.count}</b> start <b>{tier.name}</b>{tier.line ? `: ${tier.line}` : ''}.</p>{/each}
+								{:else}
+									<p>{game.bonus.triggerCount} or more start {game.bonus.name}.</p>
+								{/if}
+							</div>
+						</article>
 					{/if}
 				</div>
-			</li>
-		{/if}
-		{#if bonus}
-			<li>
-				<img src={assetUrl(`symbol.${bonus.name}`)} alt="Bonus" draggable="false" />
-				<div>
-					<strong>Bonus</strong>
-					<p>{game.bonus.triggerCount} or more start {game.bonus.name}.</p>
+				<ol class="rules">
+					{#each game.rules as rule}<li>{rule}</li>{/each}
+				</ol>
+			</section>
+
+			<section>
+				<h3>Modes</h3>
+				<p class="note">Every mode can reach the max win of {formatMultiple(maxWin)}.</p>
+				<div class="modes">
+					{#each cards as card}
+						<article class="mode wood">
+							{#if card.art}
+								<div class="banner">
+									<img class="art" src={card.art} alt="" draggable="false" />
+									<div class="fade"></div>
+									{#if card.lettering}<img class="title" src={card.lettering} alt="" draggable="false" />{/if}
+								</div>
+							{/if}
+							<div class="body">
+								<h4>{card.name}</h4>
+								<p>{card.line}</p>
+								<dl>
+									{#each card.facts as [label, value]}<div><dt>{label}</dt><dd>{value}</dd></div>{/each}
+								</dl>
+							</div>
+						</article>
+					{/each}
 				</div>
-			</li>
-		{/if}
-	</ul>
-	<p class="note">Pays are shown for the current {social ? 'play amount' : 'bet'} of {formatMoney(stateBet.betAmount)}.</p>
+			</section>
 
-	<h3>RTP by mode</h3>
-	<table class="modes">
-		<thead>
-			<tr><th>Mode</th><th>Cost</th><th>RTP</th><th>Max win</th></tr>
-		</thead>
-		<tbody>
-			{#each modes as mode}
-				<tr>
-					<td>{modeName(mode.key)}</td>
-					<td>{formatMultiple(mode.cost)}</td>
-					<td>{(mode.rtp * 100).toFixed(2)}%</td>
-					<td>{formatMultiple(mode.maxWin)}</td>
-				</tr>
-			{/each}
-		</tbody>
-	</table>
+			<section>
+				<h3>Controls</h3>
+				<div class="controls">
+					{#each controls as [key, text]}
+						<div><span class="key">{key}</span><p>{text}</p></div>
+					{/each}
+				</div>
+			</section>
 
-	<h3>General</h3>
-	<p class="note">
-		The result of every round is decided when the round starts. A round that is interrupted resumes
-		where it stopped when the game is opened again. Malfunction voids all pays and plays. The
-		theoretical return to player (RTP) is calculated over a very large number of rounds.
-	</p>
-</Panel>
+			<section class="legal">
+				<p>
+					The result of every round is decided when the round starts. A round that is interrupted resumes
+					where it stopped when the game is opened again. Malfunction voids all pays and plays.
+				</p>
+				<p>
+					The return to player is a theoretical average over a very large number of rounds; a single
+					session can differ widely from it. The reels shown are an illustration of the result.
+				</p>
+				<p class="version">{game.title} · DNL Studios · v{game.version}</p>
+			</section>
+		</div>
+	</div>
+</section>
 
 <style>
-	.headline {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: calc(12 * var(--u));
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.headline li {
+	.info {
+		position: absolute;
+		inset: 0;
+		z-index: 60;
 		display: flex;
 		flex-direction: column;
-		padding: calc(12 * var(--u)) calc(16 * var(--u));
-		border-radius: calc(10 * var(--u));
-		background: rgba(255, 255, 255, 0.06);
+		background: rgba(9, 7, 13, 0.96);
+		color: #d9d3e2;
+		font-family: 'Rubik', system-ui, sans-serif;
+		animation: rise 240ms ease both;
+		--accent: var(--secondary, #ffc531);
 	}
 
-	.headline strong {
-		font-size: calc(32 * var(--u));
-		color: var(--secondary);
+	header {
+		position: relative;
+		flex: none;
+		display: grid;
+		place-items: center;
+		height: clamp(52px, 9vh, 84px);
+	}
+
+	h2 {
+		margin: 0;
+		font: 400 clamp(20px, 3.4vh, 30px) / 1 'Titan One', sans-serif;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #fff;
+	}
+
+	.close {
+		position: absolute;
+		right: max(14px, calc(50% - 440px));
+		top: 50%;
+		width: 44px;
+		height: 44px;
+		margin-top: -22px;
+		border: 0;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.1);
+		cursor: pointer;
+	}
+	.close svg {
+		width: 22px;
+		height: 22px;
+		fill: none;
+		stroke: #fff;
+		stroke-width: 2.6;
+		stroke-linecap: round;
+	}
+
+	.scroll {
+		flex: 1;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		touch-action: pan-y;
+		padding: 22px 16px 60px;
+		-webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 calc(100% - 40px), transparent 100%);
+		mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 calc(100% - 40px), transparent 100%);
+	}
+
+	.pages {
+		display: flex;
+		flex-direction: column;
+		gap: 44px;
+		width: min(880px, 100%);
+		margin: 0 auto;
 	}
 
 	h3 {
-		margin: calc(24 * var(--u)) 0 calc(10 * var(--u));
-		font-family: var(--display);
-		font-size: calc(22 * var(--u));
-		letter-spacing: 0.05em;
-		color: var(--secondary);
-	}
-
-	.rules {
-		margin: 0;
-		padding-left: 1.2em;
-		font-size: calc(21 * var(--u));
-		line-height: 1.4;
-	}
-
-	.paytable {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(calc(210 * var(--u)), 1fr));
-		gap: calc(12 * var(--u));
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.paytable li {
-		display: flex;
-		align-items: center;
-		gap: calc(12 * var(--u));
-		padding: calc(10 * var(--u));
-		border-radius: calc(10 * var(--u));
-		background: rgba(255, 255, 255, 0.06);
-	}
-
-	.paytable img {
-		width: calc(84 * var(--u));
-		height: calc(84 * var(--u));
-		object-fit: contain;
-	}
-
-	.paytable p {
-		margin: 0;
-		font-size: calc(19 * var(--u));
-	}
-
-	table {
-		border-collapse: collapse;
-		font-size: calc(20 * var(--u));
-		font-variant-numeric: tabular-nums;
-	}
-
-	.paytable th {
-		padding-right: calc(12 * var(--u));
-		font-weight: 700;
-		color: var(--muted);
-		text-align: left;
-	}
-
-	.modes {
-		width: 100%;
-	}
-
-	.modes th,
-	.modes td {
-		padding: calc(8 * var(--u)) calc(10 * var(--u));
-		text-align: left;
-		border-bottom: calc(1 * var(--u)) solid rgba(255, 255, 255, 0.12);
-	}
-
-	.modes th {
-		font-size: calc(15 * var(--u));
-		letter-spacing: 0.14em;
+		margin: 0 0 14px;
+		font: 400 22px/28px 'Titan One', sans-serif;
+		letter-spacing: 0.06em;
+		text-align: center;
 		text-transform: uppercase;
-		color: var(--muted);
+		color: #fff;
+	}
+
+	h4 {
+		margin: 0 0 6px;
+		font: 400 18px/1.2 'Titan One', sans-serif;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: #fff;
+	}
+
+	p {
+		margin: 0;
 	}
 
 	.note {
-		margin: calc(10 * var(--u)) 0 0;
-		font-size: calc(18 * var(--u));
-		line-height: 1.4;
-		color: var(--muted);
+		margin: -6px 0 16px;
+		text-align: center;
+		color: #a9a2b6;
+		font-size: 14px;
 	}
 
-	:global(.dnl[data-layout='portrait']) .headline {
+	.prose {
+		max-width: 640px;
+		margin: 0 auto;
+		text-align: center;
+		font-size: 15px;
+		line-height: 1.55;
+	}
+	b {
+		color: #fff;
+	}
+
+	.figures {
+		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 14px 44px;
+		margin-bottom: 22px;
+	}
+	.figure {
+		display: grid;
+		justify-items: center;
+		gap: 4px;
+	}
+	.value {
+		font: 400 34px/1 'Titan One', sans-serif;
+		color: var(--accent);
+		animation: float 3.6s ease-in-out infinite;
+	}
+	.figure:nth-child(2) .value {
+		animation-delay: -1.2s;
+	}
+	.figure:nth-child(3) .value {
+		animation-delay: -2.4s;
+	}
+	.label {
+		font: 700 12px/1.2 'Rubik', system-ui, sans-serif;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: #a9a2b6;
+	}
+
+	.wood {
+		background: #111;
+		border-radius: 10px;
+	}
+
+	.pays {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 12px;
+	}
+	.pay {
+		display: grid;
+		justify-items: center;
+		gap: 8px;
+		padding: 14px 10px 12px;
+	}
+	.pay img {
+		width: 96px;
+		height: 96px;
+		object-fit: contain;
+	}
+	.pay dl {
+		display: grid;
+		gap: 5px;
+		width: 100%;
+		max-width: 150px;
+		margin: 0;
+	}
+	.pay dl div {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+	}
+	.pay dt {
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		background: radial-gradient(circle at 35% 30%, #fff6c0, #ffc531 55%, #a8650a);
+		color: #4a2a00;
+		font: 900 12px/1 'Rubik', sans-serif;
+		box-shadow: 0 0 0 1.5px #6b3d00;
+	}
+	.pay dd {
+		margin: 0;
+		color: #fff;
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.demos {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 14px;
+	}
+	figure {
+		display: grid;
+		justify-items: center;
+		gap: 8px;
+		margin: 0;
+		padding: 14px 10px;
+	}
+	.sum {
+		font: 400 18px/1 'Titan One', sans-serif;
+		color: var(--accent);
+	}
+	.board {
+		display: grid;
+		gap: 3px;
+		width: 100%;
+		max-width: 190px;
+	}
+	.cell {
+		aspect-ratio: 1;
+		display: grid;
+		place-items: center;
+		border-radius: 4px;
+		background: #1f1d24;
+	}
+	.cell img {
+		width: 86%;
+		height: 86%;
+		object-fit: contain;
+		opacity: 0.22;
+	}
+	.cell.on {
+		background: #3a1114;
+		animation: cell 1.8s ease-in-out infinite;
+		animation-delay: var(--d, 0s);
+	}
+	.cell.on img {
+		opacity: 1;
+		animation: hit 1.8s ease-in-out infinite;
+		animation-delay: var(--d, 0s);
+	}
+	figcaption {
+		font-size: 13px;
+		color: #a9a2b6;
+		text-align: center;
+	}
+
+	.feats {
+		display: grid;
+		gap: 12px;
+	}
+	.feat {
+		display: grid;
+		grid-template-columns: 120px 1fr;
+		gap: 18px;
+		align-items: center;
+		padding: 14px 18px 14px 14px;
+		font-size: 14.5px;
+		line-height: 1.5;
+	}
+	.feat .icon {
+		width: 120px;
+		height: 120px;
+		object-fit: contain;
+	}
+	.rules {
+		max-width: 680px;
+		margin: 18px auto 0;
+		padding-left: 22px;
+		font-size: 14.5px;
+		line-height: 1.55;
+	}
+	.rules li + li {
+		margin-top: 6px;
+	}
+
+	.modes {
+		display: grid;
 		grid-template-columns: repeat(2, 1fr);
+		gap: 14px;
+	}
+	.mode {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+	.banner {
+		position: relative;
+		height: 150px;
+		overflow: hidden;
+	}
+	.banner .art {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		animation: drift 10s ease-in-out infinite;
+	}
+	.fade {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg, rgba(17, 17, 17, 0) 35%, #111 100%);
+	}
+	.banner .title {
+		position: absolute;
+		left: 50%;
+		bottom: 6px;
+		max-width: 78%;
+		max-height: 74%;
+		object-fit: contain;
+		transform: translateX(-50%);
+		filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.67));
+		animation: title 3.4s ease-in-out infinite;
+	}
+	.banner::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		width: 28%;
+		background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+		animation: shine 5.5s ease-in-out infinite;
+		pointer-events: none;
+	}
+	.mode:nth-child(odd) .banner::after {
+		animation-delay: -2.6s;
+	}
+	.body {
+		display: grid;
+		gap: 8px;
+		padding: 12px 16px 16px;
+		font-size: 14px;
+		line-height: 1.5;
+	}
+	.body h4 {
+		margin: 0;
+		font-size: 17px;
+	}
+	.body dl {
+		display: grid;
+		gap: 6px;
+		margin: 4px 0 0;
+		font-size: 13.5px;
+	}
+	.body dl div {
+		display: flex;
+		align-items: baseline;
+		gap: 6px;
+	}
+	.body dt {
+		color: #a9a2b6;
+	}
+	.body dl div::before {
+		content: '';
+		order: 1;
+		flex: 1;
+		border-bottom: 1px dotted rgba(255, 255, 255, 0.3);
+		transform: translateY(-3px);
+	}
+	.body dd {
+		order: 2;
+		margin: 0;
+		color: #fff;
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.controls {
+		display: grid;
+		gap: 10px;
+		max-width: 640px;
+		margin: 0 auto;
+		font-size: 14.5px;
+		line-height: 1.5;
+	}
+	.controls div {
+		display: grid;
+		grid-template-columns: 96px 1fr;
+		gap: 16px;
+		align-items: center;
+	}
+	.key {
+		justify-self: end;
+		display: grid;
+		place-items: center;
+		min-width: 42px;
+		height: 38px;
+		padding: 0 10px;
+		border-radius: 8px;
+		background: #fff;
+		color: #111;
+		font: 800 11px/1 'Rubik', sans-serif;
+		letter-spacing: 0.08em;
+		white-space: nowrap;
+	}
+
+	.legal {
+		display: grid;
+		gap: 10px;
+		max-width: 680px;
+		margin: 0 auto;
+		text-align: center;
+		font-size: 12.5px;
+		line-height: 1.55;
+		color: #a9a2b6;
+	}
+	.version {
+		letter-spacing: 0.08em;
+	}
+
+	/* each symbol moves its own way, matching its movement on the reels */
+	.move-tick {
+		transform-origin: 50% 10%;
+		animation: swing 2.2s ease-in-out infinite;
+	}
+	.move-tip {
+		animation: tip 3.4s ease-in-out infinite;
+	}
+	.move-bob {
+		animation: swirl 2.6s ease-in-out infinite;
+	}
+	.move-beat {
+		animation: beat 1.9s ease-in-out infinite;
+	}
+	.move-flap {
+		animation: flap 2.6s ease-in-out infinite;
+	}
+	.move-rock {
+		transform-origin: 50% 90%;
+		animation: swing 3.4s ease-in-out infinite;
+	}
+	.move-breathe {
+		animation: gem 3s ease-in-out infinite;
+	}
+
+	@keyframes rise {
+		from { opacity: 0; transform: translateY(12px); }
+	}
+	@keyframes float {
+		0%, 100% { transform: translateY(0); }
+		50% { transform: translateY(-5px); }
+	}
+	@keyframes swing {
+		0%, 100% { transform: rotate(-7deg); }
+		50% { transform: rotate(7deg); }
+	}
+	@keyframes tip {
+		0%, 62%, 100% { transform: rotate(0) translateY(0); }
+		76% { transform: rotate(-12deg) translateY(-7px); }
+	}
+	@keyframes swirl {
+		0%, 100% { transform: rotate(-5deg); }
+		50% { transform: rotate(5deg) translateY(-2px); }
+	}
+	@keyframes beat {
+		0%, 40%, 100% { transform: scale(1); }
+		12% { transform: scale(1.13); }
+		26% { transform: scale(1.07); }
+	}
+	@keyframes flap {
+		0%, 100% { transform: translateY(0) rotate(-3deg); }
+		50% { transform: translateY(-7px) rotate(3deg); }
+	}
+	@keyframes gem {
+		0%, 100% { transform: perspective(300px) rotateY(-18deg) scale(1); filter: brightness(1); }
+		50% { transform: perspective(300px) rotateY(18deg) scale(1.05); filter: brightness(1.2); }
+	}
+	@keyframes hit {
+		0%, 100% { transform: scale(1); }
+		50% { transform: scale(1.16); }
+	}
+	@keyframes cell {
+		0%, 100% { box-shadow: inset 0 0 0 1.5px var(--accent); }
+		50% { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 10px rgba(255, 107, 102, 0.67); }
+	}
+	@keyframes drift {
+		0%, 100% { transform: scale(1.03) translateX(-1%); }
+		50% { transform: scale(1.1) translateX(1%); }
+	}
+	@keyframes title {
+		0%, 100% { transform: translate(-50%, 0); }
+		50% { transform: translate(-50%, -5px); }
+	}
+	@keyframes shine {
+		0%, 70% { transform: translateX(-140%) skewX(-18deg); }
+		100% { transform: translateX(260%) skewX(-18deg); }
+	}
+
+	@media (max-width: 640px) {
+		.pages { gap: 36px; }
+		.value { font-size: 24px; }
+		.figures { gap: 12px 26px; }
+		.pays { grid-template-columns: repeat(2, 1fr); }
+		.demos { grid-template-columns: 1fr; }
+		.feat { grid-template-columns: 84px 1fr; }
+		.feat .icon { width: 84px; height: 84px; }
+		.modes { grid-template-columns: 1fr; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.info *, .info *::after { animation: none !important; }
 	}
 </style>
