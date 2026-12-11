@@ -49,6 +49,13 @@ export default {
 		triggerSymbol: 'S',
 		triggerCount: 3,
 		tiers: { 3: 'Bat Swarm', 4: 'Super Bat Swarm', 5: 'Royal Bat Swarm' },
+		// Royal Bat Swarm has no buy of its own, so its start card borrows Royal Hunt's picture.
+		tierSlots: { 3: 7, 4: 8, 5: 3 },
+		tierLines: {
+			3: '10 free spins · 2 bats to start · they step one reel left each spin',
+			4: '12 free spins · 3 bats to start · they step one reel left each spin',
+			5: '15 free spins · 4 bats to start · they step one reel left each spin',
+		},
 	},
 
 	rules: [

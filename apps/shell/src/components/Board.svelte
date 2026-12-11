@@ -4,7 +4,8 @@
 	// winning symbol can grow past the reel window.
 	import { waitForResolve } from 'utils-shared/wait';
 	import { BoardContext } from 'components-shared';
-	import { Rectangle } from 'pixi-svelte';
+	import { Rectangle, Text } from 'pixi-svelte';
+	import { formatMoney, bookAmountToMoney } from '../shell/format';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -18,7 +19,8 @@
 	context.eventEmitter.subscribeOnMount({
 		boardStop: () => context.stateGameDerived.enhancedBoard.stop(),
 		boardSettle: ({ board }) => context.stateGameDerived.enhancedBoard.settle(board),
-		boardWithAnimateSymbols: async ({ symbolPositions }) => {
+		boardWithAnimateSymbols: async ({ symbolPositions, amount }) => {
+			context.stateGame.winAmount = amount ?? null;
 			context.stateGame.showingWin = true;
 			await Promise.all(
 				symbolPositions.map(async (position) => {
@@ -29,6 +31,7 @@
 				}),
 			);
 			context.stateGame.showingWin = false;
+			context.stateGame.winAmount = null;
 		},
 	});
 
@@ -52,7 +55,26 @@
 
 <BoardContext animate={true}>
 	<BoardContainer>
+		<!-- A win darkens the whole board; the winning symbols are drawn above the dark, lit. -->
+		{#if context.stateGame.showingWin}
+			<Rectangle width={layout.width} height={layout.height} backgroundColor={0x05030c} backgroundAlpha={0.72} />
+		{/if}
 		{@render symbols()}
+		{#if context.stateGame.showingWin && context.stateGame.winAmount}
+			<Text
+				anchor={0.5}
+				x={layout.width / 2}
+				y={layout.height / 2}
+				text={formatMoney(bookAmountToMoney(context.stateGame.winAmount))}
+				style={{
+					fontFamily: 'Titan One',
+					fontSize: SYMBOL_SIZE * 0.62,
+					fill: 0xffb81f,
+					stroke: { color: 0x7a1206, width: 12 },
+					dropShadow: { color: 0x000000, alpha: 0.6, blur: 8, distance: 5, angle: Math.PI / 2 },
+				}}
+			/>
+		{/if}
 		{#each context.stateGame.flyingBats as bat (bat.id)}
 			<FlyingBat {bat} />
 		{/each}

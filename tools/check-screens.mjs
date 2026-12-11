@@ -51,7 +51,7 @@ const buttonFor = (feature) => new RegExp(`^[A-Z]+ ${feature.name}$`);
 /** Presses through any title card, banner or summary until the round is over. */
 const playOut = async (limit = 600) => {
 	for (let i = 0; i < limit; i += 1) {
-		if (await page.locator('.banner, .card .spins, .card .amount').count()) await page.keyboard.press('Enter');
+		if (await page.locator('.banner, .start .spins, .card .amount').count()) await page.keyboard.press('Enter');
 		else if (i > 8 && !(await page.locator('.spin.is-stop, .spin:disabled').count())) return;
 		await page.waitForTimeout(250);
 	}
@@ -112,7 +112,7 @@ await press('Bonus menu');
 await press(buttonFor(buy));
 await press('CONFIRM');
 await press(/^Buy$|^Play$/);
-await page.waitForSelector('.card .spins', { timeout: 30000 });
+await page.waitForSelector('.start .spins', { timeout: 30000 });
 await page.waitForTimeout(900);
 await shot('11-title-card');
 await page.keyboard.press('Enter');
@@ -152,7 +152,7 @@ for (const feature of game.features.filter((f) => kindOf(f) !== 'chance' && f !=
 	// a bonus is skipped here, so Skip is exercised: it must end on the summary card
 	const skipButton = page.getByRole('button', { name: 'Skip bonus' });
 	for (let i = 0; i < 40 && !(await skipButton.count()) && !(await page.locator('.card .amount').count()); i += 1) {
-		if (await page.locator('.card .spins').count()) await page.keyboard.press('Enter');
+		if (await page.locator('.start .spins').count()) await page.keyboard.press('Enter');
 		await page.waitForTimeout(250);
 	}
 	if (await skipButton.count()) {

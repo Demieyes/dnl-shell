@@ -10,6 +10,6 @@ export type EmitterEvent =
 	// board
 	| { type: 'boardStop' }
 	| { type: 'boardSettle'; board: RawSymbol[][] }
-	| { type: 'boardWithAnimateSymbols'; symbolPositions: Position[] };
+	| { type: 'boardWithAnimateSymbols'; symbolPositions: Position[]; amount?: number };
 
 export const { eventEmitter } = createEventEmitter<EmitterEvent>();

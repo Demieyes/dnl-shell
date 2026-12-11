@@ -17,8 +17,8 @@ import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 import { bookAmountToMultiple } from '../shell/format';
 import { audio } from '../shell/audio';
 
-const animateSymbols = (positions: Position[]) =>
-	eventEmitter.broadcastAsync({ type: 'boardWithAnimateSymbols', symbolPositions: positions });
+const animateSymbols = (positions: Position[], amount?: number) =>
+	eventEmitter.broadcastAsync({ type: 'boardWithAnimateSymbols', symbolPositions: positions, amount });
 
 // Where the walking wilds stood on the last spin of this bonus.
 let lastBats: { reel: number; row: number; multiplier: number }[] = [];
@@ -61,13 +61,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (bookEvent.wins.length <= 2) {
 			await sequence(bookEvent.wins, async (win) => {
 				audio.play('sfx.win');
-				await animateSymbols(win.positions);
+				await animateSymbols(win.positions, win.win);
 			});
 			return;
 		}
 		const all = _.uniqBy(bookEvent.wins.flatMap((win) => win.positions), (position) => `${position.reel}:${position.row}`);
 		audio.play('sfx.win');
-		await animateSymbols(all);
+		await animateSymbols(all, bookEvent.totalWin);
 	},
 	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
 		stateShell.spinWin = bookEvent.amount;
@@ -106,7 +106,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			name: game.bonus.tiers?.[bookEvent.positions.length] ?? game.bonus.name,
 			spins: bookEvent.totalFs,
 			retrigger: false,
-			featureSlot: armedFeatureSlot(),
+			// The card shows the bonus that was won, which for a mystery buy is the reveal.
+			featureSlot: game.bonus.tierSlots?.[bookEvent.positions.length] ?? armedFeatureSlot(),
+			line: game.bonus.tierLines?.[bookEvent.positions.length],
 		});
 		stateGame.gameType = 'freegame';
 		stateShellDerived.setScene('bonus');

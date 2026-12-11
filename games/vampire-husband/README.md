@@ -22,7 +22,8 @@ Imported on 11 December 2026 from the earlier Vampire Husband page
 | `frame/reels.png` | `art/frame` | Stretched to the shell's frame slot. |
 | `character/*.webm`, `poster.png` | `clips/idle, win_big, bonus_trigger, win_epic` | Packed colour-plus-matte MP4 converted to VP9 with alpha, 24 fps. |
 | `titles/*`, `banners/*`, `cards/feature-1`, `-7`, callouts | `art/logo`, `art/ui/*` | Enlarged. No "amazing" banner; that tier is skipped in `game.js`. |
-| `cards/feature-2` to `-6`, `-8`, `-9` | `source/cards/*.jpg` (Layer, GPT Image 2.6 Sunburst, 11 December 2026) | Painted from a written description of cards 1 and 7, not from the images themselves, so the groom is drawn a little older and more detailed than on those two. Cropped to 1.6:1. |
+| `cards/feature-5`, `-6`, `-8`; `titles/feature-4`, `-5`, `-6`, `-8` | `art/ui/card-spins, card-maxh, card-super` and `art/ui/t-batattack, t-batswarmspins, t-maxhusband, t-superbatswarm` | The first build's own art. The Layer paintings made for cards 5, 6 and 8 are kept in `source/cards` but not used. |
+| `cards/feature-2`, `-3`, `-4`, `-9` | `source/cards/*.jpg` (Layer, GPT Image 2.6 Sunburst, 11 December 2026) | Painted from a written description of cards 1 and 7, not from the images themselves, so the groom is drawn a little older and more detailed than on those two. Cropped to 1.6:1. |
 | `audio/*` | `snd/*` | win, bell, wild, bonus, bat, click, bigwin. |
 | `audio/sfx-spin`, `sfx-countup`, `sfx-countend`, `stinger-maxwin` | Layer, ElevenLabs Sound Effects v3, 11 December 2026 | Picked by ear on the sound picker page (spin take B, count-up finish take B). Trimmed and levelled. |
 | `audio/music-base.mp3` | Layer, ElevenLabs Music, 11 December 2026 | Slow wedding waltz for string quartet, 96 BPM, cut to exactly 16 bars (30 s). Picked by ear. The first build's track is kept in `source/audio`. |

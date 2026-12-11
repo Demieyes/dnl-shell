@@ -8,7 +8,6 @@
 	import { Container, Sprite, Text, Rectangle } from 'pixi-svelte';
 
 	import { hasAsset } from '../game/assets';
-	import { game } from '../game/gameConfig';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import type { SymbolState, RawSymbol } from '../game/types';
 	import { stateShellDerived } from '../shell/stateShell.svelte';
@@ -19,7 +18,6 @@
 
 	const key = $derived(`symbol.${props.rawSymbol.name}`);
 	const pop = new Tween(0);
-	const glowColor = Number.parseInt(game.palette.secondary.replace('#', ''), 16);
 
 	const playWin = async () => {
 		const pace = stateShellDerived.pace();
@@ -55,18 +53,18 @@
 	});
 </script>
 
+<!-- A soft halo behind a winning symbol, in place of a box around it. -->
 {#if pop.current > 0}
-	<Rectangle
-		anchor={0.5}
-		width={SYMBOL_SIZE * 0.96}
-		height={SYMBOL_SIZE * 0.96}
-		borderRadius={14}
-		backgroundColor={glowColor}
-		backgroundAlpha={0.28 * pop.current}
-		borderColor={glowColor}
-		borderWidth={4}
-		borderAlpha={pop.current}
-	/>
+	{#each [1.3, 1.2, 1.1, 1.0, 0.9, 0.8, 0.7] as size}
+		<Rectangle
+			anchor={0.5}
+			width={SYMBOL_SIZE * size}
+			height={SYMBOL_SIZE * size}
+			borderRadius={SYMBOL_SIZE}
+			backgroundColor={0xfff0c8}
+			backgroundAlpha={0.045 * Math.min(1, pop.current * 2)}
+		/>
+	{/each}
 {/if}
 
 <Container scale={1 + 0.14 * pop.current + 0.16 * bump.current}>

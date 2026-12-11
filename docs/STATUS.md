@@ -16,6 +16,15 @@
 - Profit share (rounds paying more than they cost): main game 15%, Bonus Boost 9%, Blood Moon 5%, Royal Hunt 3% (kept as the high-risk feature), buys 23 to 41%. Not uploaded to Stake Engine: the upload files are built but have not been through Stake's own site.
 - Feature cards 2 to 6, 8 and 9 are new paintings (Layer). They were made from a written description, so the groom looks slightly older than on cards 1 and 7.
 
+## Matched to the live games
+
+From a phone recording of Vampire Bride and Voodoo Doll (main game only):
+
+- A win darkens the whole board, lights the winning symbols with a soft halo and shows the amount in the middle, as the Bride does. No boxes round symbols.
+- The bonus start card is the first Husband build's: the bonus's picture in a gold frame, its title lettering across the bottom, one line on what is coming, "tap to start".
+- Reel stop sound lifted from the same recording.
+- Not compared, because the recording does not show them: the bonus round, big-win banners, the bonus menu, the info page, normal-speed spins.
+
 ## Demo build
 
 - `DNL_GAME=<id> node tools/build-demo.mjs` makes a demo of a game: the real shell and maths, played from the 150 sample rounds per mode in `dev-books`, with pretend money and no server. It carries a "Demo" tag on screen. A normal build contains none of this.

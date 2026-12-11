@@ -7,7 +7,7 @@ import type { WinTier } from '../game/gameTypes';
 import { audio } from './audio';
 
 export type Overlay =
-	| { type: 'title'; name: string; spins: number; retrigger: boolean; featureSlot?: number }
+	| { type: 'title'; name: string; spins: number; retrigger: boolean; featureSlot?: number; line?: string }
 	| { type: 'banner'; tier: WinTier; amount: number }
 	| { type: 'summary'; amount: number };
 

@@ -83,6 +83,8 @@ export const stateGame = $state({
 	flyingBats: [] as FlyingBat[],
 	/** True while a win is being shown, so the other symbols can step back. */
 	showingWin: false,
+	/** The amount shown in the middle of the board while a win plays, in book units. */
+	winAmount: null as number | null,
 });
 
 /** Centre, scale and size of the board in main-layout units. */

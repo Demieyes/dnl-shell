@@ -33,7 +33,12 @@ export type GameDefinition = {
 	/** False only for test games whose maths was not built to the ladder's prices. */
 	strictLadder?: boolean;
 	/** `tiers` names the bonus by how many trigger symbols landed, when more of them gives a better bonus. */
-	bonus: { name: string; triggerSymbol: string; triggerCount: number; tiers?: Record<number, string> };
+	bonus: { name: string; triggerSymbol: string; triggerCount: number; tiers?: Record<number, string>;
+		/** For each tier: the ladder slot whose card art and title lettering its start card shows. */
+		tierSlots?: Record<number, number>;
+		/** For each tier: the line under the title on its start card. */
+		tierLines?: Record<number, string>;
+	};
 	rules: string[];
 	winTiers: Record<Exclude<WinTier, 'max'>, number>;
 };
