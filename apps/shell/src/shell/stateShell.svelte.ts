@@ -8,7 +8,7 @@ import { audio } from './audio';
 
 export type Overlay =
 	| { type: 'title'; name: string; spins: number; retrigger: boolean; featureSlot?: number; line?: string; symbols?: number }
-	| { type: 'banner'; tier: WinTier; amount: number }
+	| { type: 'banner'; tier: WinTier; amount: number; quick?: boolean }
 	| { type: 'summary'; amount: number };
 
 export type TurboLevel = 0 | 1 | 2;

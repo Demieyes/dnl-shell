@@ -74,12 +74,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShell.spinWin = bookEvent.amount;
 		if (stateShell.skipping) return;
 		const multiple = bookAmountToMultiple(bookEvent.amount);
-		// House rule: on a bought round a win is only celebrated from twice the price paid.
+		// Inside a free-spin bonus every win gets a banner, as in Vampire Bride; a win below
+		// the first tier gets a short one. Elsewhere a bought round is only celebrated from
+		// twice the price paid.
+		const inBonus = stateGame.gameType === 'freegame';
 		const price = armedPurchase()?.cost ?? 0;
-		const tier = multiple >= price * 2 ? stateShellDerived.tierForMultiple(multiple) : null;
+		const earned = multiple >= price * 2 ? stateShellDerived.tierForMultiple(multiple) : null;
+		const tier = inBonus && bookEvent.amount > 0 ? (stateShellDerived.tierForMultiple(multiple) ?? 'nice') : earned;
 		if (tier) {
 			stateShellDerived.react(['nice', 'amazing'].includes(tier) ? 'win' : 'bigwin');
-			await stateShellDerived.present({ type: 'banner', tier, amount: bookEvent.amount });
+			await stateShellDerived.present({ type: 'banner', tier, amount: bookEvent.amount, quick: !earned });
 		} else {
 			await waitForTimeout(450 * stateShellDerived.pace());
 		}

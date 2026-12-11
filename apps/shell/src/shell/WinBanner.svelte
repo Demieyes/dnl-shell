@@ -23,7 +23,8 @@
 		insane: 7000,
 		max: 8500,
 	};
-	const HOLD_MS = 1600;
+	// a routine bonus win counts and clears quickly so the bonus keeps moving
+	const HOLD_MS = props.overlay.quick ? 900 : 1600;
 
 	let counted = $state(0);
 	let done = $state(false);
@@ -31,7 +32,7 @@
 	let holdTimeout: ReturnType<typeof setTimeout> | undefined;
 
 	const target = props.overlay.amount;
-	const duration = COUNT_MS[props.overlay.tier];
+	const duration = props.overlay.quick ? 1200 : COUNT_MS[props.overlay.tier];
 	const tier = $derived(
 		done ? props.overlay.tier : (stateShellDerived.tierForMultiple(bookAmountToMultiple(counted)) ?? 'nice'),
 	);
