@@ -1,0 +1,20 @@
+{
+ "base": {
+  "profitChance": 0.2095,
+  "anyBonusOneIn": 9.9,
+  "maxWinOneIn": 1000.0,
+  "rounds": 2000
+ },
+ "bonus": {
+  "profitChance": 0.2225,
+  "anyBonusOneIn": 1.0,
+  "maxWinOneIn": 74.1,
+  "rounds": 2000
+ },
+ "ante": {
+  "profitChance": 0.243,
+  "anyBonusOneIn": 5.0,
+  "maxWinOneIn": 1000.0,
+  "rounds": 2000
+ }
+}

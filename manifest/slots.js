@@ -247,7 +247,7 @@ export const UI_SLOTS = [
 	},
 ];
 
-/** Win banners. Six tiers; the first four are used by every game. */
+/** Win banners. Six tiers. A game that skips a tier sets its threshold equal to the next one in game.js. */
 export const WIN_TIERS = ['nice', 'amazing', 'epic', 'mega', 'insane', 'max'];
 
 /** @type {Slot[]} */
@@ -256,7 +256,7 @@ export const BANNER_SLOTS = WIN_TIERS.map((tier) => ({
 	path: `banners/${tier}.png`,
 	kind: 'image',
 	size: [1400, 500],
-	required: ['nice', 'amazing', 'epic', 'mega', 'max'].includes(tier),
+	required: ['nice', 'epic', 'mega', 'max'].includes(tier),
 	mobile: true,
 	use: `Lettered "${tier}" win banner.`,
 }));
