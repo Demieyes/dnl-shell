@@ -77,16 +77,16 @@
 		{/if}
 		{#if context.stateGame.teaseFrom !== null}
 			{@const from = context.stateGame.teaseFrom}
+			<!-- as in Vampire Bride: a rose glow over the one reel that is about to stop -->
 			<Rectangle
 				x={from * SYMBOL_SIZE}
-				width={layout.width - from * SYMBOL_SIZE}
+				width={SYMBOL_SIZE}
 				height={layout.height}
-				backgroundColor={0xffc531}
-				backgroundAlpha={0.1}
-				borderColor={0xffe08a}
-				borderWidth={8}
-				borderAlpha={0.85}
+				backgroundColor={0xff4f9a}
+				backgroundAlpha={0.24}
 			/>
+			<Rectangle x={from * SYMBOL_SIZE + 4} width={6} height={layout.height} backgroundColor={0xffb3d4} backgroundAlpha={0.9} />
+			<Rectangle x={(from + 1) * SYMBOL_SIZE - 10} width={6} height={layout.height} backgroundColor={0xffb3d4} backgroundAlpha={0.9} />
 		{/if}
 		{#each context.stateGame.flyingBats as bat (bat.id)}
 			<FlyingBat {bat} />
