@@ -26,6 +26,7 @@ Imported on 11 December 2026 from the earlier Vampire Husband page
 | `audio/*` | `snd/*` | win, bell, wild, bonus, bat, click, bigwin, the bonus music track. |
 | `audio/sfx-spin`, `sfx-countup`, `sfx-countend`, `stinger-maxwin` | Layer, ElevenLabs Sound Effects v3, 11 December 2026 | Picked by ear on the sound picker page (spin take B, count-up finish take B). Trimmed and levelled. |
 | `audio/music-base.mp3` | Layer, ElevenLabs Music, 11 December 2026 | Slow wedding waltz for string quartet, 96 BPM, cut to exactly 16 bars (30 s). Picked by ear. The first build's track is kept in `source/audio`. |
+| `audio/sfx-bonustrigger.mp3` | `source/audio/sfx-bonustrigger-first-build.mp3` | The first build's bonus sound with the drum hits at its end (from 1.34 s) cut off and the swell left to ring out. |
 | `audio/sfx-reelstop.mp3` | `source/audio/reelstop-lifted-from-vampire-bride.wav` | The Vampire Bride reel stop, lifted from a screen recording of the live game by averaging 116 stops so the music under them cancels. The Voodoo Doll one and the first build's stop are kept beside it. |
 | `ui/dnl-mark.png` | `art/dnl-mark.png` | |
 
