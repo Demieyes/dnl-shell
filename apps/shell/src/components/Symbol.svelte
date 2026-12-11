@@ -11,6 +11,8 @@
 	import { SYMBOL_SIZE } from '../game/constants';
 	import type { SymbolState, RawSymbol } from '../game/types';
 	import { stateShellDerived } from '../shell/stateShell.svelte';
+	import { game } from '../game/gameConfig';
+	import { idleClock, idlePose } from '../game/idle.svelte';
 
 	type Props = { state: SymbolState; rawSymbol: RawSymbol; oncomplete?: () => void };
 
@@ -18,6 +20,11 @@
 
 	const key = $derived(`symbol.${props.rawSymbol.name}`);
 	const pop = new Tween(0);
+
+	// At rest the symbol makes its own small movement, out of step with its neighbours.
+	const offset = Math.random() * 20;
+	const resting = $derived(props.state === 'static' || props.state === 'postWinStatic');
+	const pose = $derived(idlePose(resting ? game.idle?.[props.rawSymbol.name] : undefined, idleClock.now + offset));
 
 	const playWin = async () => {
 		const pace = stateShellDerived.pace();
@@ -30,6 +37,7 @@
 
 	// Wilds and bonus symbols announce themselves with a short bump when they land.
 	const bump = new Tween(0);
+	const swell = $derived(1 + 0.14 * pop.current + 0.16 * bump.current);
 	const playLand = async () => {
 		if (props.rawSymbol.wild || props.rawSymbol.scatter) {
 			const pace = stateShellDerived.pace();
@@ -67,7 +75,11 @@
 	{/each}
 {/if}
 
-<Container scale={1 + 0.14 * pop.current + 0.16 * bump.current}>
+<Container
+	scale={{ x: swell * pose.scaleX, y: swell * pose.scaleY }}
+	rotation={pose.rotation}
+	y={pose.y * SYMBOL_SIZE}
+>
 	<Sprite {key} anchor={0.5} width={SYMBOL_SIZE} height={SYMBOL_SIZE} />
 	{#if hasAsset(`${key}.mid`)}
 		<Sprite

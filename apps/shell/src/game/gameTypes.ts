@@ -36,6 +36,8 @@ export type GameDefinition = {
 		/** Two features to show off. `featureSlot` gives the callout that feature's lettering and picture. */
 		callouts: [IntroCallout, IntroCallout];
 	};
+	/** Each symbol's own small movement at rest: tick, tip, bob, beat, flap, rock or breathe. */
+	idle?: Record<string, 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe'>;
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
 	ambient?: {
 		petals?: number;

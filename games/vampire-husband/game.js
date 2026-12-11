@@ -32,6 +32,8 @@ export default {
 	},
 
 	// Rose petals drift down the scene.
+	// each symbol's own small movement while it rests on the reels
+	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	ambient: { petals: 16, petalColor: '#d3243e',
 		rays: 5,
 		candles: { wide: [[0.18, 0.3], [0.82, 0.3]], tall: [[0.105, 0.33], [0.895, 0.33]] },
