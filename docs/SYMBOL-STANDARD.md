@@ -9,7 +9,7 @@ DNL's own choice rather than something a source states, it says so.
 
 - Lock the style guide first: palette, outline weight, light direction, level of detail. Do not start the set before it is locked.
 - Know the background. The area behind the reels is the quietest part of the scene; the set is designed against it, not on white.
-- Decide the tiers: low, high, special (wild, bonus). Brief each tier separately.
+- Decide the tiers: low (the card ranks), high, special (wild, bonus). Brief each tier separately.
 
 ## 2. Design rules
 
@@ -24,6 +24,22 @@ DNL's own choice rather than something a source states, it says so.
 | Specials stand apart | Wild and bonus must be recognisable in any reel position, at a glance. |
 | No baked-in text | Lettering such as WILD is a separate layer, so it can change by language. |
 | Low symbols get the same care | They are on screen most often and set the tone. |
+
+## 2a. Low symbols are the card ranks
+
+DNL games use 10, J, Q, K, A as the five low symbols (L5 = 10 up to L1 = A),
+because players already know their order from low to high. High symbols and
+specials carry the theme.
+
+| Rule | What it means |
+| --- | --- |
+| The letter is the symbol | No backing plate or shared frame. The outline of the symbol is the outline of the letter, so the five silhouettes differ by themselves. |
+| One lettering face for all five | Thick, with enough body to hold a bevel and a gem inlay at phone size. |
+| One key colour each | Five colours that stay apart in grayscale too: vary lightness, not only hue. Cooler and quieter than the high symbols. |
+| Themed trim, not themed shape | The game's motif (a bat wing, a rose, a stitch) decorates the letter in one small place and never changes its outline. |
+| Ornament rises with rank | 10 is the plainest, A the richest, so the order can be seen without the paytable. |
+| Fills the cell | The letter takes about 80% of the cell height. "10" is drawn as one condensed shape. |
+| Less than a high symbol | Fewer colours, less detail and a smaller highlight than any high symbol. |
 
 ## 3. Checks a set must pass
 
@@ -87,4 +103,4 @@ reasons, and bonushunt.gg publishes an AI-art check per game. So:
 - Spine forum, 2.5D depth-map rig tool: https://en.esotericsoftware.com/forum/d/29934-scripts-for-spine
 
 Lengths in section 5 follow the Gamix Labs figures. The three-layer cut, the
-"every symbol idles" rule and section 6 are DNL choices.
+"every symbol idles" rule, section 2a and section 6 are DNL choices.
