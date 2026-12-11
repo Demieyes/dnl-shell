@@ -88,7 +88,7 @@
 			delay: -r(4) * fall,
 			sway: 2.6 + r(5) * 2.4,
 			swing: (r(6) < 0.5 ? -1 : 1) * (3 + r(7) * 5),
-			tumble: 2.2 + r(8) * 3,
+			tumble: 3.5 + r(8) * 4,
 			turn: r(9) * 360,
 			kind: Math.floor(r(10) * 6),
 			dim: layer.dim,
@@ -264,6 +264,8 @@
 	}
 	/* decor/petals.png: six painted petals, three across and two down */
 	.petal .art {
+		/* painted petals already show their own angle, so they turn and rock instead of flipping flat */
+		animation-name: turn;
 		background-size: 300% 200%;
 		background-repeat: no-repeat;
 	}
@@ -319,6 +321,13 @@
 	@keyframes sway {
 		from { transform: translateX(calc(var(--swing) * -1)); }
 		to { transform: translateX(var(--swing)); }
+	}
+	@keyframes turn {
+		0% { transform: rotate(var(--turn)) rotate3d(1, 0.3, 0, -38deg); }
+		25% { transform: rotate(calc(var(--turn) + 90deg)) rotate3d(1, 0.3, 0, 30deg); }
+		50% { transform: rotate(calc(var(--turn) + 180deg)) rotate3d(1, 0.3, 0, -38deg); }
+		75% { transform: rotate(calc(var(--turn) + 270deg)) rotate3d(1, 0.3, 0, 30deg); }
+		100% { transform: rotate(calc(var(--turn) + 360deg)) rotate3d(1, 0.3, 0, -38deg); }
 	}
 	@keyframes tumble {
 		from { transform: rotate(var(--turn)) rotate3d(1, 0.4, 0, 0deg); }
