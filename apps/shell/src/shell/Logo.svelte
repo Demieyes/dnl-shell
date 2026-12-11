@@ -18,7 +18,8 @@
 <style>
 	.logo {
 		position: absolute;
-		top: calc(14 * var(--u));
+		/* clear of the clock and studio name in the top corners */
+		top: calc(14 * var(--u) + 22px);
 		width: calc(300 * var(--u));
 		pointer-events: none;
 	}

@@ -60,4 +60,6 @@ export const audio = {
 		}
 	},
 	setMuted: (muted: boolean) => Howler.mute(muted),
+	/** Master volume, 0 to 1. */
+	setVolume: (volume: number) => Howler.volume(volume),
 };

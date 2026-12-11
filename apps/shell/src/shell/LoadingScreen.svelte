@@ -31,6 +31,7 @@
 		Promise.all([
 			document.fonts.load("900 40px 'Cinzel'"),
 			document.fonts.load("700 20px 'Barlow Condensed'"),
+			document.fonts.load("400 20px 'Titan One'"),
 		]).finally(() => (fontsReady = true));
 		const timeout = setTimeout(() => (minimumShown = true), 1200);
 		return () => clearTimeout(timeout);

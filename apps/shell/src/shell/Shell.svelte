@@ -15,8 +15,6 @@
 	import FeaturesMenu from './FeaturesMenu.svelte';
 	import ConfirmCard from './ConfirmCard.svelte';
 	import RulesPage from './RulesPage.svelte';
-	import MenuPanel from './MenuPanel.svelte';
-	import AutoplayPanel from './AutoplayPanel.svelte';
 	import TitleCard from './TitleCard.svelte';
 	import WinBanner from './WinBanner.svelte';
 	import SummaryCard from './SummaryCard.svelte';
@@ -66,10 +64,6 @@
 			<ConfirmCard />
 		{:else if stateShell.panel === 'rules'}
 			<RulesPage />
-		{:else if stateShell.panel === 'menu'}
-			<MenuPanel />
-		{:else if stateShell.panel === 'autoplay'}
-			<AutoplayPanel />
 		{/if}
 	{/if}
 

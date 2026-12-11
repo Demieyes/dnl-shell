@@ -231,6 +231,20 @@ export const CARD_SLOTS = [
 	})),
 ];
 
+/** Control bar art. Same files in every game. */
+/** @type {Slot[]} */
+export const UI_SLOTS = [
+	{
+		id: 'ui.mark',
+		path: 'ui/dnl-mark.png',
+		kind: 'image',
+		size: [320, 320],
+		required: true,
+		mobile: false,
+		use: 'DNL mark, white on transparent. Drawn on the bonus menu button in the control bar.',
+	},
+];
+
 /** Win banners. Six tiers; the first four are used by every game. */
 export const WIN_TIERS = ['nice', 'amazing', 'epic', 'mega', 'insane', 'max'];
 
@@ -292,6 +306,7 @@ export const buildManifest = ({ symbolIds, featureCount }) => {
 		...CHARACTER_SLOTS,
 		...TITLE_SLOTS.filter(featureInUse),
 		...CARD_SLOTS.filter(featureInUse),
+		...UI_SLOTS,
 		...BANNER_SLOTS,
 		...AUDIO_SLOTS,
 	];

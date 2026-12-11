@@ -117,3 +117,9 @@ Images are PNG with transparency unless the path ends in .jpg. Character clips a
 | `audio/sfx-countend.mp3` |  | To ship | The count-up lands on its total. |
 | `audio/sfx-click.mp3` |  | To ship | Any button. |
 | `audio/sfx-confirm.mp3` |  | To ship | Confirm on a feature card. |
+
+## Control bar
+
+| File | Size | Required | Use |
+| --- | --- | --- | --- |
+| `ui/dnl-mark.png` | 320 x 320 | Yes | DNL mark, white on transparent. Drawn on the bonus menu button in the control bar. |

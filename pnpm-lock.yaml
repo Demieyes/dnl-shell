@@ -17,10 +17,16 @@ importers:
 
   apps/shell:
     dependencies:
+      '@fontsource-variable/rubik':
+        specifier: 5.2.5
+        version: 5.2.5
       '@fontsource/barlow-condensed':
         specifier: 5.2.5
         version: 5.2.5
       '@fontsource/cinzel':
+        specifier: 5.2.5
+        version: 5.2.5
+      '@fontsource/titan-one':
         specifier: 5.2.5
         version: 5.2.5
       '@sveltejs/kit':
@@ -287,7 +293,7 @@ importers:
         version: 3.2.5(react@19.3.1)(storybook@9.0.15(@testing-library/dom@10.4.2)(prettier@3.5.2))
       '@lingui/core':
         specifier: 5.2.0
-        version: 5.2.0(@lingui/babel-plugin-lingui-macro@5.2.0(babel-plugin-macros@3.1.0)(typescript@5.7.3))(babel-plugin-macros@3.1.0)
+        version: 5.2.0(@lingui/babel-plugin-lingui-macro@5.2.0(babel-plugin-macros@3.1.0))(babel-plugin-macros@3.1.0)
       '@storybook/addon-docs':
         specifier: 9.0.15
         version: 9.0.15(@types/react@19.3.3)(storybook@9.0.15(@testing-library/dom@10.4.2)(prettier@3.5.2))
@@ -1595,11 +1601,17 @@ packages:
     peerDependencies:
       pixi.js: ^8.4.0
 
+  '@fontsource-variable/rubik@5.2.5':
+    resolution: {integrity: sha512-6tXqnHFA9/ItIEODfH5LrzLSmcNE5TXD8OuXx14cvmS7j1zX4JgEHjYrhlWhLGuBXXzrOnz0A0oMheMMbXwmWA==}
+
   '@fontsource/barlow-condensed@5.2.5':
     resolution: {integrity: sha512-ggz5MQX65HIeLek9db7jB+Duyvi8NlC1MHkd0u2s7UBgdXgxJHGnQ5IqI2GlYheScemH7ajMO47n6XKkmXRMtA==}
 
   '@fontsource/cinzel@5.2.5':
     resolution: {integrity: sha512-rtWRRViKOMLsCx0j+duTUIDuuDf3ke9uJoss108M/yFHPdxowxTvkehP0D1IrfzR+xM7pFU/tJGGmBflVHohHA==}
+
+  '@fontsource/titan-one@5.2.5':
+    resolution: {integrity: sha512-OOmpzzDuLJ1sWPZduT2lJxn5TtyWZAo93XZxMwovt1EZtEXgjNtytTLwu/vLL40f4dGSzRC+WAKYUYhKXBgmiw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4164,9 +4176,13 @@ snapshots:
       '@esotericsoftware/spine-core': 4.2.74
       pixi.js: 8.8.1
 
+  '@fontsource-variable/rubik@5.2.5': {}
+
   '@fontsource/barlow-condensed@5.2.5': {}
 
   '@fontsource/cinzel@5.2.5': {}
+
+  '@fontsource/titan-one@5.2.5': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -4324,21 +4340,6 @@ snapshots:
       - supports-color
       - typescript
 
-  '@lingui/babel-plugin-lingui-macro@5.2.0(babel-plugin-macros@3.1.0)(typescript@5.7.3)':
-    dependencies:
-      '@babel/core': 7.29.17
-      '@babel/runtime': 7.29.17
-      '@babel/types': 7.29.18
-      '@lingui/conf': 5.2.0(typescript@5.7.3)
-      '@lingui/core': 5.2.0(@lingui/babel-plugin-lingui-macro@5.2.0(babel-plugin-macros@3.1.0)(typescript@5.7.3))(babel-plugin-macros@3.1.0)
-      '@lingui/message-utils': 5.2.0
-    optionalDependencies:
-      babel-plugin-macros: 3.1.0
-    transitivePeerDependencies:
-      - supports-color
-      - typescript
-    optional: true
-
   '@lingui/cli@5.2.0':
     dependencies:
       '@babel/core': 7.29.17
@@ -4384,15 +4385,6 @@ snapshots:
       lodash.get: 4.4.2
     transitivePeerDependencies:
       - typescript
-
-  '@lingui/core@5.2.0(@lingui/babel-plugin-lingui-macro@5.2.0(babel-plugin-macros@3.1.0)(typescript@5.7.3))(babel-plugin-macros@3.1.0)':
-    dependencies:
-      '@babel/runtime': 7.29.17
-      '@lingui/message-utils': 5.2.0
-      unraw: 3.0.0
-    optionalDependencies:
-      '@lingui/babel-plugin-lingui-macro': 5.2.0(babel-plugin-macros@3.1.0)(typescript@5.7.3)
-      babel-plugin-macros: 3.1.0
 
   '@lingui/core@5.2.0(@lingui/babel-plugin-lingui-macro@5.2.0(babel-plugin-macros@3.1.0))(babel-plugin-macros@3.1.0)':
     dependencies:

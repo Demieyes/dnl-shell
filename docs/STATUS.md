@@ -6,6 +6,11 @@
 - The shell plays the same maths: main game, ante mode, bought bonus, title card, bonus scene, win banner, summary card, return to main game. Walked in a headless browser at 1440 x 810 and 430 x 932 with no console errors and no requests to outside hosts.
 - `pnpm build` produces a static folder with relative paths. No dev code is in it.
 
+## Control bar
+
+- The bar is the Vampire Husband bar (measured from Vampire Bride): same positions, sizes, icons, Titan One and Rubik faces, bet, autoplay and menu pop-ups. Its red follows each game's primary colour.
+- It has not been compared side by side with the live Bride or Voodoo Doll in this repository. The rest of the shell (features menu, rules page, cards) still uses the first-pass look.
+
 ## Not done or not verified
 
 - Not run against Stake Engine's RGS. Local play uses a stand-in (`apps/shell/src/dev/localRgs.ts`).
@@ -17,7 +22,6 @@
 - Only the lines maths events are handled. Each other model in the maths library needs its events added.
 - English only. Social-casino wording covers the control bar and feature cards only and is not checked against Stake Engine's rules.
 - No replay mode check, no skip-bonus option, no loss or single-win limits in autoplay.
-- Below about 900 px wide on desktop, control bar labels become small.
 - `pnpm check` reports 7 type errors, all inside the copied SDK packages.
 - The SDK's default bet-mode data leaves unused URL strings in the bundle. Nothing requests them.
 - Stake Engine's AI review prompt and logged-in approval checklist have not been run or read.

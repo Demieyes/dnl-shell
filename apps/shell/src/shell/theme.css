@@ -5,6 +5,9 @@
 @import '@fontsource/cinzel/900.css';
 @import '@fontsource/barlow-condensed/500.css';
 @import '@fontsource/barlow-condensed/700.css';
+/* the control bar's faces, as on Vampire Bride */
+@import '@fontsource/titan-one/400.css';
+@import '@fontsource-variable/rubik/index.css';
 
 .dnl {
 	--ink: #0b080d;
@@ -136,13 +139,13 @@
 }
 
 /* On upright screens the canvas unit is small (the board is fitted to the
-   width), so panels, the intro and the control bar take their unit from the
+   width), so panels and the intro take their unit from the
    screen width instead. That keeps text readable and buttons finger-sized. */
-.dnl[data-layout='portrait'] :is(.panel, .intro, .bar) {
+.dnl[data-layout='portrait'] :is(.panel, .intro) {
 	--u: calc(100vw / 560);
 }
 
-.dnl[data-layout='tablet'] :is(.panel, .intro, .bar) {
+.dnl[data-layout='tablet'] :is(.panel, .intro) {
 	--u: calc(100vw / 900);
 }
 

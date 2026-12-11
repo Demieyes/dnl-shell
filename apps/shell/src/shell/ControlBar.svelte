@@ -1,42 +1,83 @@
 <script lang="ts">
-	// DNL's compact control bar: menu, features, balance, win, bet with down and
-	// up, spin, autoplay, turbo. One bar under the reels on wide screens; two
-	// rows at the bottom on upright ones.
+	// The DNL Studios bet bar, as on Vampire Bride and Voodoo Doll.
+	//
+	// The layout is the one worked out for Vampire Husband, which was measured
+	// from the Bride: every position below is in --k (wide screens, one unit of
+	// a 1622 x 900 stage) or --pu (upright screens, one unit of a 375 x 640
+	// stage). Do not restyle per game. A game changes one thing only: --cta,
+	// its primary palette colour.
 	import { stateBet, stateConfig } from 'state-shared';
 
 	import { getContext } from '../game/context';
-	import { features, BASE_MODE } from '../game/gameConfig';
+	import { game, features, BASE_MODE } from '../game/gameConfig';
+	import { assetUrl } from '../game/assets';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { formatMoney, bookAmountToMoney } from './format';
 	import { audio } from './audio';
 
 	const context = getContext();
+	const mark = assetUrl('ui.mark');
 
+	// ---- sizing -------------------------------------------------------------
+	const size = $derived(context.stateLayoutDerived.canvasSizes());
+	const land = $derived(size.width > size.height * 1.05);
+	const k = $derived(Math.min(size.width / 1622, size.height / 900) * (land && size.height < 500 ? 1.5 : 1));
+	const pu = $derived(Math.min(size.width / 375, size.height / 640));
+
+	// ---- state --------------------------------------------------------------
 	const idle = $derived(context.stateXstateDerived.isIdle());
 	const autoRunning = $derived(stateBet.autoSpinsCounter > 0);
 	const inBonus = $derived(stateShell.freeSpins !== null);
 	const busy = $derived(!idle || stateShell.overlay !== null);
+	const lock = $derived(busy || autoRunning || stateShell.panel !== null);
 	const armed = $derived(stateShellDerived.armedMode());
 	const armedFeature = $derived(armed.feature);
+	const special = $derived(Boolean(armedFeature));
 	const jurisdiction = $derived(stateShellDerived.jurisdiction());
 	const social = $derived(Boolean(jurisdiction.socialCasino));
+	const hasFeatures = $derived(features.length > 0 && !jurisdiction.disabledBuyFeature);
 
 	const betOptions = $derived(stateConfig.betAmountOptions);
-	const betIndex = $derived(betOptions.findIndex((value) => value >= stateBet.betAmount));
-	const stepBet = (direction: 1 | -1) => {
-		const next = betOptions[Math.max(0, Math.min(betOptions.length - 1, betIndex + direction))];
-		if (next !== undefined) stateBet.betAmount = next;
-		audio.play('sfx.click');
+	const betIndex = $derived(Math.max(0, betOptions.findIndex((value) => value >= stateBet.betAmount)));
+	const betLevel = $derived(betOptions.length > 1 ? betIndex / (betOptions.length - 1) : 0);
+	const betLabel = $derived.by(() => {
+		if (inBonus) return 'FREE SPINS';
+		if (armedFeature) return armedFeature.name.toUpperCase();
+		return social ? 'PLAY' : 'BET';
+	});
+	const betValue = $derived(
+		inBonus && stateShell.freeSpins
+			? `${stateShell.freeSpins.current} / ${stateShell.freeSpins.total}`
+			: formatMoney(stateShellDerived.spinCost()),
+	);
+
+	const roundWin = $derived(inBonus ? stateBet.winBookEventAmount : stateShell.spinWin);
+
+	// ---- pop-ups ------------------------------------------------------------
+	let pop = $state<null | 'menu' | 'bet' | 'auto'>(null);
+	const AUTO = [10, 25, 50, 100, 250, Infinity];
+	let autoPick = $state(25);
+
+	const click = () => audio.play('sfx.click');
+	const toggle = (name: 'menu' | 'bet' | 'auto') => {
+		click();
+		pop = pop === name ? null : name;
 	};
 
-	const winAmount = $derived(
-		inBonus ? bookAmountToMoney(stateBet.winBookEventAmount) : bookAmountToMoney(stateShell.spinWin),
-	);
+	// ---- actions ------------------------------------------------------------
+	const setBet = (value: number) => {
+		click();
+		stateBet.betAmount = value;
+	};
+	const stepBet = (direction: 1 | -1) => {
+		const next = betOptions[Math.max(0, Math.min(betOptions.length - 1, betIndex + direction))];
+		if (next !== undefined) setBet(next);
+	};
 
 	const spin = () => {
 		if (stateShell.panel || stateShell.overlay) return;
+		pop = null;
 		if (autoRunning) {
-			// A press during autoplay ends autoplay after the current spin.
 			stateBet.autoSpinsCounter = 0;
 			return;
 		}
@@ -48,17 +89,51 @@
 		context.eventEmitter.broadcast({ type: 'bet' });
 	};
 
-	const open = (panel: 'menu' | 'features' | 'autoplay') => {
-		audio.play('sfx.click');
-		stateShell.panel = panel;
+	// The bonus button opens the menu; while a feature is on it switches the feature off.
+	const bonus = () => {
+		click();
+		pop = null;
+		if (special) stateShellDerived.arm(BASE_MODE);
+		else stateShell.panel = 'features';
 	};
 
-	const disarm = () => {
-		audio.play('sfx.click');
-		stateShellDerived.arm(BASE_MODE);
+	const auto = () => {
+		if (autoRunning) {
+			click();
+			stateBet.autoSpinsCounter = 0;
+			return;
+		}
+		toggle('auto');
+	};
+
+	const startAuto = () => {
+		audio.play('sfx.confirm');
+		pop = null;
+		stateBet.autoSpinsLossLimitAmount = Infinity;
+		stateBet.autoSpinsSingleWinLimitAmount = Infinity;
+		stateBet.autoSpinsCounter = autoPick;
+		context.eventEmitter.broadcast({ type: 'autoBet' });
+	};
+
+	const info = () => {
+		click();
+		pop = null;
+		stateShell.panel = 'rules';
+	};
+
+	const setVolume = (value: number) => {
+		stateShell.volume = value;
+		stateShell.muted = value === 0;
+		audio.setVolume(value / 100);
+		audio.setMuted(stateShell.muted);
+	};
+	const toggleMute = () => {
+		stateShell.muted = !stateShell.muted;
+		audio.setMuted(stateShell.muted);
 	};
 
 	const onkeydown = (event: KeyboardEvent) => {
+		if (event.key === 'Escape') pop = null;
 		if (event.code !== 'Space' || event.repeat) return;
 		if (jurisdiction.disabledSpacebar) return;
 		event.preventDefault();
@@ -66,391 +141,504 @@
 	};
 
 	const spinLabel = $derived.by(() => {
-		if (autoRunning) return Number.isFinite(stateBet.autoSpinsCounter) ? `${stateBet.autoSpinsCounter}` : '∞';
-		if (!idle) return stateShell.canStop ? 'Stop' : '';
+		if (autoRunning) return 'Stop autoplay';
+		if (!idle) return 'Stop';
 		if (armedFeature?.kind === 'buy') return social ? 'Play' : 'Buy';
 		return 'Spin';
 	});
+	const turboLabels = ['Turbo: off', 'Turbo: on', 'Super turbo: on'];
 
-	const turboNames = ['Turbo off', 'Turbo', 'Super turbo'];
+	// ---- clock --------------------------------------------------------------
+	let clock = $state('');
+	$effect(() => {
+		const tick = () => (clock = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+		tick();
+		const interval = setInterval(tick, 10_000);
+		return () => clearInterval(interval);
+	});
+
+	const ICONS: Record<string, string[]> = {
+		menu: ['M4 6.5h16', 'M4 12h16', 'M4 17.5h16'],
+		soundOn: ['M4 9.5h3.5L12 5.5v13l-4.5-4H4z', 'M15.5 9a4 4 0 0 1 0 6', 'M18 6.5a7.5 7.5 0 0 1 0 11'],
+		soundOff: ['M4 9.5h3.5L12 5.5v13l-4.5-4H4z', 'M16 9.5l5 5', 'M21 9.5l-5 5'],
+		turbo: ['!M7.56 5.92 2.44 12.96h3.84l-.64 5.12 5.12-7.04H6.92z', '!M18.36 5.92 13.24 12.96h3.84l-.64 5.12 5.12-7.04h-3.84z'],
+		autoplay: ['M17 4.5l3 3-3 3', 'M20 7.5H9a5 5 0 0 0-5 5', 'M7 19.5l-3-3 3-3', 'M4 16.5h11a5 5 0 0 0 5-5'],
+		spin: ['M19.5 12a7.5 7.5 0 1 1-2.2-5.3', 'M19.8 4.2v4.3h-4.3'],
+		minus: ['M5 12h14'],
+		plus: ['M12 5v14', 'M5 12h14'],
+		chevronUp: ['M6 15l6-6 6 6'],
+		chevronDown: ['M6 9l6 6 6-6'],
+		close: ['M6 6l12 12', 'M18 6 6 18'],
+		info: ['#M13.7 6.2a1.7 1.7 0 1 1-3.4 0a1.7 1.7 0 1 1 3.4 0z', 'M10.2 10.4h1.9v8', 'M9.6 18.4h5'],
+	};
 </script>
+
+{#snippet icon(name: string, width: number = 2)}
+	<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+		{#each ICONS[name] as d}
+			{#if d[0] === '!'}
+				<path d={d.slice(1)} fill="currentColor" stroke="currentColor" stroke-width={width} stroke-linejoin="round" />
+			{:else if d[0] === '#'}
+				<path d={d.slice(1)} fill="currentColor" />
+			{:else}
+				<path {d} fill="none" stroke="currentColor" stroke-width={width} stroke-linecap="round" stroke-linejoin="round" />
+			{/if}
+		{/each}
+	</svg>
+{/snippet}
 
 <svelte:window {onkeydown} />
 
-<div class="bar plate" class:bonus={inBonus}>
-	<div class="group left">
-		<button class="icon" aria-label="Menu" disabled={busy} onclick={() => open('menu')}>
-			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-		</button>
-		{#if features.length && !jurisdiction.disabledBuyFeature}
-			<button class="features" aria-label="Features" disabled={busy || inBonus || autoRunning} onclick={() => open('features')}>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.300 9.300l6.100-.7z" />
-				</svg>
-				<span>Features</span>
-			</button>
-		{/if}
-	</div>
+<div
+	class="hud"
+	class:land
+	class:port={!land}
+	style:--k="{k}px"
+	style:--pu="{pu}px"
+	style:--mark={mark ? `url("${mark}")` : 'none'}
+>
+	<div class="corner"><time>{clock}</time><b>&nbsp;&nbsp;{game.title.toUpperCase()}</b></div>
+	<div class="studioTag">DNL STUDIOS</div>
 
-	<div class="readout balance">
-		<span class="label">Balance</span>
-		<span class="value">{formatMoney(stateBet.balanceAmount)}</span>
-	</div>
-
-	<div class="readout win">
-		<span class="label">{inBonus ? 'Total win' : 'Win'}</span>
-		<span class="value" class:lit={winAmount > 0}>{formatMoney(winAmount)}</span>
-	</div>
-
-	{#if inBonus && stateShell.freeSpins}
-		<div class="readout spins">
-			<span class="label">Free spins</span>
-			<span class="value">{stateShell.freeSpins.current} / {stateShell.freeSpins.total}</span>
-		</div>
-	{:else if armedFeature}
-		<div class="readout armed">
-			<span class="label">{armedFeature.name}</span>
-			<span class="value">{formatMoney(stateShellDerived.spinCost())}</span>
-			<button class="clear" aria-label="Turn off {armedFeature.name}" disabled={busy || autoRunning} onclick={disarm}>
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-			</button>
-		</div>
-	{:else}
-		<div class="readout bet">
-			<button class="step" aria-label="Lower {social ? 'play amount' : 'bet'}" disabled={busy || autoRunning || betIndex <= 0} onclick={() => stepBet(-1)}>
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-			</button>
-			<div class="stack">
-				<span class="label">{social ? 'Play' : 'Bet'}</span>
-				<span class="value">{formatMoney(stateBet.betAmount)}</span>
-			</div>
-			<button class="step" aria-label="Raise {social ? 'play amount' : 'bet'}" disabled={busy || autoRunning || betIndex >= betOptions.length - 1} onclick={() => stepBet(1)}>
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
-			</button>
-		</div>
+	{#if pop}
+		<button type="button" class="scrim-clear" aria-label="Close menu" onclick={() => (pop = null)}></button>
 	{/if}
 
-	<button
-		class="spin"
-		class:stop={!idle && stateShell.canStop}
-		aria-label={spinLabel || 'Spinning'}
-		disabled={stateShell.panel !== null || stateShell.overlay !== null || (idle && !autoRunning && !stateShellDerived.canAfford())}
-		onclick={spin}
-	>
-		{#if idle && !autoRunning && armedFeature?.kind !== 'buy'}
-			<svg viewBox="0 0 48 48" aria-hidden="true">
-				<path d="M38 24a14 14 0 11-4.600-10.400" />
-				<path d="M36 6v9h-9" />
-			</svg>
-		{:else}
-			<span>{spinLabel}</span>
-		{/if}
-	</button>
+	<footer class="bar">
+		<div class="rowbg r1"></div>
+		<div class="rowbg r2"></div>
+		<div class="spinbar"></div>
 
-	<div class="group tools">
+		<button type="button" class="ibtn menu" class:is-on={pop === 'menu'} aria-label="Menu" disabled={busy} onclick={() => toggle('menu')}>
+			{@render icon('menu', 2.2)}
+		</button>
+
+		{#if hasFeatures}
+			<button
+				type="button"
+				class="bonus-btn buy"
+				class:is-on={special}
+				aria-label={special ? 'Switch the feature off' : 'Bonus menu'}
+				disabled={busy || autoRunning || inBonus}
+				onclick={bonus}
+			>
+				{#if special}<span class="x">{@render icon('close', 2.2)}</span>{:else}<i></i>{/if}
+			</button>
+		{/if}
+
+		<div class="amount pbox sBal"><span>BALANCE</span><strong>{formatMoney(stateBet.balanceAmount)}</strong></div>
+
+		<div class="amount pbox sWin" class:is-shown={roundWin > 0 || !idle} class:is-win={roundWin > 0}>
+			<span>{inBonus ? 'TOTAL WIN' : 'WIN'}</span><strong>{formatMoney(bookAmountToMoney(roundWin))}</strong>
+		</div>
+
+		<button
+			type="button"
+			class="amount pbox betBtn"
+			aria-label="Choose {social ? 'play amount' : 'bet'}"
+			style:--level={betLevel}
+			disabled={lock || inBonus}
+			onclick={() => toggle('bet')}
+		>
+			<span class:is-mode={special || inBonus}>{betLabel}</span><strong>{betValue}</strong>
+		</button>
+
+		<button type="button" class="cell betp" aria-label="Raise {social ? 'play amount' : 'bet'}" disabled={lock || inBonus || betIndex >= betOptions.length - 1} onclick={() => stepBet(1)}>
+			<span class="chev">{@render icon('chevronUp', 2.6)}</span><span class="pplus">{@render icon('plus', 2.6)}</span>
+		</button>
+		<button type="button" class="cell betm" aria-label="Lower {social ? 'play amount' : 'bet'}" disabled={lock || inBonus || betIndex <= 0} onclick={() => stepBet(-1)}>
+			<span class="chev">{@render icon('chevronDown', 2.6)}</span><span class="pmin">{@render icon('minus', 2.6)}</span>
+		</button>
+
 		{#if !jurisdiction.disabledAutoplay}
 			<button
-				class="icon"
-				class:on={autoRunning}
+				type="button"
+				class="cell ibtn auto"
+				class:is-on={autoRunning}
 				aria-label={autoRunning ? 'Stop autoplay' : 'Autoplay'}
-				disabled={(!autoRunning && busy) || inBonus || armedFeature?.kind === 'buy'}
-				onclick={() => (autoRunning ? (stateBet.autoSpinsCounter = 0) : open('autoplay'))}
+				disabled={!autoRunning && (busy || inBonus || armedFeature?.kind === 'buy' || stateShell.panel !== null)}
+				onclick={auto}
 			>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path d="M4 12a8 8 0 0113.700-5.700L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 01-13.700 5.700L4 15.500M4 20v-4.500h4.500" />
-				</svg>
+				{@render icon('autoplay', 2.2)}
 			</button>
 		{/if}
 
 		{#if stateShellDerived.maxTurbo() > 0}
 			<button
-				class="icon turbo"
-				data-level={stateShell.turbo}
-				aria-label={turboNames[stateShell.turbo]}
+				type="button"
+				class="cell ibtn turbo"
+				class:is-on={stateShell.turbo === 1}
+				class:is-super={stateShell.turbo === 2}
+				aria-label={turboLabels[stateShell.turbo]}
+				aria-pressed={stateShell.turbo > 0}
 				onclick={() => {
-					audio.play('sfx.click');
+					click();
 					stateShellDerived.cycleTurbo();
 				}}
 			>
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 13.500h6L10 22l8-11.500h-6z" /></svg>
-				{#if stateShell.turbo === 2}<i>2</i>{/if}
+				{@render icon('turbo')}
 			</button>
 		{/if}
-	</div>
+
+		<button
+			type="button"
+			class="spin"
+			class:is-stop={!idle && !autoRunning}
+			class:is-auto={autoRunning}
+			class:is-armed={armedFeature?.kind === 'buy' && idle && !autoRunning}
+			aria-label={spinLabel}
+			disabled={stateShell.panel !== null || stateShell.overlay !== null}
+			onclick={spin}
+		>
+			{#if autoRunning}
+				<span class="cnt">{Number.isFinite(stateBet.autoSpinsCounter) ? stateBet.autoSpinsCounter : '∞'}</span>
+			{:else}
+				{@render icon('spin', 2.4)}
+			{/if}
+		</button>
+
+		{#if pop === 'menu'}
+			<nav class="pop menuPop">
+				<button type="button" class="item" onclick={info}>{@render icon('info')}Info</button>
+				<div class="vol">
+					<button type="button" aria-label={stateShell.muted ? 'Unmute' : 'Mute'} onclick={toggleMute}>
+						{@render icon(stateShell.muted ? 'soundOff' : 'soundOn')}
+					</button>
+					<input
+						type="range"
+						min="0"
+						max="100"
+						step="1"
+						aria-label="Volume"
+						value={stateShell.volume}
+						style:--v="{stateShell.volume}%"
+						oninput={(event) => setVolume(Number(event.currentTarget.value))}
+					/>
+				</div>
+			</nav>
+		{:else if pop === 'bet'}
+			<section class="pop betPop">
+				<div class="lbl">{social ? 'PLAY' : 'BET'}</div>
+				<div class="grid">
+					{#each betOptions as value}
+						<button type="button" class="opt" class:is-selected={value === stateBet.betAmount} onclick={() => { setBet(value); pop = null; }}>
+							{formatMoney(value)}
+						</button>
+					{/each}
+				</div>
+			</section>
+		{:else if pop === 'auto'}
+			<section class="pop autoPop">
+				<div class="lbl">AUTOPLAY ROUNDS</div>
+				<div class="grid">
+					{#each AUTO as count}
+						<button type="button" class="opt" class:is-selected={count === autoPick} onclick={() => { click(); autoPick = count; }}>
+							{Number.isFinite(count) ? count : '∞'}
+						</button>
+					{/each}
+				</div>
+				<button type="button" class="cta" disabled={!stateShellDerived.canAfford()} onclick={startAuto}>START</button>
+			</section>
+		{/if}
+	</footer>
 </div>
 
 <style>
-	.bar {
+	.hud {
+		--ink: #0b0b0e;
+		--bone: #fff;
+		--dim: #d9d9d9;
+		--panel: #111;
+		--soft: rgba(17, 17, 17, 0.95);
+		--cta: var(--primary);
+		--accent: color-mix(in srgb, var(--primary) 58%, #fff);
+		--signal: var(--accent);
 		position: absolute;
-		left: calc(var(--board-left) + var(--board-width) / 2);
-		top: calc(var(--board-top) + var(--board-height) + 92 * var(--u));
-		transform: translateX(-50%);
-		width: calc(1010 * var(--u));
-		height: calc(92 * var(--u));
-		display: flex;
-		align-items: center;
-		gap: calc(14 * var(--u));
-		padding: 0 calc(16 * var(--u));
+		inset: 0;
+		pointer-events: none;
+		color: var(--bone);
+		font-family: 'Titan One', 'Rubik Variable', ui-sans-serif, system-ui, sans-serif;
+		font-size: 15px;
+		letter-spacing: normal;
 	}
 
-	.group {
-		display: flex;
-		align-items: center;
-		gap: calc(10 * var(--u));
+	.hud button {
+		pointer-events: auto;
+		font-family: inherit;
 	}
 
-
-	svg {
-		width: calc(26 * var(--u));
-		height: calc(26 * var(--u));
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2.2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
+	.hud button:focus:not(:focus-visible) {
+		outline: none;
 	}
 
-	.icon,
-	.step,
-	.clear {
-		display: grid;
-		place-items: center;
-		width: calc(52 * var(--u));
-		height: calc(52 * var(--u));
-		border-radius: 50%;
-		color: var(--text);
-		background: color-mix(in srgb, var(--primary) 55%, #000);
-		box-shadow: inset 0 0 0 calc(1.5 * var(--u)) color-mix(in srgb, var(--secondary) 55%, transparent);
-		transition: filter 120ms ease, transform 80ms ease;
+	.hud :global(svg) {
+		display: block;
 	}
 
-	.icon:not(:disabled):hover,
-	.step:not(:disabled):hover,
-	.features:not(:disabled):hover {
-		filter: brightness(1.25);
+	.corner,
+	.studioTag {
+		position: absolute;
+		top: 10px;
+		font-size: 11px;
+		letter-spacing: 0.02em;
+		color: var(--dim);
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.6);
+		white-space: pre;
+	}
+	.corner { left: 12px; }
+	.corner b { color: #fff; font-weight: 400; }
+	.studioTag { right: 12px; color: #fff; }
+
+	.scrim-clear {
+		position: fixed;
+		inset: 0;
+		background: transparent;
+		cursor: default;
 	}
 
-	.icon:not(:disabled):active,
-	.step:not(:disabled):active {
-		transform: scale(0.94);
-	}
+	.bar { position: absolute; pointer-events: auto; }
+	.bar > * { position: absolute; box-sizing: border-box; }
 
-	.icon.on {
-		color: #1b1005;
-		background: var(--secondary);
-	}
+	.amount { display: grid; min-width: 0; background: transparent; text-align: left; }
+	.amount span { color: var(--dim); white-space: nowrap; }
+	.amount strong { color: var(--bone); font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; }
+	.amount.is-win strong,
+	.amount span.is-mode { color: var(--accent); }
+	.betBtn { color: inherit; }
+	.betBtn:disabled { opacity: 1; }
+	.sWin { opacity: 0; transition: opacity 0.2s; }
+	.sWin.is-shown { opacity: 1; }
 
-	.step,
-	.clear {
-		width: calc(40 * var(--u));
-		height: calc(40 * var(--u));
+	.bonus-btn { display: grid; place-items: center; background: var(--cta); color: #fff; }
+	.bonus-btn i {
+		display: block;
+		width: 74%;
+		height: 74%;
+		background: currentColor;
+		-webkit-mask: var(--mark) center / contain no-repeat;
+		mask: var(--mark) center / contain no-repeat;
 	}
-
-	.features {
-		display: flex;
-		align-items: center;
-		gap: calc(8 * var(--u));
-		height: calc(52 * var(--u));
-		padding: 0 calc(18 * var(--u)) 0 calc(14 * var(--u));
-		border-radius: calc(26 * var(--u));
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: #1b1005;
-		background: linear-gradient(180deg, #fff1c2 0%, var(--secondary) 55%, #8a6220 100%);
-		transition: filter 120ms ease;
-	}
-
-	.features svg {
-		fill: currentColor;
-		stroke: none;
-	}
-
-	.readout {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		min-width: calc(128 * var(--u));
-		line-height: 1.1;
-	}
-
-	.readout.bet,
-	.readout.armed {
-		flex-direction: row;
-		align-items: center;
-		gap: calc(8 * var(--u));
-	}
-
-	.readout.armed {
-		display: grid;
-		grid-template-columns: 1fr auto;
-		column-gap: calc(10 * var(--u));
-	}
-
-	.readout.armed .label {
-		color: var(--secondary);
-	}
-
-	.readout.armed .clear {
-		grid-column: 2;
-		grid-row: 1 / span 2;
-	}
-
-	.stack {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		min-width: calc(104 * var(--u));
-	}
-
-	.value {
-		font-size: calc(27 * var(--u));
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-	}
-
-	.value.lit {
-		color: var(--secondary);
-	}
+	.bonus-btn .x { display: block; width: 60%; height: 60%; }
+	.bonus-btn .x :global(svg) { width: 100%; height: 100%; }
+	.bonus-btn.is-on { background: var(--panel); box-shadow: inset 0 0 0 3px var(--accent); color: var(--accent); }
 
 	.spin {
 		display: grid;
 		place-items: center;
-		width: calc(112 * var(--u));
-		height: calc(112 * var(--u));
-		margin: 0 calc(4 * var(--u)) 0 auto;
 		border-radius: 50%;
-		color: #1b1005;
-		font-weight: 700;
-		font-size: calc(24 * var(--u));
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		background: radial-gradient(circle at 50% 28%, #fff6d8 0%, var(--secondary) 52%, #7a5418 100%);
-		box-shadow:
-			0 0 0 calc(4 * var(--u)) var(--ink),
-			0 0 0 calc(6 * var(--u)) color-mix(in srgb, var(--secondary) 80%, transparent),
-			0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, 0.7);
-		transition: transform 90ms ease, filter 120ms ease;
+		background: var(--bone);
+		color: var(--ink);
+		box-shadow: 0 0 0 4px #111, 0 10px 26px rgba(0, 0, 0, 0.45);
+		transition: background-color 0.2s, color 0.2s;
 	}
-
-	.spin svg {
-		width: calc(56 * var(--u));
-		height: calc(56 * var(--u));
-		stroke-width: 4;
-	}
-
-	.spin:not(:disabled):hover {
-		filter: brightness(1.08);
-	}
-
-	.spin:not(:disabled):active {
-		transform: scale(0.95);
-	}
-
-	.spin.stop {
-		color: var(--text);
-		background: radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--primary) 70%, #fff) 0%, var(--primary) 55%, color-mix(in srgb, var(--primary) 50%, #000) 100%);
-	}
-
-	.spin:disabled {
-		opacity: 0.75;
-	}
-
-	/* Each turbo level has its own colour so the level reads at a glance. */
-	.turbo {
-		position: relative;
-	}
-
-	.turbo svg {
-		fill: currentColor;
-		stroke: none;
-	}
-
-	.turbo[data-level='0'] {
-		color: var(--muted);
-	}
-
-	.turbo[data-level='1'] {
-		color: #1b1005;
-		background: var(--secondary);
-	}
-
-	.turbo[data-level='2'] {
-		color: #fff;
-		background: #e2452f;
-		box-shadow: 0 0 calc(14 * var(--u)) #e2452f;
-	}
-
-	.turbo i {
-		position: absolute;
-		right: calc(6 * var(--u));
-		bottom: calc(3 * var(--u));
-		font-style: normal;
-		font-weight: 700;
-		font-size: calc(16 * var(--u));
-	}
-
-	/* Upright screens: readouts on top, controls underneath, pinned to the bottom. */
-	:global(.dnl[data-layout='portrait']) .bar,
-	:global(.dnl[data-layout='tablet']) .bar {
-		left: 50%;
-		top: auto;
-		bottom: calc(26 * var(--u));
-		width: calc(100% - 24 * var(--u));
-		max-width: calc(860 * var(--u));
-		height: auto;
+	.spin:disabled { opacity: 1; }
+	.spin :global(svg) { width: 68%; height: 68%; }
+	.spin.is-stop :global(svg) { opacity: 0.3; }
+	.spin .cnt {
 		display: grid;
-		grid-template-columns: 1fr auto 1fr;
-		grid-template-areas:
-			'balance win bet'
-			'left spin tools';
-		row-gap: calc(18 * var(--u));
-		padding: calc(18 * var(--u));
+		place-items: center;
+		width: 46%;
+		height: 46%;
+		border-radius: 9%;
+		background: var(--ink);
+		color: var(--bone);
+		font-size: calc(var(--spinD) * 0.2);
+		line-height: 1;
+	}
+	.spin.is-armed {
+		box-shadow: 0 0 0 calc(var(--k) * 5) var(--cta), 0 0 calc(var(--k) * 26) color-mix(in srgb, var(--accent) 80%, transparent);
+		animation: armed 1.1s ease-in-out infinite;
+	}
+	@keyframes armed {
+		50% {
+			box-shadow: 0 0 0 calc(var(--k) * 8) var(--accent), 0 0 calc(var(--k) * 40) var(--accent);
+		}
 	}
 
-	:global(.dnl:is([data-layout='portrait'], [data-layout='tablet'])) .left {
-		grid-area: left;
-	}
+	.rowbg, .spinbar { pointer-events: none; }
+	.cell, .ibtn { display: grid; place-items: center; }
 
-	/* no room for the word beside the spin button on a phone */
-	:global(.dnl[data-layout='portrait']) .features span {
-		display: none;
-	}
+	/* Each turbo level has its own colour. */
+	.turbo :global(svg) { opacity: 0.4; }
+	.turbo.is-on { background: #ffc531 !important; box-shadow: 0 0 calc(var(--k) * 10) #ffc53188 !important; color: #241300 !important; }
+	.turbo.is-super { background: #e01216 !important; box-shadow: 0 0 calc(var(--k) * 12) #ff3b3bb0 !important; color: #fff !important; }
+	.turbo.is-on :global(svg), .turbo.is-super :global(svg) { opacity: 1; }
 
-	:global(.dnl[data-layout='portrait']) .features {
-		width: calc(52 * var(--u));
-		padding: 0;
-		justify-content: center;
+	/* ---------- wide screens ---------- */
+	.land .bar {
+		left: 50%;
+		bottom: calc(var(--k) * 14);
+		width: calc(var(--k) * 1014);
+		height: calc(var(--k) * 98);
+		margin-left: calc(var(--k) * -507);
+		--spinD: calc(var(--k) * 127);
 	}
-
-	:global(.dnl:is([data-layout='portrait'], [data-layout='tablet'])) .balance {
-		grid-area: balance;
+	/* the panel, with a round bite taken out where the spin button sits */
+	.land .bar::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: calc(var(--k) * 18);
+		background: var(--soft);
+		-webkit-mask: radial-gradient(circle at calc(var(--k) * 889.5) calc(var(--k) * 49), transparent calc(var(--k) * 67.5), #000 calc(var(--k) * 68.5));
+		mask: radial-gradient(circle at calc(var(--k) * 889.5) calc(var(--k) * 49), transparent calc(var(--k) * 67.5), #000 calc(var(--k) * 68.5));
 	}
+	.land .menu, .land .buy {
+		top: calc(var(--k) * 19.5);
+		width: calc(var(--k) * 59);
+		height: calc(var(--k) * 59);
+		border-radius: calc(var(--k) * 8.1);
+	}
+	.land .menu { left: calc(var(--k) * 18); background: #fff; color: #000; }
+	.land .menu :global(svg) { width: 52%; height: 52%; }
+	.land .menu.is-on { color: var(--signal); }
+	.land .buy { left: calc(var(--k) * 85); }
+	.land .sBal { left: calc(var(--k) * 161); top: calc(var(--k) * 29); width: calc(var(--k) * 198); gap: calc(var(--k) * 4); }
+	.land .sWin { left: calc(var(--k) * 367.5); top: calc(var(--k) * 29); width: calc(var(--k) * 180); gap: calc(var(--k) * 4); }
+	.land .amount span { font-size: calc(var(--k) * 14.4); line-height: 1.25; }
+	.land .amount strong { font-size: calc(var(--k) * 18); line-height: 1; }
+	.land .betBtn {
+		right: calc(var(--k) * 260);
+		top: calc(var(--k) * 29);
+		min-width: calc(var(--k) * 96);
+		padding: 0 0 calc(var(--k) * 10);
+		text-align: right;
+		gap: calc(var(--k) * 4);
+		/* the line under the bet fills as the bet rises */
+		background:
+			linear-gradient(var(--cta), var(--cta)) left bottom / calc(100% * var(--level, 0)) max(2px, calc(var(--k) * 3)) no-repeat,
+			linear-gradient(#ffffff24, #ffffff24) left bottom / 100% max(2px, calc(var(--k) * 3)) no-repeat;
+	}
+	.land .rowbg { left: calc(var(--k) * 771); width: calc(var(--k) * 237); height: calc(var(--k) * 41); border-radius: calc(var(--k) * 8.1); background: #fff; }
+	.land .rowbg.r1 { top: calc(var(--k) * 6); }
+	.land .rowbg.r2 { top: calc(var(--k) * 51); }
+	.land .spinbar { display: none; }
+	.land .cell { width: calc(var(--k) * 47); height: calc(var(--k) * 41); background: transparent; color: #000; border-radius: calc(var(--k) * 8.1); }
+	.land .cell:active:not(:disabled) { background: #00000014; }
+	.land .betp, .land .betm { left: calc(var(--k) * 771); }
+	.land .auto, .land .turbo { left: calc(var(--k) * 961); }
+	.land .betp, .land .auto { top: calc(var(--k) * 6); }
+	.land .betm, .land .turbo { top: calc(var(--k) * 51); }
+	.land .betp :global(svg), .land .betm :global(svg) { width: calc(var(--k) * 28); height: calc(var(--k) * 28); }
+	.land .auto :global(svg), .land .turbo :global(svg) { width: calc(var(--k) * 26); height: calc(var(--k) * 26); }
+	.land .betp :global(svg) { transform: translate(calc(var(--k) * 5.1), calc(var(--k) * -1.45)); }
+	.land .betm :global(svg) { transform: translate(calc(var(--k) * 5.1), calc(var(--k) * 1.45)); }
+	.land .auto :global(svg) { transform: translate(calc(var(--k) * -5.1), calc(var(--k) * -0.95)); }
+	.land .turbo :global(svg) { transform: translate(calc(var(--k) * -4.55), calc(var(--k) * 0.95)); }
+	.land .cell.auto.is-on { color: var(--signal); background: color-mix(in srgb, var(--cta) 14%, transparent); box-shadow: inset 0 0 0 2px var(--signal); }
+	.land .cell:disabled { opacity: 1; }
+	.land .cell:disabled :global(svg) { opacity: 0.3; }
+	.land .menu:disabled { opacity: 1; }
+	.land .spin { left: calc(var(--k) * 826); top: calc(var(--k) * -14.5); width: var(--spinD); height: var(--spinD); }
+	.land .pmin, .land .pplus { display: none; }
 
-	:global(.dnl:is([data-layout='portrait'], [data-layout='tablet'])) .win {
-		grid-area: win;
+	/* ---------- upright screens ---------- */
+	.port .bar {
+		left: 50%;
+		bottom: calc(var(--pu) * 6 + env(safe-area-inset-bottom, 0px));
+		width: calc(var(--pu) * 375);
+		height: calc(var(--pu) * 115);
+		margin-left: calc(var(--pu) * -187.5);
+		--spinD: calc(var(--pu) * 78);
+	}
+	.port .rowbg { display: none; }
+	.port .ibtn {
+		width: calc(var(--pu) * 32);
+		height: calc(var(--pu) * 32);
+		border-radius: calc(var(--pu) * 5);
+		background: #181818;
+		box-shadow: inset 0 0 0 1px #333;
+		color: var(--bone);
+	}
+	.port .ibtn :global(svg) { width: 56%; height: 56%; }
+	.port .ibtn.is-on { background: color-mix(in srgb, var(--cta) 14%, #181818); box-shadow: inset 0 0 0 2px var(--signal); color: var(--signal); }
+	.port .ibtn:disabled { opacity: 0.35; }
+	.port .turbo.is-on, .port .turbo.is-super { border-radius: calc(var(--pu) * 6); }
+	.port .menu { left: calc(var(--pu) * 9); top: calc(var(--pu) * 6); }
+	.port .turbo { left: calc(var(--pu) * 9); top: calc(var(--pu) * 44); }
+	.port .auto { left: calc(var(--pu) * 47); top: calc(var(--pu) * 25); }
+	.port .spinbar { left: calc(var(--pu) * 103); top: calc(var(--pu) * 23); width: calc(var(--pu) * 169); height: calc(var(--pu) * 36); border-radius: calc(var(--pu) * 5.3); background: var(--soft); }
+	.port .betm, .port .betp {
+		top: calc(var(--pu) * 27.5);
+		width: calc(var(--pu) * 32);
+		height: calc(var(--pu) * 27);
+		border-radius: calc(var(--pu) * 4.5);
+		background: #181818;
+		box-shadow: inset 0 0 0 1px #333;
+		color: var(--bone);
+	}
+	.port .betm { left: calc(var(--pu) * 112); }
+	.port .betp { left: calc(var(--pu) * 231); }
+	.port .betm :global(svg), .port .betp :global(svg) { width: calc(var(--pu) * 13); height: calc(var(--pu) * 13); }
+	.port .betm:disabled, .port .betp:disabled { opacity: 0.35; }
+	.port .chev { display: none; }
+	.port .spin { left: calc(var(--pu) * 148.5); top: calc(var(--pu) * 2); width: var(--spinD); height: var(--spinD); }
+	.port .buy { left: calc(var(--pu) * 300); top: calc(var(--pu) * 7); width: calc(var(--pu) * 68); height: calc(var(--pu) * 68); border-radius: calc(var(--pu) * 9.3); }
+	.port .bonus-btn i { width: 75%; height: 75%; }
+	.port .pbox {
+		top: calc(var(--pu) * 82);
+		height: calc(var(--pu) * 33);
+		min-width: calc(var(--pu) * 77);
+		max-width: calc(var(--pu) * 115);
+		padding: 0 calc(var(--pu) * 4);
+		border-radius: calc(var(--pu) * 6);
+		background: var(--soft);
+		box-shadow: inset 0 0 0 1px #333;
+		align-content: center;
+		gap: calc(var(--pu) * 2);
+	}
+	.port .sBal { left: calc(var(--pu) * 7); }
+	.port .betBtn { left: calc(var(--pu) * 187.5); transform: translateX(-50%); text-align: center; }
+	.port .sWin { right: calc(var(--pu) * 7); text-align: right; }
+	.port .amount span { font-size: max(8px, calc(var(--pu) * 7.125)); line-height: 1.2; }
+	.port .amount strong { font-size: max(10px, calc(var(--pu) * 8.9)); line-height: 1.2; }
+
+	/* ---------- pop-up menus ---------- */
+	.pop {
+		z-index: 5;
+		display: grid;
+		gap: 4px;
+		padding: 8px;
+		background: #17141a;
+		border: 1px solid #ffffff1f;
+		border-radius: 14px;
+		min-width: 240px;
+		box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+		font-family: 'Rubik Variable', system-ui, sans-serif;
+	}
+	.pop .item {
+		display: flex;
 		align-items: center;
+		gap: 14px;
+		height: 46px;
+		padding: 0 12px;
+		border-radius: 9px;
+		color: #fff;
+		font: 700 15px/1 'Rubik Variable', system-ui, sans-serif;
+		letter-spacing: 0.01em;
+		text-align: left;
 	}
-
-	:global(.dnl:is([data-layout='portrait'], [data-layout='tablet'])) :is(.bet, .armed, .spins) {
-		grid-area: bet;
-		justify-self: end;
-	}
-
-	:global(.dnl:is([data-layout='portrait'], [data-layout='tablet'])) .spins {
-		align-items: flex-end;
-	}
-
-	:global(.dnl:is([data-layout='portrait'], [data-layout='tablet'])) .tools {
-		grid-area: tools;
-		justify-self: end;
-	}
-
-	:global(.dnl:is([data-layout='portrait'], [data-layout='tablet'])) .spin {
-		grid-area: spin;
-		width: calc(150 * var(--u));
-		height: calc(150 * var(--u));
-		margin: 0 calc(20 * var(--u));
-	}
+	.pop .item :global(svg) { width: 20px; height: 20px; flex: none; }
+	.pop .item:hover { background: #ffffff14; }
+	.pop .lbl { padding: 8px 12px 4px; font: 700 11.5px/1 'Rubik Variable', system-ui, sans-serif; letter-spacing: 0.1em; color: #a9a5b2; }
+	.pop .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 4px 4px; max-height: 46vh; overflow-y: auto; }
+	.pop .opt { height: 42px; border-radius: 8px; background: #ffffff14; color: #fff; font: 700 14px/1 'Rubik Variable', system-ui, sans-serif; }
+	.pop .opt:hover { background: #ffffff24; }
+	.pop .opt.is-selected { background: color-mix(in srgb, var(--cta) 16%, transparent); box-shadow: inset 0 0 0 2px var(--signal); color: var(--signal); }
+	.pop .vol { display: flex; align-items: center; gap: 14px; height: 46px; padding: 0 12px; border-top: 1px solid #ffffff14; margin-top: 2px; }
+	.pop .vol button { width: 20px; height: 20px; display: grid; place-items: center; color: #fff; flex: none; }
+	.pop .vol :global(svg) { width: 20px; height: 20px; }
+	.pop .vol input { flex: 1; min-width: 0; height: 22px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; pointer-events: auto; }
+	.pop .vol input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--cta) var(--v, 100%), #ffffff2e var(--v, 100%)); }
+	.pop .vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #000a; }
+	.pop .vol input::-moz-range-track { height: 6px; border-radius: 3px; background: #ffffff2e; }
+	.pop .vol input::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--cta); }
+	.pop .vol input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #000a; }
+	.pop .cta { height: 44px; border-radius: 8px; background: var(--cta); color: #fff; font-family: 'Titan One', sans-serif; font-size: 14px; margin: 2px 4px 4px; }
+	.land .menuPop { left: 0; bottom: calc(100% + 8px); }
+	.land .betPop { right: calc(var(--k) * 250); bottom: calc(100% + 20px); min-width: 300px; }
+	.land .autoPop { right: 0; bottom: calc(100% + 26px); min-width: 250px; }
+	.port .menuPop { left: calc(var(--pu) * 7); bottom: calc(100% + 8px); }
+	.port .betPop { left: 50%; transform: translateX(-50%); bottom: calc(100% + 8px); min-width: min(320px, calc(100vw - 16px)); }
+	.port .autoPop { left: calc(var(--pu) * 7); bottom: calc(100% + 8px); min-width: 250px; }
 </style>

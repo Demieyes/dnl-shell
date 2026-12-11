@@ -16,7 +16,7 @@ export type TurboLevel = 0 | 1 | 2;
 export const stateShell = $state({
 	screen: 'loading' as 'loading' | 'intro' | 'game',
 	/** Which panel is open over the game. */
-	panel: null as null | 'features' | 'confirm' | 'rules' | 'menu' | 'autoplay',
+	panel: null as null | 'features' | 'confirm' | 'rules',
 	/** Feature picked in the menu and waiting on its confirm card. */
 	pendingMode: null as string | null,
 	/** Bet mode the next spin will play. Stays set after a buy so it can be repeated. */
@@ -24,6 +24,8 @@ export const stateShell = $state({
 	overlay: null as Overlay | null,
 	turbo: 0 as TurboLevel,
 	muted: false,
+	/** Master volume, 0 to 100. */
+	volume: 100,
 	scene: 'base' as 'base' | 'bonus',
 	freeSpins: null as null | { current: number; total: number },
 	/** Win of the current spin, in book units, for the win field. */

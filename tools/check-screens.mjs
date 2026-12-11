@@ -38,7 +38,7 @@ const enterGame = async () => {
 	await page.waitForSelector('.intro', { timeout: 60000 });
 	await shot('01-intro');
 	await page.locator('.intro').click();
-	await page.waitForSelector('.bar');
+	await page.waitForSelector('.hud .bar');
 	await page.waitForTimeout(500);
 };
 const books = (mode) => JSON.parse(fs.readFileSync(path.join(out, '..', '..', 'games', process.env.DNL_GAME || 'sample-lines', 'dev-books', `${mode}.json`), 'utf8'));
@@ -60,21 +60,24 @@ await page.waitForTimeout(1200);
 await shot('03-spinning');
 await page.waitForTimeout(2600);
 await shot('04-win');
-await page.waitForFunction(() => !document.querySelector('.spin.stop'), null, { timeout: 30000 });
+await page.waitForFunction(() => !document.querySelector('.spin.is-stop'), null, { timeout: 30000 });
 
 // menu, rules, autoplay
 await press('Menu');
 await shot('05-menu');
-await press('Rules and paytable');
+await press('Info');
 await page.waitForTimeout(300);
 await shot('06-rules');
 await press('Close');
 await press('Autoplay');
 await shot('07-autoplay');
-await press('Close');
+await page.keyboard.press('Escape');
+await press(/^Choose/);
+await shot('07b-bet');
+await page.keyboard.press('Escape');
 
 // features menu, confirm card, armed bar
-await press('Features');
+await press('Bonus menu');
 await page.waitForTimeout(300);
 await shot('08-features');
 await press(/^Buy$|^Play$/);
@@ -88,7 +91,7 @@ await shot('10-armed');
 const bonus = books('bonus').filter((book) => book.payoutMultiplier >= 3000).sort((a, b) => a.events.length - b.events.length)[0] ?? books('bonus')[0];
 await open(`&book=${bonus.id}`);
 await enterGame();
-await press('Features');
+await press('Bonus menu');
 await press(/^Buy$|^Play$/);
 await press('Confirm');
 await press(/^Buy$|^Play$/);
