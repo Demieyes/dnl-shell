@@ -14,7 +14,7 @@
 - Skip bonus: a button under the reels during free spins settles the rest of the bonus and goes to the summary card. The screen walk presses it on two features.
 - Win banners on a bought round now only show from twice the price paid.
 - Profit share (rounds paying more than they cost): main game 15%, Bonus Boost 9%, Blood Moon 5%, Royal Hunt 3% (kept as the high-risk feature), buys 23 to 41%. Not uploaded to Stake Engine: the upload files are built but have not been through Stake's own site.
-- Feature cards 2 to 6, 8 and 9 are tinted crops of cards 1 and 7.
+- Feature cards 2 to 6, 8 and 9 are new paintings (Layer). They were made from a written description, so the groom looks slightly older than on cards 1 and 7.
 
 ## Control bar
 

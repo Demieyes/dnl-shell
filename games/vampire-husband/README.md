@@ -22,7 +22,7 @@ Imported on 11 December 2026 from the earlier Vampire Husband page
 | `frame/reels.png` | `art/frame` | Stretched to the shell's frame slot. |
 | `character/*.webm`, `poster.png` | `clips/idle, win_big, bonus_trigger, win_epic` | Packed colour-plus-matte MP4 converted to VP9 with alpha, 24 fps. |
 | `titles/*`, `banners/*`, `cards/feature-1`, `-7`, callouts | `art/logo`, `art/ui/*` | Enlarged. No "amazing" banner; that tier is skipped in `game.js`. |
-| `cards/feature-2` to `-6`, `-8`, `-9` | derived from cards 1 and 7 | Crops with a colour tint. Stand-ins until each feature has its own card. |
+| `cards/feature-2` to `-6`, `-8`, `-9` | `source/cards/*.jpg` (Layer, GPT Image 2.6 Sunburst, 11 December 2026) | Painted from a written description of cards 1 and 7, not from the images themselves, so the groom is drawn a little older and more detailed than on those two. Cropped to 1.6:1. |
 | `audio/*` | `snd/*` | stop, win, bell, wild, bonus, bat, click, bigwin, both music tracks. |
 | `ui/dnl-mark.png` | `art/dnl-mark.png` | |
 
