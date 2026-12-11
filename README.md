@@ -40,5 +40,7 @@ node tools/make-mobile.mjs <game-id>              # half-size copies for phones
 node tools/check-screens.mjs desktop|portrait     # screenshots of every screen (dev server running)
 ```
 
+`node tools/check-symbols.mjs <game-id>` checks a symbol set against `docs/SYMBOL-STANDARD.md`.
+
 See `docs/ASSET-MANIFEST.md` for the slot list and `docs/STATUS.md` for what is
 and is not done.
