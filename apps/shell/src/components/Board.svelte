@@ -10,6 +10,7 @@
 	import { SYMBOL_SIZE } from '../game/constants';
 	import BoardContainer from './BoardContainer.svelte';
 	import ReelSymbol from './ReelSymbol.svelte';
+	import FlyingBat from './FlyingBat.svelte';
 
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
@@ -18,6 +19,7 @@
 		boardStop: () => context.stateGameDerived.enhancedBoard.stop(),
 		boardSettle: ({ board }) => context.stateGameDerived.enhancedBoard.settle(board),
 		boardWithAnimateSymbols: async ({ symbolPositions }) => {
+			context.stateGame.showingWin = true;
 			await Promise.all(
 				symbolPositions.map(async (position) => {
 					const reelSymbol = context.stateGame.board[position.reel].reelState.symbols[position.row];
@@ -26,6 +28,7 @@
 					reelSymbol.symbolState = 'postWinStatic';
 				}),
 			);
+			context.stateGame.showingWin = false;
 		},
 	});
 
@@ -50,5 +53,8 @@
 <BoardContext animate={true}>
 	<BoardContainer>
 		{@render symbols()}
+		{#each context.stateGame.flyingBats as bat (bat.id)}
+			<FlyingBat {bat} />
+		{/each}
 	</BoardContainer>
 </BoardContext>

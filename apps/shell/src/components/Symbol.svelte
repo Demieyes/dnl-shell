@@ -30,17 +30,28 @@
 		props.oncomplete?.();
 	};
 
+	// Wilds and bonus symbols announce themselves with a short bump when they land.
+	const bump = new Tween(0);
+	const playLand = async () => {
+		if (props.rawSymbol.wild || props.rawSymbol.scatter) {
+			const pace = stateShellDerived.pace();
+			await bump.set(1, { duration: 110 * pace, easing: cubicOut });
+			await bump.set(0, { duration: 190 * pace, easing: sineInOut });
+		}
+		props.oncomplete?.();
+	};
+
 	let mounted = false;
 	onMount(() => {
 		mounted = true;
 		if (props.state === 'win') playWin();
-		else if (props.state === 'land') props.oncomplete?.();
+		else if (props.state === 'land') playLand();
 	});
 
 	$effect(() => {
 		const state = props.state;
 		if (!mounted) return;
-		if (state === 'land') props.oncomplete?.();
+		if (state === 'land') playLand();
 	});
 </script>
 
@@ -58,7 +69,7 @@
 	/>
 {/if}
 
-<Container scale={1 + 0.14 * pop.current}>
+<Container scale={1 + 0.14 * pop.current + 0.16 * bump.current}>
 	<Sprite {key} anchor={0.5} width={SYMBOL_SIZE} height={SYMBOL_SIZE} />
 	{#if hasAsset(`${key}.mid`)}
 		<Sprite

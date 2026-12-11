@@ -138,6 +138,7 @@ await shot('15-back-in-main');
 
 // every other bought feature: one round each, start to finish
 const played = [];
+const skipped = [];
 for (const feature of game.features.filter((f) => kindOf(f) !== 'chance' && f !== buy)) {
 	const book = books(feature.mode).sort((a, b) => a.events.length - b.events.length)[0];
 	await open(`&book=${book.id}`);
@@ -148,6 +149,18 @@ for (const feature of game.features.filter((f) => kindOf(f) !== 'chance' && f !=
 	await press(/^Buy$|^Play$/);
 	await page.waitForTimeout(2500);
 	await shot(`16-feature-${feature.slot}`);
+	// a bonus is skipped here, so Skip is exercised: it must end on the summary card
+	const skipButton = page.getByRole('button', { name: 'Skip bonus' });
+	for (let i = 0; i < 40 && !(await skipButton.count()) && !(await page.locator('.card .amount').count()); i += 1) {
+		if (await page.locator('.card .spins').count()) await page.keyboard.press('Enter');
+		await page.waitForTimeout(250);
+	}
+	if (await skipButton.count()) {
+		await skipButton.click();
+		await page.waitForSelector('.card .amount', { timeout: 8000 });
+		await shot(`16-feature-${feature.slot}-skipped`);
+		skipped.push(feature.mode);
+	}
 	await playOut();
 	played.push(feature.mode);
 }
@@ -167,6 +180,6 @@ if (chance) {
 	played.push(chance.mode);
 }
 
-console.log(JSON.stringify({ layout, played, bonusBook: bonus.id, sawBanner, errors: [...new Set(errors)].slice(0, 10), externalHosts: [...external] }, null, 1));
+console.log(JSON.stringify({ layout, played, skipped, bonusBook: bonus.id, sawBanner, errors: [...new Set(errors)].slice(0, 10), externalHosts: [...external] }, null, 1));
 await browser.close();
 process.exit(errors.length ? 1 : 0);

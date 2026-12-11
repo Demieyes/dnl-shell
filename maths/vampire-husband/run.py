@@ -1,7 +1,9 @@
 """Simulate, optimise to 96.70% and write the files for Vampire Husband.
 
     python games/dnl_vampire_husband/run.py            dev run (readable books)
-    python games/dnl_vampire_husband/run.py publish    compressed books for upload
+    python games/dnl_vampire_husband/run.py publish    compressed books for upload, then the SDK's format checks
+    python games/dnl_vampire_husband/run.py publish noopt   the same, keeping the weight tables already optimised
+                                                       (rounds are seeded, so the books come out identical)
     python games/dnl_vampire_husband/run.py only=base,boost         just these modes; add nosims to re-optimise from existing books
 """
 import sys
@@ -26,5 +28,9 @@ if __name__ == "__main__":
     if not skip_sims:
         create_books(gamestate, config, {m: n for m, n in sims.items() if m in only}, 50000, num_threads, publish, False)
     generate_configs(gamestate)
-    OptimizationExecution().run_all_modes(config, only, num_threads)
-    generate_configs(gamestate)
+    if "noopt" not in sys.argv:
+        OptimizationExecution().run_all_modes(config, only, num_threads)
+        generate_configs(gamestate)
+    if publish:
+        from utils.rgs_verification import execute_all_tests
+        execute_all_tests(config)

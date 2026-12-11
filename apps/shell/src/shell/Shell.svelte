@@ -24,6 +24,11 @@
 	const context = getContext();
 	const rect = $derived(context.stateGameDerived.boardRect());
 	const layoutType = $derived(context.stateLayoutDerived.layoutType());
+	// Skip settles the rest of the bonus at once; the summary card still waits for the player.
+	const skip = () => {
+		stateShell.skipping = true;
+		if (stateShell.canStop) context.eventEmitter.broadcast({ type: 'boardStop' });
+	};
 	const problems = [...configProblems, ...missingRequired.map((slot) => `Empty required slot: ${slot.path}`)];
 </script>
 
@@ -48,6 +53,10 @@
 		{/if}
 		<Logo />
 		<ControlBar />
+
+		{#if stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
+			<button type="button" class="skip" onclick={skip}>Skip bonus</button>
+		{/if}
 
 		{#if stateShell.overlay?.type === 'banner'}
 			<WinBanner overlay={stateShell.overlay} />
@@ -85,6 +94,30 @@
 	.canvas {
 		position: absolute;
 		inset: 0;
+	}
+
+	.skip {
+		position: absolute;
+		left: calc(var(--board-left) + var(--board-width) / 2);
+		top: calc(var(--board-top) + var(--board-height) * 1.125 + 6px);
+		transform: translateX(-50%);
+		padding: 0.5em 1.3em;
+		font: 400 calc(var(--u) * 20) 'Titan One', sans-serif;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: #fff;
+		background: rgba(12, 8, 14, 0.78);
+		border: 2px solid rgba(255, 255, 255, 0.55);
+		border-radius: 999px;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		z-index: 5;
+	}
+	.skip:hover {
+		background: rgba(12, 8, 14, 0.95);
+	}
+	:global(.dnl[data-layout='portrait']) .skip {
+		font-size: calc(var(--u) * 34);
 	}
 
 	.problems {

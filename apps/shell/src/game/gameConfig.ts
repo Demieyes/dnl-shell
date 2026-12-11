@@ -12,6 +12,8 @@ export type RawSymbol = {
 	multiplier?: number;
 	scatter?: boolean;
 	wild?: boolean;
+	/** Set by the shell while a walking wild has lifted off this cell. */
+	hidden?: boolean;
 };
 
 type MathSymbol = { paytable?: Record<string, number>[] | null; special_properties?: string[] };

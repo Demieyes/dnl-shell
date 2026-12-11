@@ -33,6 +33,8 @@ export const stateShell = $state({
 	/** True while the board may be slam-stopped. */
 	canStop: false,
 	characterClip: 'idle' as 'idle' | 'win' | 'bonus' | 'bigwin',
+	/** The player pressed Skip: the rest of the bonus is settled without being played out. */
+	skipping: false,
 });
 
 let resolveOverlay: (() => void) | undefined;

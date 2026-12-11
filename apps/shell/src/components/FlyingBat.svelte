@@ -1,0 +1,54 @@
+<script lang="ts">
+	// One walking wild on its way from one cell to the next (or off the board).
+	// It stays on its new cell, over the spinning reel, until the board takes over.
+	import { onMount } from 'svelte';
+	import { Tween } from 'svelte/motion';
+	import { cubicInOut } from 'svelte/easing';
+	import { Container, Sprite, Text } from 'pixi-svelte';
+
+	import { getSymbolX } from '../game/utils';
+	import { SYMBOL_SIZE } from '../game/constants';
+	import type { FlyingBat } from '../game/stateGame.svelte';
+	import { stateShellDerived } from '../shell/stateShell.svelte';
+
+	type Props = { bat: FlyingBat };
+	const props: Props = $props();
+
+	const cellY = (row: number) => (row - 0.5) * SYMBOL_SIZE;
+	const progress = new Tween(0);
+	onMount(() => {
+		progress.set(1, { duration: 480 * stateShellDerived.pace(), easing: cubicInOut });
+	});
+
+	const p = $derived(progress.current);
+	const leaving = $derived(!props.bat.to);
+	const fromX = $derived(getSymbolX(props.bat.from.reel));
+	const toX = $derived(props.bat.to ? getSymbolX(props.bat.to.reel) : fromX - SYMBOL_SIZE * 1.6);
+	const fromY = $derived(cellY(props.bat.from.row));
+	const toY = $derived(props.bat.to ? cellY(props.bat.to.row) : fromY - SYMBOL_SIZE * 1.2);
+	const lift = $derived(Math.sin(Math.PI * p));
+</script>
+
+<Container
+	x={fromX + (toX - fromX) * p}
+	y={fromY + (toY - fromY) * p - lift * SYMBOL_SIZE * 0.22}
+	scale={1 + 0.2 * lift}
+	rotation={Math.sin(p * Math.PI * 4) * 0.1 * (1 - p)}
+	alpha={leaving ? 1 - p * p : 1}
+>
+	<Sprite key="symbol.W" anchor={0.5} width={SYMBOL_SIZE} height={SYMBOL_SIZE} />
+	{#if props.bat.multiplier > 1}
+		<Text
+			anchor={0.5}
+			y={SYMBOL_SIZE * 0.26}
+			text={`x${p > 0.5 ? props.bat.multiplier : props.bat.multiplier - (leaving ? 0 : 1)}`}
+			style={{
+				fontFamily: 'Cinzel',
+				fontWeight: '900',
+				fontSize: SYMBOL_SIZE * 0.3,
+				fill: 0xfff3c4,
+				stroke: { color: 0x1a0a05, width: 6 },
+			}}
+		/>
+	{/if}
+</Container>

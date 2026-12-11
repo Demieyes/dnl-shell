@@ -20,6 +20,14 @@ import { audio } from '../shell/audio';
 const animateSymbols = (positions: Position[]) =>
 	eventEmitter.broadcastAsync({ type: 'boardWithAnimateSymbols', symbolPositions: positions });
 
+// Where the walking wilds stood on the last spin of this bonus.
+let lastBats: { reel: number; row: number; multiplier: number }[] = [];
+
+/** Puts a wild back on show and clears the flight layer once the board has the bats itself. */
+const landBats = () => {
+	stateGame.flyingBats = [];
+};
+
 const armedPurchase = () =>
 	features.find((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance');
 const armedFeatureSlot = () => armedPurchase()?.slot;
@@ -31,21 +39,38 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 		stateGame.gameType = bookEvent.gameType;
 		stateShell.spinWin = 0;
+		if (bookEvent.gameType === 'basegame') lastBats = [];
+		if (stateShell.skipping) {
+			stateGameDerived.enhancedBoard.settle(bookEvent.board);
+			landBats();
+			return;
+		}
 		stateShell.canStop = !stateShellDerived.jurisdiction().disabledSlamstop;
 		await stateGameDerived.enhancedBoard.spin({
 			revealEvent: bookEvent,
 			paddingBoard: paddingReels[bookEvent.gameType],
 		});
 		stateShell.canStop = false;
+		landBats();
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
-		await sequence(bookEvent.wins, async (win) => {
-			audio.play('sfx.win');
-			await animateSymbols(win.positions);
-		});
+		if (stateShell.skipping) return;
+		// One or two wins are shown one after the other. More than that (usual on a ways game
+		// with wilds) are shown together, so a spin never takes many seconds to pay.
+		if (bookEvent.wins.length <= 2) {
+			await sequence(bookEvent.wins, async (win) => {
+				audio.play('sfx.win');
+				await animateSymbols(win.positions);
+			});
+			return;
+		}
+		const all = _.uniqBy(bookEvent.wins.flatMap((win) => win.positions), (position) => `${position.reel}:${position.row}`);
+		audio.play('sfx.win');
+		await animateSymbols(all);
 	},
 	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
 		stateShell.spinWin = bookEvent.amount;
+		if (stateShell.skipping) return;
 		const multiple = bookAmountToMultiple(bookEvent.amount);
 		// House rule: on a bought round a win is only celebrated from twice the price paid.
 		const price = armedPurchase()?.cost ?? 0;
@@ -64,6 +89,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// The max-win banner is raised by setWin; nothing more to show.
 	},
 	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>) => {
+		lastBats = [];
+		stateShell.skipping = false;
 		const spunIn = !armedFeatureSlot();
 		if (spunIn) {
 			// A bonus that lands during play ends autoplay and starts at normal speed.
@@ -101,6 +128,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShell.freeSpins = { current: bookEvent.amount + 1, total: bookEvent.total };
 	},
 	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {
+		stateShell.skipping = false;
+		lastBats = [];
+		landBats();
 		// The game does not return on its own: the summary waits for the player.
 		await stateShellDerived.present({ type: 'summary', amount: bookEvent.amount });
 		stateGame.gameType = 'basegame';
@@ -109,12 +139,26 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await waitForTimeout(500);
 	},
 	batSwarm: async (bookEvent: BookEventOfType<'batSwarm'>) => {
-		// The bats are already on the board of the reveal that follows. Until the walk is
-		// animated, a new bat is marked by its sound and the character's reaction.
-		if (bookEvent.bats.some((bat) => bat.isNew)) {
-			audio.play('sfx.wildland');
-			stateShellDerived.react('win');
+		// The reveal that follows already has every bat on its board. Here the bats from the
+		// last spin lift off their cells and fly one reel left (or away, from reel 2), then
+		// hold their new cells over the spinning reels until the board lands under them.
+		const previous = lastBats;
+		lastBats = bookEvent.bats;
+		if (stateShell.skipping || !previous.length) return;
+		for (const bat of previous) {
+			const reelSymbol = stateGame.board[bat.reel]?.reelState.symbols[bat.row];
+			if (reelSymbol) reelSymbol.rawSymbol = { ...reelSymbol.rawSymbol, hidden: true };
 		}
+		stateGame.flyingBats = previous.map((bat) => ({
+			id: `${bookEvent.index}:${bat.reel}:${bat.row}`,
+			from: { reel: bat.reel, row: bat.row },
+			to: bat.reel > 1 ? { reel: bat.reel - 1, row: bat.row } : null,
+			multiplier: bat.reel > 1 ? bat.multiplier + 1 : bat.multiplier,
+		}));
+		audio.play('sfx.transition');
+		await waitForTimeout(520 * stateShellDerived.pace());
+		// Bats that left are done; the rest stay up until the reels stop.
+		stateGame.flyingBats = stateGame.flyingBats.filter((bat) => bat.to);
 	},
 	finalWin: async () => {
 		// The balance is updated from the RGS when the round ends.

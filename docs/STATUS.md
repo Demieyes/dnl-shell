@@ -10,7 +10,8 @@
 
 - `maths/vampire-husband` is the first full DNL maths game: 5x4, 1,024 ways, walking-wild bats, all nine ladder features. `tools/check-maths.py` passes: every mode is 96.700% from the optimised lookup tables, every mode can reach 1,000x and 50,000x, and no buy pays nothing. Full table in `maths/vampire-husband/README.md`.
 - The shell plays it. `tools/check-screens.mjs` now buys the slot-7 bonus, then plays one round of every other bought feature and one chance-feature spin. Vampire Husband passes at 1440 x 810 and 430 x 932 with no console errors and no outside requests.
-- Bats show as wilds with their multiplier in the right places on every spin. The walk itself is not animated: a bat is simply one reel further left on the next spin.
+- Bats lift off, fly one reel left (or away from reel 2) before each free spin and hold their cell over the spinning reel. Wilds and bonus symbols bump when they land, and symbols outside a win dim while it plays. Three or more wins on a spin are shown together.
+- Skip bonus: a button under the reels during free spins settles the rest of the bonus and goes to the summary card. The screen walk presses it on two features.
 - Win banners on a bought round now only show from twice the price paid.
 - Profit share (rounds paying more than they cost): main game 15%, Bonus Boost 9%, Blood Moon 5%, Royal Hunt 2%, every buy 30 to 39%. Royal Hunt is the weak one. The compressed upload run and Stake Engine's upload checks are not done.
 - Feature cards 2 to 6, 8 and 9 are tinted crops of cards 1 and 7.
@@ -37,7 +38,7 @@
 - Character clips use WebM with alpha, which Safari does not play; it shows the poster instead.
 - Lines and ways events are handled, plus Vampire Husband's `batSwarm`. Each other model in the maths library needs its events added.
 - English only. Social-casino wording covers the control bar and feature cards only and is not checked against Stake Engine's rules.
-- No replay mode check, no skip-bonus option, no loss or single-win limits in autoplay.
+- No replay mode check, no loss or single-win limits in autoplay.
 - `pnpm check` reports 7 type errors, all inside the copied SDK packages.
 - The SDK's default bet-mode data leaves unused URL strings in the bundle. Nothing requests them.
 - Stake Engine's AI review prompt and logged-in approval checklist have not been run or read.

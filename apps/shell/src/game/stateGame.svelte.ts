@@ -46,9 +46,21 @@ const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
 export type Reel = (typeof board)[number];
 export type ReelSymbol = Reel['reelState']['symbols'][number];
 
+/** A walking wild in flight. `to` is null when it leaves the board. Rows count the padding row. */
+export type FlyingBat = {
+	id: string;
+	from: { reel: number; row: number };
+	to: { reel: number; row: number } | null;
+	/** What it shows on arrival. */
+	multiplier: number;
+};
+
 export const stateGame = $state({
 	board,
 	gameType: 'basegame' as GameType,
+	flyingBats: [] as FlyingBat[],
+	/** True while a win is being shown, so the other symbols can step back. */
+	showingWin: false,
 });
 
 /** Centre, scale and size of the board in main-layout units. */
