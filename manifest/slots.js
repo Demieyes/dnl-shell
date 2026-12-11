@@ -272,6 +272,15 @@ export const DECOR_SLOTS = [
 		use: 'Foreground piece for the bottom-left corner, rooted at the ground; mirrored for the right. Transparent PNG.',
 	},
 	{
+		id: 'decor.flyer',
+		path: 'decor/flyer.png',
+		kind: 'image',
+		size: [512, 512],
+		required: false,
+		mobile: false,
+		use: 'Four flap frames (2 by 2, 256 px each) of the creature that sweeps across in the scene wipe and crosses the sky in small flocks. Transparent PNG.',
+	},
+	{
 		id: 'decor.cardframe',
 		path: 'decor/card-frame.png',
 		kind: 'image',
@@ -305,7 +314,7 @@ export const BANNER_SLOTS = WIN_TIERS.map((tier) => ({
 	use: `Lettered "${tier}" win banner.`,
 }));
 
-/** Fifteen sounds. MP3, 44.1 kHz. Music loops must loop cleanly. */
+/** Sixteen sounds. MP3, 44.1 kHz. Music loops must loop cleanly. */
 /** @type {Slot[]} */
 export const AUDIO_SLOTS = [
 	['music.base', 'audio/music-base.mp3', 'Main game music loop. Instrumental.'],
@@ -318,6 +327,7 @@ export const AUDIO_SLOTS = [
 	['sfx.bonusland', 'audio/sfx-bonusland.mp3', 'A bonus symbol lands.'],
 	['sfx.wildland', 'audio/sfx-wildland.mp3', 'A wild lands.'],
 	['sfx.bonustrigger', 'audio/sfx-bonustrigger.mp3', 'Bonus triggered.'],
+	['sfx.tease', 'audio/sfx-tease.mp3', 'Loop while the last reels spin on with the bonus one symbol away.'],
 	['sfx.transition', 'audio/sfx-transition.mp3', 'Scene change into and out of the bonus.'],
 	['sfx.countup', 'audio/sfx-countup.mp3', 'Loop while a win amount counts up.'],
 	['sfx.countend', 'audio/sfx-countend.mp3', 'The count-up lands on its total.'],

@@ -32,7 +32,11 @@ export default {
 	},
 
 	// Rose petals drift down the scene.
-	ambient: { petals: 16, petalColor: '#d3243e' },
+	ambient: { petals: 16, petalColor: '#d3243e',
+		rays: 5,
+		candles: { wide: [[0.18, 0.3], [0.82, 0.3]], tall: [[0.105, 0.33], [0.895, 0.33]] },
+		flocks: true,
+	 },
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {

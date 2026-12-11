@@ -37,7 +37,16 @@ export type GameDefinition = {
 		callouts: [IntroCallout, IntroCallout];
 	};
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
-	ambient?: { petals?: number; petalColor?: string };
+	ambient?: {
+		petals?: number;
+		petalColor?: string;
+		/** Slanted beams of light across the scene. */
+		rays?: number;
+		/** Warm flicker over each candle: [x, y] as fractions of the background picture. */
+		candles?: { wide: [number, number][]; tall: [number, number][] };
+		/** Small flocks of decor/flyer.png cross the top of the scene now and then. */
+		flocks?: boolean;
+	};
 	/** The cuts of ui/digits.png: sheet size, and [x, y, width, height] for each character. */
 	digits?: { width: number; height: number; glyphs: Record<string, [number, number, number, number]> };
 	/** The tint of the reel window, which the scene shows through. */

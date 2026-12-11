@@ -1,4 +1,4 @@
-// Fifteen named sounds, one file each (manifest/slots.js, AUDIO_SLOTS).
+// Sixteen named sounds, one file each (manifest/slots.js, AUDIO_SLOTS).
 // An empty slot is silent, so the shell runs before a game has its audio.
 import { Howl, Howler } from 'howler';
 
@@ -15,13 +15,14 @@ export type SoundId =
 	| 'sfx.bonusland'
 	| 'sfx.wildland'
 	| 'sfx.bonustrigger'
+	| 'sfx.tease'
 	| 'sfx.transition'
 	| 'sfx.countup'
 	| 'sfx.countend'
 	| 'sfx.click'
 	| 'sfx.confirm';
 
-const LOOPS: SoundId[] = ['music.base', 'music.bonus', 'sfx.countup'];
+const LOOPS: SoundId[] = ['music.base', 'music.bonus', 'sfx.countup', 'sfx.tease'];
 const VOLUME: Partial<Record<SoundId, number>> = { 'music.base': 0.5, 'music.bonus': 0.5 };
 
 const howls = new Map<SoundId, Howl>();

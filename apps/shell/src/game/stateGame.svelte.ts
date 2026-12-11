@@ -24,9 +24,17 @@ import { audio } from '../shell/audio';
 // symbols that end up in view make a sound, and each bonus symbol can sound a step higher
 // than the one before it: the build-up towards a bonus.
 const BONUS_STEPS = [0, 2, 4, 5, 7, 9]; // semitones above the first bonus symbol
-const landing = { plan: [] as { scatters: number; wilds: number }[], done: [] as boolean[], step: 0 };
+const landing = { plan: [] as { scatters: number; wilds: number }[], done: [] as boolean[], step: 0, anticipation: [] as number[] };
 
-export const planLandingSounds = (revealBoard: RawSymbol[][]) => {
+export const endTease = () => {
+	if (stateGame.teaseFrom === null) return;
+	stateGame.teaseFrom = null;
+	stateShell.zoom = false;
+	audio.stop('sfx.tease');
+};
+
+export const planLandingSounds = (revealBoard: RawSymbol[][], anticipation: number[] = []) => {
+	landing.anticipation = anticipation;
 	landing.plan = revealBoard.map((reel) => {
 		const inView = reel.slice(1, 1 + BOARD_DIMENSIONS.y);
 		return { scatters: inView.filter((s) => s.scatter).length, wilds: inView.filter((s) => s.wild).length };
@@ -39,6 +47,17 @@ const onReelLand = (reelIndex: number) => {
 	const plan = landing.plan[reelIndex];
 	if (!plan || landing.done[reelIndex]) return;
 	landing.done[reelIndex] = true;
+	// The tease: the next reel spins on with the bonus one symbol away. The lit outline
+	// covers the reels still to land and shrinks as each one stops.
+	if ((landing.anticipation[reelIndex + 1] ?? 0) > 0) {
+		if (stateGame.teaseFrom === null) {
+			audio.play('sfx.tease');
+			stateShell.zoom = true;
+		}
+		stateGame.teaseFrom = reelIndex + 1;
+	} else if (stateGame.teaseFrom !== null) {
+		endTease();
+	}
 	if (plan.wilds) audio.play('sfx.wildland');
 	for (let i = 0; i < plan.scatters; i += 1) {
 		const semitones = BONUS_STEPS[Math.min(landing.step, BONUS_STEPS.length - 1)];
@@ -81,6 +100,8 @@ export const stateGame = $state({
 	board,
 	gameType: 'basegame' as GameType,
 	flyingBats: [] as FlyingBat[],
+	/** First reel of the tease outline, while the last reels spin on for the bonus. */
+	teaseFrom: null as number | null,
 	/** True while a win is being shown, so the other symbols can step back. */
 	showingWin: false,
 	/** The amount shown in the middle of the board while a win plays, in book units. */

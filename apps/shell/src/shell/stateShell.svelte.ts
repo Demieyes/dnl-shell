@@ -37,6 +37,8 @@ export const stateShell = $state({
 	skipping: false,
 	// camera pushes in on the reels while a bonus trigger plays
 	zoom: false,
+	// counts up each time the scene wipe plays; 0 while none is on screen
+	wipe: 0,
 	/** What the round in play pays in the end, in book units: lets Skip warn when a big win is still to come. */
 	roundWin: 0,
 });
@@ -95,6 +97,19 @@ const tierForMultiple = (multiple: number): WinTier | null => {
 	return null;
 };
 
+/** How long the wipe takes; the scene changes under it at the half-way point. */
+export const WIPE_MS = 1900;
+let wipes = 0;
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const wipe = async (mid: () => void) => {
+	wipes += 1;
+	stateShell.wipe = wipes;
+	await wait(WIPE_MS / 2);
+	mid();
+	await wait(WIPE_MS / 2);
+	stateShell.wipe = 0;
+};
+
 const setScene = (scene: 'base' | 'bonus') => {
 	if (stateShell.scene === scene) return;
 	stateShell.scene = scene;
@@ -121,5 +136,6 @@ export const stateShellDerived = {
 	pace,
 	tierForMultiple,
 	setScene,
+	wipe,
 	react,
 };

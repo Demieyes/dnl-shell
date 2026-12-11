@@ -75,6 +75,19 @@
 				}}
 			/>
 		{/if}
+		{#if context.stateGame.teaseFrom !== null}
+			{@const from = context.stateGame.teaseFrom}
+			<Rectangle
+				x={from * SYMBOL_SIZE}
+				width={layout.width - from * SYMBOL_SIZE}
+				height={layout.height}
+				backgroundColor={0xffc531}
+				backgroundAlpha={0.1}
+				borderColor={0xffe08a}
+				borderWidth={8}
+				borderAlpha={0.85}
+			/>
+		{/if}
 		{#each context.stateGame.flyingBats as bat (bat.id)}
 			<FlyingBat {bat} />
 		{/each}

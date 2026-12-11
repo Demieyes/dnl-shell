@@ -11,6 +11,7 @@
 	import { stateShell } from './stateShell.svelte';
 	import Scene from './Scene.svelte';
 	import Ambient from './Ambient.svelte';
+	import Wipe from './Wipe.svelte';
 	import Character from './Character.svelte';
 	import Logo from './Logo.svelte';
 	import ControlBar from './ControlBar.svelte';
@@ -72,6 +73,9 @@
 
 	{#if stateShell.screen === 'game'}
 		<ControlBar />
+		{#if stateShell.wipe}
+			{#key stateShell.wipe}<Wipe />{/key}
+		{/if}
 
 		{#if stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
 			<button type="button" class="skip" onclick={() => (asking = true)}>Skip bonus</button>
@@ -135,6 +139,11 @@
 
 	.stage.zoom {
 		transform: scale(1.16);
+	}
+
+	/* upright screens have the reels nearly edge to edge, so the push is smaller */
+	.dnl[data-layout='portrait'] .stage.zoom {
+		transform: scale(1.06);
 	}
 
 	.canvas {

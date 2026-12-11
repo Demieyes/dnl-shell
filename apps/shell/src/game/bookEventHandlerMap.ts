@@ -9,7 +9,7 @@ import { waitForTimeout } from 'utils-shared/wait';
 
 import { eventEmitter } from './eventEmitter';
 import { playBookEvent } from './utils';
-import { stateGame, stateGameDerived, planLandingSounds } from './stateGame.svelte';
+import { stateGame, stateGameDerived, planLandingSounds, endTease } from './stateGame.svelte';
 import { game, features, paddingReels } from './gameConfig';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
@@ -46,12 +46,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			return;
 		}
 		stateShell.canStop = !stateShellDerived.jurisdiction().disabledSlamstop;
-		planLandingSounds(bookEvent.board);
+		planLandingSounds(bookEvent.board, bookEvent.anticipation);
 		await stateGameDerived.enhancedBoard.spin({
 			revealEvent: bookEvent,
 			paddingBoard: paddingReels[bookEvent.gameType],
 		});
 		stateShell.canStop = false;
+		endTease();
 		landBats();
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
@@ -113,10 +114,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			featureSlot: game.bonus.tierSlots?.[bookEvent.positions.length] ?? armedFeatureSlot(),
 			line: game.bonus.tierLines?.[bookEvent.positions.length],
 		});
-		stateGame.gameType = 'freegame';
-		stateShellDerived.setScene('bonus');
-		stateShell.freeSpins = { current: 0, total: bookEvent.totalFs };
-		await waitForTimeout(500);
+		await stateShellDerived.wipe(() => {
+			stateGame.gameType = 'freegame';
+			stateShellDerived.setScene('bonus');
+			stateShell.freeSpins = { current: 0, total: bookEvent.totalFs };
+		});
+		await waitForTimeout(300);
 	},
 	freeSpinRetrigger: async (bookEvent: BookEventOfType<'freeSpinRetrigger'>) => {
 		audio.play('sfx.bonustrigger');
@@ -139,10 +142,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		landBats();
 		// The game does not return on its own: the summary waits for the player.
 		await stateShellDerived.present({ type: 'summary', amount: bookEvent.amount });
-		stateGame.gameType = 'basegame';
-		stateShell.freeSpins = null;
-		stateShellDerived.setScene('base');
-		await waitForTimeout(500);
+		await stateShellDerived.wipe(() => {
+			stateGame.gameType = 'basegame';
+			stateShell.freeSpins = null;
+			stateShellDerived.setScene('base');
+		});
+		await waitForTimeout(300);
 	},
 	batSwarm: async (bookEvent: BookEventOfType<'batSwarm'>) => {
 		// The reveal that follows already has every bat on its board. Here the bats from the
