@@ -4,11 +4,11 @@
 	import './theme.css';
 
 	import { getContext } from '../game/context';
-	import { game, configProblems, features } from '../game/gameConfig';
+	import { game, configProblems, features, numRows } from '../game/gameConfig';
 	import { bookAmountToMultiple } from './format';
 	import { missingRequired } from '../game/assets';
 	import Game from '../components/Game.svelte';
-	import { stateShell } from './stateShell.svelte';
+	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import Scene from './Scene.svelte';
 	import Ambient from './Ambient.svelte';
 	import Wipe from './Wipe.svelte';
@@ -35,6 +35,30 @@
 		const bought = features.find((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance');
 		return bookAmountToMultiple(stateShell.roundWin) >= (bought ? bought.cost * 2 : 200);
 	});
+	// A click or tap anywhere on the scene during a round does what the spin button does then:
+	// stops the reels at once and hurries what follows, in the main game and in a bonus.
+	// It never starts a spin.
+	const idle = $derived(context.stateXstateDerived.isIdle());
+	const hurry = () => {
+		if (stateShell.screen !== 'game' || stateShell.panel || stateShell.overlay || idle) return;
+		if (stateShell.skipping || stateShellDerived.jurisdiction().disabledSlamstop) return;
+		stateShell.hurry = true;
+		context.eventEmitter.broadcast({ type: 'boardStop' });
+	};
+	// The skip button sits in the gap between the bottom of the reel frame and the control bar.
+	const size = $derived(context.stateLayoutDerived.canvasSizes());
+	const wide = $derived(size.width > size.height * 1.05);
+	const frameBottom = $derived(rect.top + rect.height + (rect.height / numRows) * 0.33);
+	const barTop = $derived.by(() => {
+		if (!wide) return size.height - Math.min(size.width / 375, size.height / 640) * 121;
+		const k = Math.min(size.width / 1622, size.height / 900) * (size.height < 500 ? 1.5 : 1);
+		return size.height - k * 112;
+	});
+	const skipGap = $derived(Math.max(0, barTop - frameBottom));
+	// as tall as the gap allows on wide screens (never under 16 px); a comfortable tap size on upright ones
+	const skipHeight = $derived(wide ? Math.max(16, Math.min(skipGap - 6, rect.unit * 42, 44)) : Math.min(34, Math.max(26, skipGap * 0.4)));
+	// centred in the gap on wide screens, and never over the bar; just under the frame on upright ones
+	const skipTop = $derived(wide ? Math.min(frameBottom + (skipGap - skipHeight) / 2, barTop - skipHeight - 2) : frameBottom + Math.min(14, (skipGap - skipHeight) / 2));
 	const skip = () => {
 		asking = false;
 		stateShell.skipping = true;
@@ -57,7 +81,8 @@
 	style:--board-width="{rect.width}px"
 	style:--board-height="{rect.height}px"
 >
-	<div class="stage" class:zoom={stateShell.zoom}>
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+	<div class="stage" class:zoom={stateShell.zoom} onclick={hurry}>
 		<Scene />
 
 		<div class="canvas"><Game /></div>
@@ -78,7 +103,7 @@
 		{/if}
 
 		{#if stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
-			<button type="button" class="skip" onclick={() => (asking = true)}>Skip bonus</button>
+			<button type="button" class="skip" style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.44}px" onclick={() => (asking = true)}>Skip bonus</button>
 		{/if}
 		{#if asking && stateShell.freeSpins}
 			<div class="ask" role="dialog" aria-modal="true" aria-label="Skip bonus">
@@ -159,10 +184,15 @@
 	.skip {
 		position: absolute;
 		left: calc(var(--board-left) + var(--board-width) / 2);
-		top: calc(var(--board-top) + var(--board-height) * 1.125 + 6px);
 		transform: translateX(-50%);
-		padding: 0.5em 1.3em;
-		font: 400 calc(var(--u) * 20) 'Titan One', sans-serif;
+		box-sizing: border-box;
+		display: grid;
+		place-items: center;
+		padding: 0 1.3em;
+		font-family: 'Titan One', sans-serif;
+		font-weight: 400;
+		line-height: 1;
+		white-space: nowrap;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
 		color: #fff;

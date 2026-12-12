@@ -77,16 +77,15 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShell.spinWin = bookEvent.amount;
 		if (stateShell.skipping) return;
 		const multiple = bookAmountToMultiple(bookEvent.amount);
-		// Inside a free-spin bonus every win gets a banner, as in Vampire Bride; a win below
-		// the first tier gets a short one. Elsewhere a bought round is only celebrated from
-		// twice the price paid.
+		// A banner only for a win that reaches a tier (Nice Win starts at its normal size), in
+		// every mode. A single bought spin is only celebrated from twice the price paid; the
+		// spins inside a bonus go by the tiers alone.
 		const inBonus = stateGame.gameType === 'freegame';
-		const price = armedPurchase()?.cost ?? 0;
-		const earned = multiple >= price * 2 ? stateShellDerived.tierForMultiple(multiple) : null;
-		const tier = inBonus && bookEvent.amount > 0 ? (stateShellDerived.tierForMultiple(multiple) ?? 'nice') : earned;
+		const price = inBonus ? 0 : (armedPurchase()?.cost ?? 0);
+		const tier = multiple >= price * 2 ? stateShellDerived.tierForMultiple(multiple) : null;
 		if (tier) {
 			stateShellDerived.react(['nice', 'amazing'].includes(tier) ? 'win' : 'bigwin');
-			await stateShellDerived.present({ type: 'banner', tier, amount: bookEvent.amount, quick: !earned });
+			await stateShellDerived.present({ type: 'banner', tier, amount: bookEvent.amount });
 		} else {
 			await waitForTimeout(450 * stateShellDerived.pace());
 		}
@@ -100,18 +99,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>) => {
 		lastBats = [];
 		stateShell.skipping = false;
-		stateShell.hurry = false;
-		const spunIn = !armedFeatureSlot();
-		if (spunIn) {
-			// A bonus that lands during play ends autoplay and starts at normal speed.
-			stateBet.autoSpinsCounter = 0;
-			stateShellDerived.setTurbo(0);
-		}
+		// Every bonus, spun in or bought, starts at normal speed; one that lands during play
+		// also ends autoplay.
+		stateShellDerived.setTurbo(0);
+		if (!armedFeatureSlot()) stateBet.autoSpinsCounter = 0;
 		audio.play('sfx.bonustrigger');
 		stateShellDerived.react('bonus');
 		stateShell.zoom = true;
 		await animateSymbols(bookEvent.positions);
-		await waitForTimeout(350);
+		// a press on the way in (the reels were stopped by hand) shortens the pause too
+		await waitForTimeout(350 * (stateShell.hurry ? 0.12 : 1));
 		stateShell.zoom = false;
 		await stateShellDerived.present({
 			type: 'title',
@@ -124,6 +121,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			symbols: bookEvent.positions.length,
 			lettering: `title.tier.${bookEvent.positions.length}`,
 		});
+		stateShell.hurry = false;
 		await stateShellDerived.wipe(() => {
 			stateGame.gameType = 'freegame';
 			stateShellDerived.setScene('bonus');
@@ -152,6 +150,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShell.skipping = false;
 		lastBats = [];
 		landBats();
+		// a bonus that paid little (under 30x the bet) lets him down
+		if (bookAmountToMultiple(bookEvent.amount) < 30) stateShellDerived.react('letdown');
 		// The game does not return on its own: the summary waits for the player.
 		await stateShellDerived.present({ type: 'summary', amount: bookEvent.amount });
 		await stateShellDerived.wipe(() => {

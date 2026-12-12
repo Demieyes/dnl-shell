@@ -12,6 +12,8 @@
 		win: assetUrl('character.win'),
 		bonus: assetUrl('character.bonus') ?? assetUrl('character.win'),
 		bigwin: assetUrl('character.bigwin') ?? assetUrl('character.win'),
+		// disappointed: after a run of dead spins, or a bonus that paid little
+		letdown: assetUrl('character.letdown'),
 	};
 
 	const src = $derived(clips[stateShell.characterClip] ?? clips.idle);
@@ -26,6 +28,8 @@
 	$effect(() => {
 		if (stateShell.characterClip === 'idle') return;
 		if (clips[stateShell.characterClip]) return;
+		// there is no stand-in for the let-down: a happy bounce would be the wrong reaction
+		if (stateShell.characterClip === 'letdown') return backToIdle();
 		reacting = true;
 		const timeout = setTimeout(() => {
 			reacting = false;

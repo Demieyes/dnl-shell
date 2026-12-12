@@ -32,7 +32,9 @@ export const stateShell = $state({
 	spinWin: 0,
 	/** True while the board may be slam-stopped. */
 	canStop: false,
-	characterClip: 'idle' as 'idle' | 'win' | 'bonus' | 'bigwin',
+	characterClip: 'idle' as 'idle' | 'win' | 'bonus' | 'bigwin' | 'letdown',
+	/** Main-game spins in a row that paid nothing. */
+	deadSpins: 0,
 	/** The player pressed Skip: the rest of the bonus is settled without being played out. */
 	skipping: false,
 	// camera pushes in on the reels while a bonus trigger plays
@@ -106,6 +108,8 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const wipe = async (mid: () => void) => {
 	wipes += 1;
 	stateShell.wipe = wipes;
+	// the sound starts with the first creature on screen, not at the scene change half-way
+	audio.play('sfx.transition');
 	await wait(WIPE_MS / 2);
 	mid();
 	await wait(WIPE_MS / 2);
@@ -115,12 +119,11 @@ const wipe = async (mid: () => void) => {
 const setScene = (scene: 'base' | 'bonus') => {
 	if (stateShell.scene === scene) return;
 	stateShell.scene = scene;
-	audio.play('sfx.transition');
 	audio.music(scene === 'bonus' ? 'music.bonus' : 'music.base');
 };
 
 /** Plays a character reaction once; the Character component returns to idle. */
-const react = (clip: 'win' | 'bonus' | 'bigwin') => {
+const react = (clip: 'win' | 'bonus' | 'bigwin' | 'letdown') => {
 	stateShell.characterClip = clip;
 };
 

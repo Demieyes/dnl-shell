@@ -3,7 +3,7 @@ import { createPlayBookUtils } from 'utils-book';
 import { SYMBOL_SIZE, REEL_PADDING } from './constants';
 import type { Bet, BookEventOfType } from './typesBookEvent';
 import { bookEventHandlerMap } from './bookEventHandlerMap';
-import { stateShell } from '../shell/stateShell.svelte';
+import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 
 export const { playBookEvent, playBookEvents } = createPlayBookUtils({ bookEventHandlerMap });
 
@@ -15,6 +15,12 @@ export const playBet = async (bet: Bet) => {
 	await playBookEvents(bet.state);
 	stateShell.canStop = false;
 	stateShell.hurry = false;
+	// five main-game spins in a row with nothing: the character is let down
+	stateShell.deadSpins = stateShell.roundWin === 0 ? stateShell.deadSpins + 1 : 0;
+	if (stateShell.deadSpins >= 5) {
+		stateShell.deadSpins = 0;
+		stateShellDerived.react('letdown');
+	}
 };
 
 // A round interrupted part-way (a reload during a bonus) resumes from the event

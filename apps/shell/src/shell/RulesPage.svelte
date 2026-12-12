@@ -512,7 +512,8 @@
 	}
 	.banner {
 		position: relative;
-		height: 150px;
+		/* the card pictures are 640 x 400: the banner keeps that shape so nothing is cut off */
+		aspect-ratio: 640 / 400;
 		overflow: hidden;
 	}
 	.banner .art {
@@ -525,14 +526,14 @@
 	.fade {
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(180deg, rgba(17, 17, 17, 0) 35%, #111 100%);
+		background: linear-gradient(180deg, rgba(17, 17, 17, 0) 62%, #111 100%);
 	}
 	.banner .title {
 		position: absolute;
 		left: 50%;
 		bottom: 6px;
-		max-width: 78%;
-		max-height: 74%;
+		max-width: 62%;
+		max-height: 38%;
 		object-fit: contain;
 		transform: translateX(-50%);
 		filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.67));
@@ -701,8 +702,8 @@
 		50% { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 10px rgba(255, 107, 102, 0.67); }
 	}
 	@keyframes drift {
-		0%, 100% { transform: scale(1.03) translateX(-1%); }
-		50% { transform: scale(1.1) translateX(1%); }
+		0%, 100% { transform: scale(1); }
+		50% { transform: scale(1.04); }
 	}
 	@keyframes title {
 		0%, 100% { transform: translate(-50%, 0); }
