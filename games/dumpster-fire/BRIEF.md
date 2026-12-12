@@ -32,3 +32,14 @@ docs/TOP-GAMES-STUDY.md, "Quality gate": run at every art and animation step.
 - Special clips for the scatter and the petrol can that leave the cell.
 - Background, frame, logo, menu cards, intro cards, big-win scenes, bonus scene and raccoon bonus outfit (Layer spend, not yet quoted).
 - Sounds.
+
+## Status, 12 Dec 2026 (afternoon)
+- Symbols: six picture symbols layered by Layer (Seedream 5 Pro Layerize); all eleven animated with the LLM2D symbol template.
+- Scatter and petrol can have their own clips (`source/anim/specials.ts`): idle, win, and one that leaves the cell
+  (scatter `trigger`, 2.5 s, event `roar`; can `boost`, 2.0 s, event `fire`). Lint: no blocking findings.
+  The blind describe-back check has not been run on any clip yet.
+- Maths first draft in `maths/dumpster-fire` (runs in the Math SDK; not tuned, no optimiser run yet):
+  tiers 4/5/6 scatters = 10/12/15 spins starting the fire multiplier on 1x/3x/10x; fire +1 per tumble; cans add their value
+  when they land; base game resets the fire each spin, free spins never do. New event `fireBoost`.
+  Raw readings (6,000 rounds, forced shares, not RTP): base game about 0.6x a spin; 4-scatter bonus about 70x; 5-scatter about 108x.
+- Raccoon clips: idle and win compressed; letdown, tease, bigwin still to do.
