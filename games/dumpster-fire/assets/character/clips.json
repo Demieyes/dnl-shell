@@ -1,0 +1,17 @@
+{
+ "width": 980,
+ "height": 1772,
+ "fps": 24,
+ "feetY": 1746,
+ "stillOrigin": [
+  -173,
+  -722
+ ],
+ "clips": {
+  "idle": 72,
+  "win": 68,
+  "bigwin": 107,
+  "letdown": 97,
+  "tease": 119
+ }
+}
