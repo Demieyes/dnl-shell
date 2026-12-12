@@ -1,4 +1,4 @@
-// Fourteen named sounds, one file each (manifest/slots.js, AUDIO_SLOTS).
+// Twelve named sounds, one file each (manifest/slots.js, AUDIO_SLOTS).
 // An empty slot is silent, so the shell runs before a game has its audio.
 import { Howl, Howler } from 'howler';
 
@@ -15,12 +15,10 @@ export type SoundId =
 	| 'sfx.wildland'
 	| 'sfx.bonustrigger'
 	| 'sfx.transition'
-	| 'sfx.countup'
-	| 'sfx.countend'
 	| 'sfx.click'
 	| 'sfx.confirm';
 
-const LOOPS: SoundId[] = ['music.base', 'music.bonus', 'sfx.countup'];
+const LOOPS: SoundId[] = ['music.base', 'music.bonus'];
 const VOLUME: Partial<Record<SoundId, number>> = { 'music.base': 0.5, 'music.bonus': 0.5 };
 
 const howls = new Map<SoundId, Howl>();
@@ -42,6 +40,16 @@ export const audio = {
 		if (!howl) return;
 		const playing = howl.play();
 		howl.rate(rate, playing);
+	},
+	/** A short tap of a sound: its first fifth of a second, faded out. Used for the rising count-up notes. */
+	tap: (id: SoundId, rate = 1, volume = 0.5) => {
+		const howl = get(id);
+		if (!howl) return;
+		const playing = howl.play();
+		howl.rate(rate, playing);
+		howl.volume(volume, playing);
+		setTimeout(() => howl.fade(volume, 0, 130, playing), 70);
+		setTimeout(() => howl.stop(playing), 220);
 	},
 	stop: (id: SoundId) => {
 		howls.get(id)?.stop();

@@ -112,8 +112,6 @@ Images are PNG with transparency unless the path ends in .jpg. Character clips a
 | `audio/sfx-wildland.mp3` |  | To ship | A wild lands. |
 | `audio/sfx-bonustrigger.mp3` |  | To ship | Bonus triggered. |
 | `audio/sfx-transition.mp3` |  | To ship | Scene change into and out of the bonus. |
-| `audio/sfx-countup.mp3` |  | To ship | Loop while a win amount counts up. |
-| `audio/sfx-countend.mp3` |  | To ship | The count-up lands on its total. |
 | `audio/sfx-click.mp3` |  | To ship | Any button. |
 | `audio/sfx-confirm.mp3` |  | To ship | Confirm on a feature card. |
 

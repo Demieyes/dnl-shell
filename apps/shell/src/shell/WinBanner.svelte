@@ -62,8 +62,6 @@
 		cancelAnimationFrame(frame);
 		counted = target;
 		done = true;
-		audio.stop('sfx.countup');
-		audio.play('sfx.countend');
 		holdTimeout = setTimeout(() => stateShellDerived.dismissOverlay(), HOLD_MS);
 	};
 
@@ -76,11 +74,18 @@
 	onMount(() => {
 		const startedAt = performance.now();
 		audio.play(['insane', 'max'].includes(props.overlay.tier) ? 'stinger.maxwin' : 'stinger.bigwin');
-		audio.play('sfx.countup');
+		let nextTap = 0;
 		const tick = (now: number) => {
 			const progress = Math.min(1, (now - startedAt) / duration);
 			// ease-out: fast at first, slowing into the total
 			counted = target * (1 - Math.pow(1 - progress, 2.2));
+			// the count-up sound: the win sound tapped quickly, climbing in pitch as the amount climbs;
+			// the count ends without a sound of its own
+			const elapsed = now - startedAt;
+			if (progress < 1 && elapsed >= nextTap) {
+				audio.tap('sfx.win', 0.9 + 0.9 * progress, 0.5);
+				nextTap = elapsed + 150 - 80 * progress;
+			}
 			if (progress >= 1) finish();
 			else frame = requestAnimationFrame(tick);
 		};
@@ -89,7 +94,6 @@
 		return () => {
 			cancelAnimationFrame(frame);
 			clearTimeout(holdTimeout);
-			audio.stop('sfx.countup');
 		};
 	});
 </script>

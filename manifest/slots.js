@@ -332,7 +332,7 @@ export const BANNER_SLOTS = WIN_TIERS.map((tier) => ({
 	use: `Lettered "${tier}" win banner.`,
 }));
 
-/** Fourteen sounds. Pressing spin and the bonus tease are silent, as in Vampire Bride: the reel stops and the rising bonus-symbol notes carry them. MP3, 44.1 kHz. Music loops must loop cleanly. */
+/** Twelve sounds. A win amount counts up to quick rising taps of sfx.win, with no sound at its end. Pressing spin and the bonus tease are silent, as in Vampire Bride: the reel stops and the rising bonus-symbol notes carry them. MP3, 44.1 kHz. Music loops must loop cleanly. */
 /** @type {Slot[]} */
 export const AUDIO_SLOTS = [
 	['music.base', 'audio/music-base.mp3', 'Main game music loop. Instrumental.'],
@@ -345,8 +345,6 @@ export const AUDIO_SLOTS = [
 	['sfx.wildland', 'audio/sfx-wildland.mp3', 'A wild lands.'],
 	['sfx.bonustrigger', 'audio/sfx-bonustrigger.mp3', 'Bonus triggered.'],
 	['sfx.transition', 'audio/sfx-transition.mp3', 'Scene change into and out of the bonus.'],
-	['sfx.countup', 'audio/sfx-countup.mp3', 'Loop while a win amount counts up.'],
-	['sfx.countend', 'audio/sfx-countend.mp3', 'The count-up lands on its total.'],
 	['sfx.click', 'audio/sfx-click.mp3', 'Any button.'],
 	['sfx.confirm', 'audio/sfx-confirm.mp3', 'Confirm on a feature card.'],
 ].map(([id, path, use]) => ({
