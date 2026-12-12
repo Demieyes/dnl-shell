@@ -190,6 +190,14 @@ export const TITLE_SLOTS = [
 		mobile: true,
 		use: 'DNL Studios logo. Loading screen and intro card. Same file in every game.',
 	},
+	{
+		id: 'title.intro',
+		path: 'titles/studio-intro.mp4',
+		kind: 'video',
+		size: [1920, 1080],
+		required: false,
+		use: 'The animated DNL Studios intro that plays while the game loads, as on Vampire Bride and Voodoo Doll. Silent, on black. Same file in every game. Without it the still logo shows.',
+	},
 	...FEATURE_SLOTS.map((n) => ({
 		id: `title.feature.${n}`,
 		path: `titles/feature-${n}.png`,

@@ -8,6 +8,21 @@
 
 	const context = getContext();
 	const studio = assetUrl('title.studio');
+	// The animated studio intro, when the game has it. It plays through once; the game
+	// opens when both the intro and the loading are done (or after 8 s at the latest).
+	const intro = assetUrl('title.intro');
+	let introDone = $state(!intro);
+	let playing = $state(false);
+	let failed = $state(false);
+	const endIntro = () => (introDone = true);
+	// a browser that cannot play the film gets the still logo instead
+	const failIntro = () => ((failed = true), endIntro());
+	const playIntro = (event: Event) => {
+		const video = event.currentTarget as HTMLVideoElement;
+		if (playing) return;
+		playing = true;
+		video.play().catch(failIntro);
+	};
 
 	let htmlLoaded = $state(0);
 	let fontsReady = $state(false);
@@ -18,7 +33,7 @@
 			(htmlPreloadUrls.length ? htmlLoaded / htmlPreloadUrls.length : 1) * 0.4,
 	);
 	const ready = $derived(
-		context.stateApp.loaded && htmlLoaded >= htmlPreloadUrls.length && fontsReady && minimumShown,
+		context.stateApp.loaded && htmlLoaded >= htmlPreloadUrls.length && fontsReady && minimumShown && introDone,
 	);
 
 	onMount(() => {
@@ -34,7 +49,11 @@
 			document.fonts.load("400 20px 'Titan One'"),
 		]).finally(() => (fontsReady = true));
 		const timeout = setTimeout(() => (minimumShown = true), 1200);
-		return () => clearTimeout(timeout);
+		const latest = setTimeout(endIntro, 8000);
+		return () => {
+			clearTimeout(timeout);
+			clearTimeout(latest);
+		};
 	});
 
 	$effect(() => {
@@ -42,15 +61,35 @@
 	});
 </script>
 
-<div class="loading">
-	{#if studio}
-		<img src={studio} alt="DNL Studios" draggable="false" />
+<div class="loading" class:film={Boolean(intro) && !failed}>
+	{#if intro && !failed}
+		<!-- 16:9 film, sized as on Vampire Bride: it overfills a wide screen a little and an
+		     upright one a lot, so the mark stays large. The bar sits under the mark. -->
+		<div class="stage">
+			<video
+				class:on={playing}
+				src={intro}
+				muted
+				playsinline
+				preload="auto"
+				oncanplaythrough={playIntro}
+				onended={endIntro}
+				onerror={failIntro}
+			></video>
+			<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress * 100)}>
+				<div class="fill" style:width="{Math.round(progress * 100)}%"></div>
+			</div>
+		</div>
 	{:else}
-		<span class="display">DNL Studios</span>
+		{#if studio}
+			<img src={studio} alt="DNL Studios" draggable="false" />
+		{:else}
+			<span class="display">DNL Studios</span>
+		{/if}
+		<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress * 100)}>
+			<div class="fill" style:width="{Math.round(progress * 100)}%"></div>
+		</div>
 	{/if}
-	<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress * 100)}>
-		<div class="fill" style:width="{Math.round(progress * 100)}%"></div>
-	</div>
 </div>
 
 <style>
@@ -61,14 +100,17 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: calc(30 * var(--u));
+		gap: min(4vh, 6vw);
 		background: #07060a;
 	}
 
+	/* The studio mark fills most of the screen's height, as on Vampire Bride and Voodoo Doll.
+	   The art is a wide sheet with the mark in its middle, so the box crops to the mark. */
 	img {
-		width: calc(380 * var(--u));
-		max-width: 70vw;
-		height: auto;
+		height: min(60vh, 96vw);
+		aspect-ratio: 240 / 300;
+		object-fit: cover;
+		object-position: center;
 	}
 
 	span {
@@ -76,12 +118,49 @@
 	}
 
 	.track {
-		width: calc(360 * var(--u));
-		max-width: 60vw;
-		height: calc(8 * var(--u));
-		border-radius: calc(4 * var(--u));
+		width: min(48vh, 70vw);
+		height: max(3px, 0.6vh);
+		border-radius: 1vh;
 		background: rgba(255, 255, 255, 0.12);
 		overflow: hidden;
+	}
+
+	.film {
+		background: #000;
+		overflow: hidden;
+	}
+	.stage {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 170vw;
+		max-width: 178vh;
+		aspect-ratio: 16 / 9;
+		transform: translate(-50%, -50%);
+	}
+	video {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		visibility: hidden;
+		mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+	}
+	video.on {
+		visibility: visible;
+	}
+	.film .track {
+		position: absolute;
+		left: 39%;
+		top: 87%;
+		width: 22%;
+		max-width: none;
+		height: max(3px, 0.37%);
+		border-radius: 999px;
+		background: rgba(232, 190, 100, 0.16);
+	}
+	.film .fill {
+		background: #e8be64;
 	}
 
 	.fill {

@@ -35,14 +35,15 @@ export const MAIN_SIZES_MAP = {
 };
 
 /** Where the centre of the board sits in each layout, in main-layout units. */
-// The placements were set for a three-row board. A taller board is scaled down in the wide
-// layouts so its frame still clears the logo above and the bar below; a wider one is scaled
-// to fit the upright layouts.
-const tallFit = Math.min(1, 3.4 / numRows);
+// On wide screens the board is as tall as Vampire Bride's: the frame runs from just under the
+// top of the screen to just above the control bar (about three quarters of the height), so
+// a board of any number of rows is scaled to that height. A wider board is scaled to fit the
+// upright layouts.
+const tallFit = Math.min(1.1, 3.82 / numRows);
 const wideFit = Math.min(1, 5 / numReels);
 export const BOARD_PLACEMENT = {
-	desktop: { x: 800, y: 392, scale: Math.min(tallFit, wideFit * 1.2) },
-	landscape: { x: 800, y: 372, scale: Math.min(tallFit, wideFit * 1.2) },
+	desktop: { x: 800, y: 410, scale: Math.min(tallFit, wideFit * 1.2) },
+	landscape: { x: 800, y: 396, scale: Math.min(tallFit, wideFit * 1.2) },
 	tablet: { x: 600, y: 520, scale: 1.2 * Math.min(tallFit, wideFit) },
 	portrait: { x: 450, y: 720, scale: wideFit },
 };
