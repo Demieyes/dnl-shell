@@ -37,6 +37,8 @@ export type GameDefinition = {
 		callouts: [IntroCallout, IntroCallout];
 	};
 	/** Each symbol's own small movement at rest: tick, tip, bob, beat, flap, rock or breathe. */
+	/** 'tumble': a pay-anywhere board whose symbols drop in and tumble (no spinning reels). symbolScale draws a symbol smaller or larger than its cell. */
+	board?: { kind: 'reels' | 'tumble'; symbolScale?: Record<string, number> };
 	idle?: Record<string, 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe'>;
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
 	ambient?: {

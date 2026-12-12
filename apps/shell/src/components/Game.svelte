@@ -9,6 +9,8 @@
 	import { gameActor } from '../game/actor';
 	import BoardFrame from './BoardFrame.svelte';
 	import Board from './Board.svelte';
+	import TumbleBoard from './TumbleBoard.svelte';
+	import { game } from '../game/gameConfig';
 
 	const context = getContext();
 
@@ -38,7 +40,7 @@
 			<BoardFrame />
 		</MainContainer>
 		<MainContainer>
-			<Board />
+			{#if game.board?.kind === 'tumble'}<TumbleBoard />{:else}<Board />{/if}
 		</MainContainer>
 	{/if}
 </App>

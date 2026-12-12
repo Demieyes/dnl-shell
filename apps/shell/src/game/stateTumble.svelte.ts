@@ -1,0 +1,229 @@
+// A tumbling, pay-anywhere board (Dumpster Fire). Symbols drop in column by column; a win dims
+// the rest and swells the winners; winners burst; what is left falls and new symbols drop in.
+// The board is held as cells that move, not as reel strips. Rows here count the padding row,
+// as the Math SDK's events do: row 1 is the top visible row.
+import { numReels, numRows } from './gameConfig';
+import { SYMBOL_SIZE } from './constants';
+import type { RawSymbol, Position } from './types';
+import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
+
+export type Cell = {
+	id: number;
+	symbol: RawSymbol;
+	reel: number;
+	/** 1..numRows while on the board */
+	row: number;
+	/** centre, board pixels */
+	y: number;
+	scaleX: number;
+	scaleY: number;
+	alpha: number;
+	/** drawn above the dimming while it wins */
+	lit: boolean;
+	rotation: number;
+};
+
+let nextId = 1;
+/** The symbol waiting above each column (the padding row): it is the first to fall in a tumble. */
+let topPad: RawSymbol[] = [];
+
+export const stateTumble = $state({
+	cells: [] as Cell[],
+	/** 0..1: how dark the non-winning symbols are */
+	dim: 0,
+	/** win amount shown on the board, book units, and where */
+	amount: null as number | null,
+	amountAt: { x: 0, y: 0 },
+	amountPop: 0,
+	/** the fire multiplier and a 0..1 pulse when it changes */
+	mult: 1,
+	multPulse: 0,
+	/** a value flying from a petrol can to the multiplier: 0..1 along the way */
+	boosts: [] as { id: number; x: number; y: number; value: number; t: number }[],
+});
+
+export const cellX = (reel: number) => SYMBOL_SIZE * (reel + 0.5);
+export const cellY = (row: number) => SYMBOL_SIZE * (row - 0.5);
+/** Where the fire multiplier sits: above the top-right corner of the board. */
+export const MULT_AT = { x: SYMBOL_SIZE * (numReels - 0.6), y: -SYMBOL_SIZE * 0.42 };
+
+const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
+const pace = () => stateShellDerived.pace();
+/** Runs `step(t)` with t from 0 to 1 over `ms` at the pace in force (a press mid-way speeds up what is left). */
+const animate = async (ms: number, step: (t: number) => void) => {
+	let t = 0;
+	let last = performance.now();
+	if (ms <= 0) return step(1);
+	while (t < 1) {
+		const now = await frame();
+		t = Math.min(1, t + (now - last) / (ms * pace()));
+		last = now;
+		step(t);
+	}
+};
+const wait = (ms: number) => animate(ms, () => {});
+const easeIn = (t: number) => t * t;
+const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
+
+const make = (symbol: RawSymbol, reel: number, row: number, y: number): Cell => ({
+	id: nextId++, symbol, reel, row, y, scaleX: 1, scaleY: 1, alpha: 1, lit: false, rotation: 0,
+});
+const find = (position: Position) => stateTumble.cells.find((cell) => cell.reel === position.reel && cell.row === position.row);
+
+/** Falls each cell from where it is to its row, column by column, with a squash on landing. */
+const fall = async (cells: Cell[], columnDelay: number) => {
+	const starts = new Map(cells.map((cell) => [cell.id, cell.y]));
+	const columns = [...new Set(cells.map((cell) => cell.reel))].sort((a, b) => a - b);
+	const order = new Map(columns.map((reel, index) => [reel, index]));
+	const longest = Math.max(0, ...cells.map((cell) => cellY(cell.row) - starts.get(cell.id)!));
+	const total = 260 + columnDelay * columns.length + longest * 0.12;
+	await animate(total, (t) => {
+		for (const cell of cells) {
+			const from = starts.get(cell.id)!;
+			const to = cellY(cell.row);
+			const delay = (order.get(cell.reel)! * columnDelay + (numRows - cell.row) * 14) / total;
+			const span = Math.max(0.2, (200 + (to - from) * 0.12) / total);
+			const local = Math.min(1, Math.max(0, (t - delay) / span));
+			cell.y = from + (to - from) * easeIn(local);
+			// squash as it lands, then back
+			const after = Math.min(1, Math.max(0, (t - delay - span) / (120 / total)));
+			const squash = local >= 1 ? Math.sin(after * Math.PI) * 0.12 * (1 - after * 0.3) : 0;
+			cell.scaleX = 1 + squash;
+			cell.scaleY = 1 - squash;
+		}
+	});
+	for (const cell of cells) Object.assign(cell, { y: cellY(cell.row), scaleX: 1, scaleY: 1 });
+};
+
+/** Puts a board on show at once (a skipped spin, a resumed round, the first screen). */
+const settle = (board: RawSymbol[][]) => {
+	topPad = board.map((column) => column[0]);
+	stateTumble.cells = board.flatMap((column, reel) =>
+		column.slice(1, numRows + 1).map((symbol, index) => make(symbol, reel, index + 1, cellY(index + 1))),
+	);
+	Object.assign(stateTumble, { dim: 0, amount: null, boosts: [] });
+};
+
+/** A new spin: what is on the board drops out of the bottom and the new board drops in. */
+const drop = async (board: RawSymbol[][]) => {
+	const old = stateTumble.cells;
+	const height = SYMBOL_SIZE * (numRows + 1);
+	const starts = new Map(old.map((cell) => [cell.id, cell.y]));
+	if (old.length)
+		await animate(240, (t) => {
+			for (const cell of old) {
+				const local = Math.min(1, Math.max(0, t * 1.6 - cell.reel * 0.07));
+				cell.y = starts.get(cell.id)! + height * easeIn(local);
+			}
+		});
+	topPad = board.map((column) => column[0]);
+	const fresh = board.flatMap((column, reel) =>
+		column.slice(1, numRows + 1).map((symbol, index) => make(symbol, reel, index + 1, cellY(index + 1) - height)),
+	);
+	stateTumble.cells = fresh;
+	// the cells are read back through the state so the moves below are seen by the canvas
+	await fall(stateTumble.cells, 55);
+};
+
+/** Dims the board, swells the winning symbols and shows the amount on them. */
+const win = async (positions: Position[], amount: number) => {
+	const winners = positions.map(find).filter((cell): cell is Cell => Boolean(cell));
+	for (const cell of winners) cell.lit = true;
+	stateTumble.amount = amount;
+	stateTumble.amountAt = {
+		x: winners.reduce((sum, cell) => sum + cellX(cell.reel), 0) / Math.max(1, winners.length),
+		y: winners.reduce((sum, cell) => sum + cell.y, 0) / Math.max(1, winners.length),
+	};
+	await animate(180, (t) => {
+		stateTumble.dim = easeOut(t);
+		stateTumble.amountPop = easeOut(t);
+		for (const cell of winners) cell.scaleX = cell.scaleY = 1 + 0.2 * easeOut(t);
+	});
+	await animate(520, (t) => {
+		const beat = Math.sin(t * Math.PI * 2);
+		for (const cell of winners) {
+			cell.scaleX = cell.scaleY = 1.16 + 0.05 * beat;
+			cell.rotation = 0.05 * Math.sin(t * Math.PI * 4 + cell.reel);
+		}
+	});
+	for (const cell of winners) cell.rotation = 0;
+};
+
+/** The winners burst and are gone; the board lights up again. */
+const burst = async (positions: Position[]) => {
+	const winners = positions.map(find).filter((cell): cell is Cell => Boolean(cell));
+	await animate(200, (t) => {
+		stateTumble.dim = 1 - t;
+		stateTumble.amountPop = 1 - t;
+		for (const cell of winners) {
+			cell.scaleX = cell.scaleY = 1.2 + 0.5 * easeOut(t);
+			cell.alpha = 1 - easeIn(t);
+		}
+	});
+	const gone = new Set(winners.map((cell) => cell.id));
+	stateTumble.cells = stateTumble.cells.filter((cell) => !gone.has(cell.id));
+	Object.assign(stateTumble, { dim: 0, amount: null });
+};
+
+/**
+ * After a burst: in each column the symbols left fall to the bottom, the one that waited above
+ * falls in first, and the rest of `newSymbols` follow it. `newSymbols[reel][0]` becomes the new
+ * symbol waiting above (the Math SDK's order, checked against its books).
+ */
+const tumble = async (newSymbols: RawSymbol[][]) => {
+	const moving: Cell[] = [];
+	for (let reel = 0; reel < numReels; reel += 1) {
+		const incoming = newSymbols[reel] ?? [];
+		if (!incoming.length) continue;
+		const survivors = stateTumble.cells.filter((cell) => cell.reel === reel).sort((a, b) => a.row - b.row);
+		const entering = [...incoming.slice(1), topPad[reel]];
+		topPad[reel] = incoming[0];
+		const fresh = entering.map((symbol, index) => make(symbol, reel, index + 1, cellY(index + 1 - entering.length)));
+		survivors.forEach((cell, index) => (cell.row = entering.length + index + 1));
+		stateTumble.cells.push(...fresh);
+	}
+	for (const cell of stateTumble.cells) if (Math.abs(cell.y - cellY(cell.row)) > 0.5) moving.push(cell);
+	await fall(moving, 30);
+};
+
+/** The fire multiplier changes: the number jumps. */
+const setMult = async (value: number, quiet = false) => {
+	stateTumble.mult = value;
+	if (quiet || stateShell.skipping) return;
+	await animate(220, (t) => (stateTumble.multPulse = Math.sin(t * Math.PI)));
+	stateTumble.multPulse = 0;
+};
+
+/** Petrol cans shake and their values fly to the fire multiplier. */
+const boost = async (cans: (Position & { value: number })[], to: number) => {
+	const cells = cans.map((can) => ({ can, cell: find(can) })).filter((entry) => entry.cell);
+	for (const { cell } of cells) cell!.lit = true;
+	await animate(320, (t) => {
+		for (const { cell } of cells) {
+			cell!.rotation = 0.16 * Math.sin(t * Math.PI * 6) * (1 - t * 0.3);
+			cell!.scaleX = cell!.scaleY = 1 + 0.35 * Math.sin(t * Math.PI);
+		}
+	});
+	stateTumble.boosts = cells.map(({ can, cell }) => ({ id: nextId++, x: cellX(cell!.reel), y: cell!.y, value: can.value, t: 0 }));
+	await animate(380, (t) => {
+		for (const flying of stateTumble.boosts) flying.t = easeOut(t);
+	});
+	stateTumble.boosts = [];
+	for (const { cell } of cells) Object.assign(cell!, { rotation: 0, scaleX: 1, scaleY: 1, lit: false });
+	await setMult(to);
+};
+
+/** Lights the given cells (scatters on a trigger) and pulses them. */
+const flash = async (positions: Position[]) => {
+	const cells = positions.map(find).filter((cell): cell is Cell => Boolean(cell));
+	for (const cell of cells) cell.lit = true;
+	await animate(160, (t) => (stateTumble.dim = easeOut(t)));
+	await animate(900, (t) => {
+		for (const cell of cells) cell.scaleX = cell.scaleY = 1 + 0.3 * Math.abs(Math.sin(t * Math.PI * 3)) * (1 - t * 0.3);
+	});
+	await animate(160, (t) => (stateTumble.dim = 1 - t));
+	for (const cell of cells) Object.assign(cell, { lit: false, scaleX: 1, scaleY: 1 });
+	stateTumble.dim = 0;
+};
+
+export const tumbleBoard = { settle, drop, win, burst, tumble, setMult, boost, flash, wait };

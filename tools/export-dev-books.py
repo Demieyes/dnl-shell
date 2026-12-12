@@ -57,15 +57,21 @@ for mode in index["modes"]:
     # The final, optimised weights.
     with open(lib / "publish_files" / mode["weights"]) as f:
         rows = [(int(r[0]), int(r[1])) for r in csv.reader(f)]
-    ids = random.choices([r[0] for r in rows], weights=[r[1] for r in rows], k=count)
     has_bonus = lambda b: any(e["type"] == "freeSpinTrigger" for e in b["events"])
-    wanted, by_id, bonus_ids, payout, shortest = set(ids), {}, set(), {}, []
+    wanted, by_id, bonus_ids, payout, shortest = set(), {}, set(), {}, []
     for book in iter_books(lib / "books" / f"books_{name}.json"):
         payout[book["id"]] = book["payoutMultiplier"]
         if has_bonus(book):
             bonus_ids.add(book["id"])
             shortest.append(book)
             shortest = sorted(shortest, key=lambda b: len(b["events"]))[:4]
+        if book["id"] in wanted:
+            by_id[book["id"]] = book
+    # A dev run made before the optimiser can list an id with no book: leave those rows out.
+    rows = [r for r in rows if r[0] in payout]
+    ids = random.choices([r[0] for r in rows], weights=[r[1] for r in rows], k=count)
+    wanted = set(ids)
+    for book in iter_books(lib / "books" / f"books_{name}.json"):
         if book["id"] in wanted:
             by_id[book["id"]] = book
     # Odds shown on the bonus menu cards, from the whole lookup table (payouts are in hundredths of the bet).

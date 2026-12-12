@@ -11,6 +11,7 @@ import { eventEmitter } from './eventEmitter';
 import { playBookEvent } from './utils';
 import { stateGame, stateGameDerived, planLandingSounds, endTease } from './stateGame.svelte';
 import { game, features, paddingReels } from './gameConfig';
+import { tumbleBoard, stateTumble } from './stateTumble.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
 import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
@@ -18,7 +19,9 @@ import { bookAmountToMultiple } from '../shell/format';
 import { audio } from '../shell/audio';
 
 const animateSymbols = (positions: Position[], amount?: number) =>
-	eventEmitter.broadcastAsync({ type: 'boardWithAnimateSymbols', symbolPositions: positions, amount });
+	game.board?.kind === 'tumble'
+		? tumbleBoard.flash(positions)
+		: eventEmitter.broadcastAsync({ type: 'boardWithAnimateSymbols', symbolPositions: positions, amount });
 
 // Where the walking wilds stood on the last spin of this bonus.
 let lastBats: { reel: number; row: number; multiplier: number }[] = [];
@@ -27,6 +30,10 @@ let lastBats: { reel: number; row: number; multiplier: number }[] = [];
 const landBats = () => {
 	stateGame.flyingBats = [];
 };
+
+const tumbling = game.board?.kind === 'tumble';
+// what the last winInfo lit, so the tumble that follows knows what to burst
+let lastWinPositions: Position[] = [];
 
 const armedPurchase = () =>
 	features.find((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance');
@@ -40,6 +47,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.gameType = bookEvent.gameType;
 		stateShell.spinWin = 0;
 		if (bookEvent.gameType === 'basegame') lastBats = [];
+		if (tumbling) {
+			lastWinPositions = [];
+			// the fire starts again at 1x on every main-game spin; in the bonus it carries over
+			if (bookEvent.gameType === 'basegame') tumbleBoard.setMult(1, true);
+			if (stateShell.skipping) return tumbleBoard.settle(bookEvent.board);
+			stateShell.canStop = !stateShellDerived.jurisdiction().disabledSlamstop;
+			await tumbleBoard.drop(bookEvent.board);
+			stateShell.canStop = false;
+			return;
+		}
 		if (stateShell.skipping) {
 			stateGameDerived.enhancedBoard.settle(bookEvent.board);
 			landBats();
@@ -59,6 +76,14 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		landBats();
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
+		if (tumbling) {
+			lastWinPositions = _.uniqBy(bookEvent.wins.flatMap((win) => win.positions), (position) => `${position.reel}:${position.row}`);
+			if (stateShell.skipping) return;
+			audio.play('sfx.win');
+			stateShellDerived.react('win');
+			await tumbleBoard.win(lastWinPositions, bookEvent.totalWin);
+			return;
+		}
 		if (stateShell.skipping) return;
 		// One or two wins are shown one after the other. More than that (usual on a ways game
 		// with wilds) are shown together, so a spin never takes many seconds to pay.
@@ -72,6 +97,21 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const all = _.uniqBy(bookEvent.wins.flatMap((win) => win.positions), (position) => `${position.reel}:${position.row}`);
 		audio.play('sfx.win');
 		await animateSymbols(all, bookEvent.totalWin);
+	},
+	tumbleBoard: async (bookEvent: BookEventOfType<'tumbleBoard'>) => {
+		if (stateShell.skipping) return;
+		await tumbleBoard.burst(bookEvent.explodingSymbols);
+		await tumbleBoard.tumble(bookEvent.newSymbols);
+	},
+	updateTumbleWin: async (bookEvent: BookEventOfType<'updateTumbleWin'>) => {
+		stateShell.spinWin = bookEvent.amount;
+	},
+	updateGlobalMult: async (bookEvent: BookEventOfType<'updateGlobalMult'>) => {
+		await tumbleBoard.setMult(bookEvent.globalMult);
+	},
+	fireBoost: async (bookEvent: BookEventOfType<'fireBoost'>) => {
+		if (stateShell.skipping) return tumbleBoard.setMult(bookEvent.globalMult, true);
+		await tumbleBoard.boost(bookEvent.cans, bookEvent.globalMult);
 	},
 	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
 		stateShell.spinWin = bookEvent.amount;

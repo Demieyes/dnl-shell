@@ -23,8 +23,8 @@ import { FEATURE_SLOTS } from './ladder.js';
 
 export const SYMBOL_SIZE = [512, 512];
 
-/** Symbol ids the maths may use. H = high, L = low, W = wild, S = bonus (scatter). */
-export const SYMBOL_IDS = ['H1', 'H2', 'H3', 'H4', 'H5', 'L1', 'L2', 'L3', 'L4', 'L5', 'W', 'S'];
+/** Symbol ids the maths may use. H = high, L = low, W = wild, S = bonus (scatter), M = multiplier. */
+export const SYMBOL_IDS = ['H1', 'H2', 'H3', 'H4', 'H5', 'L1', 'L2', 'L3', 'L4', 'L5', 'W', 'S', 'M'];
 
 /**
  * @param {string[]} symbolIds symbols this game's maths uses

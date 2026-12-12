@@ -51,6 +51,12 @@ type BatSwarm = {
 	type: 'batSwarm';
 	bats: { reel: number; row: number; multiplier: number; isNew: boolean }[];
 };
+// Tumbling games (Dumpster Fire). Rows count the padding row. newSymbols[reel][0] becomes the symbol
+// waiting above that column; the one that waited there falls in first.
+type TumbleBoard = { index: number; type: 'tumbleBoard'; newSymbols: RawSymbol[][]; explodingSymbols: Position[] };
+type UpdateTumbleWin = { index: number; type: 'updateTumbleWin'; amount: number };
+type UpdateGlobalMult = { index: number; type: 'updateGlobalMult'; globalMult: number };
+type FireBoost = { index: number; type: 'fireBoost'; cans: (Position & { value: number })[]; from: number; globalMult: number };
 // Made by the shell when a round is resumed part-way through a bonus.
 type CreateBonusSnapshot = { index: number; type: 'createBonusSnapshot'; bookEvents: BookEvent[] };
 
@@ -66,6 +72,10 @@ export type BookEvent =
 	| UpdateFreeSpin
 	| FreeSpinEnd
 	| BatSwarm
+	| TumbleBoard
+	| UpdateTumbleWin
+	| UpdateGlobalMult
+	| FireBoost
 	| Bite
 	| CreateBonusSnapshot;
 
