@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Raccoon: LLM2D player vs plain video</title>
+<style>body{margin:0;background:#141a24;color:#e8eef6;font:15px system-ui}#wrap{position:relative;width:1100px;height:700px;overflow:hidden;margin:0 auto}#video{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;top:10px;font-weight:700;font-size:20px}#bar{width:1100px;margin:8px auto;display:flex;gap:16px;align-items:center}button{font:inherit;padding:8px 18px}</style>
+<div id="wrap"><div id="stage"></div><div id="video"></div><div class="lab" style="left:40px">LLM2D player</div><div class="lab" style="left:600px">Plain video (today's shell)</div></div>
+<div id="bar"><button data-cue="win">Small win</button><button data-cue="bigwin">Big win</button><button data-cue="letdown">Let-down</button><button data-cue="tease">Waiting</button><span id="status">loading</span></div>
+<script type="module" src="main.js"></script>
