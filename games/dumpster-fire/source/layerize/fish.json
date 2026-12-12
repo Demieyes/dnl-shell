@@ -1,0 +1,83 @@
+{
+  "inference_id": "19d0a380-6e2a-4dd0-b60c-dd9de6bd6b37",
+  "status": "COMPLETE",
+  "completed_at": "2026-12-12T18:59:43.600077+00:00",
+  "outputs": [
+    {
+      "file_id": "f0bcb8af-ca65-4852-a810-ab28c98a01da",
+      "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/f0bcb8af-ca65-4852-a810-ab28c98a01da/split_this_cartoon_slot_symbol_into_exactly_three_layers_for-2026-12-12-185845.psd",
+      "content_type": "image/vnd.adobe.photoshop",
+      "preview_url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/f0bcb8af-ca65-4852-a810-ab28c98a01da/attachments/preview_image_200.png",
+      "width": 1024,
+      "height": 1024,
+      "duration_seconds": null,
+      "file_size_bytes": 6627438,
+      "metadata": {
+        "tile": null,
+        "nine_slice": null,
+        "sprite_sheet": null,
+        "layers": [
+          {
+            "name": "Background",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/f0bcb8af-ca65-4852-a810-ab28c98a01da/attachments/layer_image_797dd6fb-0b42-53e9-ad5e-0d06dfb6ff93.png",
+            "left": 0,
+            "top": 0,
+            "width": 1024,
+            "height": 1024,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "Tail fin",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/f0bcb8af-ca65-4852-a810-ab28c98a01da/attachments/layer_image_35f0c54e-1c60-5e57-b601-5fcdabf79f84.png",
+            "left": 559,
+            "top": 541,
+            "width": 311,
+            "height": 379,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "Spine with ribs",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/f0bcb8af-ca65-4852-a810-ab28c98a01da/attachments/layer_image_23a018ea-94dc-5747-94d7-71af9a5987e8.png",
+            "left": 356,
+            "top": 327,
+            "width": 417,
+            "height": 495,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "Fish head with eye and jaw",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/f0bcb8af-ca65-4852-a810-ab28c98a01da/attachments/layer_image_00578b71-d923-5154-9132-68baeee3749d.png",
+            "left": 154,
+            "top": 103,
+            "width": 472,
+            "height": 489,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          }
+        ],
+        "parallax": null,
+        "has_alpha": null
+      },
+      "draft": null
+    }
+  ],
+  "actual_price_creative_units": 2.92,
+  "error": null,
+  "error_code": null,
+  "base_model_id": "seedream-5-pro-layerize",
+  "inference_tool_key": null,
+  "reference_set_contributions": [],
+  "reference_sets_degraded": false,
+  "reference_sets_warning": null
+}

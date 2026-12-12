@@ -1,0 +1,83 @@
+{
+  "inference_id": "dedb8a6f-2e20-4a90-8245-5e3ab0513eb0",
+  "status": "COMPLETE",
+  "completed_at": "2026-12-12T18:59:42.649170+00:00",
+  "outputs": [
+    {
+      "file_id": "dc444674-c9c1-4a72-bf52-a4d7c2dc4297",
+      "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/dc444674-c9c1-4a72-bf52-a4d7c2dc4297/split_this_cartoon_slot_symbol_into_exactly_three_layers_for-2026-12-12-185847.psd",
+      "content_type": "image/vnd.adobe.photoshop",
+      "preview_url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/dc444674-c9c1-4a72-bf52-a4d7c2dc4297/attachments/preview_image_200.png",
+      "width": 1024,
+      "height": 1024,
+      "duration_seconds": null,
+      "file_size_bytes": 6610502,
+      "metadata": {
+        "tile": null,
+        "nine_slice": null,
+        "sprite_sheet": null,
+        "layers": [
+          {
+            "name": "Background",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/dc444674-c9c1-4a72-bf52-a4d7c2dc4297/attachments/layer_image_797dd6fb-0b42-53e9-ad5e-0d06dfb6ff93.png",
+            "left": 0,
+            "top": 0,
+            "width": 1024,
+            "height": 1024,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "golden trash can body",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/dc444674-c9c1-4a72-bf52-a4d7c2dc4297/attachments/layer_image_35e9ff6e-646f-5381-b74b-e435d777c5e0.png",
+            "left": 286,
+            "top": 429,
+            "width": 494,
+            "height": 493,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "golden trash can lid",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/dc444674-c9c1-4a72-bf52-a4d7c2dc4297/attachments/layer_image_900c88d1-7f7f-59c5-870a-dc76372749bb.png",
+            "left": 243,
+            "top": 270,
+            "width": 535,
+            "height": 274,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "crown",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/dc444674-c9c1-4a72-bf52-a4d7c2dc4297/attachments/layer_image_123b8a95-8330-5724-bbcf-44c4789b7a33.png",
+            "left": 291,
+            "top": 102,
+            "width": 399,
+            "height": 265,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          }
+        ],
+        "parallax": null,
+        "has_alpha": null
+      },
+      "draft": null
+    }
+  ],
+  "actual_price_creative_units": 2.92,
+  "error": null,
+  "error_code": null,
+  "base_model_id": "seedream-5-pro-layerize",
+  "inference_tool_key": null,
+  "reference_set_contributions": [],
+  "reference_sets_degraded": false,
+  "reference_sets_warning": null
+}

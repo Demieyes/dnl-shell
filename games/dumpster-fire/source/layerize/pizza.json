@@ -1,0 +1,107 @@
+{
+  "inference_id": "c43321fa-632b-4bf3-ae6a-6fce89f7aa00",
+  "status": "COMPLETE",
+  "completed_at": "2026-12-12T18:59:49.254778+00:00",
+  "outputs": [
+    {
+      "file_id": "d45e9bc9-d3eb-4b78-87c7-0ae0bc684ec5",
+      "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/d45e9bc9-d3eb-4b78-87c7-0ae0bc684ec5/split_this_cartoon_slot_symbol_into_at_most_five_layers_for_animation-2026-12-12-185844.psd",
+      "content_type": "image/vnd.adobe.photoshop",
+      "preview_url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/d45e9bc9-d3eb-4b78-87c7-0ae0bc684ec5/attachments/preview_image_200.png",
+      "width": 1024,
+      "height": 1024,
+      "duration_seconds": null,
+      "file_size_bytes": 7214070,
+      "metadata": {
+        "tile": null,
+        "nine_slice": null,
+        "sprite_sheet": null,
+        "layers": [
+          {
+            "name": "Background",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/d45e9bc9-d3eb-4b78-87c7-0ae0bc684ec5/attachments/layer_image_797dd6fb-0b42-53e9-ad5e-0d06dfb6ff93.png",
+            "left": 0,
+            "top": 0,
+            "width": 1024,
+            "height": 1024,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "Pizza slice base with crust and cheese",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/d45e9bc9-d3eb-4b78-87c7-0ae0bc684ec5/attachments/layer_image_c7ea5905-11b8-5277-83d0-9d97be17aee7.png",
+            "left": 57,
+            "top": 27,
+            "width": 818,
+            "height": 989,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "Cheese drip",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/d45e9bc9-d3eb-4b78-87c7-0ae0bc684ec5/attachments/layer_image_d27652e2-8fd6-54b2-84f2-1ac33cc43472.png",
+            "left": 441,
+            "top": 821,
+            "width": 120,
+            "height": 194,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "Top left pepperoni disc",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/d45e9bc9-d3eb-4b78-87c7-0ae0bc684ec5/attachments/layer_image_3b624eba-4079-5b4a-b46f-51c89c54c580.png",
+            "left": 235,
+            "top": 407,
+            "width": 232,
+            "height": 222,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "Top right pepperoni disc",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/d45e9bc9-d3eb-4b78-87c7-0ae0bc684ec5/attachments/layer_image_aed6e6d2-8572-5dd9-9679-0932459ba767.png",
+            "left": 507,
+            "top": 286,
+            "width": 230,
+            "height": 218,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "Bottom pepperoni disc",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/d45e9bc9-d3eb-4b78-87c7-0ae0bc684ec5/attachments/layer_image_f622276f-7931-5761-b2df-d4aeb16aab61.png",
+            "left": 391,
+            "top": 590,
+            "width": 235,
+            "height": 223,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          }
+        ],
+        "parallax": null,
+        "has_alpha": null
+      },
+      "draft": null
+    }
+  ],
+  "actual_price_creative_units": 4.38,
+  "error": null,
+  "error_code": null,
+  "base_model_id": "seedream-5-pro-layerize",
+  "inference_tool_key": null,
+  "reference_set_contributions": [],
+  "reference_sets_degraded": false,
+  "reference_sets_warning": null
+}

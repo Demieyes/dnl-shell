@@ -1,0 +1,71 @@
+{
+  "inference_id": "5f3d53d8-a324-4d26-b39c-5349617e52cb",
+  "status": "COMPLETE",
+  "completed_at": "2026-12-12T18:59:39.946307+00:00",
+  "outputs": [
+    {
+      "file_id": "fe8af8b2-836d-474e-86df-7222ab23ea54",
+      "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/fe8af8b2-836d-474e-86df-7222ab23ea54/split_this_cartoon_slot_symbol_into_exactly_two_layers_for_animation-2026-12-12-185848.psd",
+      "content_type": "image/vnd.adobe.photoshop",
+      "preview_url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/fe8af8b2-836d-474e-86df-7222ab23ea54/attachments/preview_image_200.png",
+      "width": 1024,
+      "height": 1024,
+      "duration_seconds": null,
+      "file_size_bytes": 6002322,
+      "metadata": {
+        "tile": null,
+        "nine_slice": null,
+        "sprite_sheet": null,
+        "layers": [
+          {
+            "name": "Background",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/fe8af8b2-836d-474e-86df-7222ab23ea54/attachments/layer_image_797dd6fb-0b42-53e9-ad5e-0d06dfb6ff93.png",
+            "left": 0,
+            "top": 0,
+            "width": 1024,
+            "height": 1024,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "Red Petrol Can",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/fe8af8b2-836d-474e-86df-7222ab23ea54/attachments/layer_image_0869575b-c85e-53bc-9e65-43f61d22a471.png",
+            "left": 264,
+            "top": 457,
+            "width": 355,
+            "height": 464,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "Magenta Flame",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/fe8af8b2-836d-474e-86df-7222ab23ea54/attachments/layer_image_f1eacd17-e258-5ed4-bfa9-bc95763c5877.png",
+            "left": 435,
+            "top": 102,
+            "width": 325,
+            "height": 398,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          }
+        ],
+        "parallax": null,
+        "has_alpha": null
+      },
+      "draft": null
+    }
+  ],
+  "actual_price_creative_units": 2.19,
+  "error": null,
+  "error_code": null,
+  "base_model_id": "seedream-5-pro-layerize",
+  "inference_tool_key": null,
+  "reference_set_contributions": [],
+  "reference_sets_degraded": false,
+  "reference_sets_warning": null
+}

@@ -1,0 +1,83 @@
+{
+  "inference_id": "1e79de9b-f496-472e-a415-a88fae91209e",
+  "status": "COMPLETE",
+  "completed_at": "2026-12-12T18:59:46.618384+00:00",
+  "outputs": [
+    {
+      "file_id": "95fb0ab4-d92c-49d2-8c76-93e45c5c32cb",
+      "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/95fb0ab4-d92c-49d2-8c76-93e45c5c32cb/split_this_cartoon_slot_symbol_into_exactly_three_layers_for-2026-12-12-185846.psd",
+      "content_type": "image/vnd.adobe.photoshop",
+      "preview_url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/95fb0ab4-d92c-49d2-8c76-93e45c5c32cb/attachments/preview_image_200.png",
+      "width": 1024,
+      "height": 1024,
+      "duration_seconds": null,
+      "file_size_bytes": 7728698,
+      "metadata": {
+        "tile": null,
+        "nine_slice": null,
+        "sprite_sheet": null,
+        "layers": [
+          {
+            "name": "Background",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/95fb0ab4-d92c-49d2-8c76-93e45c5c32cb/attachments/layer_image_797dd6fb-0b42-53e9-ad5e-0d06dfb6ff93.png",
+            "left": 0,
+            "top": 0,
+            "width": 1024,
+            "height": 1024,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "Plain dough ring",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/95fb0ab4-d92c-49d2-8c76-93e45c5c32cb/attachments/layer_image_ea793e99-4d57-5f1e-9a04-321cbd503c6d.png",
+            "left": 157,
+            "top": 101,
+            "width": 727,
+            "height": 821,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "Pink icing",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/95fb0ab4-d92c-49d2-8c76-93e45c5c32cb/attachments/layer_image_64f75c95-1e98-542f-b204-15725429b509.png",
+            "left": 140,
+            "top": 101,
+            "width": 745,
+            "height": 761,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          },
+          {
+            "name": "All sprinkles",
+            "kind": "pixel",
+            "url": "https://media.app.layer.ai/workspaces/d596ba6d-f02e-4888-91d5-7d2b40c416c4/files/95fb0ab4-d92c-49d2-8c76-93e45c5c32cb/attachments/layer_image_eebdc8f0-a29a-5eba-bfa7-7e7c11a34087.png",
+            "left": 296,
+            "top": 207,
+            "width": 450,
+            "height": 516,
+            "visible": true,
+            "opacity": 255,
+            "group": null
+          }
+        ],
+        "parallax": null,
+        "has_alpha": null
+      },
+      "draft": null
+    }
+  ],
+  "actual_price_creative_units": 2.92,
+  "error": null,
+  "error_code": null,
+  "base_model_id": "seedream-5-pro-layerize",
+  "inference_tool_key": null,
+  "reference_set_contributions": [],
+  "reference_sets_degraded": false,
+  "reference_sets_warning": null
+}

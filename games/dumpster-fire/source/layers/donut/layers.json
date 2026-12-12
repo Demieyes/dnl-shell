@@ -13,18 +13,8 @@
    "hidden": false
   },
   {
-   "file": "03_sprinkle_a.png",
-   "name": "sprinkle_a",
-   "hidden": false
-  },
-  {
-   "file": "04_sprinkle_b.png",
-   "name": "sprinkle_b",
-   "hidden": false
-  },
-  {
-   "file": "05_sprinkle_c.png",
-   "name": "sprinkle_c",
+   "file": "03_sprinkles.png",
+   "name": "sprinkles",
    "hidden": false
   }
  ]
