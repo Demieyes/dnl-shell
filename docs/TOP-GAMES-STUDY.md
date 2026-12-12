@@ -71,3 +71,20 @@ Ganja Snail does not use a banner. Each tier is a full-screen illustrated scene 
 4. Raccoon: many short poses and a bonus outfit, made as video clips.
 5. Menu cards built from our own symbols, with odds on each card.
 6. Big wins as named full-screen scenes.
+
+## Quality gate (run at every art or animation step, before showing Dylan)
+
+Check at the size the game really runs at (Stake desktop embed about 980 px wide; cells about 78 px on a 7x5
+board, about 55 px on 7x7), not zoomed in.
+
+1. Symbols: one outline weight, flat fills, one colour each; every symbol named correctly at cell size.
+2. High symbols carry more visual weight than low symbols. Lows are plainer and no larger than highs.
+3. Scatter and feature words readable at cell size.
+4. Mascot: sharp at on-screen size (source at least 2x the drawn size), same outline weight as the symbols,
+   feet on the ground, changes pose every few seconds, reacts to wins.
+5. Board motion: staggered drop, losers dim, winners swell and burst, amount on the cluster.
+6. Specials leave their cell when they act.
+7. Bonus has its own scene; big wins are named full-screen scenes.
+8. Menu fits one screen, cards built from game symbols.
+
+Only games actually played are a valid reference: Ganja Snail, Waylanders Forge, Zeus Dash (12 Dec 2026).
