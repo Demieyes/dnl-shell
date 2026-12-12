@@ -1,0 +1,73 @@
+# What the top Engine games do (played in Fun Play, 12 Dec 2026)
+
+Games played with demo credits on stake.com: Ganja Snail (Donut Gaming), Waylanders Forge
+(Valkyrie), Zeus Dash (Paperclip Gaming). Bonuses bought in each. Seen from screenshots taken a
+fraction of a second apart, so timing and sound were not judged.
+
+## Symbols
+
+- One drawing style across the whole game: thick dark outline, flat colour fills, two or three
+  shade steps, no soft glow, no fine filigree. Ganja Snail and Zeus Dash are flat cartoon;
+  Waylanders is painted but still outlined and simple.
+- Each symbol has its own colour. Waylanders puts every pay symbol on a coloured tile (blue mug,
+  green horseshoe, yellow hammer, red ship). Zeus Dash lows are coloured gems with one glyph.
+- Low symbols are plain. Letters or gems, one colour each. No ornament.
+- Symbols are small and still read: Zeus Dash is 7x7, Ganja Snail 7x5.
+- Scatter and feature symbols carry a word on them ("BONUS", "BONG!", "WILD", "MAX").
+
+## Symbol motion
+
+- Ordinary symbols are not rigged like characters. The motion is choreography:
+  - drop in column by column, staggered, with a settle;
+  - on a win, every non-winning symbol goes dark, winners light up and swell;
+  - the amount pops on the cluster ("1.80 / 6 WAYS", "0.19");
+  - winners burst (Zeus Dash: cloud and lightning puffs) and the rest tumble.
+- Special symbols get the real animation, and it leaves the cell: the Ganja Snail bong grows into
+  a full-reel pipe that fills with a multiplier; the Waylanders wild unrolls a banner down the
+  reel; the Zeus scatter head grows past its cell and shouts.
+- Multipliers fly: numbers lift off their cells and merge into one total.
+
+## Mascot
+
+- Always on screen on desktop, beside the frame, overlapping it.
+- Many poses, changing every few seconds (Ganja Snail: drums, lighter, bong, shocked eyes).
+- Reacts to the board: Zeus throws a bolt on wins.
+- New outfit or a second character in the bonus (Ganja Snail adds a second snail; Waylanders
+  changes the dwarf to a smith).
+
+## Intro screen
+
+All three: logo, then three framed cards (feature, feature, max win), "press to continue".
+
+## Bonus menu
+
+- Fits one screen, no scrolling. 6 to 8 cards in two rows.
+- Card art is the game's own symbols (scatter count, multiplier tokens), not a separate painting.
+  Ganja Snail adds a character and a lettered title.
+- Card = picture, name, one or two lines, price, button. Different button colour for "Buy" and
+  "Activate".
+- Paperclip adds a volatility rating and odds table per card (profit chance, max win 1 in N).
+- Pressing a card opens one large confirm card with the same art. Same flow we use.
+
+## Bonus start and end
+
+- Scatters change before the bonus starts (Ganja Snail relabels them with the bonus name).
+- Full-screen transition (Zeus Dash: lightning white-out), then a title card with the spin count
+  and one line of rules, "click to continue".
+- The bonus has its own scene and frame colour, not a tint of the base scene.
+- End: "TOTAL WIN" card on the bonus scene, click to continue.
+
+## Big wins
+
+Ganja Snail does not use a banner. Each tier is a full-screen illustrated scene with its own name
+("KUSH WIN" in a van, "TOO HIGH BRO" in a car chase) and the count-up in the middle.
+
+## What this means for Dumpster Fire
+
+1. Symbols: flat cartoon, thick outline, one colour each, plain lows. Drawn in parts
+   (body, face or detail, shine) so LLM2D can move them.
+2. Board motion first: staggered drop, dim losers, swell and burst winners, flying multipliers.
+3. Specials (scatter, fire multiplier) get large animations that leave the cell.
+4. Raccoon: many short poses and a bonus outfit, made as video clips.
+5. Menu cards built from our own symbols, with odds on each card.
+6. Big wins as named full-screen scenes.
