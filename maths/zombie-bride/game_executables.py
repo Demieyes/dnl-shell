@@ -1,8 +1,8 @@
-"""Bat (walking wild) handling and ways evaluation."""
+"""Zombie (spreading wild) handling and ways evaluation."""
 
 import random
 from game_calculations import GameCalculations
-from game_events import bat_swarm_event
+from game_events import bite_event
 from src.calculations.ways import Ways
 from src.calculations.statistics import get_random_outcome
 from src.events.events import reveal_event
@@ -17,40 +17,55 @@ class GameExecutables(GameCalculations):
             self.win_manager.update_spinwin(self.win_data["totalWin"])
         Ways.emit_wayswin_events(self)
 
-    # ---- bats ---------------------------------------------------------------
-    def add_bat(self, reel: int, row: int, mult: int) -> dict:
-        """A bat landing on a bat merges with it: the multipliers add, up to the cap."""
-        for bat in self.bats:
-            if bat["reel"] == reel and bat["row"] == row:
-                bat["mult"] = min(bat["mult"] + mult, self.config.max_bat_mult)
-                return bat
-        bat = {"reel": reel, "row": row, "mult": min(mult, self.config.max_bat_mult)}
-        self.bats.append(bat)
-        return bat
+    # ---- zombies ------------------------------------------------------------
+    def add_zombie(self, reel: int, row: int, mult: int) -> dict:
+        """A zombie landing on a zombie merges with it: the multipliers add, up to the cap."""
+        for zombie in self.zombies:
+            if zombie["reel"] == reel and zombie["row"] == row:
+                zombie["mult"] = min(zombie["mult"] + mult, self.config.max_zombie_mult)
+                return zombie
+        zombie = {"reel": reel, "row": row, "mult": min(mult, self.config.max_zombie_mult)}
+        self.zombies.append(zombie)
+        return zombie
 
-    def walk_bats(self) -> None:
-        """Every bat steps one reel left and gains +1. A bat on reel 2 flies off."""
-        walked = []
-        for bat in self.bats:
-            if bat["reel"] > 1:
-                walked.append({"reel": bat["reel"] - 1, "row": bat["row"], "mult": min(bat["mult"] + 1, self.config.max_bat_mult)})
-        self.bats = []
-        for bat in walked:
-            self.add_bat(bat["reel"], bat["row"], bat["mult"])
+    def bite(self, chance: float, mults: dict, grow: int) -> list:
+        """The Bite. Every zombie stays where it is. Before a free spin each one may bite a
+        symbol next to it (above, below, left or right, on reels 2 to 5) and turn it into a new
+        zombie. A zombie that bites gains `grow` on its multiplier. Returns the new zombies,
+        each with the cell it was bitten from."""
+        taken = {(z["reel"], z["row"]) for z in self.zombies}
+        bitten = []
+        for biter in list(self.zombies):
+            if random.random() >= chance:
+                continue
+            reel, row = biter["reel"], biter["row"]
+            free = [
+                (r, w)
+                for r, w in ((reel - 1, row), (reel + 1, row), (reel, row - 1), (reel, row + 1))
+                if 1 <= r < self.config.num_reels and 0 <= w < self.config.num_rows[r] and (r, w) not in taken
+            ]
+            if not free:
+                continue
+            target = random.choice(free)
+            taken.add(target)
+            new = self.add_zombie(target[0], target[1], self.zombie_mult(mults))
+            biter["mult"] = min(biter["mult"] + grow, self.config.max_zombie_mult)
+            bitten.append({**new, "from": {"reel": reel, "row": row}})
+        return bitten
 
-    def place_bats_on_board(self) -> None:
-        for bat in self.bats:
-            self.board[bat["reel"]][bat["row"]] = self.create_symbol("W")
-            self.board[bat["reel"]][bat["row"]].assign_attribute({"multiplier": bat["mult"]})
+    def place_zombies_on_board(self) -> None:
+        for zombie in self.zombies:
+            self.board[zombie["reel"]][zombie["row"]] = self.create_symbol("W")
+            self.board[zombie["reel"]][zombie["row"]].assign_attribute({"multiplier": zombie["mult"]})
 
-    def reveal_with_bats(self, new_bats: list) -> None:
-        self.place_bats_on_board()
-        if self.bats:
-            bat_swarm_event(self, new_bats)
+    def reveal_with_zombies(self, new_zombies: list) -> None:
+        self.place_zombies_on_board()
+        if self.zombies:
+            bite_event(self, new_zombies)
         reveal_event(self)
 
-    def bat_mult(self, default: dict) -> int:
-        return get_random_outcome(self.get_current_distribution_conditions().get("bat_mults", default))
+    def zombie_mult(self, default: dict) -> int:
+        return get_random_outcome(self.get_current_distribution_conditions().get("zombie_mults", default))
 
     def random_row(self, reel: int) -> int:
         return random.randrange(self.config.num_rows[reel])

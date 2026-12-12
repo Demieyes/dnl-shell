@@ -26,14 +26,14 @@
 	const toX = $derived(props.bat.to ? getSymbolX(props.bat.to.reel) : fromX - SYMBOL_SIZE * 1.6);
 	const fromY = $derived(cellY(props.bat.from.row));
 	const toY = $derived(props.bat.to ? cellY(props.bat.to.row) : fromY - SYMBOL_SIZE * 1.2);
-	const lift = $derived(Math.sin(Math.PI * p));
+	const lift = $derived(props.bat.still ? 0 : Math.sin(Math.PI * p));
 </script>
 
 <Container
 	x={fromX + (toX - fromX) * p}
 	y={fromY + (toY - fromY) * p - lift * SYMBOL_SIZE * 0.22}
 	scale={1 + 0.2 * lift}
-	rotation={Math.sin(p * Math.PI * 4) * 0.1 * (1 - p)}
+	rotation={props.bat.still ? 0 : Math.sin(p * Math.PI * 4) * 0.1 * (1 - p)}
 	alpha={leaving ? 1 - p * p : 1}
 >
 	<Sprite key="symbol.W" anchor={0.5} width={SYMBOL_SIZE} height={SYMBOL_SIZE} />
@@ -41,7 +41,7 @@
 		<Text
 			anchor={0.5}
 			y={SYMBOL_SIZE * 0.26}
-			text={`x${p > 0.5 ? props.bat.multiplier : props.bat.multiplier - (leaving ? 0 : 1)}`}
+			text={`x${p > 0.5 || props.bat.steady ? props.bat.multiplier : props.bat.multiplier - (leaving ? 0 : 1)}`}
 			style={{
 				fontFamily: 'Cinzel',
 				fontWeight: '900',

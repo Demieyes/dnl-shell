@@ -1,8 +1,9 @@
 // Zombie Bride on the DNL shell.
 //
-// STAND-IN: started by tools/new-game.mjs from Vampire Husband. The id, title and version are this
-// game's; every feature name, rule, bonus name and tier line below still describes Vampire Husband
-// and its maths. Rewrite them as BRIEF.md is answered and the maths in maths/zombie-bride is built.
+// Maths: maths/zombie-bride in this repo (Stake Engine Math SDK game). 5 reels x 4 rows,
+// 1,024 ways, The Bite (zombie wilds that stay and spread), the nine-feature DNL ladder,
+// 96.70% in every mode, 50,000x. Everything a player reads below describes what that maths does.
+// Art is placeholder until the Layer pictures are made (BRIEF.md).
 
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
 export default {
@@ -11,34 +12,30 @@ export default {
 	version: '0.1.0',
 
 	questionnaire: {
-		character: 'A vampire groom in a caped tailcoat, a rose on his lapel',
-		setting: 'A castle hall under a full moon, dressed for a wedding',
+		character: 'A zombie bride in a torn white gown and veil, a wilted bouquet in her hand',
+		setting: 'An overgrown graveyard chapel at dusk, dressed for a wedding',
 		mathsModel: '5x4, 1,024 ways, left to right',
-		twist: 'Bat Swarm: wild bats with multipliers that walk one reel left every free spin',
+		twist: 'The Bite: zombie wilds stay on the reels and bite their neighbours into more zombies',
 		maxWin: 50000,
 	},
 
-	palette: { primary: '#c40b0d', secondary: '#e8be64' },
+	palette: { primary: '#3d8f2c', secondary: '#e8d28a' },
 
-	// He stands on the right, opposite the Bride's side; the logo takes the left.
-	character: { side: 'right' },
+	// She stands on the left, as the Vampire Bride does; the logo takes the right.
+	character: { side: 'left' },
 
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: 'Bat Attack', line: 'One spin with wild bats on reels 2 and 3', featureSlot: 4 },
-			{ title: 'Max Husband', line: 'One spin of high symbols and wild bats, up to 50,000x', featureSlot: 6 },
+			{ title: 'Grave Hands', line: 'One spin with wild zombies on reels 2 and 3', featureSlot: 4 },
+			{ title: 'Max Bride', line: 'One spin of high symbols and wild zombies, up to 50,000x', featureSlot: 6 },
 		],
 	},
 
-	// Rose petals drift down the scene.
+	// Dead rose petals drift down the scene. Candle glow, sky creatures and the rest wait for the art.
 	// each symbol's own small movement while it rests on the reels
-	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
-	ambient: { petals: 26, petalColor: '#d3243e',
-		rays: 5,
-		candles: { wide: [[0.18, 0.3], [0.82, 0.3]], tall: [[0.105, 0.33], [0.895, 0.33]] },
-		flocks: true,
-	 },
+	idle: { H1: 'bob', H2: 'tick', H3: 'tip', H4: 'rock', W: 'beat', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
+	ambient: { petals: 22, petalColor: '#b98aa6', rays: 4 },
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {
@@ -53,30 +50,30 @@ export default {
 	},
 
 	features: [
-		{ slot: 1, mode: 'boost', name: 'Bonus Boost', line: 'Bat Swarm lands about five times as often.', rating: 2 },
-		{ slot: 2, mode: 'blood', name: 'Blood Moon', line: 'Every bonus that lands is Super or Royal Bat Swarm.', rating: 3 },
-		{ slot: 3, mode: 'crown', name: 'Royal Hunt', line: 'Every bonus that lands is Royal Bat Swarm.', rating: 4 },
-		{ slot: 4, mode: 'attack', name: 'Bat Attack', line: 'One spin with a wild bat on reels 2 and 3, sometimes reel 4.', rating: 4 },
-		{ slot: 5, mode: 'spins', name: 'Bat Swarm Spin', line: 'One spin with a wild bat on reels 2, 3 and 4, sometimes reel 5.', rating: 5 },
-		{ slot: 6, mode: 'maxh', name: 'Max Husband', line: 'One spin of high symbols only, with a wild bat on reels 2 to 5.', rating: 5 },
-		{ slot: 7, mode: 'swarm', name: 'Bat Swarm', line: '10 free spins. Two bats start on reel 5.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Super Bat Swarm', line: '12 free spins. Three bats start on reel 5 and more bats land.', rating: 4 },
-		{ slot: 9, mode: 'mystery', name: 'Mystery Coffin', line: 'Always a bonus: Bat Swarm, Super or Royal Bat Swarm.', rating: 5 },
+		{ slot: 1, mode: 'boost', name: 'Open Graves', line: 'The Bite lands about five times as often.', rating: 2 },
+		{ slot: 2, mode: 'blood', name: 'Hungry Night', line: 'Every bonus that lands is Feeding Frenzy or Outbreak.', rating: 3 },
+		{ slot: 3, mode: 'crown', name: 'Outbreak Hunt', line: 'Every bonus that lands is Outbreak.', rating: 4 },
+		{ slot: 4, mode: 'attack', name: 'Grave Hands', line: 'One spin with a wild zombie on reels 2 and 3, sometimes reel 4.', rating: 4 },
+		{ slot: 5, mode: 'spins', name: 'Horde Spin', line: 'One spin with a wild zombie on reels 2, 3 and 4, sometimes reel 5.', rating: 5 },
+		{ slot: 6, mode: 'maxh', name: 'Max Bride', line: 'One spin of high symbols only, with a wild zombie on reels 2 to 5.', rating: 5 },
+		{ slot: 7, mode: 'swarm', name: 'First Bite', line: '10 free spins. One zombie starts on reel 3.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Feeding Frenzy', line: '12 free spins. Two zombies start on reel 3.', rating: 4 },
+		{ slot: 9, mode: 'mystery', name: 'Mystery Grave', line: 'Always a bonus: First Bite, Feeding Frenzy or Outbreak.', rating: 5 },
 	],
 
 	strictLadder: true,
 
 	bonus: {
-		name: 'Bat Swarm',
+		name: 'The Bite',
 		triggerSymbol: 'S',
 		triggerCount: 3,
-		tiers: { 3: 'Bat Swarm', 4: 'Super Bat Swarm', 5: 'Royal Bat Swarm' },
-		// Royal Bat Swarm has no buy of its own, so its start card borrows Royal Hunt's picture.
+		tiers: { 3: 'First Bite', 4: 'Feeding Frenzy', 5: 'Outbreak' },
+		// Outbreak has no buy of its own, so its start card borrows Outbreak Hunt's picture.
 		tierSlots: { 3: 7, 4: 8, 5: 3 },
 		tierLines: {
-			3: '10 free spins · 2 bats to start · they step one reel left each spin',
-			4: '12 free spins · 3 bats to start · they step one reel left each spin',
-			5: '15 free spins · 4 bats to start · pays at least 1,000x',
+			3: '10 free spins · 1 zombie to start · zombies stay and bite their neighbours',
+			4: '12 free spins · 2 zombies to start · zombies stay and bite their neighbours',
+			5: '15 free spins · 3 zombies to start · pays at least 1,000x',
 		},
 	},
 
@@ -84,12 +81,12 @@ export default {
 		'Wins pay for 3, 4 or 5 of the same symbol on reels next to each other, starting from the first reel, in any row: 1,024 ways.',
 		'The wild substitutes for every symbol except the bonus symbol. Wilds land on reels 2, 3 and 4.',
 		'A wild can carry a multiplier. Its multiplier applies to every win it is part of; multipliers on different reels multiply each other.',
-		'3 bonus symbols start Bat Swarm with 10 free spins, 4 start Super Bat Swarm with 12, and 5 start Royal Bat Swarm with 15.',
-		'Royal Bat Swarm always pays at least 1,000x the bet.',
-		'In the free spins wilds are bats. Bats start on reel 5 and more can land on reels 3, 4 and 5.',
-		'Before every free spin each bat moves one reel to the left and its multiplier goes up by 1. A bat on reel 2 flies away.',
-		'A bat that lands on another bat joins it and their multipliers are added, up to x100.',
-		'Bat Attack, Bat Swarm Spin and Max Husband are single spins with guaranteed wild bats. They do not start free spins.',
+		'3 bonus symbols start First Bite with 10 free spins, 4 start Feeding Frenzy with 12, and 5 start Outbreak with 15.',
+		'Outbreak always pays at least 1,000x the bet.',
+		'In the free spins wilds are zombies. They start on reel 3 and stay where they are until the free spins end.',
+		'Before every free spin after the first, each zombie may bite a symbol next to it (above, below, left or right, on reels 2 to 5). The bitten symbol becomes a zombie too.',
+		'In Outbreak a bitten zombie can carry a x2 multiplier.',
+		'Grave Hands, Horde Spin and Max Bride are single spins with guaranteed wild zombies. They do not start free spins.',
 		'The most a round can pay is 50,000x the bet. The round ends if that is reached.',
 	],
 

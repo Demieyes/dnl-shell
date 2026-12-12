@@ -1,7 +1,7 @@
 """Writes the reel strips. Run once; the CSVs are the source of truth afterwards.
 
 BR0  main game: all symbols, wilds on reels 2-4, bonus symbols on every reel
-FR0  free spins and feature spins: paying symbols only (bats are placed by the game)
+FR0  free spins and feature spins: paying symbols only (zombies are placed by the game)
 HR0  Max Husband spin: high symbols only
 """
 import csv, random

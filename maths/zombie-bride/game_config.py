@@ -1,26 +1,26 @@
-"""Zombie Bride: 5x4, 1,024 ways, Bat Swarm walking wilds, the DNL nine-feature ladder."""
+"""Zombie Bride: 5x4, 1,024 ways, The Bite (zombie wilds that stay and spread), the DNL nine-feature ladder."""
 
 import os
 from src.config.config import Config
 from src.config.distributions import Distribution
 from src.config.betmode import BetMode
 
-# Bat multiplier tables. A bat counts as that many ways on its reel.
-BLUE = {2: 60, 3: 40}
-SILVER = {2: 55, 3: 35, 5: 10}
-MIXED = {2: 50, 3: 30, 5: 12, 10: 6, 15: 2}
-RICH = {2: 25, 3: 25, 5: 20, 10: 15, 15: 8, 25: 5, 50: 2}
-ROYAL = {3: 20, 5: 25, 10: 25, 15: 15, 25: 10, 50: 5}
+# Zombie multiplier tables. A zombie counts as that many ways on its reel.
+ONE = {1: 1}
+LOW = {1: 80, 2: 20}
 CAP = {25: 1, 50: 2, 100: 1}
 
-# The three Bat Swarm tiers, by number of bonus symbols.
+# The three Bite tiers, by number of bonus symbols. `seed` zombies start on reel 3 (`seed_reel`, 0-based) with a
+# multiplier from `seed_mults`. Before each later spin every zombie bites a neighbour with
+# `bite_chance`; the bitten symbol becomes a zombie with a multiplier from `mults`, and the
+# biter gains `grow`.
 BONUS_TIERS = {
-    3: {"name": "swarm", "spins": 10, "seed": 2, "bat_chance": 0.020, "mults": BLUE},
-    4: {"name": "super", "spins": 12, "seed": 3, "bat_chance": 0.030, "mults": SILVER},
-    5: {"name": "royal", "spins": 15, "seed": 4, "bat_chance": 0.045, "mults": SILVER},
+    3: {"name": "bite", "spins": 10, "seed": 1, "seed_reel": 2, "seed_mults": ONE, "bite_chance": 0.22, "mults": ONE, "grow": 0},
+    4: {"name": "super", "spins": 12, "seed": 2, "seed_reel": 2, "seed_mults": ONE, "bite_chance": 0.15, "mults": ONE, "grow": 0},
+    5: {"name": "royal", "spins": 15, "seed": 3, "seed_reel": 2, "seed_mults": ONE, "bite_chance": 0.118, "mults": LOW, "grow": 0},
 }
 
-# One-spin features: which reels (0-based) always get a bat, and how rich the bats are.
+# One-spin features: which reels (0-based) always get a zombie, and how rich the zombies are.
 FEATURE_SPINS = {
     "attack": {"reels": [1, 2], "extra_reel": 3, "extra_chance": 0.35, "strip": "FR0"},
     "spins": {"reels": [1, 2, 3], "extra_reel": 4, "extra_chance": 0.25, "strip": "FR0"},
@@ -51,7 +51,7 @@ class GameConfig(Config):
         self.num_reels = 5
         self.num_rows = [4] * self.num_reels
 
-        # Pay per way, x bet. H1 ring, H2 chalice, H3 top hat, H4 pocket watch; L1 A ... L5 10.
+        # Pay per way, x bet. H1 to H4 are the four high symbols, best first; L1 A ... L5 10.
         # Stake Engine only accepts payouts in steps of 0.1x, so every pay is a multiple of 0.1.
         pays = {
             "H1": (0.4, 1.0, 3.0),
@@ -70,10 +70,10 @@ class GameConfig(Config):
         self.special_symbols = {"wild": ["W"], "scatter": ["S"], "multiplier": ["W"]}
 
         self.bonus_tiers = BONUS_TIERS
-        # the least a Royal Bat Swarm pays, in bets (gamestate.run_spin)
+        # the least an Outbreak (5 bonus symbols) pays, in bets (gamestate.run_spin)
         self.royal_floor = 1000
         self.feature_spins = FEATURE_SPINS
-        self.max_bat_mult = 100
+        self.max_zombie_mult = 100
         self.freespin_triggers = {
             self.basegame_type: {count: tier["spins"] for count, tier in BONUS_TIERS.items()},
             self.freegame_type: {3: 0},
@@ -107,7 +107,7 @@ class GameConfig(Config):
             )
 
         def wincap(quota):
-            # the royal bonus with the richest bats: how every mode reaches 50,000x
+            # the top bonus with the richest zombies biting every time: how every mode reaches 50,000x
             return Distribution(
                 criteria="wincap",
                 quota=quota,
@@ -118,8 +118,8 @@ class GameConfig(Config):
                     "force_freegame": True,
                     "scatter_triggers": {5: 1},
                     "mult_values": {1: 1},
-                    "bat_mults": CAP,
-                    "bat_chance": 0.2,
+                    "zombie_mults": CAP,
+                    "bite_chance": 1.0,
                 },
             )
 
@@ -147,7 +147,7 @@ class GameConfig(Config):
                             "force_wincap": True,
                             "force_freegame": False,
                             "mult_values": {1: 1},
-                            "bat_mults": CAP,
+                            "zombie_mults": CAP,
                             "all_reels": True,
                         },
                     ),
@@ -159,7 +159,7 @@ class GameConfig(Config):
                             "force_wincap": False,
                             "force_freegame": False,
                             "mult_values": {1: 1},
-                            "bat_mults": mults,
+                            "zombie_mults": mults,
                         },
                     ),
                 ],

@@ -183,6 +183,30 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// Bats that left are done; the rest stay up until the reels stop.
 		stateGame.flyingBats = stateGame.flyingBats.filter((bat) => bat.to);
 	},
+	bite: async (bookEvent: BookEventOfType<'bite'>) => {
+		// The reveal that follows already has every zombie on its board. Here the zombies from
+		// the last spin keep their cells over the spinning reels, and each new one lunges out of
+		// the zombie that bit it (or rises where it stands, at the start of the bonus).
+		const previous = lastBats;
+		lastBats = bookEvent.zombies;
+		if (stateShell.skipping) return;
+		for (const zombie of previous) {
+			const reelSymbol = stateGame.board[zombie.reel]?.reelState.symbols[zombie.row];
+			if (reelSymbol) reelSymbol.rawSymbol = { ...reelSymbol.rawSymbol, hidden: true };
+		}
+		stateGame.flyingBats = bookEvent.zombies.map((zombie) => ({
+			id: `${bookEvent.index}:${zombie.reel}:${zombie.row}`,
+			from: zombie.from ?? { reel: zombie.reel, row: zombie.row },
+			to: { reel: zombie.reel, row: zombie.row },
+			multiplier: zombie.multiplier,
+			still: !zombie.from,
+			steady: true,
+		}));
+		if (bookEvent.zombies.some((zombie) => zombie.isNew)) {
+			audio.play('sfx.wildland');
+			await waitForTimeout(520 * stateShellDerived.pace());
+		}
+	},
 	finalWin: async () => {
 		// The balance is updated from the RGS when the round ends.
 	},

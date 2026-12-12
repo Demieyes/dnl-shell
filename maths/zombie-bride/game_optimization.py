@@ -8,7 +8,7 @@ the main game and the cheaper chance features.
 A "profit" group's average win (hr x rtp x cost) must stay within about 20% of what the
 reels give for those spins, or the optimiser stops with "failed to converge". Royal Hunt
 has no such group: plain spins paying over 20x are too rare to build one from. `hr` is "one in this many rounds";
-"x" means "all remaining rounds". A Royal Bat Swarm is floored at 1,000x (gamestate.py), which
+"x" means "all remaining rounds". An Outbreak is floored at 1,000x (gamestate.py), which
 puts its average near 2,690x; the royal groups are sized to that. A group's average win is hr x rtp x mode cost, so
 each hr below is chosen to sit close to what the reels produce on their own.
 """

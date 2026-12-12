@@ -1,15 +1,19 @@
 """Events specific to Zombie Bride."""
 
-BAT_SWARM = "batSwarm"
+BITE = "bite"
 
 
-def bat_swarm_event(gamestate, new_bats: list) -> None:
-    """Sent before a reveal: where every bat is on this spin. `isNew` marks bats that just landed;
-    the rest stepped one reel left. The reveal that follows already has them on the board as wilds."""
+def bite_event(gamestate, new_zombies: list) -> None:
+    """Sent before a reveal: where every zombie is on this spin. `isNew` marks zombies that
+    appeared for this spin; one that was bitten into being also carries `from`, the cell of the
+    zombie that bit it. The reveal that follows already has them all on the board as wilds."""
     pad = 1 if gamestate.config.include_padding else 0
-    new_keys = {(b["reel"], b["row"]) for b in new_bats}
-    bats = [
-        {"reel": b["reel"], "row": b["row"] + pad, "multiplier": b["mult"], "isNew": (b["reel"], b["row"]) in new_keys}
-        for b in gamestate.bats
-    ]
-    gamestate.book.add_event({"index": len(gamestate.book.events), "type": BAT_SWARM, "bats": bats})
+    new = {(z["reel"], z["row"]): z for z in new_zombies}
+    zombies = []
+    for z in gamestate.zombies:
+        entry = {"reel": z["reel"], "row": z["row"] + pad, "multiplier": z["mult"], "isNew": (z["reel"], z["row"]) in new}
+        source = new.get((z["reel"], z["row"]), {}).get("from")
+        if source:
+            entry["from"] = {"reel": source["reel"], "row": source["row"] + pad}
+        zombies.append(entry)
+    gamestate.book.add_event({"index": len(gamestate.book.events), "type": BITE, "zombies": zombies})

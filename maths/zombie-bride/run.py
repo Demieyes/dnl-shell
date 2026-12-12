@@ -18,15 +18,18 @@ if __name__ == "__main__":
     publish = "publish" in sys.argv
     skip_sims = "nosims" in sys.argv
     num_threads = 2
+    import os
+    scale = float(os.environ.get("DNL_SIMS_SCALE", "1"))
     sims = {"base": 100000, "boost": 100000, "blood": 100000, "crown": 100000,
             "attack": 50000, "spins": 50000, "maxh": 50000, "swarm": 50000, "super": 50000, "mystery": 50000}
+    sims = {mode: max(1000, int(count * scale)) for mode, count in sims.items()}  # DNL_SIMS_SCALE=0.1 for a quick look
 
     config = GameConfig()
     gamestate = GameState(config)
     OptimizationSetup(config)
     only = next((a[5:].split(",") for a in sys.argv if a.startswith("only=")), list(sims))
     if not skip_sims:
-        create_books(gamestate, config, {m: n for m, n in sims.items() if m in only}, 50000, num_threads, publish, False)
+        create_books(gamestate, config, {m: n for m, n in sims.items() if m in only}, min(50000, min(sims.values())), num_threads, publish, False)
     generate_configs(gamestate)
     if "noopt" not in sys.argv:
         OptimizationExecution().run_all_modes(config, only, num_threads)

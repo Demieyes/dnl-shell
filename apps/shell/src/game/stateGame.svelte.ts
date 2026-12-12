@@ -90,6 +90,10 @@ export type FlyingBat = {
 	to: { reel: number; row: number } | null;
 	/** What it shows on arrival. */
 	multiplier: number;
+	/** A wild that keeps its cell (a zombie that is not moving): drawn without the hop. */
+	still?: boolean;
+	/** The multiplier does not change on the way (bats gain 1 as they walk; zombies do not). */
+	steady?: boolean;
 };
 
 export const stateGame = $state({
