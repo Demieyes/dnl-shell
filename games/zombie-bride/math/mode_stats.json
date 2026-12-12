@@ -1,0 +1,62 @@
+{
+ "base": {
+  "profitChance": 0.13856438311444266,
+  "anyBonusOneIn": 292.7,
+  "maxWinOneIn": 25000014.6,
+  "rounds": 100000
+ },
+ "boost": {
+  "profitChance": 0.08750617316650405,
+  "anyBonusOneIn": 58.2,
+  "maxWinOneIn": 7246380.9,
+  "rounds": 100000
+ },
+ "blood": {
+  "profitChance": 0.04481226198381717,
+  "anyBonusOneIn": 84.9,
+  "maxWinOneIn": 2252252.5,
+  "rounds": 100000
+ },
+ "crown": {
+  "profitChance": 0.023310328386920685,
+  "anyBonusOneIn": 152.7,
+  "maxWinOneIn": 357142.9,
+  "rounds": 100000
+ },
+ "attack": {
+  "profitChance": 0.30181814300887266,
+  "anyBonusOneIn": null,
+  "maxWinOneIn": 20000.0,
+  "rounds": 50000
+ },
+ "spins": {
+  "profitChance": 0.4106579023614626,
+  "anyBonusOneIn": null,
+  "maxWinOneIn": 5000.0,
+  "rounds": 50000
+ },
+ "maxh": {
+  "profitChance": 0.3343440244605416,
+  "anyBonusOneIn": null,
+  "maxWinOneIn": 2500.0,
+  "rounds": 50000
+ },
+ "swarm": {
+  "profitChance": 0.28643964689442314,
+  "anyBonusOneIn": 1.0,
+  "maxWinOneIn": 50000.0,
+  "rounds": 50000
+ },
+ "super": {
+  "profitChance": 0.38131431922234127,
+  "anyBonusOneIn": 1.0,
+  "maxWinOneIn": 16666.7,
+  "rounds": 50000
+ },
+ "mystery": {
+  "profitChance": 0.15007728192517442,
+  "anyBonusOneIn": 1.0,
+  "maxWinOneIn": 9803.9,
+  "rounds": 50000
+ }
+}
