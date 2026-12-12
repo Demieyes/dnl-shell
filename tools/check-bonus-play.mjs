@@ -50,12 +50,15 @@ const run = async (name, width, height, clicking) => {
 		else if (clicking) await page.mouse.click(width / 2, height * 0.4);
 		await page.waitForTimeout(clicking ? 120 : 250);
 	}
-	report[`${name}${clicking ? ' clicking' : ''}`] = { turboBefore, turboIn, ...boxes, overlapsBar: boxes.skip.bottom > boxes.bar.top, bonusSeconds: Math.round((Date.now() - started) / 100) / 10, errors };
+	const clipAtSummary = await page.evaluate(() => document.querySelector('.character video')?.currentSrc.split('/').pop() ?? null);
+	report[`${name}${clicking ? ' clicking' : ''}`] = { clipAtSummary, turboBefore, turboIn, ...boxes, overlapsBar: boxes.skip.bottom > boxes.bar.top, bonusSeconds: Math.round((Date.now() - started) / 100) / 10, errors };
 	await page.close();
 };
 await run('desktop', 1200, 675, false);
+await run('desktop', 1200, 675, true);
 await run('laptop', 1024, 576, false);
 await run('popout-s', 400, 225, false);
 await run('mobile-m', 375, 667, false);
+
 console.log(JSON.stringify(report, null, 1));
 await browser.close();
