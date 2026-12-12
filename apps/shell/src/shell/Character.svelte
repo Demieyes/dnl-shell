@@ -5,6 +5,10 @@
 	import { assetUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
 	import { stateShell } from './stateShell.svelte';
+	import CharacterLlm2d from './CharacterLlm2d.svelte';
+
+	// A game can give its character on LLM2D's player; the video clips below stay as the fallback.
+	let llm2d = $state(Boolean(game.character.llm2d));
 
 	const poster = assetUrl('character.poster');
 	const clips = {
@@ -26,6 +30,7 @@
 
 	// Without a reaction clip the poster gives a short bounce instead.
 	$effect(() => {
+		if (llm2d) return;
 		if (stateShell.characterClip === 'idle') return;
 		if (clips[stateShell.characterClip]) return;
 		// there is no stand-in for the let-down: a happy bounce would be the wrong reaction
@@ -40,7 +45,9 @@
 </script>
 
 <div class="character" data-side={game.character.side} class:reacting>
-	{#if src}
+	{#if llm2d}
+		<CharacterLlm2d onfail={() => (llm2d = false)} />
+	{:else if src}
 		{#key src}
 			<video {src} {poster} autoplay muted playsinline loop={looping} onended={backToIdle}></video>
 		{/key}

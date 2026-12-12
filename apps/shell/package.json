@@ -41,6 +41,7 @@
 		"utils-shared": "workspace:*",
 		"utils-slots": "workspace:*",
 		"utils-xstate": "workspace:*",
-		"vite": "6.2.0"
+		"vite": "6.2.0",
+		"pixi.js": "8.8.1"
 	}
 }

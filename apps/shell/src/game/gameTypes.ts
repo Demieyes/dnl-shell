@@ -29,7 +29,22 @@ export type GameDefinition = {
 		maxWin: number;
 	};
 	palette: { primary: string; secondary: string };
-	character: { side: 'left' | 'right' };
+	character: {
+		side: 'left' | 'right';
+		/**
+		 * The character on LLM2D's FlipStage player (files in assets/<folder>: clips.json, packs, blockstream.json,
+		 * morphs.bin, transcode.js, basis/). `frame` is the rectangle [x, y, width, height], in still pixels, that the
+		 * video version's picture covers, so both stand in the same place; `stillHeight` the still's height in pixels;
+		 * `cues` maps the shell's reactions (win, bonus, bigwin, letdown) to this character's cues.
+		 */
+		llm2d?: {
+			folder: string;
+			frame: [number, number, number, number];
+			stillHeight: number;
+			graph: { rest: string; accents?: string[]; reactions?: Record<string, { clip: string; over?: string[]; lagMs?: number }>; holds?: Record<string, unknown> };
+			cues: Record<string, string>;
+		};
+	};
 	intro: {
 		/** Volatility shown on the start screen, 1 to 5. */
 		volatility?: number;

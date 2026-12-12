@@ -25,7 +25,27 @@ export default {
 	palette: { primary: '#e8641c', secondary: '#ffd23c' },
 
 	// He stands on the right, opposite the Bride's side; the logo takes the left.
-	character: { side: 'right' },
+	character: {
+		side: 'right',
+		// The raccoon on LLM2D's player. A big win may cut in on a small win or the waiting clip; nothing cuts a big win.
+		llm2d: {
+			folder: 'character/llm2d',
+			frame: [-247, -1031, 1400, 2531],
+			stillHeight: 1536,
+			graph: {
+				rest: 'idle',
+				accents: [],
+				reactions: {
+					win: { clip: 'win', lagMs: 300 },
+					tease: { clip: 'tease', over: ['win'], lagMs: 300 },
+					letdown: { clip: 'letdown', lagMs: 500 },
+					bigwin: { clip: 'bigwin', over: ['win', 'tease', 'letdown'], lagMs: 300 },
+				},
+				holds: {},
+			},
+			cues: { win: 'win', bonus: 'tease', bigwin: 'bigwin', letdown: 'letdown' },
+		},
+	},
 
 	intro: {
 		volatility: 4,
