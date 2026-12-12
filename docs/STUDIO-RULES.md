@@ -1,0 +1,115 @@
+# Studio rules
+
+Every choice Dylan made while Vampire Husband was built, 11 December 2026. They hold for every
+DNL game unless he says otherwise for one game. The shell already does everything under
+"Built in"; a new game gets it without work. "Per game" is what has to be made again each time.
+
+## The bar
+
+- A game must play like Vampire Bride and Voodoo Doll, his published games. A build that does
+  not match their quality is not shown to him.
+- Code is written fresh. Nothing is copied from the published builds' code. The first Vampire
+  Husband build made with Claude is the one allowed source to port from.
+- He cannot hear or see a build through Claude, so anything judged by ear or by motion is said
+  to be unverified until he has played it.
+
+## Play flow (built in)
+
+- Features: choose, confirm, then press spin. Nothing starts or is bought at once.
+- A chosen feature stays chosen until it is switched off, so it can be repeated.
+- No pop-up at the top of the screen when a mode is switched on or off.
+- A bonus that is won does not start on its own, and the game does not return on its own
+  after a bonus. The player presses to move on.
+- Autoplay stops when a bonus is spun in.
+- Turbo has two speeds, each a different colour. Turbo switches off on the way into every
+  bonus, spun in or bought.
+- Special pop-ups (bonus start, special spins) are not sped up by turbo and hold long enough
+  to be read.
+- A press on the spin button, the space bar or anywhere on the scene during a round stops the
+  reels at once, teasing or not, and hurries the rest of that spin. Spam-clicking works, in
+  the main game and in a bonus. It never changes the result.
+- Skip bonus: a button in the gap between the board and the bar. It asks first, and warns
+  when a big win is still to come.
+- Big win, for that warning: at least 2x the price of a bought bonus, or 200x the bet for one
+  that was spun in.
+- Win banners: only when a win reaches the Nice Win size or more, in every mode. A single
+  bought spin is only celebrated from twice its price.
+- No blue highlight when a button is tapped.
+
+## Look (built in)
+
+- The control bar is the Bride's, exactly, in every game. Only its main colour changes.
+- On wide screens the board is as large as the Bride's: the frame runs from just under the
+  top of the screen to just above the bar, about half the screen wide.
+- The character stands on the floor beside the reels, feet below the screen edge behind
+  foreground plants. Never floating. Opposite side from the logo.
+- Phones show the board without the character.
+- The game opens with the animated DNL Studios intro at the Bride's size, then a start screen
+  that shows the logo, the max win, the volatility and two features.
+- Bonus start card and total-win card use the Bride's layout: the scene blurred and dimmed
+  behind, lettering, the trigger symbols, the number of free spins, "Press to continue".
+- Entering and leaving a bonus plays a themed wipe (bats for the Husband, roses for the Bride).
+- The camera pushes in on the reels while a bonus triggers. A teasing reel glows.
+- A win darkens the board, lights the winning symbols and shows the amount in the middle.
+- Each symbol has its own small idle movement. No board-wide wave.
+- Something drifts down the scene (petals for the Husband) and the scene has life: candle
+  glow, light rays, creatures crossing the sky.
+- The info page is full-screen and animated, in the Bride's layout, and its pictures are
+  shown whole.
+- The bonus menu needs no scrolling; every card is the same size and every name fits.
+- The character reacts: idle, win, big win, bonus trigger, and a let-down (hand to the bridge
+  of the nose, shakes head) after five dead spins in a row and after a bonus under 30x.
+- Tested at every size Stake Engine's preview offers: Desktop 1200x675, Laptop 1024x576,
+  Popout S 400x225, Popout L 800x450, Mobile L 425x812, Mobile M 375x667, Mobile S 320x568.
+
+## Sound (shared files are built in; music is per game)
+
+- Reel and symbol landing sounds match the Bride's and Voodoo Doll's: more thud, less twang.
+- Win sound: a soft thud with a mellow note.
+- Bonus symbols landing rise in pitch one after another, then a celebration for getting in.
+- No sound when a spin starts. No continuous spinning sound.
+- The win count-up plays rising taps of the win sound, with no sound at the end.
+- The wipe sound starts with the wipe.
+- Music is instrumental only, simple, on theme, a chill bed. The bonus music is the main
+  music played faster unless he asks for something else.
+- He dislikes AI-made sound effects. Sounds built from ones he has already approved are the
+  safe route. Music and any new sound are picked by him by ear before they go in.
+
+## Maths (per game, to these rules; see also MATHS-RULES.md)
+
+- 96.70% RTP in every mode. Max win 50,000x, reachable in every mode.
+- Not harsh: wins and bonuses at a fairly steady rate with big wins now and then. The
+  benchmark is an "S tier" rating on bonushunt.gg's Engine rankings.
+- The same nine features at the same prices in every game (`manifest/ladder.js`): chance 3x,
+  6x, 20x; single spins 250x, 1,000x, 2,000x; bonus buys 100x and 300x; mystery 500x. A game
+  names them in its theme and adds its own special mechanic.
+- The top bonus (5 bonus symbols) pays at least 1,000x the bet and at least 2x the price
+  paid.
+- Low symbols are 10, J, Q, K, A, redrawn in the theme.
+- Each game's bonus is different from the other DNL games'.
+
+## Art (per game)
+
+- Layer at its highest quality setting. Spending Layer units needs his yes each time, with
+  the exact amount.
+- Symbols at the Bride's level, made by the fixed process in `SYMBOL-STANDARD.md`. Symbols
+  must be easy to see against the reel glass.
+- The character keeps the same outfit everywhere, including the tile.
+- Character clips are video with a see-through background. A new clip starts and ends on the
+  idle clip's first frame so it blends.
+
+## Submitting to Stake Engine
+
+- Front end zip: `index.html` at the top of the zip, not inside a folder.
+- Maths zip: `index.json`, the lookup tables and the compressed books at the top.
+- Tile pictures: two shapes, Tile 3:4 and Wide 16:9. For each, a background (the world, no
+  character, no words) and a foreground (the character alone). No game name on any of them:
+  he adds the name on Engine. Bright colours: Engine refuses a background under 40%
+  brightness.
+- The description is the "game details" text in the Bride's layout, pasted as Markdown.
+
+## Working with Dylan
+
+- He cannot code. Replies are short, answer first, in plain language.
+- He shares tester feedback from his Discord and wants it fixed.
+- After each change he gets a fresh front end zip he can upload.

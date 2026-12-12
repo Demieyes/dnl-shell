@@ -1,5 +1,11 @@
 # Status, 11 December 2026
 
+## Latest (end of 11 December)
+
+- Vampire Husband was submitted to Stake Engine: front end, maths (ten modes, 96.70%, 50,000x, Royal Bat Swarm pays at least 1,000x), tile pictures and the game details text. It loads and plays on Engine's preview. What Engine's review says is not known yet.
+- Since the notes below were written the shell gained: the Bride-size board, the animated DNL intro, Bride-layout start and total-win cards, the bat wipe, tease glow and camera push, scene life, per-symbol idle moves, the animated info page, instant stop and click-to-hurry, the skip button in the gap above the bar, turbo off into every bonus, banners only from Nice Win size, and the let-down clip. Art, audio and character clips are real, not placeholder. Where a line below disagrees with this, this is right.
+- The studio is set up for a second game: `docs/STUDIO-RULES.md`, `docs/PLAYBOOK.md`, `docs/NEW-GAME-BRIEF.md`, and the tools `new-game`, `package-release`, `make-media`, `make-game-details`. A scaffolded test game loaded at all seven Stake sizes with no errors and was then removed.
+
 ## Checked
 
 - The Web SDK `lines` sample runs against books simulated from the Math SDK `0_0_lines` sample (2,000 rounds per mode, no optimisation step).

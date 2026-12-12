@@ -30,6 +30,21 @@ Node 22.16 or later and pnpm 10.
 | `packages/` | Stake Engine Web SDK packages (see NOTICE.md). |
 | `tools/` | Asset validator, placeholder and mobile exporters, screen check. |
 
+## Start here
+
+| Read | For |
+| --- | --- |
+| `docs/STUDIO-RULES.md` | Every standing choice: how a DNL game plays, looks, sounds and is submitted. |
+| `docs/PLAYBOOK.md` | The steps to make the next game, in order, with the checks. |
+| `docs/NEW-GAME-BRIEF.md` | The questions answered for each new game. |
+
+```
+node tools/new-game.mjs <id> "<Title>"                      a new game that runs at once on stand-ins
+node tools/package-release.mjs <id> <math library dir>      front end and maths zips, packed for Engine
+python3 tools/make-media.py <id>                            tile pictures in Engine's two shapes
+python3 tools/make-game-details.py <id> <math library dir>  the description with replay IDs
+```
+
 ## Asset tools
 
 ```

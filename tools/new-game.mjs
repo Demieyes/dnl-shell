@@ -1,0 +1,86 @@
+// Starts a new DNL game from the studio's standing choices, so it runs on day one.
+//
+//   node tools/new-game.mjs <game-id> "<Game Title>"
+//   e.g. node tools/new-game.mjs voodoo-king "Voodoo King"
+//
+// What it makes:
+//   games/<id>/game.js      the game definition, copied from Vampire Husband with the name changed.
+//                           Every themed line in it (features, rules, bonus names) is a stand-in to rewrite.
+//   games/<id>/BRIEF.md     the questions Dylan answers for this game (docs/NEW-GAME-BRIEF.md)
+//   games/<id>/math, dev-books   Vampire Husband's maths as a stand-in, so the shell plays at once
+//   games/<id>/assets       the studio's shared files (DNL intro film and logo, painted numbers,
+//                           the approved sound effects) plus a labelled placeholder in every other picture slot
+//   maths/<id>/             Vampire Husband's Math SDK game, renamed: the starting point for this game's maths
+//
+// Nothing here is final art, final sound or final maths. docs/PLAYBOOK.md says what replaces what, in order.
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+import { root } from './lib.mjs';
+
+const [id, title] = process.argv.slice(2);
+if (!id || !title || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(id)) {
+	console.error('usage: node tools/new-game.mjs <game-id in-lower-case-with-dashes> "<Game Title>"');
+	process.exit(1);
+}
+const SOURCE = 'vampire-husband';
+const from = path.join(root, 'games', SOURCE);
+const to = path.join(root, 'games', id);
+const mathsFrom = path.join(root, 'maths', SOURCE);
+const mathsTo = path.join(root, 'maths', id);
+if (fs.existsSync(to) || fs.existsSync(mathsTo)) {
+	console.error(`games/${id} or maths/${id} already exists. Nothing was changed.`);
+	process.exit(1);
+}
+const sdkId = (name) => `dnl_${name.replaceAll('-', '_')}`;
+const copy = (a, b) => fs.cpSync(a, b, { recursive: true });
+
+// 1. the definition
+fs.mkdirSync(path.join(to, 'assets'), { recursive: true });
+let definition = fs.readFileSync(path.join(from, 'game.js'), 'utf8');
+definition = definition
+	.replace(/^\/\/ Vampire Husband on the DNL shell\.[\s\S]*?(?=\n\/\*\* @type)/, `// ${title} on the DNL shell.\n//\n// STAND-IN: started by tools/new-game.mjs from Vampire Husband. The id, title and version are this\n// game's; every feature name, rule, bonus name and tier line below still describes Vampire Husband\n// and its maths. Rewrite them as BRIEF.md is answered and the maths in maths/${id} is built.\n`)
+	.replace(`id: '${SOURCE}'`, `id: '${id}'`)
+	.replace("title: 'Vampire Husband'", `title: ${JSON.stringify(title).replaceAll('"', "'")}`)
+	.replace(/version: '[^']*'/, "version: '0.1.0'");
+fs.writeFileSync(path.join(to, 'game.js'), definition);
+fs.copyFileSync(path.join(root, 'docs', 'NEW-GAME-BRIEF.md'), path.join(to, 'BRIEF.md'));
+
+// 2. stand-in maths so the shell plays
+copy(path.join(from, 'math'), path.join(to, 'math'));
+copy(path.join(from, 'dev-books'), path.join(to, 'dev-books'));
+
+// 3. the studio's shared files: the same in every game
+const SHARED = [
+	'titles/studio.png', 'titles/studio-intro.mp4', 'ui/dnl-mark.png', 'ui/digits.png',
+	'audio/sfx-reelstop.mp3', 'audio/sfx-win.mp3', 'audio/sfx-click.mp3', 'audio/sfx-confirm.mp3',
+	'audio/sfx-bonusland.mp3', 'audio/sfx-wildland.mp3', 'audio/sfx-bonustrigger.mp3', 'audio/sfx-transition.mp3',
+	'audio/stinger-bigwin.mp3', 'audio/stinger-maxwin.mp3',
+];
+const shared = [];
+for (const file of SHARED) {
+	const source = path.join(from, 'assets', file);
+	if (!fs.existsSync(source)) continue;
+	fs.mkdirSync(path.dirname(path.join(to, 'assets', file)), { recursive: true });
+	fs.copyFileSync(source, path.join(to, 'assets', file));
+	shared.push(file);
+}
+
+// 4. a labelled placeholder in every other picture slot
+const made = spawnSync('node', [path.join(root, 'tools', 'make-placeholders.mjs'), id], { cwd: root, encoding: 'utf8' });
+if (made.status !== 0) console.error(`Placeholders were not made:\n${made.stderr}`);
+
+// 5. the Math SDK game, renamed
+copy(mathsFrom, mathsTo);
+for (const file of fs.readdirSync(mathsTo)) {
+	const full = path.join(mathsTo, file);
+	if (!fs.statSync(full).isFile() || !/\.(py|sh|md)$/.test(file)) continue;
+	fs.writeFileSync(full, fs.readFileSync(full, 'utf8').replaceAll(sdkId(SOURCE), sdkId(id)).replaceAll('Vampire Husband', title));
+}
+
+console.log(`Made games/${id} and maths/${id}.
+Shared studio files copied: ${shared.length}. Music is not copied: each game gets its own.
+Run it:      DNL_GAME=${id} pnpm dev
+Check slots: node tools/validate-assets.mjs ${id}
+Next:        answer games/${id}/BRIEF.md, then follow docs/PLAYBOOK.md from step 2.`);

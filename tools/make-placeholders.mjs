@@ -68,15 +68,16 @@ const scene = (w, h, night, label) => {
 		`<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset=".6" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[2]}"/></linearGradient>`);
 };
 
-const frame = () => {
-	// 1400 x 900 outside, 1200 x 720 transparent reel window in the middle
-	const [w, h, ix, iy, iw, ih] = [1400, 900, 100, 90, 1200, 720];
+const frame = (size = [1400, 900]) => {
+	// 1400 wide, with a 100 px side and 90 px top and bottom border round a transparent reel
+	// window of 240 px a row (900 tall for three rows, 1140 for four)
+	const [w, h, ix, iy, iw, ih] = [size[0], size[1], 100, 90, size[0] - 200, size[1] - 180];
 	const corner = (x, y) => `<circle cx="${x}" cy="${y}" r="46" fill="url(#gold)" stroke="#3b2608" stroke-width="5"/><circle cx="${x}" cy="${y}" r="20" fill="${primary}"/>`;
 	return svg(w, h, `
 		<path fill-rule="evenodd" fill="url(#gold)" stroke="#3b2608" stroke-width="6"
-			d="M40 30 H1360 V870 H40 Z M${ix} ${iy} V${iy + ih} H${ix + iw} V${iy} Z"/>
+			d="M40 30 H${w - 40} V${h - 30} H40 Z M${ix} ${iy} V${iy + ih} H${ix + iw} V${iy} Z"/>
 		<rect x="${ix - 14}" y="${iy - 14}" width="${iw + 28}" height="${ih + 28}" fill="none" stroke="${primary}" stroke-width="8"/>
-		${corner(70, 60)}${corner(1330, 60)}${corner(70, 840)}${corner(1330, 840)}
+		${corner(70, 60)}${corner(w - 70, 60)}${corner(70, h - 60)}${corner(w - 70, h - 60)}
 		${[1, 2, 3, 4].map((i) => `<rect x="${ix + (iw / 5) * i - 2}" y="${iy}" width="4" height="${ih}" fill="url(#gold)" opacity=".35"/>`).join('')}`);
 };
 
@@ -109,7 +110,7 @@ const draw = (slot) => {
 	const [w, h] = slot.size || [0, 0];
 	if (group === 'symbol') return b ? null : symbol(a); // layer slots stay empty
 	if (group === 'background') return scene(w, h, a === 'bonus', slot.id);
-	if (slot.id === 'frame.reels') return frame();
+	if (slot.id === 'frame.reels') return frame(slot.size);
 	if (slot.id === 'character.poster') return poster();
 	if (slot.id === 'title.logo') return lettering(w, h, game.title, 150);
 	if (slot.id === 'title.studio') return lettering(w, h, 'DNL Studios', 70);
