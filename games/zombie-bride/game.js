@@ -3,7 +3,8 @@
 // Maths: maths/zombie-bride in this repo (Stake Engine Math SDK game). 5 reels x 4 rows,
 // 1,024 ways, The Bite (zombie wilds that stay and spread), the nine-feature DNL ladder,
 // 96.70% in every mode, 50,000x. Everything a player reads below describes what that maths does.
-// Art is placeholder until the Layer pictures are made (BRIEF.md).
+// Art: the character, main scene, symbols, frame and logo are painted. The bonus scene is a
+// tinted stand-in, and cards, lettering, decor and character clips are still placeholders.
 
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
 export default {
@@ -32,10 +33,16 @@ export default {
 		],
 	},
 
-	// Dead rose petals drift down the scene. Candle glow, sky creatures and the rest wait for the art.
+	// Dead rose petals drift down the scene, and the lanterns and candles flicker.
 	// each symbol's own small movement while it rests on the reels
 	idle: { H1: 'bob', H2: 'tick', H3: 'tip', H4: 'rock', W: 'beat', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
-	ambient: { petals: 22, petalColor: '#b98aa6', rays: 4 },
+	ambient: {
+		petals: 22,
+		petalColor: '#c98aa0',
+		rays: 4,
+		// the two lanterns and the two candle stands of the scene
+		candles: { wide: [[0.25, 0.29], [0.78, 0.29], [0.315, 0.5], [0.775, 0.53]], tall: [] },
+	},
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {
