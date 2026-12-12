@@ -1,0 +1,21 @@
+{
+ "width": 1024,
+ "height": 1024,
+ "layers": [
+  {
+   "file": "01_spine.png",
+   "name": "spine",
+   "hidden": false
+  },
+  {
+   "file": "02_tail.png",
+   "name": "tail",
+   "hidden": false
+  },
+  {
+   "file": "03_head.png",
+   "name": "head",
+   "hidden": false
+  }
+ ]
+}

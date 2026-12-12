@@ -1,0 +1,22 @@
+{
+  "fps": 24,
+  "videos": "../video",
+  "keys": "../keys",
+  "tiers": {"1": 0.7, "0.5": 0.35},
+  "key": "green",
+  "neutral": {"from": 70, "to": 200, "cap": 10},
+  "finish": {"sharpen": 0.9, "radius": 1.3, "threshold": 0.01, "edge": 2},
+  "retime": {"sigma": 2.0, "max_shift": 1.5, "trust": 0.03, "change": 0.3},
+  "sources": {"idle": ["idle.mp4", "rest"], "win": ["win.mp4", "rest"], "big": ["bigwin.mp4", "rest"],
+              "down": ["letdown.mp4", "rest"], "tease": ["tease.mp4", "rest"]},
+  "clips": {
+    "idle":    {"loop": true,  "items": [["idle", 60, 131]]},
+    "win":     {"loop": false, "items": [["win", 8, 75]]},
+    "bigwin":  {"loop": false, "items": [["big", 2, 108]]},
+    "letdown": {"loop": false, "items": [["down", 12, 108]]},
+    "tease":   {"loop": false, "items": [["tease", 6, 124]]}
+  },
+  "pack": {"out": "../pack/raccoon_video", "ts": "../pack/raccoonVideoClips.ts",
+           "name": "RACCOON_VIDEO", "clipType": "RaccoonClipName", "typesFrom": "../flipstage/character",
+           "origin": [0, 0], "designPerStill": 0.5}
+}

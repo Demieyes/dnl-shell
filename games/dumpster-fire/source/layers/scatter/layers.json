@@ -1,0 +1,36 @@
+{
+ "width": 1024,
+ "height": 1024,
+ "layers": [
+  {
+   "file": "01_lid.png",
+   "name": "lid",
+   "hidden": false
+  },
+  {
+   "file": "02_flames.png",
+   "name": "flames",
+   "hidden": false
+  },
+  {
+   "file": "03_body.png",
+   "name": "body",
+   "hidden": false
+  },
+  {
+   "file": "04_sign.png",
+   "name": "sign",
+   "hidden": false
+  },
+  {
+   "file": "05_ember_a.png",
+   "name": "ember_a",
+   "hidden": true
+  },
+  {
+   "file": "06_ember_b.png",
+   "name": "ember_b",
+   "hidden": true
+  }
+ ]
+}

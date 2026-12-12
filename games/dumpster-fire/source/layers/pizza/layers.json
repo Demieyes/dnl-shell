@@ -1,0 +1,31 @@
+{
+ "width": 1024,
+ "height": 1024,
+ "layers": [
+  {
+   "file": "01_slice.png",
+   "name": "slice",
+   "hidden": false
+  },
+  {
+   "file": "02_pepperoni_a.png",
+   "name": "pepperoni_a",
+   "hidden": false
+  },
+  {
+   "file": "03_pepperoni_b.png",
+   "name": "pepperoni_b",
+   "hidden": false
+  },
+  {
+   "file": "04_pepperoni_c.png",
+   "name": "pepperoni_c",
+   "hidden": false
+  },
+  {
+   "file": "05_drip.png",
+   "name": "drip",
+   "hidden": false
+  }
+ ]
+}

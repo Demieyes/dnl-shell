@@ -1,0 +1,26 @@
+{
+ "width": 1024,
+ "height": 1024,
+ "layers": [
+  {
+   "file": "01_flame.png",
+   "name": "flame",
+   "hidden": false
+  },
+  {
+   "file": "02_can.png",
+   "name": "can",
+   "hidden": false
+  },
+  {
+   "file": "03_ember_a.png",
+   "name": "ember_a",
+   "hidden": true
+  },
+  {
+   "file": "04_ember_b.png",
+   "name": "ember_b",
+   "hidden": true
+  }
+ ]
+}

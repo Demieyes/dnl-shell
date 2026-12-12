@@ -1,0 +1,31 @@
+{
+ "width": 1024,
+ "height": 1024,
+ "layers": [
+  {
+   "file": "01_body.png",
+   "name": "body",
+   "hidden": false
+  },
+  {
+   "file": "02_lid.png",
+   "name": "lid",
+   "hidden": false
+  },
+  {
+   "file": "03_crown.png",
+   "name": "crown",
+   "hidden": false
+  },
+  {
+   "file": "04_sparkle_a.png",
+   "name": "sparkle_a",
+   "hidden": true
+  },
+  {
+   "file": "05_sparkle_b.png",
+   "name": "sparkle_b",
+   "hidden": true
+  }
+ ]
+}

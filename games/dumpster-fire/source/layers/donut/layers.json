@@ -1,0 +1,31 @@
+{
+ "width": 1024,
+ "height": 1024,
+ "layers": [
+  {
+   "file": "01_dough.png",
+   "name": "dough",
+   "hidden": false
+  },
+  {
+   "file": "02_icing.png",
+   "name": "icing",
+   "hidden": false
+  },
+  {
+   "file": "03_sprinkle_a.png",
+   "name": "sprinkle_a",
+   "hidden": false
+  },
+  {
+   "file": "04_sprinkle_b.png",
+   "name": "sprinkle_b",
+   "hidden": false
+  },
+  {
+   "file": "05_sprinkle_c.png",
+   "name": "sprinkle_c",
+   "hidden": false
+  }
+ ]
+}

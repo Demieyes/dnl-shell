@@ -1,0 +1,57 @@
+{
+ "fps": 24,
+ "videos": "../video",
+ "keys": "../keys",
+ "tiers": {
+  "1": 0.7,
+  "0.5": 0.35
+ },
+ "key": "blue",
+ "neutral": {
+  "from": 200,
+  "to": 300,
+  "cap": 10
+ },
+ "finish": {
+  "sharpen": 0.9,
+  "radius": 1.3,
+  "threshold": 0.01,
+  "edge": 2
+ },
+ "retime": {
+  "sigma": 2.0,
+  "max_shift": 1.5,
+  "trust": 0.03,
+  "change": 0.3
+ },
+ "sources": {
+  "big": [
+   "bigwin_blue.mp4",
+   "rest"
+  ]
+ },
+ "clips": {
+  "bigwin": {
+   "loop": false,
+   "items": [
+    [
+     "big",
+     1,
+     107
+    ]
+   ]
+  }
+ },
+ "pack": {
+  "out": "../pack/raccoon_video",
+  "ts": "../pack/raccoonVideoClips.ts",
+  "name": "RACCOON_VIDEO",
+  "clipType": "RaccoonClipName",
+  "typesFrom": "../flipstage/character",
+  "origin": [
+   0,
+   0
+  ],
+  "designPerStill": 0.5
+ }
+}
