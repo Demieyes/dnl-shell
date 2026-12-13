@@ -17,6 +17,21 @@ class GameState(GameStateOverride):
                 self.run_freespin_from_base()
             self.evaluate_finalwin()
             self.check_repeat()
+            if not self.repeat:
+                conditions = self.get_current_distribution_conditions()
+                cost = self.get_current_betmode().get_cost()
+                fixed = self.get_current_betmode_distributions().get_win_criteria() is not None
+                # the one-spin features never pay nothing
+                if conditions.get("no_zero") and self.final_win == 0:
+                    self.repeat = True
+                # house rule: the top bonus (6+ bonus symbols) never pays less than 1,000x, nor less than twice the price
+                elif not fixed and self.config.royal_floor and self.trigger_count >= 6 and self.final_win < max(self.config.royal_floor, 2 * cost):
+                    self.repeat = True
+                elif not self.repeat and not fixed:
+                    if self.trigger_count == 0 and not conditions.get("start_mult") and self.final_win > cost:
+                        self.record({"profit": "1", "gametype": self.gametype})
+                    if self.final_win >= 5000:
+                        self.record({"big": "1", "gametype": self.gametype})
         self.imprint_wins()
 
     def run_freespin(self):

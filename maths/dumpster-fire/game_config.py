@@ -6,16 +6,22 @@ from src.config.betmode import BetMode
 
 # scatters -> the bonus it starts: spins, and the fire multiplier the bonus starts on
 BONUS_TIERS = {
-    4: {"name": "freegame", "spins": 10, "start": 1},
-    5: {"name": "super", "spins": 12, "start": 3},
-    6: {"name": "royal", "spins": 15, "start": 10},
+    4: {"name": "freegame", "spins": 10, "start": 1, "reels": "FR0", "cans": "FREE"},
+    5: {"name": "super", "spins": 12, "start": 10, "reels": "FR1", "cans": "SUPER"},
+    6: {"name": "royal", "spins": 15, "start": 25, "reels": "FR2", "cans": "ROYAL"},
 }
 # petrol can values (what a can adds to the fire multiplier)
 CANS_BASE = {1: 60, 2: 25, 3: 10, 5: 5}
-CANS_FREE = {1: 40, 2: 30, 3: 15, 5: 10, 10: 4, 25: 1}
+CANS = {
+    "FREE": {1: 40, 2: 30, 3: 15, 5: 10, 10: 4, 25: 1},
+    "SUPER": {1: 30, 2: 30, 3: 20, 5: 12, 10: 6, 25: 2},
+    "ROYAL": {2: 30, 3: 25, 5: 22, 10: 15, 25: 6, 50: 2},
+}
+CANS_FREE = CANS["FREE"]
 CANS_CAP = {10: 30, 25: 40, 50: 25, 100: 5}
 # one-spin features: the fire multiplier the spin starts on
-FEATURE_SPINS = {"attack": 25, "spins": 100, "maxh": 250}
+CROWN_START = 9
+FEATURE_SPINS = {"attack": 330, "spins": 1350, "maxh": 2650}
 
 
 class GameConfig(Config):
@@ -59,12 +65,12 @@ class GameConfig(Config):
         self.feature_spins = FEATURE_SPINS
         self.royal_floor = 1000
         self.freespin_triggers = {
-            self.basegame_type: {4: 10, 5: 12, 6: 15, 7: 15},
+            self.basegame_type: {4: BONUS_TIERS[4]["spins"], 5: BONUS_TIERS[5]["spins"], 6: BONUS_TIERS[6]["spins"], 7: BONUS_TIERS[6]["spins"]},
             self.freegame_type: {3: 3, 4: 5, 5: 8, 6: 10, 7: 10},
         }
         self.anticipation_triggers = {self.basegame_type: 3, self.freegame_type: 2}
 
-        self.reels = {n: self.read_reels_csv(os.path.join(self.reels_path, f"{n}.csv")) for n in ("BR0", "FR0", "WCAP")}
+        self.reels = {n: self.read_reels_csv(os.path.join(self.reels_path, f"{n}.csv")) for n in ("BR0", "FR0", "FR1", "FR2", "WCAP")}
         self.padding_reels[self.basegame_type] = self.reels["BR0"]
         self.padding_reels[self.freegame_type] = self.reels["FR0"]
 
@@ -73,7 +79,13 @@ class GameConfig(Config):
         plain = {"reel_weights": reels, "mult_values": cans, "force_wincap": False, "force_freegame": False}
 
         def bonus(criteria, quota, scatters):
-            return Distribution(criteria=criteria, quota=quota, conditions={**plain, "force_freegame": True, "scatter_triggers": {scatters: 1}})
+            # each tier plays on its own reels with its own petrol cans
+            t = BONUS_TIERS[scatters]
+            return Distribution(criteria=criteria, quota=quota, conditions={
+                **plain, "force_freegame": True, "scatter_triggers": {scatters: 1},
+                "reel_weights": {self.basegame_type: {"BR0": 1}, self.freegame_type: {t["reels"]: 1}},
+                "mult_values": {self.basegame_type: CANS_BASE, self.freegame_type: CANS[t["cans"]]},
+            })
 
         def wincap(quota):
             return Distribution(
@@ -88,6 +100,10 @@ class GameConfig(Config):
         zero = Distribution(criteria="0", quota=0.4, win_criteria=0.0, conditions=plain)
         basegame = Distribution(criteria="basegame", quota=0.5, conditions=plain)
 
+        # Inferno Hunt: every spin's fire starts on x9 (its plain spins carry the share Stake's tail check asks for)
+        hunt = Distribution(criteria="basegame", quota=0.5, conditions={**plain, "start_mult": CROWN_START})
+        hunt_zero = Distribution(criteria="0", quota=0.4, win_criteria=0.0, conditions={**plain, "start_mult": CROWN_START})
+
         def mode(name, cost, distributions, feature=True, buy=False):
             return BetMode(name=name, cost=cost, rtp=self.rtp, max_win=self.wincap, auto_close_disabled=False,
                            is_feature=feature, is_buybonus=buy, distributions=distributions)
@@ -99,14 +115,14 @@ class GameConfig(Config):
                              conditions={"reel_weights": {self.basegame_type: {"WCAP": 1}, self.freegame_type: {"FR0": 1}},
                                          "mult_values": {self.basegame_type: CANS_CAP, self.freegame_type: CANS_FREE},
                                          "start_mult": start * 4, "force_wincap": True, "force_freegame": False}),
-                Distribution(criteria="basegame", quota=0.998, conditions={**plain, "start_mult": start}),
+                Distribution(criteria="basegame", quota=0.998, conditions={**plain, "start_mult": start, "no_zero": True}),
             ], feature=False, buy=True)
 
         self.bet_modes = [
             mode("base", 1.0, [wincap(0.001), bonus("royal", 0.005, 6), bonus("super", 0.02, 5), bonus("freegame", 0.1, 4), zero, basegame]),
             mode("boost", 3.0, [wincap(0.001), bonus("royal", 0.01, 6), bonus("super", 0.04, 5), bonus("freegame", 0.2, 4), zero, basegame]),
             mode("blood", 6.0, [wincap(0.001), bonus("royal", 0.05, 6), bonus("super", 0.25, 5), zero, basegame]),
-            mode("crown", 20.0, [wincap(0.002), bonus("royal", 0.3, 6), zero, basegame]),
+            mode("crown", 20.0, [wincap(0.002), bonus("royal", 0.3, 6), hunt_zero, hunt]),
             spin_mode("attack", 250.0),
             spin_mode("spins", 1000.0),
             spin_mode("maxh", 2000.0),

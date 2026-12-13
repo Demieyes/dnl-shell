@@ -20,12 +20,3 @@ class GameStateOverride(GameExecutables):
     def assign_mult_property(self, symbol):
         value = get_random_outcome(self.get_current_distribution_conditions()["mult_values"][self.gametype])
         symbol.assign_attribute({"multiplier": value})
-
-    def check_game_repeat(self):
-        if self.repeat == False:
-            win_criteria = self.get_current_betmode_distributions().get_win_criteria()
-            if win_criteria is not None and self.final_win != win_criteria:
-                self.repeat = True
-            # the top bonus never pays less than its floor
-            elif win_criteria is None and self.trigger_count >= 6 and self.final_win < self.config.royal_floor:
-                self.repeat = True

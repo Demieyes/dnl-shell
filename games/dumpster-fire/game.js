@@ -53,7 +53,7 @@ export default {
 		volatility: 4,
 		callouts: [
 			{ title: 'Fire Multiplier', line: 'Up by one with every tumble. In free spins it never resets', featureSlot: 7 },
-			{ title: 'Max Burn', line: 'One spin starting on a x250 fire, up to 50,000x', featureSlot: 6 },
+			{ title: 'Max Burn', line: 'One spin starting on a x2,650 fire, up to 50,000x', featureSlot: 6 },
 		],
 	},
 
@@ -74,12 +74,12 @@ export default {
 	features: [
 		{ slot: 1, mode: 'boost', name: 'Bonus Boost', line: 'Free spins land more often.', rating: 2 },
 		{ slot: 2, mode: 'blood', name: 'Hot Streak', line: 'Every bonus that lands is Grease Fire or Inferno.', rating: 3 },
-		{ slot: 3, mode: 'crown', name: 'Inferno Hunt', line: 'Every bonus that lands is Inferno.', rating: 4 },
-		{ slot: 4, mode: 'attack', name: 'Flare Up', line: 'One spin that starts with the fire on x25.', rating: 4 },
-		{ slot: 5, mode: 'spins', name: 'Blaze Spin', line: 'One spin that starts with the fire on x100.', rating: 5 },
-		{ slot: 6, mode: 'maxh', name: 'Max Burn', line: 'One spin that starts with the fire on x250.', rating: 5 },
+		{ slot: 3, mode: 'crown', name: 'Inferno Hunt', line: 'Every bonus that lands is Inferno, and every spin starts with the fire on x9.', rating: 4 },
+		{ slot: 4, mode: 'attack', name: 'Flare Up', line: 'One spin that starts with the fire on x330.', rating: 4 },
+		{ slot: 5, mode: 'spins', name: 'Blaze Spin', line: 'One spin that starts with the fire on x1,350.', rating: 5 },
+		{ slot: 6, mode: 'maxh', name: 'Max Burn', line: 'One spin that starts with the fire on x2,650.', rating: 5 },
 		{ slot: 7, mode: 'swarm', name: 'Dumpster Fire', line: '10 free spins. The fire starts on x1 and never resets.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Grease Fire', line: '12 free spins. The fire starts on x3 and never resets.', rating: 4 },
+		{ slot: 8, mode: 'super', name: 'Grease Fire', line: '12 free spins. The fire starts on x10 and never resets.', rating: 4 },
 		{ slot: 9, mode: 'mystery', name: 'Mystery Bin', line: 'Always a bonus: Dumpster Fire, Grease Fire or Inferno.', rating: 5 },
 	],
 
@@ -94,9 +94,9 @@ export default {
 		tierSlots: { 4: 7, 5: 8, 6: 3, 7: 3 },
 		tierLines: {
 			4: '10 free spins · fire starts on x1 · it never resets',
-			5: '12 free spins · fire starts on x3 · it never resets',
-			6: '15 free spins · fire starts on x10 · pays at least 1,000x',
-			7: '15 free spins · fire starts on x10 · pays at least 1,000x',
+			5: '12 free spins · fire starts on x10 · it never resets',
+			6: '15 free spins · fire starts on x25 · pays at least 1,000x',
+			7: '15 free spins · fire starts on x25 · pays at least 1,000x',
 		},
 	},
 
@@ -105,12 +105,12 @@ export default {
 		'Winning symbols burst. The symbols above fall down and new symbols drop in. This repeats until there is no win.',
 		'The fire multiplier applies to every win. It goes up by 1 with every tumble.',
 		'A petrol can adds its value to the fire multiplier when it lands.',
-		'In the main game the fire multiplier starts again at x1 on every spin.',
+		'In the main game the fire multiplier starts again at x1 on every spin (x9 in Inferno Hunt).',
 		'4 bonus symbols start Dumpster Fire with 10 free spins, 5 start Grease Fire with 12, and 6 or more start Inferno with 15.',
-		'In free spins the fire multiplier never resets. It starts on x1, x3 or x10 by bonus.',
+		'In free spins the fire multiplier never resets. It starts on x1, x10 or x25 by bonus.',
 		'Inferno always pays at least 1,000x the bet.',
 		'3 or more bonus symbols in a free spin add 3 to 10 more free spins.',
-		'Flare Up, Blaze Spin and Max Burn are single spins that start with the fire already high. They can still start free spins.',
+		'Flare Up, Blaze Spin and Max Burn are single spins that start with the fire already high. They do not start free spins.',
 		'The most a round can pay is 50,000x the bet. The round ends if that is reached.',
 	],
 
