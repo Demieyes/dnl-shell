@@ -6,7 +6,7 @@
 	import { SYMBOL_SIZE, INITIAL_BOARD } from '../game/constants';
 	import { stateTumble, tumbleBoard, cellX, MULT_AT, type Cell } from '../game/stateTumble.svelte';
 	import { formatMoney, bookAmountToMoney } from '../shell/format';
-	import { game } from '../game/gameConfig';
+	import { game, numRows } from '../game/gameConfig';
 	import BoardContainer from './BoardContainer.svelte';
 	import { stateShellDerived } from '../shell/stateShell.svelte';
 	import * as l2d from '../l2d';
@@ -32,6 +32,9 @@
 			.catch((error) => console.error('animated symbols failed, using pictures', error));
 	const skeletonOf = (cell: Cell) => skeletons?.[cell.symbol.name.toLowerCase()];
 	const speed = $derived(1 / stateShellDerived.pace());
+	// upright screens have the logo over the frame's top bar, so there the plaque sits on the bottom bar
+	const upright = $derived(['portrait', 'tablet'].includes(context.stateLayoutDerived.layoutType()));
+	const multAt = $derived(upright ? { x: MULT_AT.x, y: SYMBOL_SIZE * (numRows + 0.5) } : MULT_AT);
 
 </script>
 
@@ -97,8 +100,8 @@
 	{#each stateTumble.boosts as flying (flying.id)}
 		<Text
 			anchor={0.5}
-			x={flying.x + (MULT_AT.x - flying.x) * flying.t}
-			y={flying.y + (MULT_AT.y - flying.y) * flying.t - Math.sin(flying.t * Math.PI) * SYMBOL_SIZE * 0.5}
+			x={flying.x + (multAt.x - flying.x) * flying.t}
+			y={flying.y + (multAt.y - flying.y) * flying.t - Math.sin(flying.t * Math.PI) * SYMBOL_SIZE * 0.5}
 			scale={1 + 0.5 * Math.sin(flying.t * Math.PI)}
 			text={`+${flying.value}`}
 			style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.36, fill: 0xff5ad0, stroke: { color: 0x2a0626, width: 9 } }}
@@ -108,7 +111,7 @@
 	{@const hot = stateTumble.mult > 1}
 	{@const plaqueW = SYMBOL_SIZE * 2.3}
 	{@const plaqueH = SYMBOL_SIZE * 0.86}
-	<Container x={MULT_AT.x} y={MULT_AT.y} scale={1 + 0.22 * stateTumble.multPulse}>
+	<Container x={multAt.x} y={multAt.y} scale={1 + 0.22 * stateTumble.multPulse}>
 		<Rectangle
 			x={-plaqueW / 2}
 			y={-plaqueH / 2}
