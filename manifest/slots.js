@@ -215,7 +215,7 @@ export const TITLE_SLOTS = [
 		mobile: true,
 		use: `Lettered name of feature ${n} for its title card. Without it the shell sets the name in the display font.`,
 	})),
-	...[3, 4, 5].map((n) => ({
+	...[3, 4, 5, 6, 7].map((n) => ({
 		id: `title.tier.${n}`,
 		path: `titles/tier-${n}.png`,
 		kind: /** @type {'image'} */ ('image'),

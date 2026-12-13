@@ -2,7 +2,7 @@
 	// One full-figure character beside the reels, same scale and placement in
 	// every game. Clips are video with transparency; with no clips the poster
 	// stands in so the layout can be judged before the character is animated.
-	import { assetUrl } from '../game/assets';
+	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
 	import { stateShell } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
@@ -19,6 +19,23 @@
 		// disappointed: after a run of dead spins, or a bonus that paid little
 		letdown: assetUrl('character.letdown'),
 	};
+
+	// A bonus outfit (game.character.bonusOutfit): its own clips, shown from the scene change into free spins
+	// until the scene changes back. The main character stays loaded underneath, so coming back is instant.
+	const outfitFolder = game.character.bonusOutfit;
+	const outfit = outfitFolder
+		? {
+				idle: fileUrl(`${outfitFolder}/idle.webm`),
+				win: fileUrl(`${outfitFolder}/win.webm`),
+				bonus: fileUrl(`${outfitFolder}/tease.webm`),
+				bigwin: fileUrl(`${outfitFolder}/bigwin.webm`),
+				letdown: fileUrl(`${outfitFolder}/letdown.webm`),
+			}
+		: null;
+	const outfitPoster = outfitFolder ? fileUrl(`${outfitFolder}/poster.png`) : undefined;
+	const inOutfit = $derived(Boolean(outfit?.idle) && stateShell.scene === 'bonus');
+	const outfitSrc = $derived(outfit ? (outfit[stateShell.characterClip as keyof typeof outfit] ?? outfit.idle) : undefined);
+	const outfitLooping = $derived(stateShell.characterClip === 'idle' || outfitSrc === outfit?.idle);
 
 	const src = $derived(clips[stateShell.characterClip] ?? clips.idle);
 	const looping = $derived(stateShell.characterClip === 'idle' || src === clips.idle);
@@ -45,8 +62,15 @@
 </script>
 
 <div class="character" data-side={game.character.side} class:reacting>
+	{#if inOutfit && outfitSrc}
+		{#key outfitSrc}
+			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={backToIdle}></video>
+		{/key}
+	{/if}
 	{#if llm2d}
-		<CharacterLlm2d onfail={() => (llm2d = false)} />
+		<div class="layer" class:hidden={inOutfit}><CharacterLlm2d onfail={() => (llm2d = false)} /></div>
+	{:else if inOutfit}
+		<!-- the outfit above stands in -->
 	{:else if src}
 		{#key src}
 			<video {src} {poster} autoplay muted playsinline loop={looping} onended={backToIdle}></video>
@@ -77,6 +101,20 @@
 
 	.character[data-side='right'] {
 		left: calc((var(--board-left) + var(--board-width) + var(--frame) + 100vw) / 2 - var(--w) / 2);
+	}
+
+	.layer {
+		position: absolute;
+		inset: 0;
+	}
+
+	.hidden {
+		visibility: hidden;
+	}
+
+	video {
+		position: absolute;
+		inset: 0;
 	}
 
 	img,

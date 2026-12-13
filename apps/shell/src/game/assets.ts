@@ -36,6 +36,9 @@ export const assetUrl = (id: string) => {
 	return new URL(path, baseUrl()).href;
 };
 
+/** A file in the game's asset folder that no slot names (a bonus outfit's clips), or undefined when it is not there. */
+export const fileUrl = (path: string) => (present.has(path) ? new URL(path, baseUrl()).href : undefined);
+
 export const missingRequired = manifest.filter((slot) => slot.required && !present.has(slot.path));
 
 const pixiSlots = manifest.filter(

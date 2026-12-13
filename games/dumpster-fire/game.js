@@ -20,6 +20,10 @@ export default {
 
 	// A tumbling board: symbols drop in and fall, there are no spinning reels. The caps are drawn smaller
 	// than the picture symbols so the high symbols carry the board.
+	// the dumpster-steel frame: its window is the 7 x 5 board; the corner flames stand above it
+	// the win banners are taller than the default 1400 x 500: the big ones burst with flames above the plate
+	bannerSize: [1400, 700],
+	frameArt: { size: [1396, 1128], window: [98, 176, 1200, 857] },
 	board: { kind: 'tumble', symbolScale: { L1: 0.8, L2: 0.8, L3: 0.8, L4: 0.8, L5: 0.8, H1: 1.05, M: 1.05 }, l2d: 'dumpster_fire',
 		// each animated symbol drawn at the still picture's size: [scale, art centre x, art centre y] (0..1 of its square)
 		l2dFit: {H1: [1.127, 0.499, 0.5], H2: [1.129, 0.5, 0.499], H3: [1.133, 0.5, 0.499], H4: [0.937, 0.455, 0.509], L1: [1.22, 0.499, 0.501], L2: [1.22, 0.499, 0.501], L3: [1.22, 0.499, 0.501], L4: [1.22, 0.499, 0.501], L5: [1.22, 0.499, 0.501], S: [0.917, 0.496, 0.499], M: [1.169, 0.524, 0.513]} },
@@ -29,6 +33,10 @@ export default {
 	// He stands on the right, opposite the Bride's side; the logo takes the left.
 	character: {
 		side: 'right',
+		// the clips' canvas (and so the poster's)
+		canvas: [980, 1772],
+		// in free spins he wears the flame shirt and sunglasses
+		bonusOutfit: 'character/bonus',
 		// The raccoon on LLM2D's player. A big win may cut in on a small win or the waiting clip; nothing cuts a big win.
 		llm2d: {
 			folder: 'character/llm2d',
@@ -52,8 +60,8 @@ export default {
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: 'Fire Multiplier', line: 'Up by one with every tumble. In free spins it never resets', featureSlot: 7 },
-			{ title: 'Max Burn', line: 'One spin starting on a x2,650 fire, up to 50,000x', featureSlot: 6 },
+			{ title: 'Fire Multiplier', line: 'Up by one with every tumble. In free spins it never resets' },
+			{ title: 'Max Burn', line: 'One spin starting on a x2,650 fire, up to 50,000x' },
 		],
 	},
 

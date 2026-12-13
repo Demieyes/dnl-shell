@@ -48,8 +48,8 @@ export const stateTumble = $state({
 
 export const cellX = (reel: number) => SYMBOL_SIZE * (reel + 0.5);
 export const cellY = (row: number) => SYMBOL_SIZE * (row - 0.5);
-/** Where the fire multiplier sits: above the top-right corner of the board. */
-export const MULT_AT = { x: SYMBOL_SIZE * (numReels - 0.6), y: -SYMBOL_SIZE * 0.42 };
+/** Where the fire multiplier sits: above the board's top right, clear of the frame's corner flames. */
+export const MULT_AT = { x: SYMBOL_SIZE * (numReels - 1.5), y: -SYMBOL_SIZE * 0.42 };
 
 const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
 const pace = () => stateShellDerived.pace();

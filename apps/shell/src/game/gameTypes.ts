@@ -30,6 +30,10 @@ export type GameDefinition = {
 	};
 	palette: { primary: string; secondary: string };
 	character: {
+		/** the clips' canvas in pixels (the poster has the same size) */
+		canvas?: [number, number];
+		/** a folder of clips (idle, win, bigwin, letdown, tease .webm and poster.png) worn in the bonus scene */
+		bonusOutfit?: string;
 		side: 'left' | 'right';
 		/**
 		 * The character on LLM2D's FlipStage player (files in assets/<folder>: clips.json, packs, blockstream.json,
@@ -53,6 +57,8 @@ export type GameDefinition = {
 	};
 	/** Each symbol's own small movement at rest: tick, tip, bob, beat, flap, rock or breathe. */
 	/** 'tumble': a pay-anywhere board whose symbols drop in and tumble (no spinning reels). symbolScale draws a symbol smaller or larger than its cell. */
+	/** frame/reels.png drawn at any size: its pixel size and the board window inside it [x, y, width, height] */
+	frameArt?: { size: [number, number]; window: [number, number, number, number] };
 	board?: { kind: 'reels' | 'tumble'; symbolScale?: Record<string, number>; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]> };
 	idle?: Record<string, 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe'>;
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */

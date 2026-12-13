@@ -16,5 +16,11 @@ export const loadGame = async (gameId = process.argv[2] || process.env.DNL_GAME 
 	const rank = (id) => (id.startsWith('H') ? 0 : id.startsWith('L') ? 100 : 200) + Number(id.slice(1) || 0);
 	const symbolIds = symbolEntries.sort((a, b) => rank(a) - rank(b));
 	const manifest = buildManifest({ symbolIds, featureSlots: game.features.map((feature) => feature.slot), rows: math.numRows[0] });
+	// frame art that states its own size and window (game.frameArt) is checked at that size
+	if (game.frameArt) for (const slot of manifest) if (slot.id === 'frame.reels') slot.size = game.frameArt.size;
+	// win banners drawn taller than the default (game.bannerSize)
+	if (game.bannerSize) for (const slot of manifest) if (slot.id.startsWith('banner.')) slot.size = game.bannerSize;
+	// the poster is the first frame of the clips, so it has their canvas (game.character.canvas)
+	if (game.character?.canvas) for (const slot of manifest) if (slot.id === 'character.poster') slot.size = game.character.canvas;
 	return { gameId, gameDir, assetsDir: path.join(gameDir, 'assets'), game, math, symbolIds, manifest };
 };
