@@ -2,7 +2,8 @@
 // the rest and swells the winners; winners burst; what is left falls and new symbols drop in.
 // The board is held as cells that move, not as reel strips. Rows here count the padding row,
 // as the Math SDK's events do: row 1 is the top visible row.
-import { numReels, numRows } from './gameConfig';
+import { numReels, numRows, game } from './gameConfig';
+import { audio } from '../shell/audio';
 import { SYMBOL_SIZE } from './constants';
 import type { RawSymbol, Position } from './types';
 import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
@@ -40,6 +41,8 @@ export const stateTumble = $state({
 	/** the fire multiplier and a 0..1 pulse when it changes */
 	mult: 1,
 	multPulse: 0,
+	/** a short board shake (pixels) as a bonus symbol lands */
+	shake: 0,
 	/** a value flying from a petrol can to the multiplier: 0..1 along the way */
 	boosts: [] as { id: number; x: number; y: number; value: number; t: number }[],
 	/** true once the animated symbols are loaded: the clips then do the squash, swell and shake */
@@ -48,8 +51,8 @@ export const stateTumble = $state({
 
 export const cellX = (reel: number) => SYMBOL_SIZE * (reel + 0.5);
 export const cellY = (row: number) => SYMBOL_SIZE * (row - 0.5);
-/** Where the fire multiplier sits: above the board's top right, clear of the frame's corner flames. */
-export const MULT_AT = { x: SYMBOL_SIZE * (numReels - 1.5), y: -SYMBOL_SIZE * 0.42 };
+/** Where the fire multiplier plaque sits: centred on the frame's top bar, where it is seen at a glance. */
+export const MULT_AT = { x: (SYMBOL_SIZE * numReels) / 2, y: -SYMBOL_SIZE * 0.5 };
 
 const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
 const pace = () => stateShellDerived.pace();
@@ -82,8 +85,11 @@ const fall = async (cells: Cell[], columnDelay: number) => {
 	const columns = [...new Set(cells.map((cell) => cell.reel))].sort((a, b) => a - b);
 	const order = new Map(columns.map((reel, index) => [reel, index]));
 	const longest = Math.max(0, ...cells.map((cell) => cellY(cell.row) - starts.get(cell.id)!));
-	const total = 260 + columnDelay * columns.length + longest * 0.12;
+	// a bonus symbol needs room to finish its pop after the last one lands
+	const total = 260 + columnDelay * columns.length + longest * 0.12 + (cells.some((cell) => cell.symbol.name === game.bonus.triggerSymbol) ? 380 : 0);
+	const landedAt = new Map<number, number>();
 	await animate(total, (t) => {
+		let shake = 0;
 		for (const cell of cells) {
 			const from = starts.get(cell.id)!;
 			const to = cellY(cell.row);
@@ -91,7 +97,22 @@ const fall = async (cells: Cell[], columnDelay: number) => {
 			const span = Math.max(0.2, (200 + (to - from) * 0.12) / total);
 			const local = Math.min(1, Math.max(0, (t - delay) / span));
 			cell.y = from + (to - from) * easeIn(local);
-			if (local >= 1 && cell.clip === 'static') cell.clip = 'land';
+			if (local >= 1 && cell.clip === 'static') {
+				cell.clip = 'land';
+				if (cell.symbol.name === game.bonus.triggerSymbol && !landedAt.has(cell.id)) {
+					// each bonus symbol lands bigger, a step higher in pitch, with a jolt of the board
+					landedAt.set(cell.id, t);
+					if (!stateShell.skipping) audio.play('sfx.bonusland', 1 + 0.12 * (landedAt.size - 1));
+				}
+			}
+			const landed = landedAt.get(cell.id);
+			if (landed !== undefined) {
+				const k = Math.min(1, (t - landed) / (380 / total));
+				const pop = Math.sin(k * Math.PI) * (0.35 + 0.06 * landedAt.size);
+				cell.scaleX = cell.scaleY = 1 + pop;
+				shake = Math.max(shake, (1 - k) * 10 * Math.min(3, landedAt.size));
+				continue;
+			}
 			if (stateTumble.animated) continue;
 			// squash as it lands, then back
 			const after = Math.min(1, Math.max(0, (t - delay - span) / (120 / total)));
@@ -99,7 +120,9 @@ const fall = async (cells: Cell[], columnDelay: number) => {
 			cell.scaleX = 1 + squash;
 			cell.scaleY = 1 - squash;
 		}
+		stateTumble.shake = shake;
 	});
+	stateTumble.shake = 0;
 	for (const cell of cells) Object.assign(cell, { y: cellY(cell.row), scaleX: 1, scaleY: 1 });
 };
 

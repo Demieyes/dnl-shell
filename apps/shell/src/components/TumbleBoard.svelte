@@ -33,7 +33,6 @@
 	const skeletonOf = (cell: Cell) => skeletons?.[cell.symbol.name.toLowerCase()];
 	const speed = $derived(1 / stateShellDerived.pace());
 
-	const flameSize = $derived(SYMBOL_SIZE * (0.34 + 0.1 * stateTumble.multPulse) * Math.min(1.5, 1 + Math.log10(Math.max(1, stateTumble.mult)) * 0.22));
 </script>
 
 {#snippet cellView(cell: Cell)}
@@ -72,6 +71,7 @@
 </BoardContainer>
 
 <BoardContainer>
+<Container x={stateTumble.shake * Math.sin(performance.now() / 18)} y={stateTumble.shake * 0.5 * Math.cos(performance.now() / 23)}>
 	<!-- always mounted, so it sits under the lit symbols that are added after it -->
 	<Rectangle width={layout.width} height={layout.height} backgroundColor={0x05030c} backgroundAlpha={0.66 * stateTumble.dim} />
 	{#each stateTumble.cells as cell (cell.id)}
@@ -104,18 +104,40 @@
 			style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.36, fill: 0xff5ad0, stroke: { color: 0x2a0626, width: 9 } }}
 		/>
 	{/each}
-	<!-- the fire multiplier, above the top right of the board -->
-	<Container x={MULT_AT.x} y={MULT_AT.y} alpha={stateTumble.mult > 1 ? 1 : 0.55}>
+	<!-- the fire multiplier: a burning plaque on the frame's top bar; it jumps on every rise -->
+	{@const hot = stateTumble.mult > 1}
+	{@const plaqueW = SYMBOL_SIZE * 2.3}
+	{@const plaqueH = SYMBOL_SIZE * 0.86}
+	<Container x={MULT_AT.x} y={MULT_AT.y} scale={1 + 0.22 * stateTumble.multPulse}>
+		<Rectangle
+			x={-plaqueW / 2}
+			y={-plaqueH / 2}
+			width={plaqueW}
+			height={plaqueH}
+			borderRadius={plaqueH * 0.32}
+			backgroundColor={0x1c0c08}
+			backgroundAlpha={0.92}
+			borderColor={hot ? 0xff8a1e : 0x6b5a4a}
+			borderWidth={8}
+		/>
 		<Text
 			anchor={0.5}
+			y={-plaqueH * 0.27}
+			text="FIRE MULTI"
+			style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.15, fill: hot ? 0xffd27a : 0xb8ab9c, letterSpacing: 3 }}
+		/>
+		<Text
+			anchor={0.5}
+			y={plaqueH * 0.12}
 			text={`x${stateTumble.mult}`}
 			style={{
 				fontFamily: 'Titan One',
-				fontSize: flameSize,
-				fill: stateTumble.mult > 1 ? 0xffb81f : 0xd8d2c4,
+				fontSize: SYMBOL_SIZE * (0.46 + 0.08 * stateTumble.multPulse),
+				fill: hot ? 0xffb81f : 0xe8e0d4,
 				stroke: { color: 0x5a1206, width: 10 },
-				dropShadow: { color: 0x000000, alpha: 0.6, blur: 6, distance: 4, angle: Math.PI / 2 },
+				dropShadow: hot ? { color: 0xff5a00, alpha: 0.85, blur: 14, distance: 0, angle: 0 } : { color: 0x000000, alpha: 0.5, blur: 4, distance: 3, angle: Math.PI / 2 },
 			}}
 		/>
 	</Container>
+</Container>
 </BoardContainer>
