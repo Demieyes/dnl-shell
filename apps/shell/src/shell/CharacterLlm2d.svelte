@@ -9,7 +9,7 @@
 	import { game } from '../game/gameConfig';
 	import { stateShell } from './stateShell.svelte';
 
-	type Props = { onfail: () => void };
+	type Props = { onfail: () => void; onready?: () => void };
 	const props: Props = $props();
 	const config = game.character.llm2d!;
 	// the shell's reactions -> this character's cues
@@ -51,7 +51,15 @@
 				});
 				if (stopped) return;
 				root.addChild(character.root);
-				app.ticker.add((ticker) => character!.tick(Math.min(ticker.deltaMS, 1000)));
+				let shown = false;
+				app.ticker.add((ticker) => {
+					character!.tick(Math.min(ticker.deltaMS, 1000));
+					// the still stands in until the rest clip can draw
+					if (!shown && character!.isReady(config.graph.rest)) {
+						shown = true;
+						requestAnimationFrame(() => props.onready?.());
+					}
+				});
 				character.loadRest();
 				const onResize = () => root.scale.set(place() / set.designPerStill);
 				window.addEventListener('resize', onResize);

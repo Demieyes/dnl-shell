@@ -16,16 +16,38 @@
 	const close = () => (stateShell.panel = null);
 
 	const percent = (rtp: number) => `${(rtp * 100).toFixed(2)}%`;
-	const ways = paylines.length ? 0 : numRows ** numReels;
+	// A tumbling board pays for enough of a symbol anywhere on it: no ways, no lines.
+	const anywhere = game.board?.kind === 'tumble';
+	const ways = paylines.length || anywhere ? 0 : numRows ** numReels;
+	const fewest = (rows: { kind: number | string }[]) => Math.min(...rows.map((row) => Number(row.kind)).filter(Number.isFinite));
 	const figures = [
-		ways
-			? { value: ways.toLocaleString('en-US'), label: 'Ways to win' }
-			: { value: String(paylines.length), label: 'Lines' },
+		anywhere
+			? { value: `${fewest(symbols.find((symbol) => symbol.group !== 'special' && symbol.pays.length)?.pays ?? [{ kind: 8 }])}+`, label: 'Anywhere to win' }
+			: ways
+				? { value: ways.toLocaleString('en-US'), label: 'Ways to win' }
+				: { value: String(paylines.length), label: 'Lines' },
 		{ value: percent(modes[0].rtp), label: 'Return to player' },
 		{ value: formatMultiple(maxWin), label: 'Max win' },
 	];
 
 	const paying = symbols.filter((symbol) => symbol.group !== 'special' && symbol.pays.length);
+	// Counts that pay the same are shown as one row: 8-9, 10-11, 12-14, 15+.
+	const payRows = (rows: { kind: number | string; pay: number }[]) => {
+		if (!anywhere) return rows.map((row) => ({ label: String(row.kind), pay: row.pay }));
+		const sorted = [...rows].sort((a, b) => Number(a.kind) - Number(b.kind));
+		const groups: { from: number; to: number; pay: number }[] = [];
+		for (const row of sorted) {
+			const last = groups.at(-1);
+			if (last && last.pay === row.pay && Number(row.kind) === last.to + 1) last.to = Number(row.kind);
+			else groups.push({ from: Number(row.kind), to: Number(row.kind), pay: row.pay });
+		}
+		return groups
+			.map((group, index) => ({
+				label: index === groups.length - 1 ? `${group.from}+` : group.from === group.to ? `${group.from}` : `${group.from}-${group.to}`,
+				pay: group.pay,
+			}))
+			.reverse();
+	};
 	const wild = symbols.find((symbol) => symbol.wild);
 	const bonus = symbols.find((symbol) => symbol.bonus);
 	const picture = (name: string) => assetUrl(`symbol.${name}`);
@@ -48,7 +70,14 @@
 			};
 		}),
 	});
-	const demos = ways
+	// Pay anywhere: a cluster scattered over the board, and what happens after it pays.
+	const scattered = ['0,0', '2,1', '4,0', '6,2', '1,3', '3,2', '5,4', '0,4', '6,0'];
+	const demos = anywhere
+		? [
+				demo(`${fewest(paying[0]?.pays ?? [{ kind: 8 }])} or more`, 'Enough of one symbol anywhere on the board pays. They do not need to touch.', scattered.slice(0, Math.min(9, fewest(paying[0]?.pays ?? [{ kind: 8 }])))),
+				demo('Tumble', 'Winning symbols burst, the rest fall and new ones drop in. It keeps going while there are wins.', []),
+			]
+		: ways
 		? [
 				demo('1 way', 'One symbol on each of the first three reels.', ['0,1', '1,2', '2,0']),
 				demo('2 × 1 × 2 = 4 ways', 'Count the matching symbols on each reel and multiply.', ['0,0', '0,2', '1,1', '2,1', '2,3']),
@@ -123,8 +152,8 @@
 								draggable="false"
 							/>
 							<dl>
-								{#each symbol.pays as row}
-									<div><dt>{row.kind}</dt><dd>{formatMoney(row.pay * stateBet.betAmount)}</dd></div>
+								{#each payRows(symbol.pays) as row}
+									<div><dt>{row.label}</dt><dd>{formatMoney(row.pay * stateBet.betAmount)}</dd></div>
 								{/each}
 							</dl>
 						</div>
@@ -134,7 +163,7 @@
 
 			{#if demos.length}
 				<section>
-					<h3>{ways.toLocaleString('en-US')} ways</h3>
+					<h3>{anywhere ? 'Pays anywhere' : `${ways.toLocaleString('en-US')} ways`}</h3>
 					<div class="demos">
 						{#each demos as board}
 							<figure class="wood">
@@ -405,9 +434,12 @@
 	.pay dt {
 		display: grid;
 		place-items: center;
-		width: 24px;
+		min-width: 24px;
+		padding: 0 5px;
+		box-sizing: border-box;
+		white-space: nowrap;
 		height: 24px;
-		border-radius: 50%;
+		border-radius: 12px;
 		background: radial-gradient(circle at 35% 30%, #fff6c0, #ffc531 55%, #a8650a);
 		color: #4a2a00;
 		font: 900 12px/1 'Rubik', sans-serif;

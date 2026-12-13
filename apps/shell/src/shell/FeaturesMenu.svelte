@@ -401,18 +401,26 @@
 	.land .amount strong { font-size: calc(var(--f) * 26); }
 	.land .step { width: calc(var(--f) * 44); height: calc(var(--f) * 44); }
 
-	/* ---------- upright screens: one column that scrolls ---------- */
+	/* ---------- upright screens: every card on one screen, three across (no scrolling) ---------- */
 	.port { --t: calc(var(--f) * 14.5); --r: calc(var(--f) * 16); --p: calc(var(--f) * 10); }
 	.port .close { top: calc(var(--f) * 10); right: calc(var(--f) * 12); width: calc(var(--f) * 50); height: calc(var(--f) * 50); }
 	.port .cards {
 		display: grid;
-		grid-template-columns: calc(var(--f) * 300);
+		grid-template-columns: repeat(3, calc(var(--f) * 116));
 		grid-auto-rows: max-content;
-		align-content: start;
+		align-content: center;
 		justify-content: center;
-		gap: calc(var(--f) * 18);
-		padding: calc(var(--f) * 22) 0 calc(var(--f) * 26);
+		gap: calc(var(--f) * 7);
+		padding: calc(var(--f) * 56) 0 calc(var(--f) * 8);
+		overflow: hidden;
 	}
+	.port .card { --t: calc(var(--f) * 9); --r: calc(var(--f) * 10); --p: calc(var(--f) * 5); }
+	.port .card .art { aspect-ratio: 16 / 9; }
+	.port .card h3 { margin: calc(var(--t) * 0.1) 0 calc(var(--t) * 0.3); font-size: calc(var(--t) * 1.12); }
+	.port .card dl { padding: calc(var(--t) * 0.25) calc(var(--t) * 0.35); font-size: calc(var(--t) * 0.84); line-height: 1.2; }
+	.port .card dl div { gap: 0.4em; }
+	.port .card .price { padding-top: calc(var(--t) * 0.3); font-size: calc(var(--t) * 1.5); }
+	.port .card .go { height: calc(var(--t) * 2.3); font-size: calc(var(--t) * 1.05); }
 	.port .confirm { width: calc(var(--f) * 335); --t: calc(var(--f) * 15.5); }
 	.port .dock { padding: calc(var(--f) * 10) 0 calc(var(--f) * 12 + env(safe-area-inset-bottom, 0px)); font-size: calc(var(--f) * 10.5); }
 	.port .wallet { gap: calc(var(--f) * 22); margin-top: calc(var(--f) * 6); }

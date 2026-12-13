@@ -9,6 +9,8 @@
 
 	// A game can give its character on LLM2D's player; the video clips below stay as the fallback.
 	let llm2d = $state(Boolean(game.character.llm2d));
+	// until the player has its first frame, the poster (the rest clip's first frame) stands in
+	let llm2dReady = $state(false);
 
 	const poster = assetUrl('character.poster');
 	const clips = {
@@ -68,7 +70,8 @@
 		{/key}
 	{/if}
 	{#if llm2d}
-		<div class="layer" class:hidden={inOutfit}><CharacterLlm2d onfail={() => (llm2d = false)} /></div>
+		{#if !llm2dReady && poster && !inOutfit}<img class="still" src={poster} alt="" draggable="false" />{/if}
+		<div class="layer" class:hidden={inOutfit}><CharacterLlm2d onfail={() => (llm2d = false)} onready={() => (llm2dReady = true)} /></div>
 	{:else if inOutfit}
 		<!-- the outfit above stands in -->
 	{:else if src}
@@ -106,6 +109,12 @@
 	.layer {
 		position: absolute;
 		inset: 0;
+	}
+
+	img.still {
+		position: absolute;
+		inset: 0;
+		animation: none;
 	}
 
 	.hidden {

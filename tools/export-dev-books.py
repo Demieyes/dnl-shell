@@ -63,7 +63,9 @@ for mode in index["modes"]:
         payout[book["id"]] = book["payoutMultiplier"]
         if has_bonus(book):
             bonus_ids.add(book["id"])
-            shortest.append(book)
+            # the forced-in bonuses are ordinary ones (20x to 300x), the shortest of those
+            if 2000 <= book["payoutMultiplier"] <= 30000:
+                shortest.append(book)
             shortest = sorted(shortest, key=lambda b: len(b["events"]))[:4]
         if book["id"] in wanted:
             by_id[book["id"]] = book
