@@ -56,7 +56,7 @@
 		const url = urlOf.get(ab) ?? `unknown-${log.files.length}`;
 		const done = (buffer) => {
 			const id = log.files.length;
-			log.files.push({ id, url, name: url.split('/').pop().split('?')[0], seconds: +buffer.duration.toFixed(3), channels: buffer.numberOfChannels, rate: buffer.sampleRate, at: now() });
+			log.files.push({ id, url: url.split('?')[0], name: url.split('/').pop().split('?')[0], seconds: +buffer.duration.toFixed(3), channels: buffer.numberOfChannels, rate: buffer.sampleRate, at: now() });
 			idOf.set(buffer, id);
 			buffers.push([buffer, id]);
 			return buffer;
