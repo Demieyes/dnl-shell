@@ -62,8 +62,9 @@ export default {
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: 'Fire Multiplier', line: 'Up by one with every tumble. In free spins it never resets' },
-			{ title: 'Max Burn', line: 'One spin starting on a x2,650 fire, up to 50,000x' },
+			// live cards: the multiplier ticks up over real flames; the petrol can hops out of the fire
+			{ title: 'Fire Multiplier', line: 'Up by one with every tumble. In free spins it never resets', live: { flame: 'decor/flame.png', count: [1, 2, 3, 4, 5, 8, 12, 25] } },
+			{ title: 'Max Burn', line: 'One spin starting on a x2,650 fire, up to 50,000x', live: { flame: 'decor/flame.png', symbol: 'M', tag: 'x2,650' } },
 		],
 	},
 

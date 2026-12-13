@@ -15,7 +15,9 @@ export type FeatureDefinition = {
 
 export type WinTier = 'nice' | 'amazing' | 'epic' | 'mega' | 'insane' | 'max';
 
-export type IntroCallout = { title: string; line: string; featureSlot?: number };
+// live: the card's circle is a small moving scene of real game pieces instead of a still picture.
+// flame is a 6-frame flame strip; count makes a multiplier tick up; symbol pops a game symbol out of the circle.
+export type IntroCallout = { title: string; line: string; featureSlot?: number; live?: { flame?: string; count?: number[]; symbol?: string; tag?: string } };
 
 export type GameDefinition = {
 	id: string;

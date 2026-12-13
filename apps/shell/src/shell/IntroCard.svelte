@@ -5,7 +5,7 @@
 	// either side on wide screens and in a row underneath on upright ones.
 	// The press is also the first user gesture, which is what lets the browser start the music.
 	import { getContext } from '../game/context';
-	import { assetUrl } from '../game/assets';
+	import { assetUrl, fileUrl } from '../game/assets';
 	import { game, maxWin, symbolIds } from '../game/gameConfig';
 	import { stateShell } from './stateShell.svelte';
 	import { audio } from './audio';
@@ -20,6 +20,13 @@
 	const bonus = assetUrl(`symbol.${game.bonus.triggerSymbol}`);
 	const topSymbol = assetUrl(`symbol.${symbolIds.find((id) => id.startsWith('H')) ?? 'H1'}`);
 	const volatility = game.intro.volatility ?? 4;
+
+	// a live card's multiplier ticks through its steps
+	let tick = $state(0);
+	$effect(() => {
+		const timer = setInterval(() => (tick += 1), 900);
+		return () => clearInterval(timer);
+	});
 
 	const start = () => {
 		audio.play('sfx.confirm');
@@ -42,7 +49,20 @@
 		{:else}
 			<h2>{item.title}</h2>
 		{/if}
-		{#if picture}<img class="pic" src={picture} alt="" draggable="false" />{/if}
+		{#if item.live}
+			{@const live = item.live}
+			<div class="live">
+				<div class="disc" style:background-image={picture ? `url("${picture}")` : undefined}></div>
+				{#if live.flame}<span class="burn" style:background-image="url({fileUrl(live.flame)})"></span>{/if}
+				{#if live.symbol}
+					<img class="piece" src={assetUrl(`symbol.${live.symbol}`)} alt="" draggable="false" />
+					{#if live.tag}<b class="tag">{live.tag}</b>{/if}
+				{/if}
+				{#if live.count}
+					{#key tick}<b class="count">x{live.count[tick % live.count.length]}</b>{/key}
+				{/if}
+			</div>
+		{:else if picture}<img class="pic" src={picture} alt="" draggable="false" />{/if}
 		<p>{item.line}</p>
 	</div>
 {/snippet}
@@ -249,6 +269,88 @@
 		border-radius: 50%;
 		object-fit: cover;
 		box-shadow: 0 0 0 calc(var(--s) * 0.35) #e6a52a, 0 0 calc(var(--s) * 2) #000a;
+	}
+	/* a live card: the circle holds moving game pieces that break out over its rim */
+	.card .live {
+		position: relative;
+		width: calc(var(--s) * 12.5);
+		height: calc(var(--s) * 12.5);
+	}
+	.portrait .card .live {
+		width: calc(var(--s) * 10);
+		height: calc(var(--s) * 10);
+	}
+	.live .disc {
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		background: radial-gradient(#5a1a0c, #1a0605 70%) center / cover;
+		box-shadow: 0 0 0 calc(var(--s) * 0.35) #e6a52a, 0 0 calc(var(--s) * 2) #000a, inset 0 0 calc(var(--s) * 3) #000c;
+		filter: brightness(0.7) saturate(1.2);
+	}
+	.live .burn {
+		position: absolute;
+		left: -12%;
+		right: -12%;
+		bottom: 4%;
+		height: 66%;
+		background-size: 600% 100%;
+		background-repeat: no-repeat;
+		animation: burn 0.54s steps(6) infinite;
+		filter: drop-shadow(0 0 calc(var(--s) * 1.2) #ff6a00aa);
+	}
+	.live .piece {
+		position: absolute;
+		left: -4%;
+		width: 108%;
+		bottom: 2%;
+		object-fit: contain;
+		transform-origin: 50% 100%;
+		animation: hop 1.8s ease-in-out infinite;
+		filter: drop-shadow(0 calc(var(--s) * 0.6) calc(var(--s) * 0.6) #000a);
+	}
+	.live .tag,
+	.live .count {
+		position: absolute;
+		left: 0;
+		right: 0;
+		text-align: center;
+		font-family: 'Titan One', sans-serif;
+		font-weight: 400;
+		color: #ffb81f;
+		-webkit-text-stroke: calc(var(--s) * 0.32) #5a1206;
+		paint-order: stroke fill;
+		text-shadow: 0 0 calc(var(--s) * 1.4) #ff5a00;
+	}
+	.live .count {
+		top: 40%;
+		font-size: calc(var(--s) * 5.4);
+		color: #fff4d6;
+		-webkit-text-stroke: calc(var(--s) * 0.5) #4a0e04;
+		line-height: 1;
+		animation: tickup 0.9s ease-out both;
+	}
+	.live .tag {
+		bottom: -12%;
+		font-size: calc(var(--s) * 2.6);
+		color: #fff4d6;
+		animation: float 2.4s ease-in-out infinite;
+	}
+	@keyframes burn {
+		from { background-position: 0 0; }
+		to { background-position: 120% 0; }
+	}
+	@keyframes hop {
+		0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
+		40% { transform: translateY(-18%) rotate(5deg) scale(1.08, 0.96); }
+		55% { transform: translateY(-20%) rotate(3deg) scale(0.97, 1.05); }
+		80% { transform: translateY(0) rotate(-2deg) scale(1.08, 0.92); }
+	}
+	@keyframes tickup {
+		0% { transform: translateY(-50%) scale(1.8); opacity: 0; }
+		25% { transform: translateY(-50%) scale(0.92); opacity: 1; }
+		40% { transform: translateY(-50%) scale(1.06); }
+		60%, 100% { transform: translateY(-50%) scale(1); }
 	}
 	.portrait .card .pic {
 		width: calc(var(--s) * 10);
