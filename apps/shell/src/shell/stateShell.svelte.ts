@@ -15,6 +15,8 @@ export type TurboLevel = 0 | 1 | 2;
 
 export const stateShell = $state({
 	screen: 'loading' as 'loading' | 'intro' | 'game',
+	/** Counts the spins pressed: scene life that reacts to a spin starting watches it. */
+	spins: 0,
 	/** Which panel is open over the game. */
 	panel: null as null | 'features' | 'rules',
 	/** Feature picked in the menu and waiting on its confirm card. */

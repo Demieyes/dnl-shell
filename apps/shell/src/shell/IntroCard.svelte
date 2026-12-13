@@ -18,6 +18,7 @@
 	const logo = assetUrl('title.logo');
 	const studio = assetUrl('title.studio');
 	const frame = assetUrl('decor.cardframe');
+	const plaqueArt = assetUrl('frame.plaque');
 	const wild = assetUrl('symbol.W');
 	const bonus = assetUrl(`symbol.${game.bonus.triggerSymbol}`);
 	const topSymbol = assetUrl(`symbol.${symbolIds.find((id) => id.startsWith('H')) ?? 'H1'}`);
@@ -56,7 +57,7 @@
 			{@const strip = live.strip ? game.life?.strips?.[live.strip] : undefined}
 			{@const stripSrc = strip ? fileUrl(strip.src) : undefined}
 			{@const step = live.count ? tick % live.count.length : 0}
-			{@const grow = live.count ? 0.85 + 0.45 * (step / (live.count.length - 1)) : 1}
+			{@const grow = live.count ? 0.8 + 0.35 * (step / (live.count.length - 1)) : 1}
 			<div class="live" class:counting={Boolean(live.count)}>
 				{#if strip && stripSrc}
 					<span class="fire" style:--grow={grow} style:aspect-ratio={strip.size[0] / strip.size[1]}>
@@ -71,8 +72,8 @@
 					{#if live.tag}<b class="tag"><PaintedNumber text={live.tag} height="calc(var(--s) * 3.4)" /></b>{/if}
 				{/if}
 				{#if live.count}
-					<div class="plaque">
-						{#if live.label}<small>{live.label}</small>{/if}
+					<div class="plaque" class:art={Boolean(plaqueArt)} style:background-image={plaqueArt ? `url("${plaqueArt}")` : undefined}>
+						{#if live.label && !plaqueArt}<small>{live.label}</small>{/if}
 						{#key tick}
 							<b class="count" class:top={step === live.count.length - 1}><PaintedNumber text={`x${live.count[step]}`} height="calc(var(--s) * 3.6)" /></b>
 							{#each Array(6) as _, k}<i class="burst" style:--a="{k * 60 + 20}deg"></i>{/each}
@@ -367,8 +368,8 @@
 	.live .fire {
 		position: absolute;
 		left: 50%;
-		bottom: -4%;
-		width: 112%;
+		bottom: -2%;
+		width: 92%;
 		overflow: hidden;
 		transform: translateX(-50%) scale(var(--grow));
 		transform-origin: 50% 100%;
@@ -400,6 +401,20 @@
 		box-shadow: 0 0 calc(var(--s) * 1.8) rgba(255, 110, 20, 0.8);
 		display: grid;
 		justify-items: center;
+	}
+	/* the game's painted sign: the number sits in its window */
+	.live .plaque.art {
+		width: 118%;
+		min-width: 0;
+		aspect-ratio: 2;
+		padding: 0;
+		padding-top: 21%;
+		border: 0;
+		border-radius: 0;
+		background: center / 100% 100% no-repeat;
+		box-shadow: none;
+		filter: drop-shadow(0 calc(var(--s) * 0.5) calc(var(--s) * 0.8) #000a);
+		align-content: start;
 	}
 	.live .plaque small {
 		font-size: calc(var(--s) * 1.25);

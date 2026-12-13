@@ -56,6 +56,8 @@ export type GameDefinition = {
 		 */
 		llm2d?: {
 			folder: string;
+			/** playback speed (1: as cut) */
+			speed?: number;
 			frame: [number, number, number, number];
 			stillHeight: number;
 			graph: { rest: string; accents?: string[]; reactions?: Record<string, { clip: string; over?: string[]; lagMs?: number }>; holds?: Record<string, unknown> };
@@ -72,7 +74,9 @@ export type GameDefinition = {
 	/** 'tumble': a pay-anywhere board whose symbols drop in and tumble (no spinning reels). symbolScale draws a symbol smaller or larger than its cell. */
 	/** frame/reels.png drawn at any size: its pixel size and the board window inside it [x, y, width, height] */
 	frameArt?: { size: [number, number]; window: [number, number, number, number] };
-	board?: { kind: 'reels' | 'tumble'; symbolScale?: Record<string, number>; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]> };
+	board?: { kind: 'reels' | 'tumble'; symbolScale?: Record<string, number>; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>;
+		/** a smooth fire strip over the bonus symbol's own fire: `at` its bottom centre and `w` its width, in parts of the symbol */
+		scatterFire?: Strip & { at: [number, number]; w: number } };
 	idle?: Record<string, 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe'>;
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
 	ambient?: {
@@ -135,7 +139,9 @@ export type LifeSet = {
 	fires?: { x: number; y: number; w: number; scene?: 'base' | 'bonus' | 'both' }[];
 	/** fires drawn as looping sprite strips (tools/fx/flames.py), over the background's own painted fires:
 	 *  `at` is the fire's bottom centre, `w` its width in hundredths of the picture's height */
-	burns?: { strip: string; at: [number, number]; w: number; flip?: boolean; scene?: 'base' | 'bonus' | 'both' }[];
+	burns?: { strip: string; at: [number, number]; w: number; flip?: boolean; /** firelight round it (default true) */ light?: boolean; scene?: 'base' | 'bonus' | 'both' }[];
+	/** a piece of the painting lifted out as its own layer (rubbish in a bin) that hops when a spin starts: its box in the picture */
+	jiggle?: { img: string; box: [number, number, number, number]; scene?: 'base' | 'bonus' | 'both' }[];
 	/** painted smoke lifted out of the background (and filled in behind), set drifting: its box in the picture */
 	smoke?: { img: string; box: [number, number, number, number]; scene?: 'base' | 'bonus' | 'both' }[];
 };

@@ -63,9 +63,20 @@
 			const p = at(burn.at[0], burn.at[1]);
 			const w = burn.w * p.unit;
 			const fps = strip.fps ?? 14;
-			return [{ src, left: p.left, top: p.top, w, h: (w * strip.size[1]) / strip.size[0], frames: strip.frames, time: strip.frames / fps, delay: -seeded(index + 60) * (strip.frames / fps), flip: burn.flip }];
+			return [{ src, left: p.left, top: p.top, w, h: (w * strip.size[1]) / strip.size[0], frames: strip.frames, time: strip.frames / fps, delay: -seeded(index + 60) * (strip.frames / fps), flip: burn.flip, light: burn.light ?? true }];
 		}),
 	);
+
+	// pieces of the painting that hop as a spin starts (the rubbish in the bin): drawn exactly over the painting
+	const jiggles = $derived(
+		(set?.jiggle ?? []).filter(inScene).map((piece) => {
+			const a = at(piece.box[0], piece.box[1]);
+			const b = at(piece.box[2], piece.box[3]);
+			return { src: fileUrl(piece.img), left: a.left, top: a.top, w: b.left - a.left, h: b.top - a.top };
+		}),
+	);
+	// the hop restarts on every spin by switching between two identical animations
+	const hop = $derived(stateShell.spins === 0 ? 'none' : stateShell.spins % 2 ? 'hop-a' : 'hop-b');
 
 	// the background's own painted smoke, lifted out (source/tools/make_smoke.py) and drawn in slices that sway
 	// one after the other from the vent upwards, so it drifts as smoke does; the foot stays where it was painted
@@ -133,9 +144,14 @@
 					</span>
 				{/if}
 			{/each}
+			{#each jiggles as piece}
+				{#if piece.src}
+					<img class="jiggle" src={piece.src} alt="" draggable="false" style:left="{piece.left}px" style:top="{piece.top}px" style:width="{piece.w}px" style:height="{piece.h}px" style:animation-name={hop} />
+				{/if}
+			{/each}
 			{#each burns as burn}
 				<span class="burn" class:flip={burn.flip} style:left="{burn.left}px" style:top="{burn.top}px" style:width="{burn.w}px" style:height="{burn.h}px">
-					<span class="glow"></span>
+					{#if burn.light}<span class="glow"></span>{/if}
 					<img src={burn.src} alt="" draggable="false" style:width="{burn.frames * 100}%" style:--frames={burn.frames} style:animation-duration="{burn.time}s" style:animation-delay="{burn.delay}s" />
 				</span>
 			{/each}
@@ -281,6 +297,33 @@
 	@keyframes smoke-breathe {
 		from { transform: scale(1, 1); opacity: 0.92; }
 		to { transform: scale(1.04, 1.08); opacity: 1; }
+	}
+
+	/* rubbish in the bin, jolted by a spin: it jumps, settles and gives a smaller second bounce; it never sinks
+	   below where it was painted */
+	.jiggle {
+		position: absolute;
+		pointer-events: none;
+		transform-origin: 40% 100%;
+		animation-duration: 0.7s;
+		animation-timing-function: ease-out;
+		animation-fill-mode: both;
+	}
+	@keyframes hop-a {
+		0% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+		12% { transform: translateY(0) scale(1.03, 0.96); }
+		30% { transform: translateY(-9%) rotate(-1.2deg) scale(0.98, 1.03); }
+		52% { transform: translateY(0) rotate(0.4deg) scale(1.02, 0.98); }
+		70% { transform: translateY(-3%) rotate(0.5deg); }
+		86%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+	}
+	@keyframes hop-b {
+		0% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+		12% { transform: translateY(0) scale(1.03, 0.96); }
+		30% { transform: translateY(-9%) rotate(-1.2deg) scale(0.98, 1.03); }
+		52% { transform: translateY(0) rotate(0.4deg) scale(1.02, 0.98); }
+		70% { transform: translateY(-3%) rotate(0.5deg); }
+		86%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
 	}
 
 	/* a fire strip: frames in one row, stepped through by moving the row, standing on its bottom centre */

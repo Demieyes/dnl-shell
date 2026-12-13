@@ -66,6 +66,7 @@ def main():
     ap.add_argument('--fade', type=float, default=0.16, help='part of the height at the foot that fades out')
     ap.add_argument('--glow', type=float, default=0.5)
     ap.add_argument('--quality', type=int, default=88)
+    ap.add_argument('--outline', type=float, default=0, help='a dark cartoon outline round the fire, in pixels (0: none)')
     ap.add_argument('--preview')
     a = ap.parse_args()
     W, H = (int(v) for v in a.size.split('x'))
@@ -146,6 +147,20 @@ def main():
                     ctx.curve_to(x - size * 0.9, y + size * 0.6, x - size * 0.3, y - size * 0.6, x + size * 0.15, y - size * 1.5)
                     ctx.curve_to(x + size * 0.4, y - size * 0.5, x + size * 0.9, y + size * 0.5, x, y + size)
                     ctx.fill()
+        if a.outline:  # a dark edge round the whole fire, drawn under it, as cartoon symbols are inked
+            under = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+            uc = cairo.Context(under)
+            uc.set_source_rgb(0.16, 0.04, 0.03)
+            uc.set_line_width(a.outline * 2)
+            uc.set_line_join(cairo.LINE_JOIN_ROUND)
+            for f in accents + tongues:
+                x, w, h, tip, mid = shape(t, f)
+                tongue(uc, x, base, w, h, tip, mid)
+                uc.stroke_preserve()
+                uc.fill()
+            uc.set_source_surface(surf)
+            uc.paint()
+            surf = under
         buf = np.frombuffer(surf.get_data(), np.uint8).reshape(H, W, 4)
         img = np.stack([buf[..., 2], buf[..., 1], buf[..., 0], buf[..., 3]], -1).astype(np.float32)
         # un-premultiply

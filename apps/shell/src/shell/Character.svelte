@@ -70,6 +70,7 @@
 	});
 </script>
 
+{#if seat}<span class="seat-shadow" data-side={game.character.side} style={seatVars}></span>{/if}
 {#if seat}<img class="seat" data-side={game.character.side} style={seatVars} src={fileUrl(seat.back)} alt="" draggable="false" />{/if}
 {#if seat?.fire && stateShell.scene === 'bonus'}
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
@@ -141,6 +142,23 @@
 
 	.seat[data-side='left'] {
 		left: calc((var(--board-left) - var(--board-width) / 12) / 2 - var(--seat-w) / 2);
+	}
+
+	/* the seat stands on the ground: a soft contact shadow under it */
+	.seat-shadow {
+		position: absolute;
+		width: calc(var(--seat-w) * 1.08);
+		height: calc(var(--seat-w) * 0.14);
+		bottom: calc(var(--seat-bottom) - var(--seat-w) * 0.05);
+		border-radius: 50%;
+		background: radial-gradient(ellipse at 50% 50%, rgba(10, 4, 16, 0.62), rgba(10, 4, 16, 0.35) 45%, rgba(10, 4, 16, 0) 72%);
+		pointer-events: none;
+	}
+	.seat-shadow[data-side='right'] {
+		left: calc((var(--board-left) + var(--board-width) + var(--board-width) / 12 + 100vw) / 2 - var(--seat-w) * 0.54 + var(--shift));
+	}
+	.seat-shadow[data-side='left'] {
+		left: calc((var(--board-left) - var(--board-width) / 12) / 2 - var(--seat-w) * 0.54);
 	}
 
 	/* in free spins the bin burns behind him: a 6-frame flame strip rising from the rim */

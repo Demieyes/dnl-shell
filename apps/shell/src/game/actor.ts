@@ -21,6 +21,7 @@ const primaryMachines = createPrimaryMachines<Bet>({
 	},
 	onNewGameStart: async () => {
 		stateShell.spinWin = 0;
+		stateShell.spins += 1;
 		// a tumbling board drops out at once and the new one falls in when the result arrives
 		if (game.board?.kind === 'tumble') return tumbleBoard.clear();
 		// At the fastest speed the reels skip the wind-up.

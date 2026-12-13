@@ -2,7 +2,7 @@
 `smoke`), and the wall behind it filled in so the smoke is not painted twice.
 
 Reads the untouched backgrounds from source/art/backgrounds/ (copied there the first time), writes:
-  assets/decor/smoke_wide.png, assets/decor/smoke_tall.png   the smoke alone (pale, soft edges)
+  source/art/smoke_wide.png, smoke_tall.png   the painted smoke alone, for reference
   assets/backgrounds/base.jpg, base.portrait.jpg             the same pictures without the smoke
 and prints each cut-out's box (fractions of the picture) for game.js.
 Usage: python3 source/tools/make_smoke.py   (from games/dumpster-fire)"""
@@ -41,7 +41,7 @@ for name, (x0, y0, x1, y1), out, wall_end in JOBS:
     rgba = np.dstack([cv2.cvtColor(box, cv2.COLOR_BGR2RGB), soft])
     ys, xs = np.where(soft > 8)
     cy0, cy1, cx0, cx1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-    Image.fromarray(rgba[cy0:cy1, cx0:cx1], 'RGBA').save(f'assets/decor/{out}.png')
+    Image.fromarray(rgba[cy0:cy1, cx0:cx1], 'RGBA').save(f'source/art/{out}.png')  # kept for reference; the game draws its own smoke (tools/fx/smoke.py)
     # fill the wall where the smoke was: the bricks repeat, so the same rows a few bricks to the left are copied in
     # (the shift that matches best round the edge of the smoke); open sky is filled smoothly instead
     full = np.zeros((H, W), np.uint8)

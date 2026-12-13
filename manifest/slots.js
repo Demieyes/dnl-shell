@@ -121,6 +121,15 @@ export const FRAME_SLOTS = [
 		mobile: true,
 		use: 'Panel behind the symbols. Without it the shell draws a dark translucent panel.',
 	},
+	{
+		id: 'frame.plaque',
+		path: 'frame/plaque.png',
+		kind: 'image',
+		size: [600, 300],
+		required: false,
+		mobile: false,
+		use: "A tumbling game's multiplier sign, in the frame's own art: its label painted on, a dark window left for the number. Transparent PNG.",
+	},
 ];
 
 /** Character clips. Video with transparency: WebM (VP9 + alpha), 60 fps. */
@@ -391,7 +400,7 @@ export const buildManifest = ({ symbolIds, featureSlots, rows = 3 }) => {
 		// the frame keeps its border and grows with the rows: 240 px a row inside a 90 px top and bottom border
 		...FRAME_SLOTS.map((slot) => ({
 			...slot,
-			size: /** @type {[number, number]} */ (slot.id === 'frame.reels' ? [1400, 240 * rows + 180] : [1200, 240 * rows]),
+			size: /** @type {[number, number]} */ (slot.id === 'frame.reels' ? [1400, 240 * rows + 180] : slot.id === 'frame.plaque' ? slot.size : [1200, 240 * rows]),
 		})),
 		...CHARACTER_SLOTS,
 		...TITLE_SLOTS.filter(featureInUse),

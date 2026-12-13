@@ -26,7 +26,9 @@ export default {
 	frameArt: { size: [1396, 1128], window: [98, 176, 1200, 857] },
 	board: { kind: 'tumble', symbolScale: { L1: 0.8, L2: 0.8, L3: 0.8, L4: 0.8, L5: 0.8, H1: 1.05, M: 1.05 }, l2d: 'dumpster_fire',
 		// each animated symbol drawn at the still picture's size: [scale, art centre x, art centre y] (0..1 of its square)
-		l2dFit: {H1: [1.127, 0.499, 0.5], H2: [1.129, 0.5, 0.499], H3: [1.133, 0.5, 0.499], H4: [0.937, 0.455, 0.509], L1: [1.22, 0.499, 0.501], L2: [1.22, 0.499, 0.501], L3: [1.22, 0.499, 0.501], L4: [1.22, 0.499, 0.501], L5: [1.22, 0.499, 0.501], S: [0.917, 0.496, 0.499], M: [1.169, 0.524, 0.513]} },
+		l2dFit: {H1: [1.127, 0.499, 0.5], H2: [1.129, 0.5, 0.499], H3: [1.133, 0.5, 0.499], H4: [0.937, 0.455, 0.509], L1: [1.22, 0.499, 0.501], L2: [1.22, 0.499, 0.501], L3: [1.22, 0.499, 0.501], L4: [1.22, 0.499, 0.501], L5: [1.22, 0.499, 0.501], S: [0.917, 0.496, 0.499], M: [1.169, 0.524, 0.513]},
+		// the bonus symbol's fire was choppy: a 24-frame inked fire plays over it (tools/fx/flames.py --outline)
+		scatterFire: { src: 'decor/fire_scatter.webp', frames: 24, size: [360, 260], fps: 15, at: [0.54, 0.475], w: 0.74 } },
 
 	palette: { primary: '#e8641c', secondary: '#ffd23c' },
 
@@ -42,6 +44,8 @@ export default {
 		// The raccoon on LLM2D's player. A big win may cut in on a small win or the waiting clip; nothing cuts a big win.
 		llm2d: {
 			folder: 'character/llm2d',
+			// played a little slower than cut: he moved too quickly
+			speed: 0.78,
 			frame: [-247, -1031, 1400, 2531],
 			stillHeight: 1536,
 			graph: {
@@ -98,13 +102,20 @@ export default {
 		flame: 'decor/flame.png',
 		embers: 22,
 		// fire strips drawn by tools/fx/flames.py (see source/tools/README for the commands)
-		strips: { pile: { src: 'decor/fire_pile.webp', frames: 24, size: [320, 480], fps: 15 } },
+		strips: {
+			pile: { src: 'decor/fire_pile.webp', frames: 24, size: [320, 480], fps: 15 },
+			// the vent's smoke, drawn by tools/fx/smoke.py: puffs rise, slow, drift, swell and thin out
+			smoke: { src: 'decor/smoke.webp', frames: 36, size: [240, 300], fps: 12 },
+		},
 		wide: {
 			lights: [[0.336, 0.285], [0.4, 0.307], [0.463, 0.299], [0.527, 0.279], [0.589, 0.247], [0.647, 0.207], [0.5, 0.458, 0.8], [0.54, 0.438, 0.8], [0.574, 0.42, 0.8], [0.614, 0.392, 0.8], [0.655, 0.361, 0.8]],
 			lamp: [0.852, 0.339],
-			// the vent's own smoke, lifted out of the base picture by source/tools/make_smoke.py
-			smoke: [{ img: 'decor/smoke_wide.png', box: [0.077, 0.2417, 0.1453, 0.4111], scene: 'base' }],
+			// the rubbish in the left bin hops when a spin starts (source/tools/make_trash.py)
+			jiggle: [{ img: 'decor/trash_wide.png', box: [0, 0.5597, 0.1367, 0.6472], scene: 'base' }],
+			// the vent smoke rises from where the painted wisp leaves the vent (the painted puffs are taken out of
+			// the picture by source/tools/make_smoke.py)
 			burns: [
+				{ strip: 'smoke', at: [0.11, 0.424], w: 22, light: false, scene: 'base' },
 				{ strip: 'pile', at: [0.068, 0.66], w: 34, scene: 'bonus' },
 				{ strip: 'pile', at: [0.945, 0.685], w: 27, flip: true, scene: 'bonus' },
 			],
@@ -112,8 +123,9 @@ export default {
 		tall: {
 			lights: [[0.273, 0.198], [0.362, 0.203], [0.453, 0.197], [0.549, 0.185], [0.645, 0.167], [0.735, 0.144], [0.446, 0.293, 0.8], [0.515, 0.284, 0.8], [0.585, 0.272, 0.8], [0.658, 0.256, 0.8], [0.726, 0.238, 0.8]],
 			lamp: [0.877, 0.569],
-			smoke: [{ img: 'decor/smoke_tall.png', box: [0.0667, 0.5695, 0.15, 0.6297], scene: 'base' }],
+			jiggle: [{ img: 'decor/trash_tall.png', box: [0, 0.8047, 0.1521, 0.8441], scene: 'base' }],
 			burns: [
+				{ strip: 'smoke', at: [0.118, 0.636], w: 12, light: false, scene: 'base' },
 				{ strip: 'pile', at: [0.085, 0.85], w: 13, scene: 'bonus' },
 				{ strip: 'pile', at: [0.925, 0.862], w: 12, flip: true, scene: 'bonus' },
 			],

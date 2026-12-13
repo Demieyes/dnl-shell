@@ -53,7 +53,8 @@
 				root.addChild(character.root);
 				let shown = false;
 				app.ticker.add((ticker) => {
-					character!.tick(Math.min(ticker.deltaMS, 1000));
+					// a game can play its character slower than cut (llm2d.speed), for calmer, smoother movement
+					character!.tick(Math.min(ticker.deltaMS, 1000) * (config.speed ?? 1));
 					// the still stands in until the rest clip can draw
 					if (!shown && character!.isReady(config.graph.rest)) {
 						shown = true;

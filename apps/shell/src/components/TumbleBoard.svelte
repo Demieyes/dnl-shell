@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The tumbling board: every symbol is a cell with its own position, size and light.
-	import { Container, Sprite, Text, Rectangle } from 'pixi-svelte';
+	import { Container, Sprite, Text, Rectangle, AnimatedSprite } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE, INITIAL_BOARD } from '../game/constants';
@@ -12,6 +12,8 @@
 	import * as l2d from '../l2d';
 	import type { SkeletonData, ExportedSet } from '../l2d';
 	import { L2DProvider, L2DTrack, L2DEvents, loadSet, pickTier } from '../l2d';
+	import { Assets, Texture, Rectangle as PixiRect } from 'pixi.js';
+	import { hasAsset, fileUrl } from '../game/assets';
 
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
@@ -35,6 +37,21 @@
 	// upright screens have the logo over the frame's top bar, so there the plaque sits on the bottom bar
 	const upright = $derived(['portrait', 'tablet'].includes(context.stateLayoutDerived.layoutType()));
 	const multAt = $derived(upright ? { x: MULT_AT.x, y: SYMBOL_SIZE * (numRows + 0.5) } : MULT_AT);
+	// the bonus symbol's fire, played smoothly over its own (board.scatterFire: a strip from tools/fx/flames.py)
+	const scatterFire = game.board?.scatterFire;
+	let fireFrames = $state<Texture[] | null>(null);
+	const fireSrc = scatterFire ? fileUrl(scatterFire.src) : undefined;
+	if (scatterFire && fireSrc)
+		Assets.load<Texture>(fireSrc)
+			.then((sheet) => {
+				const [fw, fh] = scatterFire.size;
+				fireFrames = Array.from({ length: scatterFire.frames }, (_, i) => new Texture({ source: sheet.source, frame: new PixiRect(i * fw, 0, fw, fh) }));
+			})
+			.catch(() => (fireFrames = null));
+
+	// the sign's art (frame.plaque) when the game has one: the number sits in its window, in the win amounts'
+	// lettering (gold on a red edge and a dark outer edge), drawn as two layers of text
+	const plaqueArt = hasAsset('frame.plaque');
 
 </script>
 
@@ -53,6 +70,20 @@
 			</L2DProvider>
 		{:else}
 			<Sprite key={`symbol.${cell.symbol.name}`} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} />
+		{/if}
+		{#if fireFrames && scatterFire && cell.symbol.name === game.bonus.triggerSymbol}
+			{@const size = sizeOf(cell)}
+			<AnimatedSprite
+				textures={fireFrames}
+				animationSpeed={(scatterFire.fps ?? 15) / 60}
+				loop
+				play
+				anchor={{ x: 0.5, y: 1 }}
+				x={(scatterFire.at[0] - 0.5) * size}
+				y={(scatterFire.at[1] - 0.5) * size}
+				width={scatterFire.w * size}
+				height={(scatterFire.w * size * scatterFire.size[1]) / scatterFire.size[0]}
+			/>
 		{/if}
 		{#if cell.symbol.multiplier}
 			<Text
@@ -107,8 +138,34 @@
 			style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.36, fill: 0xff5ad0, stroke: { color: 0x2a0626, width: 9 } }}
 		/>
 	{/each}
-	<!-- the fire multiplier: a burning plaque on the frame's top bar; it jumps on every rise -->
+	<!-- the fire multiplier: a sign on the frame's top bar (on the bottom bar when upright); it jumps on every rise -->
 	{@const hot = stateTumble.mult > 1}
+	{#if plaqueArt}
+		{@const signW = SYMBOL_SIZE * 2.25}
+		{@const signH = signW / 2}
+		{@const numberY = signH * 0.12}
+		<Container x={multAt.x} y={multAt.y} scale={1 + 0.22 * stateTumble.multPulse}>
+			<Sprite key="frame.plaque" anchor={0.5} width={signW} height={signH} />
+			<Text
+				anchor={0.5}
+				y={numberY}
+				text={`x${stateTumble.mult}`}
+				style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.5, fill: 0x3a0a04, stroke: { color: 0x3a0a04, width: 16, join: 'round' } }}
+			/>
+			<Text
+				anchor={0.5}
+				y={numberY}
+				text={`x${stateTumble.mult}`}
+				style={{
+					fontFamily: 'Titan One',
+					fontSize: SYMBOL_SIZE * 0.5,
+					fill: 0xffc21f,
+					stroke: { color: 0xc4200a, width: 7, join: 'round' },
+					dropShadow: hot ? { color: 0xff5a00, alpha: 0.8, blur: 12, distance: 0, angle: 0 } : undefined,
+				}}
+			/>
+		</Container>
+	{:else}
 	{@const plaqueW = SYMBOL_SIZE * 2.3}
 	{@const plaqueH = SYMBOL_SIZE * 0.86}
 	<Container x={multAt.x} y={multAt.y} scale={1 + 0.22 * stateTumble.multPulse}>
@@ -142,5 +199,6 @@
 			}}
 		/>
 	</Container>
+	{/if}
 </Container>
 </BoardContainer>
