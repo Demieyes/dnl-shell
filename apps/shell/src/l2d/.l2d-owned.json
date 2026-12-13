@@ -1,0 +1,464 @@
+{
+	"tool": "llm2d",
+	"note": "Written by `l2d export --target`. Every path below is replaced by the next export: never edit them by hand.",
+	"code": "src/l2d",
+	"assets": "l2d-assets",
+	"paths": {
+		"l2d-assets/dumpster_fire/h1-0.5x.atlas": {
+			"sha": "0d5cf3efab4075316273d47d0ca79afce0997a52f29b3339f35a29f10855a0ce",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h1-0.5x.png": {
+			"sha": "a171301e8e3c9854ff7797de176af07408297be1ab7930eb2a5911b871f944a6",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h1-0.5x.webp": {
+			"sha": "11d18314f5700350c5eed900cc6ad54f84a3ff59eb8911700a93f9a60b01f122",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h1.atlas": {
+			"sha": "b057d26a3243f43f3de562394cb07cf7e02a9cf5800ebcc57649be863907c150",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h1.l2db": {
+			"sha": "cb38cc1e02aebce96d71517e450c8279370450dc754fe718dcf93e65fce34435",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h1.png": {
+			"sha": "2db4143eb2fe2675e00560433ba9b9cdfe836b605a2531625842637ba5e01cae",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h1.webp": {
+			"sha": "84b7ffb60e199e01f91a502f98cc45dc9d1b2b3d3e5e68f7eed512d40641fd0a",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h2-0.5x.atlas": {
+			"sha": "0a9b361edb3056b9d7bc223a7340eee3f7afa69d0a9bc3b5e96d142082ec294d",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h2-0.5x.png": {
+			"sha": "65d27c2bf7cbbc9bd7cbc9f4ffc3858c3cda6d04e8976a0850e9c1b0541dcf3e",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h2-0.5x.webp": {
+			"sha": "2dd5cecf5c60d7e4130797a30d520db47e8bd0e57513802587e62564aa6fcaa2",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h2.atlas": {
+			"sha": "7e878bfb2e0f9093233d5b463cfbf7bda3e7b7039639052a423a0a76980b5fe9",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h2.l2db": {
+			"sha": "b9998ae651a4fe683f2f8f4489076ab609af69bb0893d1a097dff210c694a760",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h2.png": {
+			"sha": "bce1d22cb431005e6b42e4630f6cc7053da7203eacfab858b162840a824a3e12",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h2.webp": {
+			"sha": "5f44368c4cbfeb22dd2f1bf960801750e885ea96d2483b55d5210d276b8a73d0",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h3-0.5x.atlas": {
+			"sha": "fce887d92233ae3fb0d046d3620ed4d9ee348fd1c9102b06e27845242a317c91",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h3-0.5x.png": {
+			"sha": "7f77a5d7ef8ab22c21ba4e65574c26db2348e5ccaeaf28b4a43fec8feeacc528",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h3-0.5x.webp": {
+			"sha": "1f13a48ae0ccfbb2406673545681927a271fe8960d9ccdd5b5081b3831387194",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h3.atlas": {
+			"sha": "bd08272f65111fceb74e0780965161c88658fa475dc6ff940cfaca8efd07ea83",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h3.l2db": {
+			"sha": "a754b043b3eeca236679225dd5bd94da7ea6fc14334c24a1fd275b7d337ce265",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h3.png": {
+			"sha": "1a1e0baba55b8dc3529fc898e19cc91f8fdbde3063d0867166a5e71957bfe2a9",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h3.webp": {
+			"sha": "5697d3148b40e651c765c3eb0208815f1d3c6ef1df2f2f831814d3aa5b7cce1f",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h4-0.5x.atlas": {
+			"sha": "af5b00317d9e80817467cd8eefd02ff4063db3e53049ed1a4edd29225ac49ef2",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h4-0.5x.png": {
+			"sha": "a7b06b2d7f80a2b19eb8267952e691ec3dd8c54d473b018d3147ba10ff60b934",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h4-0.5x.webp": {
+			"sha": "579639919087f3935326f26284796cc71ee9464e37a2193bedea7f77049398d8",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h4.atlas": {
+			"sha": "ab9cdfdcc673d88c72b84c2980ec0ff21076bf02895c6947cf1d9f4b558c824d",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h4.l2db": {
+			"sha": "50769554415f2c6858a19a2bc6e870b6f0d0bf1c3ec97066e66696f0c0cc943a",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h4.png": {
+			"sha": "2be7702903db5fef15084363784a6f5c0f004e46919a3e8585bd3e217950889b",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/h4.webp": {
+			"sha": "82fef304f6522ab6c5c35a03a80ada0a90532f0e3d877d481c137936a1559e21",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l1-0.5x.atlas": {
+			"sha": "5a3afaf353d3066cc7589ffc5f8a9f37e1824dc8243edfac19611db111deb227",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l1-0.5x.png": {
+			"sha": "0e8131001b8d557180d16cfbade4d3c880ac64e0717087a3696dd8b02dc1400e",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l1-0.5x.webp": {
+			"sha": "1b9e73a702aba2d3e1b58ce6cb3f47151d4c47603a2d1dae13fa74e30431f7e2",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l1.atlas": {
+			"sha": "39e2c5561542c40f0c5a01ffb753b0a8c18966716bfb423fa085ac4d6aef2cd5",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l1.l2db": {
+			"sha": "16fd19e4a9f0100c67e1fa4e41000ffc8d8eca8688eb05d5d8f8cd32ac932445",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l1.png": {
+			"sha": "53244b6f6cd4ac76f39dd550d1fe463eb258c316e9895b249b0573e41d8fc5f0",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l1.webp": {
+			"sha": "7f3960da4552217d9bfd14b9f0949c4b20e93c29dac77a06a4880e47c9f84194",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l2-0.5x.atlas": {
+			"sha": "837d79df5049ffef9cf0611bbf95d166fa9ef5dede775a2c1fa2b57dbb617fda",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l2-0.5x.png": {
+			"sha": "2a0fa904c31aefb1790b10e382bea5695b3c7612d13dbf97056cdec7a9f07a27",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l2-0.5x.webp": {
+			"sha": "2b4c808f61110c52aaabdd2e27cf599239d48eb4af5690fcba081ae969f3dd2d",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l2.atlas": {
+			"sha": "003b988a4e8dc8ca31ab59a3293159653d880256533e746ee65cbd69cf517fff",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l2.l2db": {
+			"sha": "d2a304824ccfbe72ecb726e30e8d3f6a37657ad99ccf9c9549b33fdcf42f9f37",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l2.png": {
+			"sha": "00c3bd404270d33806cb441c4e6fb6b44f0df80f218827bcffa21f544c3673d6",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l2.webp": {
+			"sha": "e9e2a75b865805e5dd8fc72ab2226c887263f0be2b9f603e200e9cda68a0c2fa",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l3-0.5x.atlas": {
+			"sha": "dd6bff1977858f7b34708495f8de74b92db60066a7613be176143db5fc984678",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l3-0.5x.png": {
+			"sha": "764aae3914256e60e0e0d94e7710f68bcad093850fad6deb217372e7bc1ecb45",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l3-0.5x.webp": {
+			"sha": "eff2e66c0d4e37f1b44c83533b63f45048e59ff0378eff30f545f4b4ae30f906",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l3.atlas": {
+			"sha": "332c8a35bb04a8858aa5f97db1b28bfbde0bae037104b73f7f81cfb61bdbef40",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l3.l2db": {
+			"sha": "afdf5e7de7f39634e3fd9ccd9d789928d698970c83d8052a9ca76f25991a4e83",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l3.png": {
+			"sha": "2d936684f7eacb61f9f92489ef76229c7dc97a26d94f18361513ef4421cfe816",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l3.webp": {
+			"sha": "0b052a7a6dc632b015c1d6f54cd7e6580a3faba657bbe351f17cacc6b9926d66",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l4-0.5x.atlas": {
+			"sha": "e624109693df5e8e9dce36c67a93e9fe53dd522a71c36c459db65c3d506097f6",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l4-0.5x.png": {
+			"sha": "85f1087d2bcbbe81952ec61e9c8765f8f1ceee108aaeaaa92e5fd4ae3e30ab04",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l4-0.5x.webp": {
+			"sha": "ca95f5fe5e2b161d222348957e14367a174684ebd52dfaab298cb8b251fec0c2",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l4.atlas": {
+			"sha": "1fc7c75fd44d536bc1ed1b17ea0c0be10f921183780d4d22be011e7759215259",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l4.l2db": {
+			"sha": "2556a29c4422c1ce431c25c3b0430829803138312a08656340f07943a70b615b",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l4.png": {
+			"sha": "3ce10a01cbee126fbffd742f792ec01947bb5fda98b70dc9a1d5349627568646",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l4.webp": {
+			"sha": "fed1f4f76a48f998aed55ee1b76b9d66ef83fbf09a53330b5b3e1e55d8a55111",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l5-0.5x.atlas": {
+			"sha": "0923388ed98f712a5655bd19f07b7194e8cc2c44db581a84ecfcd57c4ef26f3d",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l5-0.5x.png": {
+			"sha": "e59d4be7da079ce40ace80c984c71391290de9c1ad313cbab79090f1cca11c83",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l5-0.5x.webp": {
+			"sha": "87a5ad19a7219a2560fb7c4fd75d9184f6d24a9e136cd3561b0f31dc30ecd273",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l5.atlas": {
+			"sha": "b149f2d2e73fbb1c660fb22c8c7011a19c27ffa2b9b00db19b38ba5e50b1c99f",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l5.l2db": {
+			"sha": "30461b9a5a38c7a724ed18f88438be6b31ff7b81c27528f3c7d9f3683d8c2847",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l5.png": {
+			"sha": "bdf0c2d53c2600bc80d665e98dd51262a578b085488f2db80678188de5d6f280",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/l5.webp": {
+			"sha": "0975385ebea84257095b29f92864e53577245f63a3b0b5cfefcb48ea72f08d3f",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/m-0.5x.atlas": {
+			"sha": "9c3c23b503568694c274085cf91c442138982b0e0ad4c9f57a4aafd22c01ff3f",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/m-0.5x.png": {
+			"sha": "b454737c454e9cdecbdd687c96167b972a0f9533890e906aa33d34e155bb7991",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/m-0.5x.webp": {
+			"sha": "881fbbb5877f7adcb89aa50dd50351e2466545337e900e5e9095e4047264bef7",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/m.atlas": {
+			"sha": "db7daf281b8c5c5882ecccee833be64ed79598298a66a52896b6c7ddd477c867",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/m.l2db": {
+			"sha": "e6568d560c00e09fdea6d6e72b75a319b552c33b8abdda68585e79c362914159",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/m.png": {
+			"sha": "e2d0a6eb35dbe3ae6bc2b3663e4609617f1b7d40a81b5db43197de2a48866838",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/m.webp": {
+			"sha": "779948503e3ba87a0e0669a1c5a093fc8355633d165152e952a2c40c2765868f",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/s-0.5x.atlas": {
+			"sha": "d524d06bdef78bb11c5f65612e45c8797ce2e48a4f0ee7dc041fdd5296fa6f03",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/s-0.5x.png": {
+			"sha": "48e862df06441a211d9c5b9c7d6b65e3ea623a0ce63a6cb398c0e8b916968b97",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/s-0.5x.webp": {
+			"sha": "db8b40f0c103c5ecd0813366ae453b6247a07897e507cfb3e75af374c5da47f8",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/s.atlas": {
+			"sha": "ff84d63a0219defa47a1cca171a4a00d5fea2c3d922ab5bd930467c851d3fd8a",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/s.l2db": {
+			"sha": "84394e1a3e615f4f9846baf31eb995f23c111bb70c749945b1b2358a3fb4e0fb",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/s.png": {
+			"sha": "6105eaa8423026098796b80eda0679a622e6e6fc9c677b26c342b9738d3426c1",
+			"owner": "dumpster_fire"
+		},
+		"l2d-assets/dumpster_fire/s.webp": {
+			"sha": "c23b3cd0818aaefe0375d00184b641886624dbd22bc2cb03dfd32380b27c1baf",
+			"owner": "dumpster_fire"
+		},
+		"src/l2d/dumpster_fire.ts": {
+			"sha": "98de4924ea443264e6dc8fdd1eea26eac92fdb36be6f5cfa406430c145b9ce63",
+			"owner": "dumpster_fire"
+		},
+		"src/l2d/index.ts": {
+			"sha": "2507d61c94c7f9391b04bac3d4ea7a940828afb84041cfb043aff3f717a8e585",
+			"owner": "runtime"
+		},
+		"src/l2d/load.ts": {
+			"sha": "3eea22eec6f64fd3a43846d02e3302acd09a92942903707ba3ea110d6605d08f",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/animation.ts": {
+			"sha": "0e461d559c22d1ac8ee2d77844f9bcd5683a5ad5fae4dbc06e22b3412d15b043",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/atlas.ts": {
+			"sha": "816f808319115f27a0adfc0a0ba25b68d459fd2f6b618a3d998783977eb23b55",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/attachments.ts": {
+			"sha": "451dcf0ddf3105649d7a197fbb7be79a6f5c2e11be647eae591d3b8d8475567e",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/bake.ts": {
+			"sha": "f9ef8640bbe5a628aed38afc08b0efefbe4e5c3e20e98ccc12e34065d4150026",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/batcher.ts": {
+			"sha": "0c5f69fba1fa4b5cb39175ed71a6568a09abb3f2d76a71962b9af22a34546814",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/bind.ts": {
+			"sha": "8ab070214d0d13aef0415daf62b2407c1bf3da7f1a1998ec23f29b375ec901d6",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/clipping.ts": {
+			"sha": "d84fc0bbbba6e224938e6ad710e97a14511b29acb8e96e17e04300617736d9ab",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/constraints.ts": {
+			"sha": "32ea6cac123bf0d872b12d65cbed3724c51c990db3d213b36585b9bdef09b604",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/data.ts": {
+			"sha": "9feda003322ce7103c89bacbf1dc0529c80c7c4ec5c8ae1e527518546340be24",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/math.ts": {
+			"sha": "a69ff030263ced31c002feadceb287d3370588795bacbda0abc129285a76bf09",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/residency.ts": {
+			"sha": "675d192dd7cd86e592663199eb65f9c8320fab0cfbdc14a4ecf5a26ddeef3e4b",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/skeleton.ts": {
+			"sha": "8e10d3652f886dacfa7d450e804081efe47c3e12157e69642123dce9461c348c",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/slab.ts": {
+			"sha": "713a54959570f834c01786934447a50b110ca180f8a6fd35cb0c4312a32f2e85",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/core/state.ts": {
+			"sha": "03dc47cdfc4da7b2fd3ae18d46dbf8f2f8bebe862bdf4e58971ee4aabb899e65",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/format/binary.ts": {
+			"sha": "7d8e7bc12c33adf95186cd5704c41b4bfab1ef3130f45c87262a9e3e9f3916bc",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/format/json.ts": {
+			"sha": "db5f75dffe5d388990e445887f56f068bbf0d97d31ffeea30ce2fc0ff2631671",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/format/load.ts": {
+			"sha": "8fd4e28e568e093dbb845cc25d3e8763ddbcd2f39ee952e0001e2e2b56486495",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/pixi/load.ts": {
+			"sha": "981715821566b5ae5e385c54fe45f70a981646c3499c0e5682c309d32aaf083b",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/pixi/pipe.ts": {
+			"sha": "bc244d307c2d1891a6cb0e7a0db7089124f69ed125617641d898c3861e825368",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/pixi/SkeletonView.ts": {
+			"sha": "b2fcc77efd54b15c5c94a2f2b52a1464d8ee7844f4a9040484e85cb932d0c8c9",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/sheet/format.ts": {
+			"sha": "f3765a0c3a3b545e528952547d560ab576890407757b204a63c235a0e2cef308",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/sheet/index.ts": {
+			"sha": "e2a78dec73448216d24788597255737f0669bf1bc57a6cca4d68ad8b176f9abc",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/sheet/load.ts": {
+			"sha": "f2c36a9f93d9e50a78b87bda895a7e9a856ae060158cab2f0b1e271b63d249b1",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/sheet/playback.ts": {
+			"sha": "d033819d26f43fb1005881d868accffaf93fb1ec0d18ba9bf18bfa8e2243dbc3",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/sheet/SheetSprite.ts": {
+			"sha": "e0bb7394167aed1cc37af220a5114e483c395b9023295f283c702ee7d28f71f0",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/svelte/context.ts": {
+			"sha": "e4035f422118c4f5893e313b8bb044413f06f56e9b176b034d17a7212bbc27cd",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/svelte/index.ts": {
+			"sha": "008c8092d869c36956138ebc3c4d6688cee0ca779e55543abff8d8b7397143a0",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/svelte/L2DBone.svelte": {
+			"sha": "ecd28a3a95a6b6e10ba35ef68b48341d07adc4702f82cb8780c33ad3517af2b6",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/svelte/L2DEvents.svelte": {
+			"sha": "daecaa1eec7aa8f3fae9c0fb74e0d87c9c3c282764f0d860db0539a4e0124c46",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/svelte/L2DProvider.svelte": {
+			"sha": "02939edd60b0314713184c71bf8fcb9078659d0a78728d0e8cb5dbd915ff16d7",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/svelte/L2DSlot.svelte": {
+			"sha": "3ddac65e9566140913a3240a094e05bf6fa3b2ac18428dfc349f8aeef96eebae",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/svelte/L2DSprite.svelte": {
+			"sha": "cd0617d5330afe19de9b6e4226541c331f66e1abc22a25d7cd6888edcda3f208",
+			"owner": "runtime"
+		},
+		"src/l2d/runtime/svelte/L2DTrack.svelte": {
+			"sha": "6d3909dc6753dde8d586f4582c23c5a80d56e3b08476dba1fd503907864a2d87",
+			"owner": "runtime"
+		},
+		"src/l2d/VERSION.json": {
+			"sha": "36a0c69182caf200d371777399a135a658e3a3fae1e140bbd8eee39584ebf643",
+			"owner": "runtime"
+		}
+	}
+}

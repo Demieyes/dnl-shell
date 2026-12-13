@@ -1,0 +1,21 @@
+{
+ "width": 768,
+ "height": 768,
+ "layers": [
+  {
+   "file": "01_dough.png",
+   "name": "dough",
+   "hidden": false
+  },
+  {
+   "file": "02_icing.png",
+   "name": "icing",
+   "hidden": false
+  },
+  {
+   "file": "03_sprinkles.png",
+   "name": "sprinkles",
+   "hidden": false
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "width": 768,
+ "height": 768,
+ "layers": [
+  {
+   "file": "01_cap.png",
+   "name": "cap"
+  },
+  {
+   "file": "02_letter.png",
+   "name": "letter"
+  }
+ ]
+}

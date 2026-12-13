@@ -1,0 +1,34 @@
+{
+	"llm2d": "9f66df9a08a4d4c724141761379d48d9c7c37188",
+	"runtime": "351dc690de1ca56e07d36cc5fe10f9255c6f159af5edb8c8ab34771d78e97050",
+	"peers": {
+		"pixi.js": "^8",
+		"svelte": "^5"
+	},
+	"sets": {
+		"dumpster_fire": {
+			"source": "subjects/sets/dumpster_fire.json",
+			"symbols": [
+				"h1",
+				"h2",
+				"h3",
+				"h4",
+				"l1",
+				"l2",
+				"l3",
+				"l4",
+				"l5",
+				"s",
+				"m"
+			],
+			"tiers": [
+				1,
+				0.5
+			],
+			"webp": [
+				6
+			],
+			"record": "docs/qa/L5/batch/dumpster_fire/describe"
+		}
+	}
+}

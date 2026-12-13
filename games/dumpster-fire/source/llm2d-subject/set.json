@@ -1,0 +1,177 @@
+{
+	"name": "dumpster_fire",
+	"about": "Dumpster Fire (DNL Studios): eleven symbols, layered by Layer, rigged by the symbol template; scatter and multiplier with their own clips",
+	"tiers": [
+		1,
+		0.5
+	],
+	"entries": [
+		{
+			"id": "h1",
+			"kind": "symbol",
+			"about": "golden trash can with a crown",
+			"rig": {
+				"build": "subjects/dumpster-fire/build.ts",
+				"file": "subjects/dumpster-fire/bin/rig/bin.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"win",
+				"idle"
+			]
+		},
+		{
+			"id": "h2",
+			"kind": "symbol",
+			"about": "pink donut",
+			"rig": {
+				"build": "subjects/dumpster-fire/build.ts",
+				"file": "subjects/dumpster-fire/donut/rig/donut.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"win",
+				"idle"
+			]
+		},
+		{
+			"id": "h3",
+			"kind": "symbol",
+			"about": "fish skeleton",
+			"rig": {
+				"build": "subjects/dumpster-fire/build.ts",
+				"file": "subjects/dumpster-fire/fish/rig/fish.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"win",
+				"idle"
+			]
+		},
+		{
+			"id": "h4",
+			"kind": "symbol",
+			"about": "pizza slice",
+			"rig": {
+				"build": "subjects/dumpster-fire/build.ts",
+				"file": "subjects/dumpster-fire/pizza/rig/pizza.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"win",
+				"idle"
+			]
+		},
+		{
+			"id": "l1",
+			"kind": "symbol",
+			"about": "blue bottle cap, A",
+			"rig": {
+				"build": "subjects/dumpster-fire/build.ts",
+				"file": "subjects/dumpster-fire/cap_A/rig/cap_A.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"win",
+				"idle"
+			]
+		},
+		{
+			"id": "l2",
+			"kind": "symbol",
+			"about": "red bottle cap, K",
+			"rig": {
+				"build": "subjects/dumpster-fire/build.ts",
+				"file": "subjects/dumpster-fire/cap_K/rig/cap_K.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"win",
+				"idle"
+			]
+		},
+		{
+			"id": "l3",
+			"kind": "symbol",
+			"about": "purple bottle cap, Q",
+			"rig": {
+				"build": "subjects/dumpster-fire/build.ts",
+				"file": "subjects/dumpster-fire/cap_Q/rig/cap_Q.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"win",
+				"idle"
+			]
+		},
+		{
+			"id": "l4",
+			"kind": "symbol",
+			"about": "green bottle cap, J",
+			"rig": {
+				"build": "subjects/dumpster-fire/build.ts",
+				"file": "subjects/dumpster-fire/cap_J/rig/cap_J.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"win",
+				"idle"
+			]
+		},
+		{
+			"id": "l5",
+			"kind": "symbol",
+			"about": "orange bottle cap, 10",
+			"rig": {
+				"build": "subjects/dumpster-fire/build.ts",
+				"file": "subjects/dumpster-fire/cap_10/rig/cap_10.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"win",
+				"idle"
+			]
+		},
+		{
+			"id": "s",
+			"kind": "symbol",
+			"about": "burning dumpster with a BONUS sign",
+			"rig": {
+				"build": "subjects/dumpster-fire/build.ts",
+				"file": "subjects/dumpster-fire/scatter/rig/scatter.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"win",
+				"idle",
+				"trigger"
+			]
+		},
+		{
+			"id": "m",
+			"kind": "symbol",
+			"about": "petrol can with a magenta flame",
+			"rig": {
+				"build": "subjects/dumpster-fire/build.ts",
+				"file": "subjects/dumpster-fire/mult/rig/mult.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"win",
+				"idle",
+				"boost"
+			]
+		}
+	]
+}

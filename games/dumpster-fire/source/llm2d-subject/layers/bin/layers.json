@@ -1,0 +1,21 @@
+{
+ "width": 768,
+ "height": 768,
+ "layers": [
+  {
+   "file": "01_body.png",
+   "name": "body",
+   "hidden": false
+  },
+  {
+   "file": "02_lid.png",
+   "name": "lid",
+   "hidden": false
+  },
+  {
+   "file": "03_crown.png",
+   "name": "crown",
+   "hidden": false
+  }
+ ]
+}

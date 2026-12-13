@@ -21,6 +21,8 @@ export type Cell = {
 	/** drawn above the dimming while it wins */
 	lit: boolean;
 	rotation: number;
+	/** the animated symbol's clip: static while falling, land, idle, win, trigger (scatter), boost (petrol can) */
+	clip: string;
 };
 
 let nextId = 1;
@@ -40,6 +42,8 @@ export const stateTumble = $state({
 	multPulse: 0,
 	/** a value flying from a petrol can to the multiplier: 0..1 along the way */
 	boosts: [] as { id: number; x: number; y: number; value: number; t: number }[],
+	/** true once the animated symbols are loaded: the clips then do the squash, swell and shake */
+	animated: false,
 });
 
 export const cellX = (reel: number) => SYMBOL_SIZE * (reel + 0.5);
@@ -65,9 +69,11 @@ const wait = (ms: number) => animate(ms, () => {});
 const easeIn = (t: number) => t * t;
 const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
 
-const make = (symbol: RawSymbol, reel: number, row: number, y: number): Cell => ({
-	id: nextId++, symbol, reel, row, y, scaleX: 1, scaleY: 1, alpha: 1, lit: false, rotation: 0,
+const make = (symbol: RawSymbol, reel: number, row: number, y: number, clip = 'static'): Cell => ({
+	id: nextId++, symbol, reel, row, y, scaleX: 1, scaleY: 1, alpha: 1, lit: false, rotation: 0, clip,
 });
+/** Waits for a clip's moment at the pace in force. */
+const hold = (ms: number) => animate(ms, () => {});
 const find = (position: Position) => stateTumble.cells.find((cell) => cell.reel === position.reel && cell.row === position.row);
 
 /** Falls each cell from where it is to its row, column by column, with a squash on landing. */
@@ -85,6 +91,8 @@ const fall = async (cells: Cell[], columnDelay: number) => {
 			const span = Math.max(0.2, (200 + (to - from) * 0.12) / total);
 			const local = Math.min(1, Math.max(0, (t - delay) / span));
 			cell.y = from + (to - from) * easeIn(local);
+			if (local >= 1 && cell.clip === 'static') cell.clip = 'land';
+			if (stateTumble.animated) continue;
 			// squash as it lands, then back
 			const after = Math.min(1, Math.max(0, (t - delay - span) / (120 / total)));
 			const squash = local >= 1 ? Math.sin(after * Math.PI) * 0.12 * (1 - after * 0.3) : 0;
@@ -99,7 +107,7 @@ const fall = async (cells: Cell[], columnDelay: number) => {
 const settle = (board: RawSymbol[][]) => {
 	topPad = board.map((column) => column[0]);
 	stateTumble.cells = board.flatMap((column, reel) =>
-		column.slice(1, numRows + 1).map((symbol, index) => make(symbol, reel, index + 1, cellY(index + 1))),
+		column.slice(1, numRows + 1).map((symbol, index) => make(symbol, reel, index + 1, cellY(index + 1), 'idle')),
 	);
 	Object.assign(stateTumble, { dim: 0, amount: null, boosts: [] });
 };
@@ -128,7 +136,7 @@ const drop = async (board: RawSymbol[][]) => {
 /** Dims the board, swells the winning symbols and shows the amount on them. */
 const win = async (positions: Position[], amount: number) => {
 	const winners = positions.map(find).filter((cell): cell is Cell => Boolean(cell));
-	for (const cell of winners) cell.lit = true;
+	for (const cell of winners) Object.assign(cell, { lit: true, clip: 'win' });
 	stateTumble.amount = amount;
 	stateTumble.amountAt = {
 		x: winners.reduce((sum, cell) => sum + cellX(cell.reel), 0) / Math.max(1, winners.length),
@@ -137,9 +145,10 @@ const win = async (positions: Position[], amount: number) => {
 	await animate(180, (t) => {
 		stateTumble.dim = easeOut(t);
 		stateTumble.amountPop = easeOut(t);
-		for (const cell of winners) cell.scaleX = cell.scaleY = 1 + 0.2 * easeOut(t);
+		if (!stateTumble.animated) for (const cell of winners) cell.scaleX = cell.scaleY = 1 + 0.2 * easeOut(t);
 	});
 	await animate(520, (t) => {
+		if (stateTumble.animated) return;
 		const beat = Math.sin(t * Math.PI * 2);
 		for (const cell of winners) {
 			cell.scaleX = cell.scaleY = 1.16 + 0.05 * beat;
@@ -182,7 +191,11 @@ const tumble = async (newSymbols: RawSymbol[][]) => {
 		survivors.forEach((cell, index) => (cell.row = entering.length + index + 1));
 		stateTumble.cells.push(...fresh);
 	}
-	for (const cell of stateTumble.cells) if (Math.abs(cell.y - cellY(cell.row)) > 0.5) moving.push(cell);
+	for (const cell of stateTumble.cells)
+		if (Math.abs(cell.y - cellY(cell.row)) > 0.5) {
+			cell.clip = 'static';
+			moving.push(cell);
+		}
 	await fall(moving, 30);
 };
 
@@ -197,8 +210,10 @@ const setMult = async (value: number, quiet = false) => {
 /** Petrol cans shake and their values fly to the fire multiplier. */
 const boost = async (cans: (Position & { value: number })[], to: number) => {
 	const cells = cans.map((can) => ({ can, cell: find(can) })).filter((entry) => entry.cell);
-	for (const { cell } of cells) cell!.lit = true;
-	await animate(320, (t) => {
+	for (const { cell } of cells) Object.assign(cell!, { lit: true, clip: 'boost' });
+	// the can's own clip: its value leaves on the clip's "fire" moment (frame 34 of 60)
+	if (stateTumble.animated) await hold(1130);
+	else await animate(320, (t) => {
 		for (const { cell } of cells) {
 			cell!.rotation = 0.16 * Math.sin(t * Math.PI * 6) * (1 - t * 0.3);
 			cell!.scaleX = cell!.scaleY = 1 + 0.35 * Math.sin(t * Math.PI);
@@ -209,20 +224,21 @@ const boost = async (cans: (Position & { value: number })[], to: number) => {
 		for (const flying of stateTumble.boosts) flying.t = easeOut(t);
 	});
 	stateTumble.boosts = [];
-	for (const { cell } of cells) Object.assign(cell!, { rotation: 0, scaleX: 1, scaleY: 1, lit: false });
+	for (const { cell } of cells) Object.assign(cell!, { rotation: 0, scaleX: 1, scaleY: 1, lit: false, clip: 'idle' });
 	await setMult(to);
 };
 
 /** Lights the given cells (scatters on a trigger) and pulses them. */
 const flash = async (positions: Position[]) => {
 	const cells = positions.map(find).filter((cell): cell is Cell => Boolean(cell));
-	for (const cell of cells) cell.lit = true;
+	for (const cell of cells) Object.assign(cell, { lit: true, clip: 'trigger' });
 	await animate(160, (t) => (stateTumble.dim = easeOut(t)));
-	await animate(900, (t) => {
+	if (stateTumble.animated) await hold(2340);
+	else await animate(900, (t) => {
 		for (const cell of cells) cell.scaleX = cell.scaleY = 1 + 0.3 * Math.abs(Math.sin(t * Math.PI * 3)) * (1 - t * 0.3);
 	});
 	await animate(160, (t) => (stateTumble.dim = 1 - t));
-	for (const cell of cells) Object.assign(cell, { lit: false, scaleX: 1, scaleY: 1 });
+	for (const cell of cells) Object.assign(cell, { lit: false, scaleX: 1, scaleY: 1, clip: 'idle' });
 	stateTumble.dim = 0;
 };
 

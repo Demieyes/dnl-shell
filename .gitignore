@@ -12,3 +12,4 @@ release
 # LLM2D character player files: large, rebuilt from the videos (games/<id>/source/raccoon-llm2d)
 games/*/assets/character/llm2d/*.bin
 node-compile-cache/
+apps/shell/l2d-assets/

@@ -8,6 +8,10 @@
 	import { formatMoney, bookAmountToMoney } from '../shell/format';
 	import { game } from '../game/gameConfig';
 	import BoardContainer from './BoardContainer.svelte';
+	import { stateShellDerived } from '../shell/stateShell.svelte';
+	import * as l2d from '../l2d';
+	import type { SkeletonData, ExportedSet } from '../l2d';
+	import { L2DProvider, L2DTrack, L2DEvents, loadSet, pickTier } from '../l2d';
 
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
@@ -15,12 +19,39 @@
 
 	// low symbols are drawn smaller so the high symbols carry the board
 	const sizeOf = (cell: Cell) => SYMBOL_SIZE * (game.board?.symbolScale?.[cell.symbol.name] ?? 1);
+	// Animated symbols (LLM2D): loaded once; until then, and if they fail, the still pictures are drawn.
+	let skeletons = $state<Record<string, SkeletonData> | null>(null);
+	const setName = game.board?.l2d;
+	const set = setName ? ((l2d as unknown as Record<string, ExportedSet>)[setName] ?? null) : null;
+	if (set)
+		loadSet(set, { tier: pickTier(set, SYMBOL_SIZE) })
+			.then((data) => {
+				skeletons = data as Record<string, SkeletonData>;
+				stateTumble.animated = true;
+			})
+			.catch((error) => console.error('animated symbols failed, using pictures', error));
+	const skeletonOf = (cell: Cell) => skeletons?.[cell.symbol.name.toLowerCase()];
+	const speed = $derived(1 / stateShellDerived.pace());
+
 	const flameSize = $derived(SYMBOL_SIZE * (0.34 + 0.1 * stateTumble.multPulse) * Math.min(1.5, 1 + Math.log10(Math.max(1, stateTumble.mult)) * 0.22));
 </script>
 
 {#snippet cellView(cell: Cell)}
 	<Container x={cellX(cell.reel)} y={cell.y} scale={{ x: cell.scaleX, y: cell.scaleY }} rotation={cell.rotation} alpha={cell.alpha}>
-		<Sprite key={`symbol.${cell.symbol.name}`} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} />
+		{@const data = skeletonOf(cell)}
+		{#if data}
+			{@const fit = game.board?.l2dFit?.[cell.symbol.name] ?? [1, 0.5, 0.5]}
+			<L2DProvider {data} width={sizeOf(cell) * fit[0]} anchor={{ x: fit[1], y: fit[2] }} timeScale={speed}>
+				<L2DTrack animationName={cell.clip} loop={cell.clip === 'idle'} />
+				<L2DEvents
+					oncomplete={() => {
+						if (cell.clip === 'land') cell.clip = 'idle';
+					}}
+				/>
+			</L2DProvider>
+		{:else}
+			<Sprite key={`symbol.${cell.symbol.name}`} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} />
+		{/if}
 		{#if cell.symbol.multiplier}
 			<Text
 				anchor={0.5}
