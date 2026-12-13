@@ -23,7 +23,9 @@ fe = json.loads((root / "games" / game_id / "math" / "config_fe.json").read_text
 index = json.loads((lib / "publish_files" / "index.json").read_text())["modes"]
 features = {feature["mode"]: feature for feature in game["features"]}
 tiers = game["bonus"].get("tiers") or {"3": game["bonus"]["name"]}
-TIER_OF = {"freegame": "3", "super": "4", "royal": "5"}
+# the maths' criteria names, in order, for the game's bonus tiers by number of bonus symbols (3/4/5 on
+# Husband, 4/5/6 on Dumpster Fire)
+TIER_OF = dict(zip(("freegame", "super", "royal"), sorted({k for k in tiers}, key=int)))
 max_win = game["questionnaire"]["maxWin"]
 reels, rows = fe["numReels"], fe["numRows"][0]
 
@@ -76,10 +78,13 @@ for mode in index:
 
 same = max(rtps) - min(rtps) < 0.0005
 rtp = f"{100 * rtps[0]:.2f} % in every mode" if same else " / ".join(f"{100 * r:.2f} %" for r in rtps)
+tumble = (game.get("board") or {}).get("kind") == "tumble"
 ways = f"{rows ** reels:,} ways" if "ways" in game["questionnaire"]["mathsModel"] else game["questionnaire"]["mathsModel"]
+grid_rule = ("8 or more of a symbol anywhere on the board, winning symbols tumble away and new ones fall in"
+             if tumble else "3, 4 or 5 of a kind from the leftmost reel, any row")
 text = f"""## {game['title'].upper()} - game details (front {game['version']})
 
-**Grid:** {reels} reels x {rows} rows, {ways} (3, 4 or 5 of a kind from the leftmost reel, any row). **RTP:** {rtp}. **Max win:** {max_win:,}x the bet (the round ends as soon as it is reached). **Modes:** {len(index)}.
+**Grid:** {reels} reels x {rows} rows, {(f"pay anywhere: {grid_rule}") if tumble else f"{ways} ({grid_rule})"}. **RTP:** {rtp}. **Max win:** {max_win:,}x the bet (the round ends as soon as it is reached). **Modes:** {len(index)}.
 
 **Features**
 
@@ -102,7 +107,7 @@ Normal win = 1.2x to 3x the mode's cost (0.5x to 5x where none lies there); big 
 **Notes for testing**
 
 - The BONUS menu (button left of the bar) holds every mode. A mode is chosen, confirmed, then started with the spin button; nothing starts until spin is pressed. A chosen mode stays chosen until it is switched off.
-- A press on the screen, the spin button or the space bar during a round stops the reels and shortens the current animation (it never changes the outcome).
+- A press on the screen, the spin button or the space bar during a round """ + ("hurries the falls and tumbles" if tumble else "stops the reels") + """ and shortens the current animation (it never changes the outcome).
 - SKIP BONUS during free spins asks first, and warns when a big win is still to come.
 - Turbo switches off on the way into every bonus; autoplay stops when a bonus is spun in.
 - The INFO page (menu -> INFO) has the rules, the paytable at the current bet, every mode with its price and RTP, and the controls.

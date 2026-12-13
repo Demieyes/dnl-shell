@@ -27,6 +27,9 @@ class GameState(GameStateOverride):
                 # house rule: the top bonus (6+ bonus symbols) never pays less than 1,000x, nor less than twice the price
                 elif not fixed and self.config.royal_floor and self.trigger_count >= 6 and self.final_win < max(self.config.royal_floor, 2 * cost):
                     self.repeat = True
+                # house rule: no bonus pays nothing (at least 1x the bet)
+                elif not fixed and self.trigger_count >= 4 and self.final_win < 1:
+                    self.repeat = True
                 elif not self.repeat and not fixed:
                     if self.trigger_count == 0 and not conditions.get("start_mult") and self.final_win > cost:
                         self.record({"profit": "1", "gametype": self.gametype})
