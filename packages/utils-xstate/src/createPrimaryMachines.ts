@@ -89,6 +89,7 @@ function createPrimaryMachines<TBet extends BaseBet>(options: Options<TBet>) {
 	} = options;
 
 	let balanceAmountFromApiHolder: null | number = null;
+	let endRoundPending: Promise<void> | undefined;
 
 	const BET_TYPE_METHODS_MAP = {
 		noWin: {
@@ -96,13 +97,18 @@ function createPrimaryMachines<TBet extends BaseBet>(options: Options<TBet>) {
 			endGame: async () => undefined,
 		},
 		singleRoundWin: {
+			// The round is closed on the server while the spin plays, not before it starts: waiting
+			// for a second request before anything moved was felt as lag on every winning spin.
 			newGame: async () => {
-				const endRoundData = await handleRequestEndRound();
-				if (endRoundData?.balance) {
-					balanceAmountFromApiHolder = endRoundData.balance.amount;
-				}
+				endRoundPending = handleRequestEndRound().then((endRoundData) => {
+					if (endRoundData?.balance) {
+						balanceAmountFromApiHolder = endRoundData.balance.amount;
+					}
+				});
 			},
 			endGame: async () => {
+				await endRoundPending;
+				endRoundPending = undefined;
 				if (balanceAmountFromApiHolder !== null) {
 					handleUpdateBalance({ balanceAmountFromApi: balanceAmountFromApiHolder });
 					balanceAmountFromApiHolder = null;
@@ -138,9 +144,8 @@ function createPrimaryMachines<TBet extends BaseBet>(options: Options<TBet>) {
 
 	// newGame
 	const newGame = fromPromise(async () => {
-		await onNewGameStart();
-
-		const data = await handleRequestBet({ onError: onNewGameError });
+		// The wind-up runs while the request is out, so the game moves the moment the button is pressed.
+		const [, data] = await Promise.all([onNewGameStart(), handleRequestBet({ onError: onNewGameError })]);
 
 		if (data) {
 			if (data.balance) {

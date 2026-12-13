@@ -11,8 +11,11 @@
 	import { formatMoney, bookAmountToMoney, bookAmountToMultiple } from './format';
 	import { audio } from './audio';
 	import PaintedNumber from './PaintedNumber.svelte';
+	import { ready } from './preload';
 
 	type Props = { overlay: Extract<Overlay, { type: 'banner' }> };
+
+
 	const props: Props = $props();
 
 	const COUNT_MS: Record<WinTier, number> = {
@@ -36,7 +39,27 @@
 	const tier = $derived(
 		done ? props.overlay.tier : (stateShellDerived.tierForMultiple(bookAmountToMultiple(counted)) ?? 'nice'),
 	);
-	const lettering = $derived(assetUrl(`banner.${tier}`));
+	// The lettering of every tier is loaded and decoded before it is needed, and a new tier's lettering
+	// replaces the last one only once it is ready, so the title never blinks out as the win climbs.
+	const TIERS: WinTier[] = ['nice', 'amazing', 'epic', 'mega', 'insane', 'max'];
+	for (const name of TIERS) ready(assetUrl(`banner.${name}`));
+	let lettering = $state<string | undefined>(undefined);
+	let shownTier = $state<WinTier>('nice');
+	$effect(() => {
+		const want = tier;
+		const url = assetUrl(`banner.${want}`);
+		if (!url) {
+			lettering = undefined;
+			shownTier = want;
+			return;
+		}
+		ready(url).then(() => {
+			if (tier === want) {
+				lettering = url;
+				shownTier = want;
+			}
+		});
+	});
 
 	// gold sparkles twinkle around the lettering; the board stays visible behind
 	const pieces = Array.from({ length: 26 }, (_, index) => ({
@@ -57,9 +80,16 @@
 	}));
 	const rich = $derived(['epic', 'mega', 'insane', 'max'].includes(tier));
 
+	// the count-up: a loop in the music's key and tempo while the amount climbs, and a landing when it is done
+	let stopCount: (() => void) | undefined;
 	const finish = () => {
 		if (done) return;
 		cancelAnimationFrame(frame);
+		if (stopCount) {
+			stopCount();
+			stopCount = undefined;
+			audio.fx('countupEnd');
+		}
 		counted = target;
 		done = true;
 		holdTimeout = setTimeout(() => stateShellDerived.dismissOverlay(), HOLD_MS);
@@ -75,6 +105,7 @@
 		const startedAt = performance.now();
 		audio.play(['insane', 'max'].includes(props.overlay.tier) ? 'stinger.maxwin' : 'stinger.bigwin');
 		let nextTap = 0;
+		stopCount = audio.fxLoop('countup');
 		const tick = (now: number) => {
 			const progress = Math.min(1, (now - startedAt) / duration);
 			// ease-out: fast at first, slowing into the total
@@ -82,7 +113,7 @@
 			// the count-up sound: the win sound tapped quickly, climbing in pitch as the amount climbs;
 			// the count ends without a sound of its own
 			const elapsed = now - startedAt;
-			if (progress < 1 && elapsed >= nextTap) {
+			if (!stopCount && progress < 1 && elapsed >= nextTap) {
 				if (!audio.fx('tick', 0.9 + 0.6 * progress, 0.6)) audio.tap('sfx.win', 0.9 + 0.9 * progress, 0.5);
 				nextTap = elapsed + 150 - 80 * progress;
 			}
@@ -94,6 +125,7 @@
 		return () => {
 			cancelAnimationFrame(frame);
 			clearTimeout(holdTimeout);
+			stopCount?.();
 		};
 	});
 </script>
@@ -129,11 +161,11 @@
 	{/if}
 
 	<div class="inner">
-		{#key tier}
+		{#key shownTier}
 			{#if lettering}
-				<img class="lettering" src={lettering} alt={tier} draggable="false" />
+				<img class="lettering" src={lettering} alt={shownTier} draggable="false" />
 			{:else}
-				<h2 class="display">{tier === 'max' ? 'Max win' : tier}</h2>
+				<h2 class="display">{shownTier === 'max' ? 'Max win' : shownTier}</h2>
 			{/if}
 		{/key}
 		<strong class="amount" class:done><PaintedNumber text={formatMoney(bookAmountToMoney(counted))} height="calc(96 * var(--u))" /></strong>

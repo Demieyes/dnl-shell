@@ -109,7 +109,8 @@ const wipe = async (mid: () => void) => {
 	wipes += 1;
 	stateShell.wipe = wipes;
 	// the sound starts with the first creature on screen, not at the scene change half-way
-	audio.play('sfx.transition');
+	// out of a bonus a game can have its own falling version of the sound
+	if (!(stateShell.scene === 'bonus' && audio.fx('transitionOut'))) audio.play('sfx.transition');
 	await wait(WIPE_MS / 2);
 	mid();
 	await wait(WIPE_MS / 2);

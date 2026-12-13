@@ -6,7 +6,12 @@
 	import { getContext } from '../game/context';
 	import { game, configProblems, features, numRows } from '../game/gameConfig';
 	import { bookAmountToMultiple } from './format';
-	import { missingRequired } from '../game/assets';
+	import { missingRequired, assetUrl } from '../game/assets';
+	import { ready } from './preload';
+
+	// the win titles and the number sheet are decoded while the game loads, so a win never waits for them
+	for (const name of ['nice', 'amazing', 'epic', 'mega', 'insane', 'max']) ready(assetUrl(`banner.${name}`));
+	ready(assetUrl('ui.digits'));
 	import Game from '../components/Game.svelte';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import Scene from './Scene.svelte';
@@ -49,7 +54,10 @@
 	// The skip button sits in the gap between the bottom of the reel frame and the control bar.
 	const size = $derived(context.stateLayoutDerived.canvasSizes());
 	const wide = $derived(size.width > size.height * 1.05);
-	const frameBottom = $derived(rect.top + rect.height + (rect.height / numRows) * 0.33);
+	// where the frame art's bottom edge really is (its window cut in game.frameArt), else a third of a row down
+	const frameArt = game.frameArt;
+	const frameBelow = frameArt ? (frameArt.size[1] - frameArt.window[1] - frameArt.window[3]) / frameArt.window[3] : 0.33 / numRows;
+	const frameBottom = $derived(rect.top + rect.height * (1 + frameBelow));
 	const barTop = $derived.by(() => {
 		if (!wide) return size.height - Math.min(size.width / 375, size.height / 640) * 121;
 		const k = Math.min(size.width / 1622, size.height / 900) * (size.height < 500 ? 1.5 : 1);
@@ -59,7 +67,13 @@
 	// as tall as the gap allows on wide screens (never under 16 px); a comfortable tap size on upright ones
 	const skipHeight = $derived(wide ? Math.max(16, Math.min(skipGap - 6, rect.unit * 42, 44)) : Math.min(34, Math.max(26, skipGap * 0.4)));
 	// centred in the gap on wide screens, and never over the bar; just under the frame on upright ones
-	const skipTop = $derived(wide ? Math.min(frameBottom + (skipGap - skipHeight) / 2, barTop - skipHeight - 2) : frameBottom + Math.min(14, (skipGap - skipHeight) / 2));
+	// (upright, a tumbling board's fire plaque hangs under the frame: the button goes under the plaque)
+	const plaqueBottom = $derived(game.board?.kind === 'tumble' ? rect.top + rect.height + (rect.height / numRows) * 0.95 : 0);
+	const skipTop = $derived(
+		wide
+			? Math.min(frameBottom + (skipGap - skipHeight) / 2, barTop - skipHeight - 2)
+			: Math.max(frameBottom + Math.min(14, (skipGap - skipHeight) / 2), plaqueBottom + 10),
+	);
 	const skip = () => {
 		asking = false;
 		stateShell.skipping = true;

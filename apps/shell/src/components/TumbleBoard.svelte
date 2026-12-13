@@ -21,7 +21,7 @@
 	const sizeOf = (cell: Cell) => SYMBOL_SIZE * (game.board?.symbolScale?.[cell.symbol.name] ?? 1);
 	// Animated symbols (LLM2D): loaded once; until then, and if they fail, the still pictures are drawn.
 	let skeletons = $state<Record<string, SkeletonData> | null>(null);
-	const setName = game.board?.l2d;
+	const setName = typeof location !== 'undefined' && location.search.includes('nol2d') ? undefined : game.board?.l2d;
 	const set = setName ? ((l2d as unknown as Record<string, ExportedSet>)[setName] ?? null) : null;
 	if (set)
 		loadSet(set, { tier: pickTier(set, SYMBOL_SIZE) })
@@ -135,7 +135,7 @@
 			text={`x${stateTumble.mult}`}
 			style={{
 				fontFamily: 'Titan One',
-				fontSize: SYMBOL_SIZE * (0.46 + 0.08 * stateTumble.multPulse),
+				fontSize: SYMBOL_SIZE * 0.46,
 				fill: hot ? 0xffb81f : 0xe8e0d4,
 				stroke: { color: 0x5a1206, width: 10 },
 				dropShadow: hot ? { color: 0xff5a00, alpha: 0.85, blur: 14, distance: 0, angle: 0 } : { color: 0x000000, alpha: 0.5, blur: 4, distance: 3, angle: Math.PI / 2 },

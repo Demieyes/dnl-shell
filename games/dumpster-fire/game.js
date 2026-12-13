@@ -63,67 +63,78 @@ export default {
 		volatility: 4,
 		callouts: [
 			// live cards: the multiplier ticks up over real flames; the petrol can hops out of the fire
-			{ title: 'Fire Multiplier', line: 'Up by one with every tumble. In free spins it never resets', live: { flame: 'decor/flame.png', count: [1, 2, 3, 4, 5, 8, 12, 25] } },
-			{ title: 'Max Burn', line: 'One spin starting on a x2,650 fire, up to 50,000x', live: { flame: 'decor/flame.png', symbol: 'M', tag: 'x2,650' } },
+			{ title: 'Fire Multiplier', line: 'Up by one with every tumble. In free spins it never resets', live: { strip: 'pile', label: 'FIRE MULTI', count: [1, 2, 3, 4, 5, 8, 12, 25] } },
+			{ title: 'Max Burn', line: 'One spin starting on a x2,650 fire, up to 50,000x', live: { strip: 'pile', symbol: 'M', tag: 'x2,650' } },
 		],
 	},
 
 	ambient: {},
 
-	// Scene life (from the Only on Stake study): bulbs twinkle, the door lamp stutters, the wall vent
-	// steams, the painted bonus fires burn, embers rise and the frame's corner flames move.
-	// sound built from the DNL sound standard (docs/SOUND-STANDARD.md); made by source/tools/make_audio.py
+	// Scene life (from the Only on Stake study): bulbs twinkle, the door lamp stutters, the wall vent's painted
+	// smoke drifts, the bonus dumpsters burn (fire strips over the painted fires), embers rise.
+	// Sound: effects rendered by LLMdB on our own machine (source/llmdb: profile and rights note; imported by
+	// source/tools/import_llmdb.py), game sounds in A minor at the music's tempo, no coin or money sounds.
+	// The tumble pop and the petrol can's shake are kept from the first batch; the music is the 4-level loop.
 	audio: {
 		fx: {
-			land: ['audio/land-1', 'audio/land-2', 'audio/land-3', 'audio/land-4'],
-			pop: 'audio/pop', multup: 'audio/multup', petrol: 'audio/petrol',
-			anticipation: 'audio/anticipation', tick: 'audio/tick', winlow: 'audio/winlow', winover: 'audio/winover',
+			land: ['audio/land-1', 'audio/land-2', 'audio/land-3'],
+			pop: 'audio/pop', petrol: 'audio/petrol',
+			scatter: ['audio/scatter-1', 'audio/scatter-2', 'audio/scatter-3', 'audio/scatter-4', 'audio/scatter-5'],
+			anticipation: 'audio/anticipation', winlow: 'audio/winlow', winover: 'audio/winover',
+			countup: 'audio/countup', countupEnd: 'audio/countup-end', transitionOut: 'audio/transition-out',
 		},
 		levels: {
 			base: ['audio/music-base-0', 'audio/music-base-1', 'audio/music-base-2', 'audio/music-base-3'],
 			bonus: ['audio/music-bonus-0', 'audio/music-bonus-1', 'audio/music-bonus-2', 'audio/music-bonus-3'],
 		},
 		ambience: 'audio/ambience', ambienceVolume: 0.5, musicVolume: 0.55,
-		// kept simple: quiet lands, a soft pop, and no extra note when winners are found
-		volumes: { land: 0.3, pop: 0.5 },
+		// kept simple: quiet lands, a soft pop, a light count-up, and no extra note when winners are found
+		volumes: { land: 0.35, pop: 0.5, countup: 0.4, scatter: 0.8, winlow: 0.7, winover: 0.8 },
 		silence: ['sfx.win'],
 	},
 	// into and out of free spins: a wave of fire with the alley's rubbish thrown up in it
 	wipe: { flame: 'decor/flame.png', debris: ['H1', 'H2', 'H3', 'H4', 'M', 'L1', 'L3'] },
 	life: {
 		flame: 'decor/flame.png',
-		steam: 'decor/steam.png',
 		embers: 22,
+		// fire strips drawn by tools/fx/flames.py (see source/tools/README for the commands)
+		strips: { pile: { src: 'decor/fire_pile.webp', frames: 24, size: [320, 480], fps: 15 } },
 		wide: {
 			lights: [[0.336, 0.285], [0.4, 0.307], [0.463, 0.299], [0.527, 0.279], [0.589, 0.247], [0.647, 0.207], [0.5, 0.458, 0.8], [0.54, 0.438, 0.8], [0.574, 0.42, 0.8], [0.614, 0.392, 0.8], [0.655, 0.361, 0.8]],
 			lamp: [0.852, 0.339],
-			steam: [[0.1, 0.41, 1]],
-			// the bonus background's own painted fires, animated in place (no added flames)
-			painted: [
-				{ img: 'decor/painted_fire_wide_0.png', box: [0, 0.27, 0.15, 0.67], scene: 'bonus' },
-				{ img: 'decor/painted_fire_wide_1.png', box: [0.875, 0.38, 1, 0.69], scene: 'bonus' },
+			// the vent's own smoke, lifted out of the base picture by source/tools/make_smoke.py
+			smoke: [{ img: 'decor/smoke_wide.png', box: [0.077, 0.2417, 0.1453, 0.4111], scene: 'base' }],
+			burns: [
+				{ strip: 'pile', at: [0.068, 0.66], w: 34, scene: 'bonus' },
+				{ strip: 'pile', at: [0.945, 0.685], w: 27, flip: true, scene: 'bonus' },
 			],
 		},
 		tall: {
 			lights: [[0.273, 0.198], [0.362, 0.203], [0.453, 0.197], [0.549, 0.185], [0.645, 0.167], [0.735, 0.144], [0.446, 0.293, 0.8], [0.515, 0.284, 0.8], [0.585, 0.272, 0.8], [0.658, 0.256, 0.8], [0.726, 0.238, 0.8]],
 			lamp: [0.877, 0.569],
-			steam: [[0.085, 0.62, 1]],
-			painted: [
-				{ img: 'decor/painted_fire_tall_0.png', box: [0, 0.7, 0.18, 0.86], scene: 'bonus' },
-				{ img: 'decor/painted_fire_tall_1.png', box: [0.83, 0.71, 1, 0.87], scene: 'bonus' },
+			smoke: [{ img: 'decor/smoke_tall.png', box: [0.0667, 0.5695, 0.15, 0.6297], scene: 'base' }],
+			burns: [
+				{ strip: 'pile', at: [0.085, 0.85], w: 13, scene: 'bonus' },
+				{ strip: 'pile', at: [0.925, 0.862], w: 12, flip: true, scene: 'bonus' },
 			],
 		},
 	},
 
+	// the logo burns: a fire strip behind its FIRE, sparks off the lid (shell/LogoArt.svelte)
+	logoLife: {
+		flames: { src: 'decor/fire_row.webp', frames: 24, size: [560, 300], fps: 15, box: [0.16, 0.2, 0.84, 0.74] },
+		sparks: [[0.43, 0.05], [0.46, 0.09], [0.48, 0.12]],
+	},
+
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {
-		width: 1088,
-		height: 111,
+		width: 1579,
+		height: 135,
 		glyphs: {
-			0: [2, 2, 68, 96], 1: [74, 2, 48, 96], 2: [126, 2, 60, 96], 3: [190, 2, 60, 96], 4: [254, 2, 60, 96],
-			5: [318, 2, 56, 96], 6: [378, 2, 64, 96], 7: [446, 2, 51, 96], 8: [501, 2, 60, 96], 9: [565, 2, 63, 96],
-			'.': [632, 59, 41, 39], ',': [677, 67, 39, 44], x: [720, 18, 86, 80],
-			$: [810, 2, 72, 109], '€': [886, 2, 90, 99], '¥': [980, 2, 102, 98],
+			0: [4, 9, 111, 106], 1: [119, 10, 78, 104], 2: [201, 9, 98, 105], 3: [303, 9, 97, 106], 4: [404, 10, 98, 104],
+			5: [506, 10, 97, 105], 6: [607, 9, 103, 106], 7: [714, 10, 89, 104], 8: [807, 9, 103, 106], 9: [914, 8, 103, 107],
+			'.': [1021, 73, 59, 42], ',': [1084, 74, 59, 59], x: [1147, 26, 105, 88],
+			$: [1256, 2, 104, 120], '€': [1364, 10, 99, 105], '¥': [1467, 10, 108, 104],
 		},
 	},
 

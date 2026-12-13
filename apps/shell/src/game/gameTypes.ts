@@ -17,7 +17,16 @@ export type WinTier = 'nice' | 'amazing' | 'epic' | 'mega' | 'insane' | 'max';
 
 // live: the card's circle is a small moving scene of real game pieces instead of a still picture.
 // flame is a 6-frame flame strip; count makes a multiplier tick up; symbol pops a game symbol out of the circle.
-export type IntroCallout = { title: string; line: string; featureSlot?: number; live?: { flame?: string; count?: number[]; symbol?: string; tag?: string } };
+export type IntroCallout = { title: string; line: string; featureSlot?: number; live?: {
+	flame?: string;
+	/** a fire strip by its name in life.strips, burning behind the pieces (it grows with the count) */
+	strip?: string;
+	count?: number[];
+	symbol?: string;
+	tag?: string;
+	/** the small word over the count, as on the board's plaque */
+	label?: string;
+} };
 
 export type GameDefinition = {
 	id: string;
@@ -86,6 +95,8 @@ export type GameDefinition = {
 		flame?: string;
 		/** a soft steam puff */
 		steam?: string;
+		/** the sprite strips the `burns` of each crop use, by name */
+		strips?: Record<string, Strip>;
 		/** embers rising over the board */
 		embers?: number;
 		/** flames on the board frame: [x, y, width] in frame-art pixels, at each flame's bottom centre */
@@ -93,6 +104,9 @@ export type GameDefinition = {
 		wide: LifeSet;
 		tall: LifeSet;
 	};
+	/** The logo's own life (shell/LogoArt.svelte), on top of the breathing and shine every logo has: a fire strip
+	 *  behind it, its box given in fractions of the logo picture, and sparks that rise from points of it. */
+	logoLife?: { flames?: Strip & { box: [number, number, number, number] }; sparks?: [number, number][] };
 	/** The cuts of ui/digits.png: sheet size, and [x, y, width, height] for each character. */
 	digits?: { width: number; height: number; glyphs: Record<string, [number, number, number, number]> };
 	/** The tint of the reel window, which the scene shows through. */
@@ -118,7 +132,13 @@ export type LifeSet = {
 	lamp?: [number, number];
 	/** vents that steam: [x, y, size] */
 	steam?: [number, number, number?][];
-	/** fires: bottom centre and width (a fraction of the picture's height ×100... see Life.svelte) */
-	painted?: { img: string; box: [number, number, number, number]; scene?: 'base' | 'bonus' | 'both' }[];
 	fires?: { x: number; y: number; w: number; scene?: 'base' | 'bonus' | 'both' }[];
+	/** fires drawn as looping sprite strips (tools/fx/flames.py), over the background's own painted fires:
+	 *  `at` is the fire's bottom centre, `w` its width in hundredths of the picture's height */
+	burns?: { strip: string; at: [number, number]; w: number; flip?: boolean; scene?: 'base' | 'bonus' | 'both' }[];
+	/** painted smoke lifted out of the background (and filled in behind), set drifting: its box in the picture */
+	smoke?: { img: string; box: [number, number, number, number]; scene?: 'base' | 'bonus' | 'both' }[];
 };
+
+/** A sprite strip made by tools/fx/flames.py: one row of frames. */
+export type Strip = { src: string; frames: number; size: [number, number]; fps?: number };

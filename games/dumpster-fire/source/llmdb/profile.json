@@ -1,0 +1,13 @@
+{
+ "game": "Dumpster Fire",
+ "style": "jazz_lounge",
+ "key": "A minor",
+ "tempo": 104,
+ "meter": 4,
+ "reels": 7,
+ "rows": 5,
+ "motif": [[0, 1, 0.5, 0.85], [0.5, 3, 0.5, 0.8], [1, 4, 0.5, 0.85], [1.5, 5, 1, 0.95], [2.5, 7, 0.5, 0.8], [3, 5, 1, 0.9]],
+ "motif_note": "A C D E G E: a sly climb and a shrug back down, a raccoon sneaking up the alley; wins run it, scatters climb it.",
+ "materials": ["metal", "wood", "glass"],
+ "music_lufs": -16.0
+}

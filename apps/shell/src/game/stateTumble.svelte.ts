@@ -109,7 +109,8 @@ const fall = async (cells: Cell[], columnDelay: number) => {
 					// each bonus symbol lands bigger, a step higher in pitch, with a jolt of the board
 					landedAt.set(cell.id, t);
 					if (!stateShell.skipping) {
-						audio.play('sfx.bonusland', 1 + 0.12 * (landedAt.size - 1));
+						// a rising set of bonus landings if the game has one, else the one sound stepped up
+						if (!audio.fxAt('scatter', landedAt.size)) audio.play('sfx.bonusland', 1 + 0.12 * (landedAt.size - 1));
 						// one short of the trigger: the fire builds while the rest falls
 						if (landedAt.size === game.bonus.triggerCount - 1) audio.fx('anticipation');
 					}
@@ -145,19 +146,37 @@ const settle = (board: RawSymbol[][]) => {
 	Object.assign(stateTumble, { dim: 0, amount: null, boosts: [] });
 };
 
-/** A new spin: what is on the board drops out of the bottom and the new board drops in. */
-const drop = async (board: RawSymbol[][]) => {
+/** What was on the board before it was cleared, put back if the spin request fails. */
+let cleared: Cell[] = [];
+
+/** The board drops out of the bottom. Done as soon as a spin is pressed, while the result is still on its way. */
+const clear = async () => {
 	const old = stateTumble.cells;
-	if (!stateShell.skipping) audio.fx('drop', 1, 0.7);
+	if (!old.length) return;
+	cleared = old.map((cell) => ({ ...cell }));
 	const height = SYMBOL_SIZE * (numRows + 1);
 	const starts = new Map(old.map((cell) => [cell.id, cell.y]));
-	if (old.length)
-		await animate(240, (t) => {
-			for (const cell of old) {
-				const local = Math.min(1, Math.max(0, t * 1.6 - cell.reel * 0.07));
-				cell.y = starts.get(cell.id)! + height * easeIn(local);
-			}
-		});
+	await animate(240, (t) => {
+		for (const cell of old) {
+			const local = Math.min(1, Math.max(0, t * 1.6 - cell.reel * 0.07));
+			cell.y = starts.get(cell.id)! + height * easeIn(local);
+		}
+	});
+	stateTumble.cells = [];
+};
+
+/** The spin request failed: the board that was cleared comes back as it was. */
+const restore = () => {
+	if (!stateTumble.cells.length && cleared.length) stateTumble.cells = cleared.map((cell) => ({ ...cell, clip: 'idle' }));
+	cleared = [];
+};
+
+/** A new spin: what is on the board (if still there) drops out of the bottom and the new board drops in. */
+const drop = async (board: RawSymbol[][]) => {
+	if (!stateShell.skipping) audio.fx('drop', 1, 0.7);
+	const height = SYMBOL_SIZE * (numRows + 1);
+	await clear();
+	cleared = [];
 	topPad = board.map((column) => column[0]);
 	const fresh = board.flatMap((column, reel) =>
 		column.slice(1, numRows + 1).map((symbol, index) => make(symbol, reel, index + 1, cellY(index + 1) - height)),
@@ -283,4 +302,4 @@ const flash = async (positions: Position[]) => {
 	stateTumble.dim = 0;
 };
 
-export const tumbleBoard = { settle, drop, win, burst, tumble, setMult, boost, flash, wait };
+export const tumbleBoard = { settle, clear, restore, drop, win, burst, tumble, setMult, boost, flash, wait };

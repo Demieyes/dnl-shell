@@ -1,18 +1,12 @@
 <script lang="ts">
 	// Game logo in a top corner: the corner away from the character on wide
 	// screens, centred above the reels on upright ones.
-	import { assetUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
-
-	const logo = assetUrl('title.logo');
+	import LogoArt from './LogoArt.svelte';
 </script>
 
 <div class="logo" data-corner={game.character.side === 'left' ? 'right' : 'left'}>
-	{#if logo}
-		<img src={logo} alt={game.title} draggable="false" />
-	{:else}
-		<span class="display">{game.title}</span>
-	{/if}
+	<LogoArt />
 </div>
 
 <style>
@@ -41,13 +35,4 @@
 		transform: translateX(-50%);
 	}
 
-	img {
-		display: block;
-		width: 100%;
-		height: auto;
-	}
-
-	span {
-		font-size: calc(40 * var(--u));
-	}
 </style>

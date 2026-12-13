@@ -5,6 +5,13 @@ into our games): Le Bandit, Le Zeus, Le Pharaoh, Le Darkchaun, Le King (Hacksaw,
 Pizza Pizza Pizza, Sweet Bonanza 1000, Man vs Ape. Hacksaw names its files, which shows the system
 plainly; the others match it.
 
+## 0. Where the sound comes from
+
+Effects and stingers are rendered with LLMdB (Dylan's licence: our own games only; the tool is kept out of this
+repository). Each game keeps its LLMdB profile and the pack's RIGHTS.txt in `source/llmdb/` and imports the
+rendered files with `source/tools/import_llmdb.py`. Game sounds, not money sounds: no coins, no cash registers.
+Materials come from the theme (Dumpster Fire: metal, wood, glass).
+
 ## 1. Music: levels, not one track
 - Each mode has **4 levels of the same piece** (`level_0` to `level_3`), same length (21-46 s), same
   tempo, getting louder and fuller (about -23 dB at level 0 up to -11 dB at level 3). The game moves

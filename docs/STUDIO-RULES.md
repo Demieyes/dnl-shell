@@ -108,6 +108,16 @@ DNL game unless he says otherwise for one game. The shell already does everythin
   brightness.
 - The description is the "game details" text in the Bride's layout, pasted as Markdown.
 
+## Life on screen
+
+- Every logo is always moving: it breathes, a shine crosses it now and then (shell/LogoArt.svelte), and a game
+  can add its own life behind it (game.logoLife: a fire strip, sparks). Never a logo that only floats.
+- Painted fire, smoke or water is never warped in place (skewing a cut-out reads as a bad warp). Fire is a looping
+  sprite strip drawn by tools/fx/flames.py over the painting; painted smoke is lifted out of the background, the
+  wall filled in behind it, and drifted in slices (games/<id>/source/tools/make_smoke.py).
+- A spin moves the moment it is pressed: the wind-up (or a tumbling board's drop-out) runs while the result is
+  on its way, and a win's end-round request runs during play, not before it.
+
 ## Working with Dylan
 
 - He cannot code. Replies are short, answer first, in plain language.

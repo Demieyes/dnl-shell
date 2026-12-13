@@ -6,7 +6,8 @@ import { createPrimaryMachines, createIntermediateMachines, createGameActor } fr
 import type { Bet } from './typesBookEvent';
 import { playBet, convertToResumableBet } from './utils';
 import { stateGame, stateGameDerived } from './stateGame.svelte';
-import { paddingReels } from './gameConfig';
+import { paddingReels, game } from './gameConfig';
+import { tumbleBoard } from './stateTumble.svelte';
 import { stateShell } from '../shell/stateShell.svelte';
 import { audio } from '../shell/audio';
 
@@ -20,13 +21,15 @@ const primaryMachines = createPrimaryMachines<Bet>({
 	},
 	onNewGameStart: async () => {
 		stateShell.spinWin = 0;
+		// a tumbling board drops out at once and the new one falls in when the result arrives
+		if (game.board?.kind === 'tumble') return tumbleBoard.clear();
 		// At the fastest speed the reels skip the wind-up.
 		if (stateShell.turbo === 2) return;
 		await stateGameDerived.enhancedBoard.preSpin({
 			paddingBoard: paddingReels[stateGame.gameType],
 		});
 	},
-	onNewGameError: () => stateGameDerived.enhancedBoard.settle(),
+	onNewGameError: () => (game.board?.kind === 'tumble' ? tumbleBoard.restore() : stateGameDerived.enhancedBoard.settle()),
 	onPlayGame: async (bet) => await playBet(bet),
 	checkIsBonusGame: (bet) => checkIsMultipleRevealEvents({ bookEvents: bet.state }),
 });

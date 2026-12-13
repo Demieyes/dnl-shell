@@ -99,6 +99,33 @@ export const audio = {
 		howl.volume(volume * (cfg?.volumes?.[name] ?? 1), playing);
 		return true;
 	},
+	/** One of a game's effects picked by number (1 = the first file): a rising set, such as each bonus symbol landing. */
+	fxAt: (name: string, index: number, volume = 1) => {
+		const list = extra(name);
+		if (!list.length) return false;
+		const howl = list[Math.max(0, Math.min(list.length - 1, index - 1))];
+		const playing = howl.play();
+		howl.volume(volume * (cfg?.volumes?.[name] ?? 1), playing);
+		return true;
+	},
+	/** One of a game's effects played as a loop until the returned stop is called (it fades out). */
+	fxLoop: (name: string, volume = 1) => {
+		const list = extra(name);
+		if (!list.length) return undefined;
+		const howl = list[0];
+		const level = volume * (cfg?.volumes?.[name] ?? 1);
+		const playing = howl.play();
+		howl.loop(true, playing);
+		howl.volume(level, playing);
+		return () => {
+			howl.fade(level, 0, 120, playing);
+			setTimeout(() => howl.stop(playing), 140);
+		};
+	},
+	/** Loads a game's effects ahead of their first use, so nothing is fetched or decoded mid-spin. */
+	warm: () => {
+		for (const name of Object.keys(cfg?.fx ?? {})) extra(name);
+	},
 	/** Sets the music intensity level, 0 (calm) to 3 (full), cross-fading within the playing piece. */
 	level: (next: number) => {
 		const mode: Mode = music === 'music.bonus' ? 'bonus' : 'base';
@@ -117,6 +144,7 @@ export const audio = {
 	music: (id: 'music.base' | 'music.bonus') => {
 		if (music === id) return;
 		startAmbience();
+		audio.warm();
 		const mode: Mode = id === 'music.bonus' ? 'bonus' : 'base';
 		const levels = levelsFor(mode);
 		if (levels.length) {

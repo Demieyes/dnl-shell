@@ -1,0 +1,132 @@
+<script lang="ts">
+	// The game's logo, never standing still (a studio rule): every logo breathes and a shine runs across it
+	// now and then; a game can add its own life (game.logoLife): a fire strip burning behind it and sparks
+	// rising off it. Used in the corner of the game and on the intro card. Sizing comes from the parent:
+	// the logo fills the width it is given.
+	import { assetUrl, fileUrl } from '../game/assets';
+	import { game } from '../game/gameConfig';
+
+	const logo = assetUrl('title.logo');
+	const lifeOf = game.logoLife;
+	const flames = lifeOf?.flames;
+	const flameSrc = flames ? fileUrl(flames.src) : undefined;
+	const sparks = (lifeOf?.sparks ?? []).flatMap(([x, y], index) =>
+		[0, 1].map((k) => ({ x, y, delay: -(index * 0.7 + k * 1.3), drift: (index % 2 ? 1 : -1) * (150 + k * 130), time: 1.9 + ((index + k) % 3) * 0.35 })),
+	);
+	// the fire strip keeps its own shape: as wide as its box, standing on the box's bottom edge
+	const flameBox = flames && {
+		left: flames.box[0] * 100,
+		width: (flames.box[2] - flames.box[0]) * 100,
+		bottom: (1 - flames.box[3]) * 100,
+		aspect: flames.size[0] / flames.size[1],
+		time: flames.frames / (flames.fps ?? 14),
+	};
+</script>
+
+{#if logo}
+	<span class="art" role="img" aria-label={game.title}>
+		{#if flameBox && flameSrc}
+			<span class="flames" style:left="{flameBox.left}%" style:width="{flameBox.width}%" style:bottom="{flameBox.bottom}%" style:aspect-ratio={flameBox.aspect}>
+				<img src={flameSrc} alt="" draggable="false" style:width="{flames!.frames * 100}%" style:--frames={flames!.frames} style:animation-duration="{flameBox.time}s" />
+			</span>
+		{/if}
+		<span class="breathe">
+			<img class="logo" src={logo} alt="" draggable="false" />
+			<span class="shine" style:-webkit-mask-image="url({logo})" style:mask-image="url({logo})"><i></i></span>
+		</span>
+		{#each sparks as spark}
+			<i class="spark" style:left="{spark.x * 100}%" style:top="{spark.y * 100}%" style:--drift="{spark.drift}%" style:animation-duration="{spark.time}s" style:animation-delay="{spark.delay}s"></i>
+		{/each}
+	</span>
+{:else}
+	<span class="display">{game.title}</span>
+{/if}
+
+<style>
+	.art {
+		position: relative;
+		display: block;
+		width: 100%;
+	}
+
+	.breathe {
+		position: relative;
+		display: block;
+		transform-origin: 50% 60%;
+		animation: breathe 3.4s ease-in-out infinite alternate;
+	}
+	@keyframes breathe {
+		from { transform: scale(1) rotate(-0.5deg); }
+		to { transform: scale(1.035) rotate(0.5deg); }
+	}
+
+	.logo {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	/* a band of light crossing the logo every few seconds, only where the logo is */
+	.shine {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		-webkit-mask-size: 100% 100%;
+		mask-size: 100% 100%;
+		pointer-events: none;
+	}
+	.shine i {
+		position: absolute;
+		top: -20%;
+		bottom: -20%;
+		left: 0;
+		width: 22%;
+		background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+		transform: translateX(-150%) skewX(-12deg);
+		animation: shine 4.8s ease-in-out infinite;
+	}
+	@keyframes shine {
+		0%, 58% { transform: translateX(-150%) skewX(-12deg); }
+		82%, 100% { transform: translateX(560%) skewX(-12deg); }
+	}
+
+	/* the game's fire behind the logo: a sprite strip stepped by moving it */
+	.flames {
+		position: absolute;
+		overflow: hidden;
+		pointer-events: none;
+		-webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+		mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+	}
+	.flames img {
+		position: absolute;
+		left: 0;
+		top: 0;
+		height: 100%;
+		max-width: none;
+		animation: logo-burn steps(var(--frames)) infinite;
+	}
+	@keyframes logo-burn {
+		from { transform: translateX(0); }
+		to { transform: translateX(-100%); }
+	}
+
+	.spark {
+		position: absolute;
+		width: 1.6%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: radial-gradient(circle, #fff6c8 0%, #ffb12e 45%, rgba(255, 90, 20, 0) 75%);
+		animation: spark ease-out infinite;
+		pointer-events: none;
+	}
+	@keyframes spark {
+		0% { transform: translate(0, 0) scale(1); opacity: 0; }
+		10% { opacity: 1; }
+		100% { transform: translate(var(--drift), -1100%) scale(0.3); opacity: 0; }
+	}
+
+	.display {
+		font-size: calc(40 * var(--u, 1px));
+	}
+</style>

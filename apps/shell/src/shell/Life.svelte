@@ -2,7 +2,7 @@
 	// Scene life from the Only on Stake study: the top games never stand still. Two layers, both
 	// optional and driven by game.life:
 	//   back  (inside the scene, behind the board): string lights that twinkle, a lamp that glows and
-	//          now and then stutters, steam rising from vents, and painted fires brought to life;
+	//          now and then stutters, the painted smoke drifting, and fires burning as sprite strips;
 	//   front (over the board): embers rising, and flames on the board frame's corners.
 	// Positions are fractions of the background picture, so they follow its crop. Nothing takes input.
 	import { getContext } from '../game/context';
@@ -51,15 +51,31 @@
 			.map((fire, index) => ({ ...at(fire.x, fire.y), w: fire.w, time: 0.62 + seeded(index) * 0.2, delay: -seeded(index + 7) * 0.6, flip: seeded(index + 3) < 0.5 })),
 	);
 
-	// fires painted into the background, cut out (make_painted_fires.py) and set flickering in place
-	const painted = $derived(
-		(set?.painted ?? [])
-			.filter((fire) => (fire.scene ?? 'both') === 'both' || fire.scene === stateShell.scene)
-			.map((fire, index) => {
-				const a = at(fire.box[0], fire.box[1]);
-				const b = at(fire.box[2], fire.box[3]);
-				return { src: fileUrl(fire.img), left: a.left, top: a.top, w: b.left - a.left, h: b.top - a.top, time: 0.9 + seeded(index + 50) * 0.3, delay: -seeded(index + 51) };
-			}),
+	// fires as looping sprite strips (tools/fx/flames.py), each standing on its bottom centre; the strip is
+	// moved a frame at a time with a stepped transform, which the browser does without repainting
+	const strips = life?.strips ?? {};
+	const inScene = (item: { scene?: string }) => (item.scene ?? 'both') === 'both' || item.scene === stateShell.scene;
+	const burns = $derived(
+		(set?.burns ?? []).filter(inScene).flatMap((burn, index) => {
+			const strip = strips[burn.strip];
+			const src = strip && fileUrl(strip.src);
+			if (!strip || !src) return [];
+			const p = at(burn.at[0], burn.at[1]);
+			const w = burn.w * p.unit;
+			const fps = strip.fps ?? 14;
+			return [{ src, left: p.left, top: p.top, w, h: (w * strip.size[1]) / strip.size[0], frames: strip.frames, time: strip.frames / fps, delay: -seeded(index + 60) * (strip.frames / fps), flip: burn.flip }];
+		}),
+	);
+
+	// the background's own painted smoke, lifted out (source/tools/make_smoke.py) and drawn in slices that sway
+	// one after the other from the vent upwards, so it drifts as smoke does; the foot stays where it was painted
+	const SLICES = 5;
+	const smoke = $derived(
+		(set?.smoke ?? []).filter(inScene).map((puff) => {
+			const a = at(puff.box[0], puff.box[1]);
+			const b = at(puff.box[2], puff.box[3]);
+			return { src: fileUrl(puff.img), left: a.left, top: a.top, w: b.left - a.left, h: b.top - a.top };
+		}),
 	);
 
 	// embers rise from the bottom; more of them, and faster, in the bonus
@@ -99,13 +115,32 @@
 					</span>
 				{/each}
 			{/if}
+			{#each smoke as puff}
+				{#if puff.src}
+					<span class="smoke" style:left="{puff.left}px" style:top="{puff.top}px" style:width="{puff.w}px" style:height="{puff.h}px">
+						{#each Array(SLICES) as _, index}
+							{@const from = index / SLICES}
+							<span
+								class="slice"
+								style:top="{(from - 0.06) * 100}%"
+								style:height="{(1 / SLICES + 0.12) * 100}%"
+								style:--sway="{((SLICES - 1 - index) / (SLICES - 1)) ** 1.4 * 0.09 * puff.w}px"
+								style:animation-delay="{-index * 0.55}s"
+							>
+								<img src={puff.src} alt="" draggable="false" style:top="{-(from - 0.06) / (1 / SLICES + 0.12) * 100}%" style:height="{100 / (1 / SLICES + 0.12)}%" />
+							</span>
+						{/each}
+					</span>
+				{/if}
+			{/each}
+			{#each burns as burn}
+				<span class="burn" class:flip={burn.flip} style:left="{burn.left}px" style:top="{burn.top}px" style:width="{burn.w}px" style:height="{burn.h}px">
+					<span class="glow"></span>
+					<img src={burn.src} alt="" draggable="false" style:width="{burn.frames * 100}%" style:--frames={burn.frames} style:animation-duration="{burn.time}s" style:animation-delay="{burn.delay}s" />
+				</span>
+			{/each}
 			{#if flame}
-				{#each painted as pf}
-			{#if pf.src}
-				<img class="painted" src={pf.src} alt="" style:left="{pf.left}px" style:top="{pf.top}px" style:width="{pf.w}px" style:height="{pf.h}px" style:--t="{pf.time}s" style:animation-delay="{pf.delay}s" />
-			{/if}
-		{/each}
-		{#each fires as fire}
+				{#each fires as fire}
 					<span class="fire" class:flip={fire.flip} style:left="{fire.left}px" style:top="{fire.top}px" style:width="{fire.w * fire.unit * 100}px">
 						<i style:background-image="url({flame})" style:animation-duration="{fire.time}s" style:animation-delay="{fire.delay}s"></i>
 					</span>
@@ -212,20 +247,86 @@
 		100% { transform: translate(calc(-50% + var(--drift) * var(--u)), calc(-50% - var(--u) * 26)) scale(1.9); opacity: 0; }
 	}
 
-	/* a painted fire frame played as a flipbook, standing on its bottom centre */
-	.fire,
-	/* the painted fire itself, flickering: it stretches and leans from its base, and brightens */
-	.painted {
+	/* the painted smoke in overlapping slices with soft edges; each slice sways a little later than the one
+	   below it and further the higher it is, so a slow wave runs up the smoke */
+	.smoke {
 		position: absolute;
-		transform-origin: 50% 92%;
-		animation: painted var(--t) ease-in-out infinite alternate;
+		pointer-events: none;
+		animation: smoke-breathe 5.2s ease-in-out infinite alternate;
+		transform-origin: 30% 100%;
+	}
+	.smoke .slice {
+		position: absolute;
+		left: -20%;
+		width: 140%;
+		overflow: hidden;
+		-webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
+		mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
+		animation: smoke-sway 3.3s ease-in-out infinite alternate;
+	}
+	.smoke .slice:last-child {
+		-webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%);
+		mask-image: linear-gradient(to bottom, transparent, #000 35%);
+	}
+	.smoke img {
+		position: absolute;
+		left: calc(100% / 7);
+		width: calc(100% / 1.4);
+		display: block;
+	}
+	@keyframes smoke-sway {
+		from { transform: translateX(calc(var(--sway) * -1)); }
+		to { transform: translateX(var(--sway)); }
+	}
+	@keyframes smoke-breathe {
+		from { transform: scale(1, 1); opacity: 0.92; }
+		to { transform: scale(1.04, 1.08); opacity: 1; }
+	}
+
+	/* a fire strip: frames in one row, stepped through by moving the row, standing on its bottom centre */
+	.burn {
+		position: absolute;
+		transform: translate(-50%, -100%);
+		overflow: hidden;
 		pointer-events: none;
 	}
-	@keyframes painted {
-		0% { transform: scale(1, 1) skewX(0deg); filter: brightness(1); }
-		30% { transform: scale(1.01, 1.05) skewX(-1.6deg); filter: brightness(1.12); }
-		60% { transform: scale(0.99, 0.97) skewX(1.2deg); filter: brightness(0.95); }
-		100% { transform: scale(1.015, 1.07) skewX(-0.6deg); filter: brightness(1.18); }
+	.burn.flip {
+		transform: translate(-50%, -100%) scaleX(-1);
+	}
+	.burn img {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		height: 100%;
+		max-width: none;
+		display: block;
+		animation: burn-frames steps(var(--frames)) infinite;
+	}
+	@keyframes burn-frames {
+		from { transform: translateX(0); }
+		to { transform: translateX(-100%); }
+	}
+	/* firelight on the wall round each fire, flickering */
+	.burn .glow {
+		position: absolute;
+		left: -10%;
+		right: -10%;
+		bottom: 0;
+		height: 70%;
+		background: radial-gradient(ellipse at 50% 80%, rgba(255, 150, 40, 0.38), rgba(255, 120, 30, 0) 70%);
+		mix-blend-mode: screen;
+		animation: firelight 0.9s ease-in-out infinite alternate;
+	}
+	@keyframes firelight {
+		from { opacity: 0.6; }
+		to { opacity: 1; }
+	}
+
+	/* a fire frame played as a flipbook, standing on its bottom centre */
+	.fire {
+		position: absolute;
+		transform: translate(-50%, -100%);
+		aspect-ratio: 277 / 225;
 	}
 
 	.board-flame {

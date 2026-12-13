@@ -4,10 +4,12 @@
 	// continue" and the DNL mark in the middle; a framed card for each of two features,
 	// either side on wide screens and in a row underneath on upright ones.
 	// The press is also the first user gesture, which is what lets the browser start the music.
+	import LogoArt from './LogoArt.svelte';
 	import { getContext } from '../game/context';
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game, maxWin, symbolIds } from '../game/gameConfig';
 	import { stateShell } from './stateShell.svelte';
+	import PaintedNumber from './PaintedNumber.svelte';
 	import { audio } from './audio';
 
 	const context = getContext();
@@ -51,15 +53,31 @@
 		{/if}
 		{#if item.live}
 			{@const live = item.live}
-			<div class="live">
-				<div class="disc" style:background-image={picture ? `url("${picture}")` : undefined}></div>
-				{#if live.flame}<span class="burn" style:background-image="url({fileUrl(live.flame)})"></span>{/if}
+			{@const strip = live.strip ? game.life?.strips?.[live.strip] : undefined}
+			{@const stripSrc = strip ? fileUrl(strip.src) : undefined}
+			{@const step = live.count ? tick % live.count.length : 0}
+			{@const grow = live.count ? 0.85 + 0.45 * (step / (live.count.length - 1)) : 1}
+			<div class="live" class:counting={Boolean(live.count)}>
+				{#if strip && stripSrc}
+					<span class="fire" style:--grow={grow} style:aspect-ratio={strip.size[0] / strip.size[1]}>
+						<img src={stripSrc} alt="" draggable="false" style:width="{strip.frames * 100}%" style:--frames={strip.frames} style:animation-duration="{strip.frames / (strip.fps ?? 14)}s" />
+					</span>
+				{:else}
+					<div class="disc" style:background-image={picture ? `url("${picture}")` : undefined}></div>
+					{#if live.flame}<span class="burn" style:background-image="url({fileUrl(live.flame)})"></span>{/if}
+				{/if}
 				{#if live.symbol}
 					<img class="piece" src={assetUrl(`symbol.${live.symbol}`)} alt="" draggable="false" />
-					{#if live.tag}<b class="tag">{live.tag}</b>{/if}
+					{#if live.tag}<b class="tag"><PaintedNumber text={live.tag} height="calc(var(--s) * 3.4)" /></b>{/if}
 				{/if}
 				{#if live.count}
-					{#key tick}<b class="count">x{live.count[tick % live.count.length]}</b>{/key}
+					<div class="plaque">
+						{#if live.label}<small>{live.label}</small>{/if}
+						{#key tick}
+							<b class="count" class:top={step === live.count.length - 1}><PaintedNumber text={`x${live.count[step]}`} height="calc(var(--s) * 3.6)" /></b>
+							{#each Array(6) as _, k}<i class="burst" style:--a="{k * 60 + 20}deg"></i>{/each}
+						{/key}
+					</div>
 				{/if}
 			</div>
 		{:else if picture}<img class="pic" src={picture} alt="" draggable="false" />{/if}
@@ -74,7 +92,7 @@
 
 	<div class="mid">
 		{#if logo}
-			<img class="logo" src={logo} alt={game.title} draggable="false" />
+			<div class="logo"><LogoArt /></div>
 		{:else}
 			<h1>{game.title}</h1>
 		{/if}
@@ -145,11 +163,9 @@
 	}
 
 	.logo {
-		height: calc(var(--s) * 16.5);
+		width: calc(var(--s) * 33);
 		max-width: 100%;
-		object-fit: contain;
 		filter: drop-shadow(0 6px 14px #000a);
-		animation: float 4.6s ease-in-out infinite;
 	}
 	h1 {
 		margin: 0;
@@ -238,11 +254,29 @@
 		padding: calc(var(--s) * 6.4) calc(var(--s) * 3.4) calc(var(--s) * 4.6);
 		filter: drop-shadow(0 calc(var(--s) * 1) calc(var(--s) * 2) #000c);
 	}
+	/* a card without frame art: a hot coal of a card, a gold-to-red edge, firelight from below that breathes */
 	.card:not(.framed) {
-		background: #4a0d1c;
-		border: calc(var(--s) * 0.5) solid #e6a52a;
-		border-radius: calc(var(--s) * 2);
+		background:
+			radial-gradient(120% 60% at 50% 100%, rgba(255, 110, 20, 0.55), rgba(255, 70, 10, 0) 70%) padding-box,
+			linear-gradient(#3a0d0a, #1a0606) padding-box,
+			linear-gradient(165deg, #fff1a0, #ffb21e 30%, #ff5a14 65%, #a3160a) border-box;
+		border: calc(var(--s) * 0.45) solid transparent;
+		border-radius: calc(var(--s) * 2.2);
 		padding: calc(var(--s) * 3);
+		overflow: visible;
+	}
+	.card:not(.framed)::after {
+		content: '';
+		position: absolute;
+		inset: calc(var(--s) * -0.45);
+		border-radius: calc(var(--s) * 2.2);
+		box-shadow: 0 0 calc(var(--s) * 2.4) calc(var(--s) * 0.3) rgba(255, 120, 20, 0.7);
+		animation: heat 1.6s ease-in-out infinite alternate;
+		pointer-events: none;
+	}
+	@keyframes heat {
+		from { opacity: 0.35; }
+		to { opacity: 1; }
 	}
 	.portrait .card {
 		width: calc(var(--s) * 20.5);
@@ -254,14 +288,34 @@
 		object-fit: contain;
 		animation: float 3.8s ease-in-out infinite;
 	}
+	.portrait .card h2 {
+		font-size: calc(var(--s) * 2.1);
+	}
+	.portrait .live .fire {
+		width: 92%;
+	}
+	.portrait .live .tag {
+		scale: 0.72;
+	}
 	.portrait .card .title {
 		height: calc(var(--s) * 6.4);
 	}
+	/* the title in the logo's fire colours, with the logo's dark edge */
 	.card h2 {
 		margin: 0;
-		font-size: calc(var(--s) * 2.6);
+		font-size: calc(var(--s) * 3.1);
 		font-weight: 400;
-		color: #ffd21f;
+		line-height: 1.05;
+		text-align: center;
+		text-transform: uppercase;
+		background: linear-gradient(to bottom, #fff7b0 10%, #ffd21f 40%, #ff8a14 75%, #e8401a);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		-webkit-text-stroke: calc(var(--s) * 0.22) #4a0e04;
+		paint-order: stroke fill;
+		filter: drop-shadow(0 calc(var(--s) * 0.35) 0 #4a0e04);
+		animation: float 3.8s ease-in-out infinite;
 	}
 	.card .pic {
 		width: calc(var(--s) * 12.5);
@@ -309,8 +363,78 @@
 		animation: hop 1.8s ease-in-out infinite;
 		filter: drop-shadow(0 calc(var(--s) * 0.6) calc(var(--s) * 0.6) #000a);
 	}
+	/* the fire strip: stands on the bottom of the scene, wider than it, and grows with the count */
+	.live .fire {
+		position: absolute;
+		left: 50%;
+		bottom: -4%;
+		width: 112%;
+		overflow: hidden;
+		transform: translateX(-50%) scale(var(--grow));
+		transform-origin: 50% 100%;
+		transition: transform 380ms cubic-bezier(0.3, 1.6, 0.5, 1);
+	}
+	.live .fire img {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		height: 100%;
+		max-width: none;
+		animation: card-burn steps(var(--frames)) infinite;
+	}
+	@keyframes card-burn {
+		from { transform: translateX(0); }
+		to { transform: translateX(-100%); }
+	}
+	/* the board's fire plaque, in small */
+	.live .plaque {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -38%);
+		min-width: 92%;
+		padding: calc(var(--s) * 0.6) calc(var(--s) * 1.2) calc(var(--s) * 0.9);
+		border-radius: calc(var(--s) * 1.4);
+		background: rgba(28, 12, 8, 0.9);
+		border: calc(var(--s) * 0.4) solid #ff8a1e;
+		box-shadow: 0 0 calc(var(--s) * 1.8) rgba(255, 110, 20, 0.8);
+		display: grid;
+		justify-items: center;
+	}
+	.live .plaque small {
+		font-size: calc(var(--s) * 1.25);
+		letter-spacing: 0.18em;
+		color: #ffd27a;
+	}
+	.live .plaque .count {
+		display: block;
+		animation: tickup 0.9s ease-out both;
+	}
+	.live .plaque .count.top {
+		animation: tickup 0.9s ease-out both, shake 0.3s linear 0.25s 2;
+	}
+	.live .burst {
+		position: absolute;
+		left: 50%;
+		top: 55%;
+		width: calc(var(--s) * 0.9);
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: radial-gradient(circle, #fff6c8, #ffb12e 50%, rgba(255, 90, 20, 0) 75%);
+		animation: burst 0.7s ease-out both;
+		pointer-events: none;
+	}
+	@keyframes burst {
+		from { transform: translate(-50%, -50%) rotate(var(--a)) translateX(0) scale(1.2); opacity: 1; }
+		to { transform: translate(-50%, -50%) rotate(var(--a)) translateX(calc(var(--s) * 7)) scale(0.2); opacity: 0; }
+	}
+	@keyframes shake {
+		0%, 100% { translate: 0 0; }
+		25% { translate: calc(var(--s) * -0.4) 0; }
+		75% { translate: calc(var(--s) * 0.4) 0; }
+	}
 	.live .tag,
-	.live .count {
+	.live > .count {
 		position: absolute;
 		left: 0;
 		right: 0;
@@ -322,7 +446,7 @@
 		paint-order: stroke fill;
 		text-shadow: 0 0 calc(var(--s) * 1.4) #ff5a00;
 	}
-	.live .count {
+	.live > .count {
 		top: 40%;
 		font-size: calc(var(--s) * 5.4);
 		color: #fff4d6;
@@ -347,10 +471,10 @@
 		80% { transform: translateY(0) rotate(-2deg) scale(1.08, 0.92); }
 	}
 	@keyframes tickup {
-		0% { transform: translateY(-50%) scale(1.8); opacity: 0; }
-		25% { transform: translateY(-50%) scale(0.92); opacity: 1; }
-		40% { transform: translateY(-50%) scale(1.06); }
-		60%, 100% { transform: translateY(-50%) scale(1); }
+		0% { transform: scale(1.8); opacity: 0; }
+		25% { transform: scale(0.92); opacity: 1; }
+		40% { transform: scale(1.06); }
+		60%, 100% { transform: scale(1); }
 	}
 	.portrait .card .pic {
 		width: calc(var(--s) * 10);

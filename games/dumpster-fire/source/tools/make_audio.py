@@ -62,13 +62,15 @@ KIND = {'land': (-20, 60), 'landsoft': (-31, 60), 'fx': (-18, 120), 'tick': (-22
 FX = [
     ('land-lid-a.wav', 'land-1', 'land'), ('land-box-a.wav', 'land-2', 'land'), ('land-can-a.wav', 'land-3', 'landsoft'),
     ('land-bag-b.wav', 'land-4', 'land'), ('drop-whoosh-a.wav', 'drop', 'fx'), ('tumble-pop-a.wav', 'pop', 'fx'),
-    ('mult-up-a.wav', 'multup', 'fx'), ('petrol-b.wav', 'petrol', 'fx'), ('bonus-land-b.wav', 'sfx-bonusland', 'fx'),
+    ('mult-up-a.wav', 'multup', 'fx'), ('petrol-b.wav', 'petrol', 'fx', 0.52), ('bonus-land-b.wav', 'sfx-bonusland', 'fx'),
     ('anticipation-a.wav', 'anticipation', 'fx'), ('win-low-b.wav', 'winlow', 'fx'), ('win-over-b.wav', 'winover', 'fx'),
     ('tick-b.wav', 'tick', 'tick'), ('bigwin-b.wav', 'stinger-bigwin', 'sting'), ('ambience-a.wav', 'ambience', 'amb'),
 ]
 
-def fx(src, name, kind):
+def fx(src, name, kind, keep=None):
     y, _ = librosa.load(os.path.join(SRC, src), sr=SR, mono=True)
+    if keep:  # only the first `keep` seconds (the petrol can's shake, without the fire whoosh after it)
+        y = y[: int(keep * SR)]
     if kind != 'amb':
         y, _ = librosa.effects.trim(y, top_db=45)
     target, fade = KIND[kind]
@@ -94,3 +96,4 @@ if '--fx-only' not in sys.argv:
 for args in FX:
     if len(sys.argv) < 3 or args[1] in sys.argv[2:]:
         fx(*args)
+
