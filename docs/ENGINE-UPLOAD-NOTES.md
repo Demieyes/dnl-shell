@@ -31,6 +31,16 @@ the uploader will be written fresh.
 - `GET /api/asset/{team}/{game}/media` — list; tiles have ratio, background/
   foreground asset, x/y/scale/brightness fields.
 
+## Seen during the Dumpster Fire upload
+- Big files go straight to S3 (`stake-engine-scratch.s3.eu-west-1.amazonaws.com/<id>/math/<file>`)
+  with presigned UploadPart URLs, then `POST /api/file/complete` per file.
+- When a folder finishes, the site itself calls `POST /api/file/publish/math`
+  (or `/front`) → 303, then polls `GET /api/task/poll/{taskId}`. This makes
+  version v1 — a Studio version, not a public release. Approval is separate.
+- Media tiles save with `PUT /api/asset/{team}/{game}/media/tiles` (204).
+  Images load from `GET /api/asset/image/{id}`.
+- Game profile: `GET /api/teams/{team}/games/{game}/profile` (save call not seen yet).
+
 ## Still to capture
 - `/api/file/upload` body and the ChunkSize value
 - create-game and media-upload endpoints
