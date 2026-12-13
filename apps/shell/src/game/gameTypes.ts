@@ -34,6 +34,8 @@ export type GameDefinition = {
 		canvas?: [number, number];
 		/** a folder of clips (idle, win, bigwin, letdown, tease .webm and poster.png) worn in the bonus scene */
 		bonusOutfit?: string;
+		// something he sits in (sizes in vh): back drawn behind him, front over him; lift raises him, scale sizes him
+		seat?: { back: string; front: string; aspect: number; width: number; bottom: number; lift: number; scale?: number; shift?: number; fire?: string };
 		side: 'left' | 'right';
 		/**
 		 * The character on LLM2D's FlipStage player (files in assets/<folder>: clips.json, packs, blockstream.json,
@@ -72,6 +74,19 @@ export type GameDefinition = {
 		/** Small flocks of decor/flyer.png cross the top of the scene now and then. */
 		flocks?: boolean;
 	};
+	/** Scene life (shell/Life.svelte): positions are [x, y] fractions of the background picture, per crop. */
+	life?: {
+		/** a horizontal strip of six fire frames, played as a flipbook */
+		flame?: string;
+		/** a soft steam puff */
+		steam?: string;
+		/** embers rising over the board */
+		embers?: number;
+		/** flames on the board frame: [x, y, width] in frame-art pixels, at each flame's bottom centre */
+		boardFlames?: [number, number, number][];
+		wide: LifeSet;
+		tall: LifeSet;
+	};
 	/** The cuts of ui/digits.png: sheet size, and [x, y, width, height] for each character. */
 	digits?: { width: number; height: number; glyphs: Record<string, [number, number, number, number]> };
 	/** The tint of the reel window, which the scene shows through. */
@@ -88,4 +103,15 @@ export type GameDefinition = {
 	};
 	rules: string[];
 	winTiers: Record<Exclude<WinTier, 'max'>, number>;
+};
+
+export type LifeSet = {
+	/** painted bulbs that twinkle: [x, y, size] */
+	lights?: [number, number, number?][];
+	/** the lamp that glows and stutters */
+	lamp?: [number, number];
+	/** vents that steam: [x, y, size] */
+	steam?: [number, number, number?][];
+	/** fires: bottom centre and width (a fraction of the picture's height ×100... see Life.svelte) */
+	fires?: { x: number; y: number; w: number; scene?: 'base' | 'bonus' | 'both' }[];
 };

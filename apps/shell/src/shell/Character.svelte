@@ -39,6 +39,13 @@
 	const outfitSrc = $derived(outfit ? (outfit[stateShell.characterClip as keyof typeof outfit] ?? outfit.idle) : undefined);
 	const outfitLooping = $derived(stateShell.characterClip === 'idle' || outfitSrc === outfit?.idle);
 
+	// A seat (game.character.seat): he sits in something, so he stands higher on the screen.
+	// The back of it is drawn behind him and its front panel over his lower body.
+	const seat = game.character.seat;
+	const seatVars = seat
+		? `--seat-w:${seat.width}vh;--seat-h:${seat.width / seat.aspect}vh;--seat-bottom:${seat.bottom}vh;--lift:${seat.lift}vh;--sit-scale:${seat.scale ?? 1};--shift:${seat.shift ?? 0}vh`
+		: '';
+
 	const src = $derived(clips[stateShell.characterClip] ?? clips.idle);
 	const looping = $derived(stateShell.characterClip === 'idle' || src === clips.idle);
 	let reacting = $state(false);
@@ -63,7 +70,11 @@
 	});
 </script>
 
-<div class="character" data-side={game.character.side} class:reacting>
+{#if seat}<img class="seat" data-side={game.character.side} style={seatVars} src={fileUrl(seat.back)} alt="" draggable="false" />{/if}
+{#if seat?.fire && stateShell.scene === 'bonus'}
+	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
+{/if}
+<div class="character" data-side={game.character.side} class:reacting class:seated={Boolean(seat)} style={seatVars}>
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={backToIdle}></video>
@@ -82,6 +93,7 @@
 		<img src={poster} alt="" draggable="false" />
 	{/if}
 </div>
+{#if seat}<img class="seat front" class:hot={stateShell.scene === 'bonus'} data-side={game.character.side} style={seatVars} src={fileUrl(seat.front)} alt="" draggable="false" />{/if}
 
 <style>
 	/* He stands on the floor in front of the reels, large enough that his feet are below
@@ -104,6 +116,65 @@
 
 	.character[data-side='right'] {
 		left: calc((var(--board-left) + var(--board-width) + var(--frame) + 100vw) / 2 - var(--w) / 2);
+	}
+
+	/* seated: lifted by the seat's height and scaled about his feet */
+	.character.seated {
+		top: calc(15vh - var(--lift));
+		transform: translateX(var(--shift)) scale(var(--sit-scale));
+		transform-origin: 50% 100%;
+	}
+
+	.seat {
+		position: absolute;
+		width: var(--seat-w);
+		height: var(--seat-h);
+		bottom: var(--seat-bottom);
+		pointer-events: none;
+		animation: none;
+		object-fit: fill;
+	}
+
+	.seat[data-side='right'] {
+		left: calc((var(--board-left) + var(--board-width) + var(--board-width) / 12 + 100vw) / 2 - var(--seat-w) / 2 + var(--shift));
+	}
+
+	.seat[data-side='left'] {
+		left: calc((var(--board-left) - var(--board-width) / 12) / 2 - var(--seat-w) / 2);
+	}
+
+	/* in free spins the bin burns behind him: a 6-frame flame strip rising from the rim */
+	.seat-fire {
+		position: absolute;
+		width: calc(var(--seat-w) * 0.95);
+		height: calc(var(--seat-w) * 0.95 * 225 / 277);
+		bottom: calc(var(--seat-bottom) + var(--seat-h) * 0.5);
+		background-size: 600% 100%;
+		background-repeat: no-repeat;
+		animation: seat-burn 0.6s steps(6) infinite;
+		pointer-events: none;
+		filter: drop-shadow(0 0 2vh rgba(255, 110, 20, 0.6));
+	}
+
+	.seat-fire[data-side='right'] {
+		left: calc((var(--board-left) + var(--board-width) + var(--board-width) / 12 + 100vw) / 2 - var(--seat-w) * 0.475 + var(--shift));
+	}
+
+	.seat-fire[data-side='left'] {
+		left: calc((var(--board-left) - var(--board-width) / 12) / 2 - var(--seat-w) * 0.475);
+	}
+
+	@keyframes seat-burn {
+		from {
+			background-position: 0 0;
+		}
+		to {
+			background-position: 120% 0;
+		}
+	}
+
+	.seat.front.hot {
+		filter: drop-shadow(0 0 1.5vh rgba(255, 120, 30, 0.55));
 	}
 
 	.layer {

@@ -11,6 +11,7 @@
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import Scene from './Scene.svelte';
 	import Ambient from './Ambient.svelte';
+	import Life from './Life.svelte';
 	import Wipe from './Wipe.svelte';
 	import Character from './Character.svelte';
 	import Logo from './Logo.svelte';
@@ -93,6 +94,7 @@
 			{/if}
 			<Logo />
 			<Ambient />
+			<Life layer="front" />
 		{/if}
 	</div>
 

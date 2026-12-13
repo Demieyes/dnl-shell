@@ -37,6 +37,8 @@ export default {
 		canvas: [980, 1772],
 		// in free spins he wears the flame shirt and sunglasses
 		bonusOutfit: 'character/bonus',
+		// he sits in an open dumpster, so he stands higher on the screen
+		seat: { back: 'character/seat_back.png', front: 'character/seat_front.png', aspect: 960 / 1020, width: 44, bottom: 2, lift: 34, scale: 0.84, shift: 2, fire: 'decor/flame.png' },
 		// The raccoon on LLM2D's player. A big win may cut in on a small win or the waiting clip; nothing cuts a big win.
 		llm2d: {
 			folder: 'character/llm2d',
@@ -66,6 +68,32 @@ export default {
 	},
 
 	ambient: {},
+
+	// Scene life (from the Only on Stake study): bulbs twinkle, the door lamp stutters, the wall vent
+	// steams, the painted bonus fires burn, embers rise and the frame's corner flames move.
+	life: {
+		flame: 'decor/flame.png',
+		steam: 'decor/steam.png',
+		embers: 22,
+		boardFlames: [[86, 98, 190], [1310, 98, 190]],
+		wide: {
+			lights: [[0.336, 0.285], [0.4, 0.307], [0.463, 0.299], [0.527, 0.279], [0.589, 0.247], [0.647, 0.207], [0.5, 0.458, 0.8], [0.54, 0.438, 0.8], [0.574, 0.42, 0.8], [0.614, 0.392, 0.8], [0.655, 0.361, 0.8]],
+			lamp: [0.852, 0.339],
+			steam: [[0.1, 0.41, 1]],
+			fires: [
+				{ x: 0.055, y: 0.63, w: 0.3, scene: 'bonus' },
+				{ x: 0.1, y: 0.62, w: 0.2, scene: 'bonus' },
+				{ x: 0.95, y: 0.67, w: 0.28, scene: 'bonus' },
+				{ x: 0.985, y: 0.66, w: 0.18, scene: 'bonus' },
+			],
+		},
+		tall: {
+			lights: [[0.273, 0.198], [0.362, 0.203], [0.453, 0.197], [0.549, 0.185], [0.645, 0.167], [0.735, 0.144], [0.446, 0.293, 0.8], [0.515, 0.284, 0.8], [0.585, 0.272, 0.8], [0.658, 0.256, 0.8], [0.726, 0.238, 0.8]],
+			lamp: [0.877, 0.569],
+			steam: [[0.085, 0.62, 1]],
+			fires: [],
+		},
+	},
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {

@@ -4,6 +4,7 @@
 	import { getContext } from '../game/context';
 	import { assetUrl } from '../game/assets';
 	import { stateShell } from './stateShell.svelte';
+	import Life from './Life.svelte';
 
 	const context = getContext();
 	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
@@ -25,6 +26,7 @@
 <div class="scene" style:transform="translate({dx}px, {dy}px) scale(1.03)">
 	{#if base}<img src={base} alt="" class:show={stateShell.scene === 'base'} draggable="false" />{/if}
 	{#if bonus}<img src={bonus} alt="" class:show={stateShell.scene === 'bonus'} draggable="false" />{/if}
+	<Life layer="back" />
 </div>
 
 <style>
