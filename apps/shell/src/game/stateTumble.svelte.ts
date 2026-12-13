@@ -103,7 +103,7 @@ const fall = async (cells: Cell[], columnDelay: number) => {
 				// one themed hit per column as it lands, a random variant each time
 				if (!landedCols.has(cell.reel) && !stateShell.skipping) {
 					landedCols.add(cell.reel);
-					audio.fx('land', 0.94 + Math.random() * 0.12, 0.8);
+					audio.fx('land', 0.94 + Math.random() * 0.12);
 				}
 				if (cell.symbol.name === game.bonus.triggerSymbol && !landedAt.has(cell.id)) {
 					// each bonus symbol lands bigger, a step higher in pitch, with a jolt of the board

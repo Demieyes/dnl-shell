@@ -73,6 +73,7 @@ const get = (id: SoundId) => {
 export const audio = {
 	/** `rate` above 1 plays the sound higher and a little shorter (1.12 is about two notes up). */
 	play: (id: SoundId, rate = 1) => {
+		if (cfg?.silence?.includes(id)) return;
 		const howl = get(id);
 		if (!howl) return;
 		const playing = howl.play();
@@ -95,7 +96,7 @@ export const audio = {
 		const howl = list[Math.floor(Math.random() * list.length)];
 		const playing = howl.play();
 		howl.rate(rate, playing);
-		howl.volume(volume, playing);
+		howl.volume(volume * (cfg?.volumes?.[name] ?? 1), playing);
 		return true;
 	},
 	/** Sets the music intensity level, 0 (calm) to 3 (full), cross-fading within the playing piece. */

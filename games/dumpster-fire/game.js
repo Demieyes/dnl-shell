@@ -38,7 +38,7 @@ export default {
 		// in free spins he wears the flame shirt and sunglasses
 		bonusOutfit: 'character/bonus',
 		// he sits in an open dumpster, so he stands higher on the screen
-		seat: { back: 'character/seat_back.png', front: 'character/seat_front.png', aspect: 960 / 1020, width: 44, bottom: 2, lift: 34, scale: 0.84, shift: 2, fire: 'decor/flame.png' },
+		seat: { back: 'character/seat_back.png', front: 'character/seat_front.png', aspect: 960 / 1020, width: 44, bottom: 2, lift: 34, scale: 0.84, shift: 2 },
 		// The raccoon on LLM2D's player. A big win may cut in on a small win or the waiting clip; nothing cuts a big win.
 		llm2d: {
 			folder: 'character/llm2d',
@@ -76,14 +76,17 @@ export default {
 	audio: {
 		fx: {
 			land: ['audio/land-1', 'audio/land-2', 'audio/land-3', 'audio/land-4'],
-			drop: 'audio/drop', pop: 'audio/pop', multup: 'audio/multup', petrol: 'audio/petrol',
+			pop: 'audio/pop', multup: 'audio/multup', petrol: 'audio/petrol',
 			anticipation: 'audio/anticipation', tick: 'audio/tick', winlow: 'audio/winlow', winover: 'audio/winover',
 		},
 		levels: {
 			base: ['audio/music-base-0', 'audio/music-base-1', 'audio/music-base-2', 'audio/music-base-3'],
 			bonus: ['audio/music-bonus-0', 'audio/music-bonus-1', 'audio/music-bonus-2', 'audio/music-bonus-3'],
 		},
-		ambience: 'audio/ambience', ambienceVolume: 0.7, musicVolume: 0.55,
+		ambience: 'audio/ambience', ambienceVolume: 0.5, musicVolume: 0.55,
+		// kept simple: quiet lands, a soft pop, and no extra note when winners are found
+		volumes: { land: 0.3, pop: 0.5 },
+		silence: ['sfx.win'],
 	},
 	// into and out of free spins: a wave of fire with the alley's rubbish thrown up in it
 	wipe: { flame: 'decor/flame.png', debris: ['H1', 'H2', 'H3', 'H4', 'M', 'L1', 'L3'] },
@@ -91,23 +94,24 @@ export default {
 		flame: 'decor/flame.png',
 		steam: 'decor/steam.png',
 		embers: 22,
-		boardFlames: [[86, 98, 190], [1310, 98, 190]],
 		wide: {
 			lights: [[0.336, 0.285], [0.4, 0.307], [0.463, 0.299], [0.527, 0.279], [0.589, 0.247], [0.647, 0.207], [0.5, 0.458, 0.8], [0.54, 0.438, 0.8], [0.574, 0.42, 0.8], [0.614, 0.392, 0.8], [0.655, 0.361, 0.8]],
 			lamp: [0.852, 0.339],
 			steam: [[0.1, 0.41, 1]],
-			fires: [
-				{ x: 0.055, y: 0.63, w: 0.3, scene: 'bonus' },
-				{ x: 0.1, y: 0.62, w: 0.2, scene: 'bonus' },
-				{ x: 0.95, y: 0.67, w: 0.28, scene: 'bonus' },
-				{ x: 0.985, y: 0.66, w: 0.18, scene: 'bonus' },
+			// the bonus background's own painted fires, animated in place (no added flames)
+			painted: [
+				{ img: 'decor/painted_fire_wide_0.png', box: [0, 0.27, 0.15, 0.67], scene: 'bonus' },
+				{ img: 'decor/painted_fire_wide_1.png', box: [0.875, 0.38, 1, 0.69], scene: 'bonus' },
 			],
 		},
 		tall: {
 			lights: [[0.273, 0.198], [0.362, 0.203], [0.453, 0.197], [0.549, 0.185], [0.645, 0.167], [0.735, 0.144], [0.446, 0.293, 0.8], [0.515, 0.284, 0.8], [0.585, 0.272, 0.8], [0.658, 0.256, 0.8], [0.726, 0.238, 0.8]],
 			lamp: [0.877, 0.569],
 			steam: [[0.085, 0.62, 1]],
-			fires: [],
+			painted: [
+				{ img: 'decor/painted_fire_tall_0.png', box: [0, 0.7, 0.18, 0.86], scene: 'bonus' },
+				{ img: 'decor/painted_fire_tall_1.png', box: [0.83, 0.71, 1, 0.87], scene: 'bonus' },
+			],
 		},
 	},
 

@@ -58,9 +58,9 @@ def loop(src, name, bars=16, skip_beats=8):
         encode(out, f'{name}-{i}')
 
 # kind: target loudness (dB RMS of the sound part) and fade-out ms
-KIND = {'land': (-20, 60), 'fx': (-18, 120), 'tick': (-22, 20), 'sting': (-16, 300), 'amb': (-38, 0)}
+KIND = {'land': (-20, 60), 'landsoft': (-31, 60), 'fx': (-18, 120), 'tick': (-22, 20), 'sting': (-16, 300), 'amb': (-38, 0)}
 FX = [
-    ('land-lid-a.wav', 'land-1', 'land'), ('land-box-a.wav', 'land-2', 'land'), ('land-can-a.wav', 'land-3', 'land'),
+    ('land-lid-a.wav', 'land-1', 'land'), ('land-box-a.wav', 'land-2', 'land'), ('land-can-a.wav', 'land-3', 'landsoft'),
     ('land-bag-b.wav', 'land-4', 'land'), ('drop-whoosh-a.wav', 'drop', 'fx'), ('tumble-pop-a.wav', 'pop', 'fx'),
     ('mult-up-a.wav', 'multup', 'fx'), ('petrol-b.wav', 'petrol', 'fx'), ('bonus-land-b.wav', 'sfx-bonusland', 'fx'),
     ('anticipation-a.wav', 'anticipation', 'fx'), ('win-low-b.wav', 'winlow', 'fx'), ('win-over-b.wav', 'winover', 'fx'),
@@ -87,7 +87,10 @@ def fx(src, name, kind):
     encode(wav, name)
     print(name, round(len(y) / SR, 2), 's')
 
-loop('music-base-b.mp3', 'music-base')
-loop('music-bonus-a.mp3', 'music-bonus')
+import sys
+if '--fx-only' not in sys.argv:
+    loop('music-base-b.mp3', 'music-base')
+    loop('music-bonus-a.mp3', 'music-bonus')
 for args in FX:
-    fx(*args)
+    if len(sys.argv) < 3 or args[1] in sys.argv[2:]:
+        fx(*args)

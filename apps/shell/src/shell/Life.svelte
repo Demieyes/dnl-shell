@@ -51,6 +51,17 @@
 			.map((fire, index) => ({ ...at(fire.x, fire.y), w: fire.w, time: 0.62 + seeded(index) * 0.2, delay: -seeded(index + 7) * 0.6, flip: seeded(index + 3) < 0.5 })),
 	);
 
+	// fires painted into the background, cut out (make_painted_fires.py) and set flickering in place
+	const painted = $derived(
+		(set?.painted ?? [])
+			.filter((fire) => (fire.scene ?? 'both') === 'both' || fire.scene === stateShell.scene)
+			.map((fire, index) => {
+				const a = at(fire.box[0], fire.box[1]);
+				const b = at(fire.box[2], fire.box[3]);
+				return { src: fileUrl(fire.img), left: a.left, top: a.top, w: b.left - a.left, h: b.top - a.top, time: 0.9 + seeded(index + 50) * 0.3, delay: -seeded(index + 51) };
+			}),
+	);
+
 	// embers rise from the bottom; more of them, and faster, in the bonus
 	const emberCount = life?.embers ?? 0;
 	const embers = Array.from({ length: emberCount }, (_, index) => {
@@ -89,7 +100,12 @@
 				{/each}
 			{/if}
 			{#if flame}
-				{#each fires as fire}
+				{#each painted as pf}
+			{#if pf.src}
+				<img class="painted" src={pf.src} alt="" style:left="{pf.left}px" style:top="{pf.top}px" style:width="{pf.w}px" style:height="{pf.h}px" style:--t="{pf.time}s" style:animation-delay="{pf.delay}s" />
+			{/if}
+		{/each}
+		{#each fires as fire}
 					<span class="fire" class:flip={fire.flip} style:left="{fire.left}px" style:top="{fire.top}px" style:width="{fire.w * fire.unit * 100}px">
 						<i style:background-image="url({flame})" style:animation-duration="{fire.time}s" style:animation-delay="{fire.delay}s"></i>
 					</span>
@@ -198,6 +214,20 @@
 
 	/* a painted fire frame played as a flipbook, standing on its bottom centre */
 	.fire,
+	/* the painted fire itself, flickering: it stretches and leans from its base, and brightens */
+	.painted {
+		position: absolute;
+		transform-origin: 50% 92%;
+		animation: painted var(--t) ease-in-out infinite alternate;
+		pointer-events: none;
+	}
+	@keyframes painted {
+		0% { transform: scale(1, 1) skewX(0deg); filter: brightness(1); }
+		30% { transform: scale(1.01, 1.05) skewX(-1.6deg); filter: brightness(1.12); }
+		60% { transform: scale(0.99, 0.97) skewX(1.2deg); filter: brightness(0.95); }
+		100% { transform: scale(1.015, 1.07) skewX(-0.6deg); filter: brightness(1.18); }
+	}
+
 	.board-flame {
 		position: absolute;
 		aspect-ratio: 277 / 225;

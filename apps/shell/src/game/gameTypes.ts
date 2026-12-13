@@ -78,7 +78,7 @@ export type GameDefinition = {
 	};
 	/** Scene life (shell/Life.svelte): positions are [x, y] fractions of the background picture, per crop. */
 	// extra sound (files without extension; .webm and .mp3 of each): effects with variants, music in levels, ambience
-	audio?: { fx?: Record<string, string | string[]>; levels?: { base?: string[]; bonus?: string[] }; ambience?: string; ambienceVolume?: number; musicVolume?: number };
+	audio?: { fx?: Record<string, string | string[]>; levels?: { base?: string[]; bonus?: string[] }; ambience?: string; ambienceVolume?: number; musicVolume?: number; volumes?: Record<string, number>; silence?: string[] };
 	// the bonus wipe as a fire wave: a 6-frame flame strip and the symbols tossed up in it
 	wipe?: { flame: string; debris?: string[] };
 	life?: {
@@ -119,5 +119,6 @@ export type LifeSet = {
 	/** vents that steam: [x, y, size] */
 	steam?: [number, number, number?][];
 	/** fires: bottom centre and width (a fraction of the picture's height ×100... see Life.svelte) */
+	painted?: { img: string; box: [number, number, number, number]; scene?: 'base' | 'bonus' | 'both' }[];
 	fires?: { x: number; y: number; w: number; scene?: 'base' | 'bonus' | 'both' }[];
 };
