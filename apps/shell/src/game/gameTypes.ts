@@ -77,6 +77,8 @@ export type GameDefinition = {
 		flocks?: boolean;
 	};
 	/** Scene life (shell/Life.svelte): positions are [x, y] fractions of the background picture, per crop. */
+	// extra sound (files without extension; .webm and .mp3 of each): effects with variants, music in levels, ambience
+	audio?: { fx?: Record<string, string | string[]>; levels?: { base?: string[]; bonus?: string[] }; ambience?: string; ambienceVolume?: number; musicVolume?: number };
 	// the bonus wipe as a fire wave: a 6-frame flame strip and the symbols tossed up in it
 	wipe?: { flame: string; debris?: string[] };
 	life?: {

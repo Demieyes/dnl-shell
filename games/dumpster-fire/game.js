@@ -72,6 +72,19 @@ export default {
 
 	// Scene life (from the Only on Stake study): bulbs twinkle, the door lamp stutters, the wall vent
 	// steams, the painted bonus fires burn, embers rise and the frame's corner flames move.
+	// sound built from the DNL sound standard (docs/SOUND-STANDARD.md); made by source/tools/make_audio.py
+	audio: {
+		fx: {
+			land: ['audio/land-1', 'audio/land-2', 'audio/land-3', 'audio/land-4'],
+			drop: 'audio/drop', pop: 'audio/pop', multup: 'audio/multup', petrol: 'audio/petrol',
+			anticipation: 'audio/anticipation', tick: 'audio/tick', winlow: 'audio/winlow', winover: 'audio/winover',
+		},
+		levels: {
+			base: ['audio/music-base-0', 'audio/music-base-1', 'audio/music-base-2', 'audio/music-base-3'],
+			bonus: ['audio/music-bonus-0', 'audio/music-bonus-1', 'audio/music-bonus-2', 'audio/music-bonus-3'],
+		},
+		ambience: 'audio/ambience', ambienceVolume: 0.7, musicVolume: 0.55,
+	},
 	// into and out of free spins: a wave of fire with the alley's rubbish thrown up in it
 	wipe: { flame: 'decor/flame.png', debris: ['H1', 'H2', 'H3', 'H4', 'M', 'L1', 'L3'] },
 	life: {

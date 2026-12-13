@@ -88,6 +88,7 @@ const fall = async (cells: Cell[], columnDelay: number) => {
 	// a bonus symbol needs room to finish its pop after the last one lands
 	const total = 260 + columnDelay * columns.length + longest * 0.12 + (cells.some((cell) => cell.symbol.name === game.bonus.triggerSymbol) ? 380 : 0);
 	const landedAt = new Map<number, number>();
+	const landedCols = new Set<number>();
 	await animate(total, (t) => {
 		let shake = 0;
 		for (const cell of cells) {
@@ -99,10 +100,19 @@ const fall = async (cells: Cell[], columnDelay: number) => {
 			cell.y = from + (to - from) * easeIn(local);
 			if (local >= 1 && cell.clip === 'static') {
 				cell.clip = 'land';
+				// one themed hit per column as it lands, a random variant each time
+				if (!landedCols.has(cell.reel) && !stateShell.skipping) {
+					landedCols.add(cell.reel);
+					audio.fx('land', 0.94 + Math.random() * 0.12, 0.8);
+				}
 				if (cell.symbol.name === game.bonus.triggerSymbol && !landedAt.has(cell.id)) {
 					// each bonus symbol lands bigger, a step higher in pitch, with a jolt of the board
 					landedAt.set(cell.id, t);
-					if (!stateShell.skipping) audio.play('sfx.bonusland', 1 + 0.12 * (landedAt.size - 1));
+					if (!stateShell.skipping) {
+						audio.play('sfx.bonusland', 1 + 0.12 * (landedAt.size - 1));
+						// one short of the trigger: the fire builds while the rest falls
+						if (landedAt.size === game.bonus.triggerCount - 1) audio.fx('anticipation');
+					}
 				}
 			}
 			const landed = landedAt.get(cell.id);
@@ -138,6 +148,7 @@ const settle = (board: RawSymbol[][]) => {
 /** A new spin: what is on the board drops out of the bottom and the new board drops in. */
 const drop = async (board: RawSymbol[][]) => {
 	const old = stateTumble.cells;
+	if (!stateShell.skipping) audio.fx('drop', 1, 0.7);
 	const height = SYMBOL_SIZE * (numRows + 1);
 	const starts = new Map(old.map((cell) => [cell.id, cell.y]));
 	if (old.length)
@@ -223,8 +234,14 @@ const tumble = async (newSymbols: RawSymbol[][]) => {
 };
 
 /** The fire multiplier changes: the number jumps. */
+/** The music builds with the fire: level 0 at x1 up to level 3 from x25. */
+export const musicLevelFor = (mult: number) => (mult >= 25 ? 3 : mult >= 10 ? 2 : mult >= 3 ? 1 : 0);
+
 const setMult = async (value: number, quiet = false) => {
+	const rising = value > stateTumble.mult;
 	stateTumble.mult = value;
+	audio.level(musicLevelFor(value));
+	if (rising && !quiet && !stateShell.skipping) audio.fx('multup', Math.min(1.5, 1 + 0.04 * Math.log2(Math.max(1, value))));
 	if (quiet || stateShell.skipping) return;
 	await animate(220, (t) => (stateTumble.multPulse = Math.sin(t * Math.PI)));
 	stateTumble.multPulse = 0;
@@ -234,6 +251,7 @@ const setMult = async (value: number, quiet = false) => {
 const boost = async (cans: (Position & { value: number })[], to: number) => {
 	const cells = cans.map((can) => ({ can, cell: find(can) })).filter((entry) => entry.cell);
 	for (const { cell } of cells) Object.assign(cell!, { lit: true, clip: 'boost' });
+	if (cells.length && !stateShell.skipping) audio.fx('petrol');
 	// the can's own clip: its value leaves on the clip's "fire" moment (frame 34 of 60)
 	if (stateTumble.animated) await hold(1130);
 	else await animate(320, (t) => {

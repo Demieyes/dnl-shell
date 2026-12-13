@@ -100,6 +100,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	tumbleBoard: async (bookEvent: BookEventOfType<'tumbleBoard'>) => {
 		if (stateShell.skipping) return;
+		audio.fx('pop');
 		await tumbleBoard.burst(bookEvent.explodingSymbols);
 		await tumbleBoard.tumble(bookEvent.newSymbols);
 	},
@@ -248,7 +249,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 	},
 	finalWin: async () => {
-		// The balance is updated from the RGS when the round ends.
+		// The balance is updated from the RGS when the round ends. A paid round under the banner size
+		// (10x) closes with a short sound: a modest one under the bet, a bright one over it.
+		const multiple = bookAmountToMultiple(stateBet.winBookEventAmount ?? 0);
+		if (!stateShell.skipping && multiple > 0 && multiple < 10) audio.fx(multiple < 1 ? 'winlow' : 'winover');
 	},
 	createBonusSnapshot: async (bookEvent: BookEventOfType<'createBonusSnapshot'>) => {
 		const { bookEvents } = bookEvent;

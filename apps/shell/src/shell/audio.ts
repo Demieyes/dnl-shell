@@ -2,7 +2,8 @@
 // An empty slot is silent, so the shell runs before a game has its audio.
 import { Howl, Howler } from 'howler';
 
-import { assetUrl } from '../game/assets';
+import { assetUrl, fileUrl } from '../game/assets';
+import { game } from '../game/gameConfig';
 
 export type SoundId =
 	| 'music.base'
@@ -23,6 +24,42 @@ const VOLUME: Partial<Record<SoundId, number>> = { 'music.base': 0.5, 'music.bon
 
 const howls = new Map<SoundId, Howl>();
 let music: SoundId | undefined;
+
+// A game can add more (game.audio): named effects with variants, music in 4 intensity levels that play
+// in sync and cross-fade, and an ambience bed under the music. Each file is given without its extension;
+// a .webm (gapless) and an .mp3 of it are expected.
+const cfg = game.audio;
+const srcs = (base: string) => [`${base}.webm`, `${base}.mp3`].map((path) => fileUrl(path)).filter((url): url is string => Boolean(url));
+const extras = new Map<string, Howl[]>();
+const extra = (name: string) => {
+	if (extras.has(name)) return extras.get(name)!;
+	const entry = cfg?.fx?.[name];
+	const list = (Array.isArray(entry) ? entry : entry ? [entry] : [])
+		.map((base) => srcs(base))
+		.filter((src) => src.length)
+		.map((src) => new Howl({ src }));
+	extras.set(name, list);
+	return list;
+};
+type Mode = 'base' | 'bonus';
+const levelHowls = new Map<Mode, Howl[]>();
+let level = 0;
+let ambience: Howl | undefined;
+const MUSIC_VOLUME = cfg?.musicVolume ?? 0.5;
+const levelsFor = (mode: Mode) => {
+	if (levelHowls.has(mode)) return levelHowls.get(mode)!;
+	const list = (cfg?.levels?.[mode] ?? []).map((base) => srcs(base)).filter((src) => src.length).map((src) => new Howl({ src, loop: true, volume: 0 }));
+	levelHowls.set(mode, list);
+	return list;
+};
+const startAmbience = () => {
+	if (ambience || !cfg?.ambience) return;
+	const src = srcs(cfg.ambience);
+	if (!src.length) return;
+	ambience = new Howl({ src, loop: true, volume: 0 });
+	ambience.play();
+	ambience.fade(0, cfg.ambienceVolume ?? 0.6, 1500);
+};
 
 const get = (id: SoundId) => {
 	if (howls.has(id)) return howls.get(id);
@@ -51,12 +88,55 @@ export const audio = {
 		setTimeout(() => howl.fade(volume, 0, 130, playing), 70);
 		setTimeout(() => howl.stop(playing), 220);
 	},
+	/** One of a game's own effects (game.audio.fx); with variants, a random one plays. */
+	fx: (name: string, rate = 1, volume = 1) => {
+		const list = extra(name);
+		if (!list.length) return false;
+		const howl = list[Math.floor(Math.random() * list.length)];
+		const playing = howl.play();
+		howl.rate(rate, playing);
+		howl.volume(volume, playing);
+		return true;
+	},
+	/** Sets the music intensity level, 0 (calm) to 3 (full), cross-fading within the playing piece. */
+	level: (next: number) => {
+		const mode: Mode = music === 'music.bonus' ? 'bonus' : 'base';
+		const list = levelsFor(mode);
+		if (!list.length) return;
+		next = Math.max(0, Math.min(list.length - 1, Math.round(next)));
+		if (next === level) return;
+		list[level]?.fade(list[level].volume(), 0, 700);
+		list[next]?.fade(list[next].volume(), MUSIC_VOLUME, 700);
+		level = next;
+	},
 	stop: (id: SoundId) => {
 		howls.get(id)?.stop();
 	},
 	/** Cross-fades to a music loop. */
 	music: (id: 'music.base' | 'music.bonus') => {
 		if (music === id) return;
+		startAmbience();
+		const mode: Mode = id === 'music.bonus' ? 'bonus' : 'base';
+		const levels = levelsFor(mode);
+		if (levels.length) {
+			// stop whatever plays now, then start every level of the new piece together, only level 0 heard
+			const prevMode: Mode = mode === 'bonus' ? 'base' : 'bonus';
+			for (const howl of levelsFor(prevMode)) {
+				howl.fade(howl.volume(), 0, 600);
+				howl.once('fade', () => howl.stop());
+			}
+			const previous = music && howls.get(music);
+			if (previous) previous.fade(previous.volume(), 0, 600);
+			music = id;
+			level = 0;
+			levels.forEach((howl, i) => {
+				howl.stop();
+				howl.volume(0);
+				howl.play();
+				if (i === 0) howl.fade(0, MUSIC_VOLUME, 600);
+			});
+			return;
+		}
 		const previous = music && howls.get(music);
 		if (previous) {
 			previous.fade(previous.volume(), 0, 600);

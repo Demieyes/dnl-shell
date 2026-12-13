@@ -83,7 +83,7 @@
 			// the count ends without a sound of its own
 			const elapsed = now - startedAt;
 			if (progress < 1 && elapsed >= nextTap) {
-				audio.tap('sfx.win', 0.9 + 0.9 * progress, 0.5);
+				if (!audio.fx('tick', 0.9 + 0.6 * progress, 0.6)) audio.tap('sfx.win', 0.9 + 0.9 * progress, 0.5);
 				nextTap = elapsed + 150 - 80 * progress;
 			}
 			if (progress >= 1) finish();
