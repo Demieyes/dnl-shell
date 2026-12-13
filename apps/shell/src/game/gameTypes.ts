@@ -75,6 +75,8 @@ export type GameDefinition = {
 		flocks?: boolean;
 	};
 	/** Scene life (shell/Life.svelte): positions are [x, y] fractions of the background picture, per crop. */
+	// the bonus wipe as a fire wave: a 6-frame flame strip and the symbols tossed up in it
+	wipe?: { flame: string; debris?: string[] };
 	life?: {
 		/** a horizontal strip of six fire frames, played as a flipbook */
 		flame?: string;

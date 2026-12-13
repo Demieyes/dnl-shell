@@ -71,6 +71,8 @@ export default {
 
 	// Scene life (from the Only on Stake study): bulbs twinkle, the door lamp stutters, the wall vent
 	// steams, the painted bonus fires burn, embers rise and the frame's corner flames move.
+	// into and out of free spins: a wave of fire with the alley's rubbish thrown up in it
+	wipe: { flame: 'decor/flame.png', debris: ['H1', 'H2', 'H3', 'H4', 'M', 'L1', 'L3'] },
 	life: {
 		flame: 'decor/flame.png',
 		steam: 'decor/steam.png',
