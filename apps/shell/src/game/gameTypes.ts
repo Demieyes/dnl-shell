@@ -51,6 +51,9 @@ export type GameDefinition = {
 	hud?: { skin?: 'viking'; buyCoin?: boolean };
 	/** how the bonus opens: 'storm' strikes lightning across the screen and lands a bigger, rimmed start card */
 	bonusStart?: { style?: 'storm' };
+	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
+	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
+	titleScreen?: { maxWin?: boolean };
 	tease?: { style?: 'glow' | 'storm'; color?: number };
 	character: {
 		/** mirror the clips so the character faces the board (studio rule: the mascot always faces the reels) */

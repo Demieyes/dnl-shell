@@ -1,0 +1,241 @@
+<script lang="ts">
+	// The opening title screen (game.titleScreen), in place of the feature-card intro: the game's
+	// own scene full-bleed, the living logo top-centre, the character standing on the right facing
+	// in, a themed loading bar that fills to 100 %, then "tap to continue". One screen, nothing to
+	// read, straight into the game. Written for DNL Studios (Dec 2026).
+	import { onMount } from 'svelte';
+
+	import { getContext } from '../game/context';
+	import { assetUrl } from '../game/assets';
+	import { game, maxWin } from '../game/gameConfig';
+	import { stateShell } from './stateShell.svelte';
+	import { audio } from './audio';
+	import LogoArt from './LogoArt.svelte';
+
+	const context = getContext();
+	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
+	const scene = $derived(assetUrl(portrait ? 'background.base.portrait' : 'background.base') ?? assetUrl('background.base'));
+	const idle = assetUrl('character.idle');
+	const poster = assetUrl('character.poster');
+
+	// The art is already in by now: the bar still runs up, so the screen reads as loading the game.
+	let percent = $state(0);
+	const done = $derived(percent >= 100);
+	onMount(() => {
+		const startAt = performance.now();
+		let frame = 0;
+		const tick = (now: number) => {
+			const t = Math.min(1, (now - startAt) / 1400);
+			percent = Math.round(100 * (1 - (1 - t) ** 2));
+			if (t < 1) frame = requestAnimationFrame(tick);
+		};
+		frame = requestAnimationFrame(tick);
+		return () => cancelAnimationFrame(frame);
+	});
+
+	const start = () => {
+		if (!done) return;
+		audio.play('sfx.confirm');
+		audio.music('music.base');
+		stateShell.screen = 'game';
+		// Picks up a round that was interrupted, if the RGS reported one.
+		context.eventEmitter.broadcast({ type: 'resumeBet' });
+	};
+</script>
+
+<svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && start()} />
+
+<button class="title intro" class:portrait onclick={start} aria-label="{game.title}: tap to continue">
+	{#if scene}<img class="scene" src={scene} alt="" draggable="false" />{/if}
+	<div class="shade"></div>
+
+	<div class="logo"><LogoArt /></div>
+	{#if game.titleScreen?.maxWin !== false}
+		<div class="max">WIN UP TO <b>{maxWin.toLocaleString('en-US')}x</b></div>
+	{/if}
+
+	{#if idle || poster}
+		<div class="hero" class:flip={Boolean(game.character?.flip)}>
+			{#if idle}
+				<video src={idle} {poster} autoplay muted playsinline loop></video>
+			{:else}
+				<img src={poster} alt="" draggable="false" />
+			{/if}
+		</div>
+	{/if}
+
+	<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}>
+		<span class="cap left"></span>
+		<div class="track">
+			<div class="fill" style:width="{percent}%"></div>
+			<span class="pct">{percent}%</span>
+		</div>
+		<span class="cap right"></span>
+	</div>
+	<span class="tap" class:on={done}>TAP TO CONTINUE</span>
+</button>
+
+<style>
+	.title {
+		position: absolute;
+		inset: 0;
+		padding: 0;
+		border: 0;
+		overflow: hidden;
+		background: #0a0d18;
+		color: #fff;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		font-family: 'Germania One', 'Titan One', sans-serif;
+		/* one unit: a 100th of the screen's short side */
+		--t: min(1vh, 1.78vw);
+	}
+	.portrait { --t: min(0.56vh, 1vw); }
+
+	.scene {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		animation: drift 24s ease-in-out infinite alternate;
+	}
+	@keyframes drift {
+		from { transform: scale(1.04) translateX(-0.6%); }
+		to { transform: scale(1.08) translateX(0.6%); }
+	}
+	/* darker at the foot so the bar and the words read */
+	.shade {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to bottom, rgba(6, 8, 20, 0.15), rgba(6, 8, 20, 0) 35%, rgba(6, 8, 20, 0) 62%, rgba(6, 8, 20, 0.6));
+	}
+
+	.logo {
+		position: absolute;
+		left: 50%;
+		top: 3vh;
+		width: calc(66 * var(--t));
+		transform: translateX(-50%);
+		filter: drop-shadow(0 calc(1 * var(--t)) calc(2 * var(--t)) rgba(0, 0, 0, 0.6));
+		animation: pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	}
+	.max {
+		position: absolute;
+		left: 50%;
+		top: calc(3vh + 36 * var(--t));
+		transform: translateX(-50%);
+		padding: calc(0.8 * var(--t)) calc(3 * var(--t));
+		border-radius: 999px;
+		background: rgba(20, 10, 4, 0.72);
+		box-shadow: 0 0 0 calc(0.35 * var(--t)) #f2b53a;
+		font-size: calc(3.4 * var(--t));
+		letter-spacing: 0.04em;
+		white-space: nowrap;
+		animation: pop 700ms 150ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	}
+	.max b { font-weight: 400; color: #ffd24a; }
+
+	/* the character stands on the right, feet below the bottom edge, facing in */
+	.hero {
+		position: absolute;
+		right: 2vw;
+		bottom: -14vh;
+		height: 104vh;
+		aspect-ratio: 900 / 1400;
+		animation: rise 800ms 200ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+	}
+	.hero.flip { scale: -1 1; }
+	.hero video,
+	.hero img {
+		position: absolute;
+		inset: auto 0 0 0;
+		width: 100%;
+		height: auto;
+	}
+	.portrait .hero { right: -10vw; bottom: 14vh; height: 60vh; }
+
+	.bar {
+		position: absolute;
+		left: 50%;
+		bottom: calc(14 * var(--t));
+		display: flex;
+		align-items: center;
+		width: calc(64 * var(--t));
+		transform: translateX(-50%);
+	}
+	.portrait .bar { width: calc(84 * var(--t)); bottom: calc(17 * var(--t)); }
+	.track {
+		position: relative;
+		flex: 1;
+		height: calc(5.2 * var(--t));
+		border-radius: calc(1 * var(--t));
+		overflow: hidden;
+		background: linear-gradient(180deg, #2a1608, #4a2a12);
+		box-shadow: inset 0 0 0 calc(0.45 * var(--t)) #f2b53a, inset 0 0 0 calc(0.9 * var(--t)) #2a1608, 0 calc(0.6 * var(--t)) calc(1.6 * var(--t)) rgba(0, 0, 0, 0.6);
+	}
+	.fill {
+		position: absolute;
+		inset: calc(0.9 * var(--t)) auto calc(0.9 * var(--t)) calc(0.9 * var(--t));
+		max-width: calc(100% - 1.8 * var(--t));
+		border-radius: calc(0.5 * var(--t));
+		background:
+			repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.38) 0 calc(0.8 * var(--t)), transparent calc(0.8 * var(--t)) calc(3.8 * var(--t))),
+			linear-gradient(180deg, #ffe58a, #f6b52e 55%, #c97c10);
+		background-size: calc(7.6 * var(--t)) 100%, 100% 100%;
+		animation: run 0.9s linear infinite;
+	}
+	@keyframes run {
+		to { background-position: calc(7.6 * var(--t)) 0, 0 0; }
+	}
+	.pct {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		font-size: calc(3.4 * var(--t));
+		-webkit-text-stroke: calc(0.5 * var(--t)) #2a1608;
+		paint-order: stroke fill;
+	}
+	/* round iron caps with a gold boss at each end, like the frame's shields */
+	.cap {
+		flex: none;
+		width: calc(8 * var(--t));
+		height: calc(8 * var(--t));
+		margin: 0 calc(-2 * var(--t));
+		border-radius: 50%;
+		z-index: 1;
+		background: radial-gradient(circle, #fff3c0 0 14%, #f2b53a 15% 26%, #8a4a12 27% 32%, #e7e2d6 33% 52%, #c0281e 53% 70%, #e7e2d6 71% 84%, #5a3418 85%);
+		box-shadow: 0 0 0 calc(0.4 * var(--t)) #2a1608, 0 calc(0.5 * var(--t)) calc(1.2 * var(--t)) rgba(0, 0, 0, 0.6);
+	}
+
+	.tap {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: calc(5 * var(--t));
+		font-size: calc(5 * var(--t));
+		letter-spacing: 0.04em;
+		text-align: center;
+		-webkit-text-stroke: calc(0.7 * var(--t)) #1a0c04;
+		paint-order: stroke fill;
+		text-shadow: 0 calc(0.5 * var(--t)) 0 #1a0c04;
+		opacity: 0;
+		transition: opacity 300ms;
+	}
+	.portrait .tap { bottom: calc(8 * var(--t)); }
+	.tap.on {
+		opacity: 1;
+		animation: pulse 1.5s ease-in-out infinite;
+	}
+
+	@keyframes pop {
+		from { transform: translateX(-50%) scale(0.6); opacity: 0; }
+	}
+	@keyframes rise {
+		from { transform: translateY(12vh); opacity: 0; }
+	}
+	@keyframes pulse {
+		50% { transform: scale(1.06); }
+	}
+</style>

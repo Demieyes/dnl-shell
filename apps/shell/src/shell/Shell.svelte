@@ -27,6 +27,7 @@
 	import WinBanner from './WinBanner.svelte';
 	import SummaryCard from './SummaryCard.svelte';
 	import IntroCard from './IntroCard.svelte';
+	import TitleScreen from './TitleScreen.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import MessagePanel from './MessagePanel.svelte';
 
@@ -156,7 +157,7 @@
 	{/if}
 
 	{#if stateShell.screen === 'intro'}
-		<IntroCard />
+		{#if game.titleScreen}<TitleScreen />{:else}<IntroCard />{/if}
 	{/if}
 
 	{#if stateShell.screen === 'loading'}

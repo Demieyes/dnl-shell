@@ -77,6 +77,8 @@ export default {
 	// the high symbols (helmet, axe, shield, horn) on gold-rimmed plates, so they out-rank the rune stones
 	// carved-wood control bar with gold trim, and the buy bonus on its own big gold coin
 	// the bonus opens with lightning striking across the screen, then a bigger rimmed start card
+	// opens on one full-scene title screen (logo, goat, loading bar, tap to continue)
+	titleScreen: {},
 	bonusStart: { style: 'storm' },
 	hud: { skin: 'viking', buyCoin: true },
 	plates: { symbols: ['H1', 'H2', 'H3', 'H4'], fill: 0x2a1408, rim: 0xf2b53a, glow: 0x8a3c10 },
