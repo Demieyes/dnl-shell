@@ -100,6 +100,8 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - Symbols at the Bride's level, made by the fixed process in `SYMBOL-STANDARD.md`. Symbols
   must be easy to see against the reel glass.
 - The character keeps the same outfit everywhere, including the tile.
+- Painted lightning, fire or energy on the logo and the win banners is never still: it plays
+  over the art as a live layer (`tools/make-bolts.py` cuts lightning out of the art; `game.bolts`).
 - One design per object across the whole game: the wild (a hammer, a bat) looks the same on
   the reels, in the intro, in every card clip, the bonus menu and the banners.
 - Every game has its own win-number style for the money counting up on the board (and the
