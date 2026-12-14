@@ -13,6 +13,12 @@ export type Overlay =
 
 export type TurboLevel = 0 | 1 | 2;
 
+export type CharacterClip = 'idle' | 'win' | 'bonus' | 'bigwin' | 'letdown' | 'tease';
+
+/** Which reaction wins when one is asked for while another is still playing: a bigger moment takes over
+ *  (a big win cuts in on a win), a smaller one waits its turn and is dropped (a win never cuts a bonus short). */
+const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, letdown: 1, win: 2, tease: 3, bonus: 4, bigwin: 4 };
+
 export const stateShell = $state({
 	screen: 'loading' as 'loading' | 'intro' | 'game',
 	/** Counts the spins pressed: scene life that reacts to a spin starting watches it. */
@@ -34,7 +40,7 @@ export const stateShell = $state({
 	spinWin: 0,
 	/** True while the board may be slam-stopped. */
 	canStop: false,
-	characterClip: 'idle' as 'idle' | 'win' | 'bonus' | 'bigwin' | 'letdown',
+	characterClip: 'idle' as CharacterClip,
 	/** Main-game spins in a row that paid nothing. */
 	deadSpins: 0,
 	/** The player pressed Skip: the rest of the bonus is settled without being played out. */
@@ -125,9 +131,17 @@ const setScene = (scene: 'base' | 'bonus') => {
 	audio.music(scene === 'bonus' ? 'music.bonus' : 'music.base');
 };
 
-/** Plays a character reaction once; the Character component returns to idle. */
-const react = (clip: 'win' | 'bonus' | 'bigwin' | 'letdown') => {
+/** Plays a character reaction once; the Character component returns to idle. A reaction never cuts in on a
+ *  bigger one still playing; the tease gives way to whatever the spin turns out to be (bonus, win or let-down). */
+const react = (clip: Exclude<CharacterClip, 'idle'>) => {
+	const now = stateShell.characterClip;
+	if (now !== 'tease' && CLIP_RANK[clip] < CLIP_RANK[now]) return;
 	stateShell.characterClip = clip;
+};
+
+/** The tease is over and nothing took its place: back to idle. */
+const endTeaseClip = () => {
+	if (stateShell.characterClip === 'tease') stateShell.characterClip = 'idle';
 };
 
 export const stateShellDerived = {
@@ -146,4 +160,5 @@ export const stateShellDerived = {
 	setScene,
 	wipe,
 	react,
+	endTeaseClip,
 };

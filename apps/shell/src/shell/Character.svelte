@@ -4,6 +4,7 @@
 	// stands in so the layout can be judged before the character is animated.
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
+	import { fade } from 'svelte/transition';
 	import { stateShell } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
 
@@ -18,8 +19,10 @@
 		win: assetUrl('character.win'),
 		bonus: assetUrl('character.bonus') ?? assetUrl('character.win'),
 		bigwin: assetUrl('character.bigwin') ?? assetUrl('character.win'),
-		// disappointed: after a run of dead spins, or a bonus that paid little
+		// disappointed: after a run of dead spins, a tease that missed, or a bonus that paid little
 		letdown: assetUrl('character.letdown'),
+		// leaning in while a reel spins on for the last bonus symbol (looped until it lands)
+		tease: assetUrl('character.tease'),
 	};
 
 	// A bonus outfit (game.character.bonusOutfit): its own clips, shown from the scene change into free spins
@@ -32,12 +35,13 @@
 				bonus: fileUrl(`${outfitFolder}/tease.webm`),
 				bigwin: fileUrl(`${outfitFolder}/bigwin.webm`),
 				letdown: fileUrl(`${outfitFolder}/letdown.webm`),
+				tease: fileUrl(`${outfitFolder}/tease.webm`),
 			}
 		: null;
 	const outfitPoster = outfitFolder ? fileUrl(`${outfitFolder}/poster.png`) : undefined;
 	const inOutfit = $derived(Boolean(outfit?.idle) && stateShell.scene === 'bonus');
 	const outfitSrc = $derived(outfit ? (outfit[stateShell.characterClip as keyof typeof outfit] ?? outfit.idle) : undefined);
-	const outfitLooping = $derived(stateShell.characterClip === 'idle' || outfitSrc === outfit?.idle);
+	const outfitLooping = $derived(['idle', 'tease'].includes(stateShell.characterClip) || outfitSrc === outfit?.idle);
 
 	// A seat (game.character.seat): he sits in something, so he stands higher on the screen.
 	// The back of it is drawn behind him and its front panel over his lower body.
@@ -47,11 +51,17 @@
 		: '';
 
 	const src = $derived(clips[stateShell.characterClip] ?? clips.idle);
-	const looping = $derived(stateShell.characterClip === 'idle' || src === clips.idle);
+	const looping = $derived(['idle', 'tease'].includes(stateShell.characterClip) || src === clips.idle);
+	// one clip hands over to the next with a short cross-fade, so a reaction that cuts in on another never jumps
+	const CROSS_MS = 220;
 	let reacting = $state(false);
 
 	const backToIdle = () => {
 		stateShell.characterClip = 'idle';
+	};
+	// a clip that ends while it is fading out (another has already taken over) must not send him back to idle
+	const endedFor = (clipSrc: string | undefined) => () => {
+		if (clipSrc === src || (inOutfit && clipSrc === outfitSrc)) backToIdle();
 	};
 
 	// Without a reaction clip the poster gives a short bounce instead.
@@ -59,8 +69,10 @@
 		if (llm2d) return;
 		if (stateShell.characterClip === 'idle') return;
 		if (clips[stateShell.characterClip]) return;
-		// there is no stand-in for the let-down: a happy bounce would be the wrong reaction
+		// there is no stand-in for the let-down: a happy bounce would be the wrong reaction; without a tease
+		// clip he simply waits on idle (the tease ends itself)
 		if (stateShell.characterClip === 'letdown') return backToIdle();
+		if (stateShell.characterClip === 'tease') return;
 		reacting = true;
 		const timeout = setTimeout(() => {
 			reacting = false;
@@ -78,7 +90,7 @@
 <div class="character" data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat)} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1}">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
-			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={backToIdle}></video>
+			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} transition:fade={{ duration: CROSS_MS }}></video>
 		{/key}
 	{/if}
 	{#if llm2d}
@@ -88,7 +100,7 @@
 		<!-- the outfit above stands in -->
 	{:else if src}
 		{#key src}
-			<video {src} {poster} autoplay muted playsinline loop={looping} onended={backToIdle}></video>
+			<video {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} transition:fade={{ duration: CROSS_MS }}></video>
 		{/key}
 	{:else if poster}
 		<img src={poster} alt="" draggable="false" />

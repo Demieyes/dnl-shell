@@ -15,6 +15,7 @@
 	import ReelSymbol from './ReelSymbol.svelte';
 	import FlyingBat from './FlyingBat.svelte';
 	import ZapBolt from './ZapBolt.svelte';
+	import TeaseStorm from './TeaseStorm.svelte';
 
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
@@ -98,6 +99,9 @@
 		{/if}
 		{#if context.stateGame.teaseFrom !== null}
 			{@const from = context.stateGame.teaseFrom}
+			{#if game.tease?.style === 'storm'}
+				<TeaseStorm {from} height={layout.height} color={game.tease.color} />
+			{:else}
 			<!-- as in Vampire Bride: a rose glow over the one reel that is about to stop -->
 			<Rectangle
 				x={from * SYMBOL_SIZE}
@@ -108,6 +112,7 @@
 			/>
 			<Rectangle x={from * SYMBOL_SIZE + 4} width={6} height={layout.height} backgroundColor={0xffb3d4} backgroundAlpha={0.9} />
 			<Rectangle x={(from + 1) * SYMBOL_SIZE - 10} width={6} height={layout.height} backgroundColor={0xffb3d4} backgroundAlpha={0.9} />
+			{/if}
 		{/if}
 		{#if context.stateGame.thunderMult}
 			<!-- Goat of Valhalla: the Thunder multiplier, all hammer charges added, on a sign over the frame's bottom bar,

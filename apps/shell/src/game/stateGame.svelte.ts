@@ -17,7 +17,8 @@ import {
 	SPIN_OPTIONS_FASTEST,
 	INITIAL_SYMBOL_STATE,
 } from './constants';
-import { stateShell } from '../shell/stateShell.svelte';
+import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
+import { game } from './gameConfig';
 import { audio } from '../shell/audio';
 
 // Landing sounds for the spin in play. Set from the reveal before the reels move, so only
@@ -30,6 +31,9 @@ export const endTease = () => {
 	if (stateGame.teaseFrom === null) return;
 	stateGame.teaseFrom = null;
 	stateShell.zoom = false;
+	// the character's side of it: the bonus landed (its own reaction follows) or it missed and he is let down
+	if (landing.step >= game.bonus.triggerCount) stateShellDerived.endTeaseClip();
+	else stateShellDerived.react('letdown');
 };
 
 export const planLandingSounds = (revealBoard: RawSymbol[][], anticipation: number[] = []) => {
@@ -55,10 +59,12 @@ const onReelLand = (reelIndex: number) => {
 	// The tease: the next reel spins on with the bonus one symbol away. The lit outline
 	// covers the reels still to land and shrinks as each one stops.
 	if ((landing.anticipation[reelIndex + 1] ?? 0) > 0) {
-		if (stateGame.teaseFrom === null) stateShell.zoom = true;
+		if (stateGame.teaseFrom === null) {
+			stateShell.zoom = true;
+			// he leans in for the last bonus symbol
+			stateShellDerived.react('tease');
+		}
 		stateGame.teaseFrom = reelIndex + 1;
-	} else if (stateGame.teaseFrom !== null) {
-		endTease();
 	}
 	if (plan.wilds) audio.play('sfx.wildland');
 	for (let i = 0; i < plan.scatters; i += 1) {
@@ -66,6 +72,8 @@ const onReelLand = (reelIndex: number) => {
 		audio.play('sfx.bonusland', 2 ** (semitones / 12));
 		landing.step += 1;
 	}
+	// the tease ends once its reel is down (counted after this reel's bonus symbols, so a hit is a hit)
+	if ((landing.anticipation[reelIndex + 1] ?? 0) <= 0 && stateGame.teaseFrom !== null) endTease();
 };
 
 const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {

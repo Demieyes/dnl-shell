@@ -177,12 +177,20 @@ export const CHARACTER_SLOTS = [
 		use: 'Reaction to Epic and above. Falls back to the win clip.',
 	},
 	{
+		id: 'character.tease',
+		path: 'character/tease.webm',
+		kind: 'video',
+		size: [900, 1400],
+		required: false,
+		use: 'Waiting for the last bonus symbol: plays (and loops) while a reel spins on slowly with the bonus one symbol away. Starts and ends on the idle start frame. Without it he stays on idle.',
+	},
+	{
 		id: 'character.letdown',
 		path: 'character/letdown.webm',
 		kind: 'video',
 		size: [900, 1400],
 		required: false,
-		use: 'Disappointed reaction (hand to the bridge of the nose, shakes head): after five dead spins in a row in the main game, and when a bonus pays under 30x the bet. Nothing plays without it.',
+		use: 'Disappointed reaction (hand to the bridge of the nose, shakes head): after five dead spins in a row in the main game, when a slow-spin tease misses the bonus, and when a bonus pays under 30x the bet. Nothing plays without it.',
 	},
 ];
 

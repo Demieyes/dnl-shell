@@ -43,6 +43,9 @@ export type GameDefinition = {
 		maxWin: number;
 	};
 	palette: { primary: string; secondary: string };
+	/** the look of the slow-spin tease (a reel spinning on with the bonus one symbol away): 'glow' (the default,
+	 *  a tinted column) or 'storm' (lightning crawls down the waiting reel and arcs to the bonus symbols already down) */
+	tease?: { style?: 'glow' | 'storm'; color?: number };
 	character: {
 		/** mirror the clips so the character faces the board (studio rule: the mascot always faces the reels) */
 		flip?: boolean;

@@ -72,6 +72,8 @@ export default {
 
 	// The win numbers counting up on the board, in this face (Dylan's pick).
 	winFont: 'Germania One',
+	// the slow-spin tease: lightning crawls down the waiting reel and arcs to the bonus symbols already down
+	tease: { style: 'storm', color: 0x4f9dff },
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {
