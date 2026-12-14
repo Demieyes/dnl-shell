@@ -4,7 +4,8 @@ usage: python3 tools/make-media.py <game-id>
 
 Engine's editor has two shapes, Tile 3:4 and Wide 16:9, and for each takes a background (the
 world of the game, no words, no character) and a foreground (the character, see-through
-background). Engine adds the game name itself, so nothing here carries the name or any words.
+background). Nothing here carries words: the name goes on the 3:4 tile as text in the editor's Game Title
+(2 lines, the widest font that stays inside the title guides); Engine's wide 16:9 tiles carry no text.
 It measures the background's brightness and refuses one under 40 %; these are lifted to 52 %
 or more, measured the way Engine's own figure came out for Vampire Husband (average luma).
 
