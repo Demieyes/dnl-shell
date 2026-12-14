@@ -17,7 +17,7 @@ const plain = base.filter((b) => b.payoutMultiplier > 0 && !b.events.some((e) =>
 const special = plain.filter((b) => b.events.some((e) => e.type === 'goatZap'));
 const pool = special.length ? special : plain;
 const win = pool.find((b) => b.payoutMultiplier >= 300 && b.payoutMultiplier <= 6000) ?? pool.sort((a, b) => b.payoutMultiplier - a.payoutMultiplier)[0];
-const buy = game.features.find((f) => f.slot === 7);
+const buy = game.features.find((f) => f.slot === Number(process.env.DNL_SLOT || 7));
 const bonusPool = books(buy.mode).filter((b) => b.payoutMultiplier > 0 && b.payoutMultiplier < 3000);
 const zapped = bonusPool.filter((b) => b.events.some((e) => e.type === 'thunder' && e.hammers.some((h) => h.zapped)));
 const bonus = (zapped.length ? zapped : bonusPool).sort((a, b) => b.events.length - a.events.length)[0];

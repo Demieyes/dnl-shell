@@ -2,7 +2,7 @@ import { createPlayBookUtils } from 'utils-book';
 
 import { SYMBOL_SIZE, REEL_PADDING } from './constants';
 import type { Bet, BookEventOfType } from './typesBookEvent';
-import { bookEventHandlerMap } from './bookEventHandlerMap';
+import { bookEventHandlerMap, newRound } from './bookEventHandlerMap';
 import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 
 export const { playBookEvent, playBookEvents } = createPlayBookUtils({ bookEventHandlerMap });
@@ -10,6 +10,7 @@ export const { playBookEvent, playBookEvents } = createPlayBookUtils({ bookEvent
 export const playBet = async (bet: Bet) => {
 	stateShell.spinWin = 0;
 	stateShell.hurry = false;
+	newRound();
 	const last = [...bet.state].reverse().find((event) => event.type === 'finalWin');
 	stateShell.roundWin = last && 'amount' in last ? last.amount : 0;
 	await playBookEvents(bet.state);

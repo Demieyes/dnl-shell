@@ -28,6 +28,9 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - A press on the spin button, the space bar or anywhere on the scene during a round stops the
   reels at once, teasing or not, and hurries the rest of that spin. Spam-clicking works, in
   the main game and in a bonus. It never changes the result.
+- A press only ever hurries the one spin it was made in. The next spin (the next free spin in
+  a bonus, or the next autoplay spin) starts at its normal pace, never at turbo, until the
+  player presses again. A press never starts a spin.
 - Skip bonus: a button in the gap between the board and the bar. It asks first, and warns
   when a big win is still to come.
 - Big win, for that warning: at least 2x the price of a bought bonus, or 200x the bet for one

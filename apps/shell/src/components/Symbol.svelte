@@ -61,7 +61,9 @@
 			await bump.set(1, { duration: 110 * pace, easing: cubicOut });
 			await bump.set(0, { duration: 190 * pace, easing: sineInOut });
 		}
-		props.oncomplete?.();
+		// a symbol that was asked to win while it was still landing (the last bonus symbol of a trigger) must
+		// not end that win with its landing's finish
+		if (props.state === 'land') props.oncomplete?.();
 	};
 
 	// Burnt to a crisp by the goat's lightning: the symbol chars, shakes, shrinks and crumbles in embers.

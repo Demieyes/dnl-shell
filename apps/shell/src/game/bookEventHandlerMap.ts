@@ -37,6 +37,11 @@ const landBats = () => {
 const tumbling = game.board?.kind === 'tumble';
 
 // Goat of Valhalla: the wilds the goat zaps onto the board this spin, struck in once its reels stop.
+// reveals played so far in this round (reset by playBet)
+let revealsThisRound = 0;
+export const newRound = () => {
+	revealsThisRound = 0;
+};
 let pendingZap: { reel: number; row: number; multiplier: number }[] = [];
 // what lands in a zapped cell before the goat burns it away: an ordinary paying symbol
 const DECOYS = ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5'];
@@ -97,6 +102,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			landBats();
 			return;
 		}
+		// A press belongs to the spin it was made in. Only the first reveal of a round may be hurried by a press
+		// that came before it (the spin button pressed twice); every later one (free spins, the next spin of a
+		// round) starts at its own pace.
+		if (revealsThisRound++ > 0) stateShell.hurry = false;
 		stateShell.canStop = !stateShellDerived.jurisdiction().disabledSlamstop;
 		// a zapped cell lands with an ordinary symbol; the goat burns it away into the wild afterwards
 		const zap = pendingZap.flatMap((wild) => {
