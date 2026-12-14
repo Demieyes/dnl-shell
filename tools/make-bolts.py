@@ -1,6 +1,6 @@
 """Live lightning for painted art (studio rule: every logo always moves). Cuts the painted lightning out of an image
-(blue-white bolts on a transparent background) and writes a strip of frames where the bolts flicker, crawl and
-flare, to play over the painted art (game.bolts in game.js).
+(blue-white bolts on a transparent background) as a layer of its own (game.bolts in game.js): the shell dims the
+painted bolts with it and sweeps a band of light round them, so the lightning lights up at one end and travels.
 
     python3 tools/make-bolts.py <game-id>            # every image listed in the game's game.js bolts
     python3 tools/make-bolts.py in.png out.webp      # one image
@@ -58,10 +58,19 @@ def frames(rgba, scale=0.6, seed=7):
     return np.concatenate(out, axis=1), (w, h)
 
 
+def cutout(rgba, scale=0.6):
+    """The painted lightning alone, at the art's own framing: the shell dims it in place and sweeps a lit band
+    around it (Bolts.svelte), so the lightning lights up at one end and the light travels round."""
+    if scale != 1:
+        rgba = cv2.resize(rgba, (int(rgba.shape[1] * scale), int(rgba.shape[0] * scale)), interpolation=cv2.INTER_AREA)
+    m = bolt_mask(rgba)
+    return np.dstack([rgba[..., :3], np.clip(m * 255, 0, 255)]).astype(np.uint8), (rgba.shape[1], rgba.shape[0])
+
+
 def make(src, dst, scale=0.6):
     rgba = cv2.cvtColor(cv2.imread(src, cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA)
-    strip, size = frames(rgba, scale)
-    cv2.imwrite(dst, cv2.cvtColor(strip, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 82])
+    img, size = cutout(rgba, scale)
+    cv2.imwrite(dst, cv2.cvtColor(img, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 85])
     return size
 
 

@@ -54,11 +54,10 @@ export default {
 		candles: { wide: [], tall: [] },
 	},
 
-	// Live lightning over the painted logo and win banners (tools/make-bolts.py cuts it out of the art):
-	// a strip of frames per image, flickering and crawling over the painted bolts.
+	// Live lightning over the painted logo and win banners (tools/make-bolts.py cuts it out of the art): the
+	// painted bolts rest dim and a band of light travels round them, one turn every `period` seconds.
 	bolts: {
-		frames: 6,
-		fps: 12,
+		period: 2.8,
 		files: {
 			'title.logo': 'titles/logo-bolts.webp',
 			'banner.nice': 'banners/nice-bolts.webp',
