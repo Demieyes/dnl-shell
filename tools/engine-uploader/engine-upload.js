@@ -5,7 +5,6 @@
 // "Publish after upload" stays off. Set START to true to also press Engine's "Start upload".
 (async () => {
 	const START = globalThis.__dnlStart === true;
-	const BASE = 'http://localhost:47321';
 	const m = location.pathname.match(/\/teams\/([^/]+)\/games\/([^/]+)\/files/);
 	if (!m) return { error: 'Open a game\'s Files page in Engine first.' };
 	const [, team, game] = m;
@@ -23,13 +22,18 @@
 	}
 	if (!Uploader) return { error: 'Could not find Engine\'s uploader in this page: Engine may have changed.' };
 
-	let info, list;
-	try {
-		info = await fetch(BASE + '/info').then((r) => r.json());
-		list = await fetch(BASE + '/list').then((r) => r.json());
-	} catch (e) {
-		return { error: 'The helper is not reachable: double-click Start-Engine-helper.bat on the PC. (' + e + ')' };
+	// helpers answer on ports 47321-47325; the one lending the newest version (highest -vN) is used
+	let info, list, BASE = null;
+	for (let port = 47321; port <= 47325; port++) {
+		const base = 'http://localhost:' + port;
+		try {
+			const i = await fetch(base + '/info').then((r) => r.json());
+			const v = +(i.name.match(/-v(\d+)$/)?.[1] ?? 0);
+			if (!info || v > +(info.name.match(/-v(\d+)$/)?.[1] ?? 0)) { info = i; BASE = base; }
+		} catch {}
 	}
+	if (!BASE) return { error: 'The helper is not reachable: double-click Start-Engine-helper.bat on the PC.' };
+	list = await fetch(BASE + '/list').then((r) => r.json());
 
 	// the type a browser gives a file picked from disk, by extension (Engine stores it with the file)
 	const TYPES = { html: 'text/html', htm: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', ico: 'image/x-icon', avif: 'image/avif', mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', m4a: 'audio/x-m4a', webm: 'video/webm', mp4: 'video/mp4', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', txt: 'text/plain', wasm: 'application/wasm', zip: 'application/zip', xml: 'text/xml' };
