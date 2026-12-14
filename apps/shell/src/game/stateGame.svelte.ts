@@ -32,7 +32,8 @@ export const endTease = () => {
 	stateGame.teaseFrom = null;
 	stateShell.zoom = false;
 	// the character's side of it: the bonus landed (its own reaction follows) or it missed and he is let down
-	if (landing.step >= game.bonus.triggerCount) stateShellDerived.endTeaseClip();
+	// (on a hit he stays leaning in and the bonus reaction takes over from it; idle only if that never comes)
+	if (landing.step >= game.bonus.triggerCount) setTimeout(() => stateShellDerived.endTeaseClip(), 1500);
 	else stateShellDerived.react('letdown');
 };
 
