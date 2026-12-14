@@ -283,13 +283,14 @@
 		}
 	}
 
-	/* on a phone held upright: smaller, standing in the open scene under the board, left, above the bar */
+	/* on a phone held upright: smaller, standing in the open scene under the board, right, above the bar */
 	.character.port,
 	.character.port[data-side='left'],
 	.character.port[data-side='right'] {
 		--h: 31vh;
 		top: auto;
 		bottom: 13vh;
-		left: -3vw;
+		left: auto;
+		right: -3vw;
 	}
 </style>

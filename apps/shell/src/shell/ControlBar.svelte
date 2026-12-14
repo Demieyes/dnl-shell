@@ -693,7 +693,11 @@
 		50% { box-shadow: 0 0 0 calc(var(--u) * 3) #2a1608, 0 0 0 calc(var(--u) * 6) #ffd56a, 0 0 calc(var(--u) * 26) #ffb52e, 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(0, 0, 0, 0.55); }
 	}
 	.land .bonus-btn.coin { --u: var(--k); left: calc(var(--k) * -172); top: calc(var(--k) * -58); width: calc(var(--k) * 150); height: calc(var(--k) * 150); }
-	.port .bonus-btn.coin { --u: calc(var(--pu) * 0.5); border-radius: 50% !important; }
+	/* on a phone the coin takes the left end of the bar; menu, turbo and autoplay move to the right end */
+	.port .bonus-btn.coin { --u: calc(var(--pu) * 0.5); border-radius: 50% !important; left: calc(var(--pu) * 8); }
+	.port .bar:has(.coin) .menu { left: calc(var(--pu) * 334); }
+	.port .bar:has(.coin) .turbo { left: calc(var(--pu) * 334); }
+	.port .bar:has(.coin) .auto { left: calc(var(--pu) * 296); }
 
 	/* carved wood with a gold trim instead of the plain dark panel */
 	.bar.viking {

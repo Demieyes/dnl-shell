@@ -6,6 +6,7 @@
 	import { getSymbolX } from '../game/utils';
 	import { SYMBOL_SIZE, BOARD_DIMENSIONS } from '../game/constants';
 	import type { ReelSymbol } from '../game/stateGame.svelte';
+	import { game } from '../game/gameConfig';
 
 	type Props = { reelIndex: number; reelSymbol: ReelSymbol };
 
@@ -21,7 +22,8 @@
 </script>
 
 {#if show}
-	<Container x={getSymbolX(props.reelIndex)} {y}>
+	<!-- game.symbolScale: every symbol a little smaller than its cell, so the frame's corners never cover one -->
+	<Container x={getSymbolX(props.reelIndex)} {y} scale={game.symbolScale ?? 1}>
 		<Symbol
 			state={props.reelSymbol.symbolState}
 			rawSymbol={props.reelSymbol.rawSymbol}

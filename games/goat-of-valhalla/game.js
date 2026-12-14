@@ -83,6 +83,8 @@ export default {
 	entrance: { style: 'storm' },
 	bonusStart: { style: 'storm' },
 	hud: { skin: 'viking', buyCoin: true },
+	// the frame's round corner shields reach into the corner cells: symbols sit a little smaller so none is covered
+	symbolScale: 0.86,
 	plates: { symbols: ['H1', 'H2', 'H3', 'H4'], fill: 0x2a1408, rim: 0xf2b53a, glow: 0x8a3c10 },
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.

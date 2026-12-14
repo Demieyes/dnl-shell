@@ -57,6 +57,8 @@ export type GameDefinition = {
 	/** the entrance after the title screen: 'storm' darkens the sky, drops the board in, slams the logo, strikes
 	 *  the character in with lightning and raises the controls */
 	entrance?: { style?: 'storm' };
+	/** every symbol drawn at this share of its cell (1 = the whole cell); below 1 leaves room for frame corners */
+	symbolScale?: number;
 	tease?: { style?: 'glow' | 'storm'; color?: number };
 	character: {
 		/** mirror the clips so the character faces the board (studio rule: the mascot always faces the reels) */
