@@ -46,6 +46,14 @@ type Bite = {
 	zombies: { reel: number; row: number; multiplier: number; isNew: boolean; from?: { reel: number; row: number } }[];
 };
 
+// Goat of Valhalla: every thunder hammer on this spin and its charge. Hammers stick where they land;
+// the Thunder multiplier for the spin is all their charges added together.
+type Thunder = {
+	index: number;
+	type: 'thunder';
+	hammers: { reel: number; row: number; multiplier: number; isNew: boolean }[];
+};
+
 type BatSwarm = {
 	index: number;
 	type: 'batSwarm';
@@ -77,6 +85,7 @@ export type BookEvent =
 	| UpdateGlobalMult
 	| FireBoost
 	| Bite
+	| Thunder
 	| CreateBonusSnapshot;
 
 export type Bet = BetType<BookEvent>;

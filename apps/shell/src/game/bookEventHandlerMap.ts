@@ -25,6 +25,8 @@ const animateSymbols = (positions: Position[], amount?: number) =>
 
 // Where the walking wilds stood on the last spin of this bonus.
 let lastBats: { reel: number; row: number; multiplier: number }[] = [];
+// the index of the last thunder event, so a main-game reveal without one clears the Thunder multiplier
+let lastThunderIndex = -2;
 
 /** Puts a wild back on show and clears the flight layer once the board has the bats itself. */
 const landBats = () => {
@@ -47,6 +49,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.gameType = bookEvent.gameType;
 		stateShell.spinWin = 0;
 		if (bookEvent.gameType === 'basegame') lastBats = [];
+		if (bookEvent.gameType === 'basegame' && lastThunderIndex !== bookEvent.index - 1) stateGame.thunderMult = null;
 		if (tumbling) {
 			lastWinPositions = [];
 			// the fire starts again at 1x on every main-game spin; in the bonus it carries over
@@ -204,6 +207,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateShell.freeSpins = null;
 			// the main game's fire multiplier starts again at x1: the bonus's never carries over
 			if (tumbling) tumbleBoard.setMult(1, true);
+			stateGame.thunderMult = null;
 			stateShellDerived.setScene('base');
 		});
 		await waitForTimeout(300);
@@ -250,6 +254,27 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			steady: true,
 		}));
 		if (bookEvent.zombies.some((zombie) => zombie.isNew)) {
+			audio.play('sfx.wildland');
+			await waitForTimeout(520 * stateShellDerived.pace());
+		}
+	},
+	thunder: async (bookEvent: BookEventOfType<'thunder'>) => {
+		// The reveal that follows already has every hammer on its board as a wild. Here the hammers
+		// from the last spin hold their cells over the spinning reels with their new charge, and new
+		// ones strike down where they land. The Thunder multiplier is all the charges added together.
+		lastThunderIndex = bookEvent.index;
+		lastBats = bookEvent.hammers;
+		stateGame.thunderMult = bookEvent.hammers.reduce((sum, hammer) => sum + hammer.multiplier, 0);
+		if (stateShell.skipping) return;
+		stateGame.flyingBats = bookEvent.hammers.map((hammer) => ({
+			id: `${bookEvent.index}:${hammer.reel}:${hammer.row}`,
+			from: { reel: hammer.reel, row: hammer.row },
+			to: { reel: hammer.reel, row: hammer.row },
+			multiplier: hammer.multiplier,
+			still: !hammer.isNew,
+			steady: true,
+		}));
+		if (bookEvent.hammers.some((hammer) => hammer.isNew)) {
 			audio.play('sfx.wildland');
 			await waitForTimeout(520 * stateShellDerived.pace());
 		}

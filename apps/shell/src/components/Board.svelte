@@ -88,6 +88,22 @@
 			<Rectangle x={from * SYMBOL_SIZE + 4} width={6} height={layout.height} backgroundColor={0xffb3d4} backgroundAlpha={0.9} />
 			<Rectangle x={(from + 1) * SYMBOL_SIZE - 10} width={6} height={layout.height} backgroundColor={0xffb3d4} backgroundAlpha={0.9} />
 		{/if}
+		{#if context.stateGame.thunderMult}
+			<!-- Goat of Valhalla: the Thunder multiplier, all hammer charges added, over the top of the board -->
+			<Text
+				anchor={0.5}
+				x={layout.width * 0.2}
+				y={-SYMBOL_SIZE * 0.3}
+				text={`x${context.stateGame.thunderMult}`}
+				style={{
+					fontFamily: 'Titan One',
+					fontSize: SYMBOL_SIZE * 0.5,
+					fill: 0x9fdcff,
+					stroke: { color: 0x0b2a66, width: 10 },
+					dropShadow: { color: 0x2f8cff, alpha: 0.9, blur: 14, distance: 0, angle: 0 },
+				}}
+			/>
+		{/if}
 		{#each context.stateGame.flyingBats as bat (bat.id)}
 			<FlyingBat {bat} />
 		{/each}
