@@ -1,5 +1,6 @@
 // What the shell does for each event in a book. This is where the DNL bonus
 // flow lives: title card, scene change, win banners, summary card.
+import { ZAP_REACH_MS } from '../components/ZapBolt.svelte';
 import type { RawSymbol } from './gameConfig';
 import _ from 'lodash';
 
@@ -321,9 +322,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// ones strike down where they land. The Thunder multiplier is all the charges added together.
 		lastThunderIndex = bookEvent.index;
 		lastBats = bookEvent.hammers;
-		stateGame.thunderMult = bookEvent.hammers.reduce((sum, hammer) => sum + hammer.multiplier, 0);
-		if (stateShell.skipping) return;
-		stateGame.flyingBats = bookEvent.hammers.map((hammer) => ({
+		const total = bookEvent.hammers.reduce((sum, hammer) => sum + hammer.multiplier, 0);
+		if (stateShell.skipping) {
+			stateGame.thunderMult = total;
+			return;
+		}
+		const zapped = bookEvent.hammers.filter((hammer) => hammer.zapped);
+		const toBat = (hammer: (typeof bookEvent.hammers)[number]) => ({
 			// one id per cell: a hammer that stays keeps its picture and only its number changes, with no second copy flashing
 			id: `thunder:${hammer.reel}:${hammer.row}`,
 			from: { reel: hammer.reel, row: hammer.row },
@@ -331,14 +336,20 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			multiplier: hammer.multiplier,
 			still: !hammer.isNew,
 			steady: true,
-		}));
-		const zapped = bookEvent.hammers.filter((hammer) => hammer.zapped);
+		});
 		if (zapped.length) {
-			// the goat zaps in an extra hammer: his lightning strikes where it lands
+			// the goat zaps in an extra hammer: his lightning comes down first, and the hammer, its number
+			// and the new Thunder total only appear as it strikes
+			const others = bookEvent.hammers.filter((hammer) => !hammer.zapped);
+			stateGame.thunderMult = others.length ? others.reduce((sum, hammer) => sum + hammer.multiplier, 0) : stateGame.thunderMult;
+			stateGame.flyingBats = others.map(toBat);
 			stateShellDerived.react('win');
 			stateGame.zapBolts = zapped.map((hammer) => ({ id: `zap:${bookEvent.index}:${hammer.reel}:${hammer.row}`, reel: hammer.reel, row: hammer.row }));
+			await waitForTimeout(ZAP_REACH_MS * stateShellDerived.pace());
 			setTimeout(() => (stateGame.zapBolts = []), 700 * stateShellDerived.pace());
 		}
+		stateGame.thunderMult = total;
+		stateGame.flyingBats = bookEvent.hammers.map(toBat);
 		if (bookEvent.hammers.some((hammer) => hammer.isNew)) {
 			audio.play('sfx.wildland');
 			await waitForTimeout(520 * stateShellDerived.pace());

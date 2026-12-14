@@ -28,6 +28,7 @@
 	import SummaryCard from './SummaryCard.svelte';
 	import IntroCard from './IntroCard.svelte';
 	import TitleScreen from './TitleScreen.svelte';
+	import Entrance from './Entrance.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import MessagePanel from './MessagePanel.svelte';
 
@@ -93,6 +94,7 @@
 <div
 	class="dnl"
 	data-layout={layoutType}
+	class:entering={stateShell.entering}
 	style:--u="{rect.unit}px"
 	style:--primary={game.palette.primary}
 	style:--secondary={game.palette.secondary}
@@ -116,6 +118,7 @@
 			<Logo />
 			<Ambient />
 			<Life layer="front" />
+			{#if stateShell.entering}<Entrance portrait={layoutType === 'portrait'} />{/if}
 		{/if}
 	</div>
 
@@ -312,4 +315,20 @@
 		background: rgba(160, 20, 20, 0.92);
 		z-index: 99;
 	}
+
+	/* ---------- the storm entrance (game.entrance; Entrance.svelte draws the sky and bolts) ---------- */
+	/* individual translate/scale/opacity so nothing fights the parts' own transforms */
+	.entering .canvas { animation: dnl-board-drop 860ms 900ms cubic-bezier(0.34, 1.3, 0.6, 1) both; }
+	.entering .stage { animation: dnl-thud 420ms 1700ms ease-out; }
+	.entering :global(.logo) { animation: dnl-logo-slam 620ms 1800ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+	.entering :global(.character) { animation: dnl-hero-in 700ms 2420ms ease-out both; }
+	.entering :global(.hud) { animation: dnl-hud-rise 600ms 2800ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+	@keyframes -global-dnl-board-drop { from { translate: 0 -115vh; } }
+	@keyframes -global-dnl-thud { 25% { translate: 0 1.2vh; } 55% { translate: 0 -0.4vh; } }
+	@keyframes -global-dnl-logo-slam { from { translate: 0 -45vh; scale: 1.5; opacity: 0; } }
+	@keyframes -global-dnl-hero-in {
+		from { opacity: 0; filter: brightness(4) saturate(0); }
+		30% { opacity: 1; filter: brightness(2.5) saturate(0.4); }
+	}
+	@keyframes -global-dnl-hud-rise { from { translate: 0 30vh; opacity: 0; } }
 </style>

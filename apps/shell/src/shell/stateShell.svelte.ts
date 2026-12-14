@@ -47,6 +47,8 @@ export const stateShell = $state({
 	skipping: false,
 	// camera pushes in on the reels while a bonus trigger plays
 	zoom: false,
+	/** the storm entrance after the title screen is playing (game.entrance) */
+	entering: false,
 	// the player pressed spin during a round: stop the reels and cut the waits short
 	hurry: false,
 	// counts up each time the scene wipe plays; 0 while none is on screen

@@ -54,6 +54,9 @@ export type GameDefinition = {
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: { maxWin?: boolean };
+	/** the entrance after the title screen: 'storm' darkens the sky, drops the board in, slams the logo, strikes
+	 *  the character in with lightning and raises the controls */
+	entrance?: { style?: 'storm' };
 	tease?: { style?: 'glow' | 'storm'; color?: number };
 	character: {
 		/** mirror the clips so the character faces the board (studio rule: the mascot always faces the reels) */

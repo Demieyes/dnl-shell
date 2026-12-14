@@ -37,6 +37,7 @@
 		if (!done) return;
 		audio.play('sfx.confirm');
 		audio.music('music.base');
+		if (game.entrance?.style === 'storm') stateShell.entering = true;
 		stateShell.screen = 'game';
 		// Picks up a round that was interrupted, if the RGS reported one.
 		context.eventEmitter.broadcast({ type: 'resumeBet' });
