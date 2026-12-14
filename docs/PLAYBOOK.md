@@ -75,6 +75,23 @@ Layer's own estimate before asking for his yes.
 Lessons: paint cards from the character picture, not from a written description, or the
 character drifts. Lettering is easiest on a green background, then cut out.
 
+### 4a. Media, straight after the character and the main scene (before the rest of the game)
+
+As soon as the character picture (with headroom, see-through) and the main scene exist, make the
+game's Engine media, before any symbols, frame or code:
+
+```
+python3 tools/make-media.py <id>                              tile pictures in Engine's two shapes, bright enough
+```
+
+Then on Engine (create the game there first if it has no page yet), Media > Create tile:
+- Tile 3:4: background and foreground, the game's name typed in Game Title (2 lines, the widest
+  font that stays inside the title guides), Save. It becomes the game cover.
+- Wide 16:9: background and foreground (Engine allows no text here), Save.
+
+This settles the game's look and name early and gives Dylan a cover to judge before the build.
+Re-run it only if the character or scene changes.
+
 ### 5. Sound
 
 - The shared effects are already in the game folder. Only the music is new.
@@ -103,13 +120,11 @@ Look at the screenshots in `tools/shots` before showing anything. A private demo
 
 ```
 node tools/package-release.mjs <id> <library dir>             front end zip and maths zip, packed for Engine
-python3 tools/make-media.py <id>                              tile pictures in Engine's two shapes, bright enough
 python3 tools/make-game-details.py <id> <library dir>         the description, with replay IDs
 ```
 
-Everything lands in `release/<id>/`. Dylan uploads the two zips, puts the four tile pictures
-into the Media Editor (background and foreground for Tile 3:4 and for Wide 16:9), adds the
-name on Engine, and pastes the description.
+Everything lands in `release/<id>/`. The two zips go up and the description is pasted in. The
+media is already on Engine from step 4a; check it still matches the finished game.
 
 Lessons from the first submission, now handled by the tools:
 
