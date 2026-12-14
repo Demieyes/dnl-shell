@@ -151,15 +151,23 @@ export const audio = {
 		if (levels.length) {
 			// stop whatever plays now, then start every level of the new piece together, only level 0 heard
 			const prevMode: Mode = mode === 'bonus' ? 'base' : 'bonus';
+			// The other piece fades out, then stops, unless it has been asked for again meanwhile. (A stop
+			// queued on a fade's end could fire later, on that piece's next fade-in, and silence it: the
+			// bonus music never played because of that.)
 			for (const howl of levelsFor(prevMode)) {
-				howl.fade(howl.volume(), 0, 600);
-				howl.once('fade', () => howl.stop());
+				howl.off('fade');
+				if (howl.playing()) howl.fade(howl.volume(), 0, 600);
 			}
+			setTimeout(() => {
+				const now: Mode = music === 'music.bonus' ? 'bonus' : 'base';
+				if (now !== prevMode) for (const howl of levelsFor(prevMode)) howl.stop();
+			}, 650);
 			const previous = music && howls.get(music);
 			if (previous) previous.fade(previous.volume(), 0, 600);
 			music = id;
 			level = Math.min(levels.length - 1, floorFor(mode));
 			levels.forEach((howl, i) => {
+				howl.off('fade');
 				howl.stop();
 				howl.volume(0);
 				howl.play();
