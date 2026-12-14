@@ -73,6 +73,8 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - No sound when a spin starts. No continuous spinning sound.
 - The win count-up plays rising taps of the win sound, with no sound at the end.
 - The wipe sound starts with the wipe.
+- A wild (hammer, bat) already held on the board lands silently on later spins; only a new
+  one plays the wild sound, once. Special one-spin buys play it once per new wild.
 - Music is instrumental only, simple, on theme, a chill bed. The bonus music is the main
   music played faster unless he asks for something else.
 - He dislikes AI-made sound effects. Sounds built from ones he has already approved are the
@@ -98,6 +100,13 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - Symbols at the Bride's level, made by the fixed process in `SYMBOL-STANDARD.md`. Symbols
   must be easy to see against the reel glass.
 - The character keeps the same outfit everywhere, including the tile.
+- One design per object across the whole game: the wild (a hammer, a bat) looks the same on
+  the reels, in the intro, in every card clip, the bonus menu and the banners.
+- Every game has its own win-number style for the money counting up on the board (and the
+  banners): themed, easy to read on a phone, catchy. Dylan picks it from options like the
+  rest of the art.
+- Intro video cards have no panel behind them: title on one line, both titles level, the clip
+  at the same size on both, a clear gap before the line of text.
 - Character clips are video with a see-through background. A new clip starts and ends on the
   idle clip's first frame so it blends.
 

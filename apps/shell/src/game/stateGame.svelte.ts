@@ -34,9 +34,15 @@ export const endTease = () => {
 
 export const planLandingSounds = (revealBoard: RawSymbol[][], anticipation: number[] = []) => {
 	landing.anticipation = anticipation;
-	landing.plan = revealBoard.map((reel) => {
-		const inView = reel.slice(1, 1 + BOARD_DIMENSIONS.y);
-		return { scatters: inView.filter((s) => s.scatter).length, wilds: inView.filter((s) => s.wild).length };
+	// a wild under a hammer (or bat) already held on the board is not a new wild: it got its sound when it
+	// arrived, so it lands silently; only a wild that is new this spin plays the wild sound
+	const held = new Set((stateGame.flyingBats ?? []).flatMap((bat) => (bat.to ? [`${bat.to.reel}:${bat.to.row}`] : [])));
+	landing.plan = revealBoard.map((reel, reelIndex) => {
+		const rows = _.range(1, 1 + BOARD_DIMENSIONS.y);
+		return {
+			scatters: rows.filter((row) => reel[row]?.scatter).length,
+			wilds: rows.filter((row) => reel[row]?.wild && !held.has(`${reelIndex}:${row}`)).length,
+		};
 	});
 	landing.done = revealBoard.map(() => false);
 	landing.step = 0;

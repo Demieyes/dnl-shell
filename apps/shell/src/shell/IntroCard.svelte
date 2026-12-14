@@ -47,7 +47,8 @@
 	{@const item = game.intro.callouts[index]}
 	{@const lettering = item.featureSlot ? assetUrl(`title.feature.${item.featureSlot}`) : undefined}
 	{@const picture = item.featureSlot ? assetUrl(`card.feature.${item.featureSlot}`) : assetUrl(`card.callout.${index + 1}`)}
-	<div class="card" class:framed={Boolean(frame)} style:background-image={frame ? `url("${frame}")` : undefined}>
+	{@const bare = Boolean(item.video && fileUrl(item.video))}
+	<div class="card" class:bare class:framed={Boolean(frame) && !bare} style:background-image={frame && !bare ? `url("${frame}")` : undefined}>
 		{#if lettering}
 			<img class="title" src={lettering} alt={item.title} draggable="false" />
 		{:else}
@@ -327,6 +328,38 @@
 		paint-order: stroke fill;
 		filter: drop-shadow(0 calc(var(--s) * 0.35) 0 #4a0e04);
 		animation: float 3.8s ease-in-out infinite;
+	}
+	/* a video card stands on its own, with no panel: title on one line at the same height on every card, the clip,
+	   a clear gap, then the line */
+	.card.bare {
+		aspect-ratio: auto;
+		background: none;
+		border: 0;
+		padding: 0;
+		grid-template-rows: calc(var(--s) * 4.2) auto auto;
+		align-content: start;
+		row-gap: calc(var(--s) * 1.6);
+		filter: drop-shadow(0 calc(var(--s) * 0.6) calc(var(--s) * 1.4) #000d);
+	}
+	.card.bare::after {
+		display: none;
+	}
+	.card.bare h2 {
+		white-space: nowrap;
+		align-self: end;
+	}
+	.portrait .card.bare {
+		padding: 0;
+		grid-template-rows: calc(var(--s) * 3) auto auto;
+		row-gap: calc(var(--s) * 1.3);
+	}
+	.portrait .card.bare h2 {
+		font-size: calc(var(--s) * 2.3);
+	}
+	/* room for three lines on every card, so cards side by side (or either side of the logo) sit level */
+	.card.bare p {
+		align-self: start;
+		min-height: 4.5em;
 	}
 	.card .pic {
 		width: calc(var(--s) * 12.5);
