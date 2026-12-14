@@ -44,6 +44,7 @@ const extra = (name: string) => {
 type Mode = 'base' | 'bonus';
 const levelHowls = new Map<Mode, Howl[]>();
 let level = 0;
+const floorFor = (mode: Mode) => cfg?.levelFloor?.[mode] ?? 0;
 let ambience: Howl | undefined;
 const MUSIC_VOLUME = cfg?.musicVolume ?? 0.5;
 const levelsFor = (mode: Mode) => {
@@ -131,7 +132,7 @@ export const audio = {
 		const mode: Mode = music === 'music.bonus' ? 'bonus' : 'base';
 		const list = levelsFor(mode);
 		if (!list.length) return;
-		next = Math.max(0, Math.min(list.length - 1, Math.round(next)));
+		next = Math.max(floorFor(mode), Math.min(list.length - 1, Math.round(next)));
 		if (next === level) return;
 		list[level]?.fade(list[level].volume(), 0, 700);
 		list[next]?.fade(list[next].volume(), MUSIC_VOLUME, 700);
@@ -157,12 +158,12 @@ export const audio = {
 			const previous = music && howls.get(music);
 			if (previous) previous.fade(previous.volume(), 0, 600);
 			music = id;
-			level = 0;
+			level = Math.min(levels.length - 1, floorFor(mode));
 			levels.forEach((howl, i) => {
 				howl.stop();
 				howl.volume(0);
 				howl.play();
-				if (i === 0) howl.fade(0, MUSIC_VOLUME, 600);
+				if (i === level) howl.fade(0, MUSIC_VOLUME, 600);
 			});
 			return;
 		}

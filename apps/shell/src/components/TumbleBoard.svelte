@@ -11,7 +11,7 @@
 	import { stateShellDerived } from '../shell/stateShell.svelte';
 	import * as l2d from '../l2d';
 	import type { SkeletonData, ExportedSet } from '../l2d';
-	import { L2DProvider, L2DTrack, L2DEvents, loadSet, pickTier } from '../l2d';
+	import { L2DProvider, L2DTrack, L2DEvents, L2DBone, loadSet, pickTier } from '../l2d';
 	import { Assets, Texture, Rectangle as PixiRect } from 'pixi.js';
 	import { hasAsset, fileUrl } from '../game/assets';
 
@@ -68,11 +68,28 @@
 						if (cell.clip === 'land') cell.clip = 'idle';
 					}}
 				/>
+				{#if fireFrames && scatterFire?.bone && cell.symbol.name === game.bonus.triggerSymbol}
+					{@const b = scatterFire.bone}
+					<!-- on the skeleton's flames bone: it swells, lifts and flickers with the symbol's own fire -->
+					<L2DBone boneName={b.name}>
+						<AnimatedSprite
+							textures={fireFrames}
+							animationSpeed={(scatterFire.fps ?? 15) / 60}
+							loop
+							play
+							anchor={{ x: 0.5, y: 1 }}
+							x={b.at[0]}
+							y={-b.at[1]}
+							width={b.w}
+							height={(b.w * scatterFire.size[1]) / scatterFire.size[0]}
+						/>
+					</L2DBone>
+				{/if}
 			</L2DProvider>
 		{:else}
 			<Sprite key={`symbol.${cell.symbol.name}`} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} />
 		{/if}
-		{#if fireFrames && scatterFire && cell.symbol.name === game.bonus.triggerSymbol}
+		{#if fireFrames && scatterFire && !(scatterFire.bone && data) && cell.symbol.name === game.bonus.triggerSymbol}
 			{@const size = sizeOf(cell)}
 			<AnimatedSprite
 				textures={fireFrames}

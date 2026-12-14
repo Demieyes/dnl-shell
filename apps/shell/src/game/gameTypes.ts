@@ -76,7 +76,7 @@ export type GameDefinition = {
 	frameArt?: { size: [number, number]; window: [number, number, number, number] };
 	board?: { kind: 'reels' | 'tumble'; symbolScale?: Record<string, number>; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>;
 		/** a smooth fire strip over the bonus symbol's own fire: `at` its bottom centre and `w` its width, in parts of the symbol */
-		scatterFire?: Strip & { at: [number, number]; w: number } };
+		scatterFire?: Strip & { at: [number, number]; w: number; /** follow a bone of the symbol's skeleton, so the fire grows and moves with it: bone-space bottom centre [x, y up] and width, in skeleton units */ bone?: { name: string; at: [number, number]; w: number } } };
 	idle?: Record<string, 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe'>;
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
 	ambient?: {
@@ -91,7 +91,7 @@ export type GameDefinition = {
 	};
 	/** Scene life (shell/Life.svelte): positions are [x, y] fractions of the background picture, per crop. */
 	// extra sound (files without extension; .webm and .mp3 of each): effects with variants, music in levels, ambience
-	audio?: { fx?: Record<string, string | string[]>; levels?: { base?: string[]; bonus?: string[] }; ambience?: string; ambienceVolume?: number; musicVolume?: number; volumes?: Record<string, number>; silence?: string[] };
+	audio?: { fx?: Record<string, string | string[]>; levels?: { base?: string[]; bonus?: string[] }; ambience?: string; ambienceVolume?: number; musicVolume?: number; volumes?: Record<string, number>; silence?: string[]; /** the lowest music level each piece plays at (0 = muffled) */ levelFloor?: { base?: number; bonus?: number } };
 	// the bonus wipe as a fire wave: a 6-frame flame strip and the symbols tossed up in it
 	wipe?: { flame: string; debris?: string[] };
 	life?: {
@@ -110,7 +110,7 @@ export type GameDefinition = {
 	};
 	/** The logo's own life (shell/LogoArt.svelte), on top of the breathing and shine every logo has: a fire strip
 	 *  behind it, its box given in fractions of the logo picture, and sparks that rise from points of it. */
-	logoLife?: { flames?: Strip & { box: [number, number, number, number] }; sparks?: [number, number][] };
+	logoLife?: { flames?: Strip & { box: [number, number, number, number] }; sparks?: [number, number][]; /** flame crowns cut from the logo, each [x0, y0, x1, y1] in fractions of it, flickering up from their base */ tips?: { src: string; box: [number, number, number, number] }[] };
 	/** The cuts of ui/digits.png: sheet size, and [x, y, width, height] for each character. */
 	digits?: { width: number; height: number; glyphs: Record<string, [number, number, number, number]> };
 	/** The tint of the reel window, which the scene shows through. */

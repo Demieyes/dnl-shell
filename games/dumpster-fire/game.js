@@ -28,7 +28,9 @@ export default {
 		// each animated symbol drawn at the still picture's size: [scale, art centre x, art centre y] (0..1 of its square)
 		l2dFit: {H1: [1.127, 0.499, 0.5], H2: [1.129, 0.5, 0.499], H3: [1.133, 0.5, 0.499], H4: [0.937, 0.455, 0.509], L1: [1.22, 0.499, 0.501], L2: [1.22, 0.499, 0.501], L3: [1.22, 0.499, 0.501], L4: [1.22, 0.499, 0.501], L5: [1.22, 0.499, 0.501], S: [0.917, 0.496, 0.499], M: [1.169, 0.524, 0.513]},
 		// the bonus symbol's fire was choppy: a 24-frame inked fire plays over it (tools/fx/flames.py --outline)
-		scatterFire: { src: 'decor/fire_scatter.webp', frames: 24, cols: 6, size: [360, 260], fps: 15, at: [0.54, 0.475], w: 0.74 } },
+		scatterFire: { src: 'decor/fire_scatter.webp', frames: 24, cols: 6, size: [360, 260], fps: 15, at: [0.54, 0.475], w: 0.74,
+			// the same place on the scatter's flames bone (skeleton units, y up), so it grows with the symbol (v10)
+			bone: { name: 'flames', at: [25.4, 10.7], w: 620 } } },
 
 	palette: { primary: '#e8641c', secondary: '#ffd23c' },
 
@@ -84,7 +86,8 @@ export default {
 		fx: {
 			land: ['audio/land-1', 'audio/land-2', 'audio/land-3', 'audio/land-4'],
 			pop: 'audio/pop', petrol: 'audio/petrol',
-			anticipation: 'audio/anticipation', tick: 'audio/tick', winlow: 'audio/winlow', winover: 'audio/winover',
+			// no anticipation (the fire roar after a bonus symbol) and no winover (the coin shimmer): Dylan, v10
+			tick: 'audio/tick', winlow: 'audio/winlow',
 		},
 		levels: {
 			base: ['audio/music-base-0', 'audio/music-base-1', 'audio/music-base-2', 'audio/music-base-3'],
@@ -92,7 +95,9 @@ export default {
 		},
 		ambience: 'audio/ambience', ambienceVolume: 0.5, musicVolume: 0.55,
 		volumes: { land: 0.3, pop: 0.5 },
-		silence: ['sfx.win', 'sfx.transition', 'stinger.bigwin', 'stinger.maxwin'],
+		silence: ['sfx.win', 'sfx.transition', 'stinger.bigwin', 'stinger.maxwin', 'sfx.wildland', 'sfx.reelstop'],
+		// the bonus music starts full (level 2): its muffled level 0 hid the guitar until the fire multiplier reached 3x
+		levelFloor: { bonus: 2 },
 	},
 	// into and out of free spins: a wave of fire with the alley's rubbish thrown up in it
 	wipe: { flame: 'decor/flame.png', debris: ['H1', 'H2', 'H3', 'H4', 'M', 'L1', 'L3'] },
@@ -133,6 +138,13 @@ export default {
 	// the logo's own life on top of its breathing and shine: sparks off the lid (shell/LogoArt.svelte)
 	logoLife: {
 		sparks: [[0.43, 0.05], [0.46, 0.09], [0.48, 0.12]],
+		// the FIRE letters' painted flame crowns, cut out by source/tools/make_logo_tips.py, lick upwards (v10)
+		tips: [
+			{ src: 'titles/fire_tip_0.png', box: [0.2183, 0.4517, 0.3483, 0.5667] },
+			{ src: 'titles/fire_tip_1.png', box: [0.3483, 0.4183, 0.4558, 0.5667] },
+			{ src: 'titles/fire_tip_2.png', box: [0.4558, 0.4267, 0.6033, 0.5667] },
+			{ src: 'titles/fire_tip_3.png', box: [0.6033, 0.425, 0.7833, 0.5667] },
+		],
 	},
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.

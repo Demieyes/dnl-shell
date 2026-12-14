@@ -55,6 +55,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateShell.canStop = !stateShellDerived.jurisdiction().disabledSlamstop;
 			await tumbleBoard.drop(bookEvent.board);
 			stateShell.canStop = false;
+			// a press hurries only the motion it lands in: the next connection plays at its own pace
+			stateShell.hurry = false;
 			return;
 		}
 		if (stateShell.skipping) {
@@ -103,6 +105,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		audio.fx('pop');
 		await tumbleBoard.burst(bookEvent.explodingSymbols);
 		await tumbleBoard.tumble(bookEvent.newSymbols);
+		// a press during a connection finishes that connection (its win, burst and refill), not the whole round
+		stateShell.hurry = false;
 	},
 	updateTumbleWin: async (bookEvent: BookEventOfType<'updateTumbleWin'>) => {
 		stateShell.spinWin = bookEvent.amount;

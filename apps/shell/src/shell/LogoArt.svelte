@@ -10,6 +10,16 @@
 	const lifeOf = game.logoLife;
 	const flames = lifeOf?.flames;
 	const flameSrc = flames ? fileUrl(flames.src) : undefined;
+	// flame crowns cut from the logo (game.logoLife.tips), each flickering up from its base over the painted one
+	const tips = (lifeOf?.tips ?? []).map((tip, index) => ({
+		src: fileUrl(tip.src),
+		left: tip.box[0] * 100,
+		top: tip.box[1] * 100,
+		width: (tip.box[2] - tip.box[0]) * 100,
+		height: (tip.box[3] - tip.box[1]) * 100,
+		time: [1.15, 0.95, 1.3, 1.05][index % 4],
+		delay: -[0, 0.41, 0.83, 0.27][index % 4],
+	}));
 	const sparks = (lifeOf?.sparks ?? []).flatMap(([x, y], index) =>
 		[0, 1].map((k) => ({ x, y, delay: -(index * 0.7 + k * 1.3), drift: (index % 2 ? 1 : -1) * (150 + k * 130), time: 1.9 + ((index + k) % 3) * 0.35 })),
 	);
@@ -32,6 +42,11 @@
 		{/if}
 		<span class="breathe">
 			<img class="logo" src={logo} alt="" draggable="false" />
+			{#each tips as tip}
+				{#if tip.src}
+					<img class="tip" src={tip.src} alt="" draggable="false" style:left="{tip.left}%" style:top="{tip.top}%" style:width="{tip.width}%" style:height="{tip.height}%" style:animation-duration="{tip.time}s" style:animation-delay="{tip.delay}s" />
+				{/if}
+			{/each}
 			<span class="shine" style:-webkit-mask-image="url({logo})" style:mask-image="url({logo})"><i></i></span>
 		</span>
 		{#each sparks as spark}
@@ -64,6 +79,25 @@
 		display: block;
 		width: 100%;
 		height: auto;
+	}
+
+	/* a flame crown of the logo licking upwards: only ever its own size or taller and wider, from its base, so
+	   the painted crown under it stays hidden; an uneven beat so the four never pulse together */
+	.tip {
+		position: absolute;
+		max-width: none;
+		pointer-events: none;
+		transform-origin: 50% 100%;
+		animation: lick ease-in-out infinite;
+	}
+	@keyframes lick {
+		0% { transform: scale(1, 1) skewX(0deg); }
+		17% { transform: scale(1.03, 1.14) skewX(-2.5deg); }
+		31% { transform: scale(1.01, 1.04) skewX(1deg); }
+		52% { transform: scale(1.04, 1.19) skewX(2.5deg); }
+		68% { transform: scale(1.01, 1.06) skewX(-1deg); }
+		84% { transform: scale(1.03, 1.12) skewX(-2deg); }
+		100% { transform: scale(1, 1) skewX(0deg); }
 	}
 
 	/* a band of light crossing the logo every few seconds, only where the logo is */

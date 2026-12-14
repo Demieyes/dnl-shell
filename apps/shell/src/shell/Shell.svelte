@@ -65,13 +65,17 @@
 	});
 	const skipGap = $derived(Math.max(0, barTop - frameBottom));
 	// as tall as the gap allows on wide screens (never under 16 px); a comfortable tap size on upright ones
-	const skipHeight = $derived(wide ? Math.max(16, Math.min(skipGap - 6, rect.unit * 42, 44)) : Math.min(34, Math.max(26, skipGap * 0.4)));
+	// wide screens: where the gap under the frame is thin, the button may also take the lower half of the frame's own
+	// bottom rail (the riveted edge), never the symbols' window, so it can stay big enough to find at a glance
+	const windowBottom = $derived(rect.top + rect.height);
+	const skipRoom = $derived(Math.max(skipGap - 2, barTop - 1 - (windowBottom + (frameBottom - windowBottom) * 0.5)));
+	const skipHeight = $derived(wide ? Math.max(26, Math.min(skipRoom, 46)) : Math.min(44, Math.max(36, skipGap * 0.5)));
 	// centred in the gap on wide screens, and never over the bar; just under the frame on upright ones
 	// (upright, a tumbling board's fire plaque hangs under the frame: the button goes under the plaque)
 	const plaqueBottom = $derived(game.board?.kind === 'tumble' ? rect.top + rect.height + (rect.height / numRows) * 0.95 : 0);
 	const skipTop = $derived(
 		wide
-			? Math.min(frameBottom + (skipGap - skipHeight) / 2, barTop - skipHeight - 2)
+			? Math.max(windowBottom + 2, Math.min(frameBottom + (skipGap - skipHeight) / 2, barTop - skipHeight - 1))
 			: Math.max(frameBottom + Math.min(14, (skipGap - skipHeight) / 2), plaqueBottom + 10),
 	);
 	const skip = () => {
@@ -119,7 +123,7 @@
 		{/if}
 
 		{#if stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
-			<button type="button" class="skip" style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.44}px" onclick={() => (asking = true)}>Skip bonus</button>
+			<button type="button" class="skip" style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (asking = true)}>Skip bonus</button>
 		{/if}
 		{#if asking && stateShell.freeSpins}
 			<div class="ask" role="dialog" aria-modal="true" aria-label="Skip bonus">
@@ -204,16 +208,19 @@
 		box-sizing: border-box;
 		display: grid;
 		place-items: center;
-		padding: 0 1.3em;
+		padding: 0 1.6em;
 		font-family: 'Titan One', sans-serif;
 		font-weight: 400;
 		line-height: 1;
 		white-space: nowrap;
-		letter-spacing: 0.04em;
+		letter-spacing: 0.05em;
 		text-transform: uppercase;
 		color: #fff;
-		background: rgba(12, 8, 14, 0.78);
-		border: 2px solid rgba(255, 255, 255, 0.55);
+		text-shadow: 0 2px 0 #6a1600, 0 0 6px rgba(80, 10, 0, 0.6);
+		/* bright enough to find at a glance: the game's fire orange with a gold rim and a warm glow */
+		background: linear-gradient(180deg, #ffb02e 0%, #ff6a1a 55%, #d63a0c 100%);
+		border: 2px solid #ffe08a;
+		box-shadow: 0 0 10px rgba(255, 120, 30, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 		border-radius: 999px;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
@@ -269,10 +276,10 @@
 	}
 
 	.skip:hover {
-		background: rgba(12, 8, 14, 0.95);
+		filter: brightness(1.12);
 	}
 	:global(.dnl[data-layout='portrait']) .skip {
-		font-size: calc(var(--u) * 34);
+		font-size: calc(var(--u) * 40);
 	}
 
 	.demo {
