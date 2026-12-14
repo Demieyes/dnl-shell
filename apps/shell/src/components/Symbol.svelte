@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut, sineInOut } from 'svelte/easing';
-	import { BaseSprite, Container, Sprite, Text, Rectangle } from 'pixi-svelte';
+	import { BaseSprite, Circle, Container, Sprite, Text, Rectangle } from 'pixi-svelte';
 
 	import { hasAsset } from '../game/assets';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -14,6 +14,7 @@
 	import { game } from '../game/gameConfig';
 	import { idleClock, idlePose } from '../game/idle.svelte';
 	import { liveFrames, liveMs, liveScale } from '../game/liveSymbols';
+	import { stateGame } from '../game/stateGame.svelte';
 
 	type Props = { state: SymbolState; rawSymbol: RawSymbol; oncomplete?: () => void };
 
@@ -63,6 +64,23 @@
 		props.oncomplete?.();
 	};
 
+	// Burnt to a crisp by the goat's lightning: the symbol chars, shakes, shrinks and crumbles in embers.
+	const crisp = new Tween(0);
+	$effect(() => {
+		if (props.rawSymbol.crisp) crisp.set(1, { duration: 300 * stateShellDerived.pace() });
+		else crisp.set(0, { duration: 0 });
+	});
+	const c = $derived(crisp.current);
+	const char = $derived.by(() => {
+		// white to scorched orange to charcoal
+		const k = Math.min(1, c * 1.6);
+		const r = Math.round(255 - (255 - 70) * k);
+		const g = Math.round(255 - (255 - 40) * k);
+		const b = Math.round(255 - (255 - 25) * k);
+		return (r << 16) | (g << 8) | b;
+	});
+	const embers = Array.from({ length: 9 }, (_, index) => ({ angle: (index / 9) * Math.PI * 2 + Math.random() * 0.5, reach: 0.35 + Math.random() * 0.3, size: 0.04 + Math.random() * 0.04 }));
+
 	let mounted = false;
 	onMount(() => {
 		mounted = true;
@@ -92,13 +110,41 @@
 	{/each}
 {/if}
 
+<!-- a sticky thunder hammer keeps the plate it rode in on while the reels spun under it -->
+{#if props.rawSymbol.name === 'W' && stateGame.thunderMult}
+	<Rectangle
+		anchor={0.5}
+		width={SYMBOL_SIZE * 0.94}
+		height={SYMBOL_SIZE * 0.94}
+		borderRadius={SYMBOL_SIZE * 0.16}
+		backgroundColor={0x0e1830}
+		borderColor={0x6fc4ff}
+		borderWidth={4}
+		borderAlpha={0.55}
+	/>
+{/if}
+
+{#if c > 0}
+	{#each embers as ember}
+		<Circle
+			anchor={0.5}
+			x={Math.cos(ember.angle) * ember.reach * SYMBOL_SIZE * c}
+			y={Math.sin(ember.angle) * ember.reach * SYMBOL_SIZE * c - c * c * SYMBOL_SIZE * 0.15}
+			diameter={SYMBOL_SIZE * ember.size * (1 - c * 0.5)}
+			backgroundColor={c < 0.5 ? 0xffd25a : 0xff6a1a}
+			backgroundAlpha={Math.min(1, c * 4) * (1 - c)}
+		/>
+	{/each}
+{/if}
+
 <Container
-	scale={{ x: swell * pose.scaleX, y: swell * pose.scaleY }}
-	rotation={pose.rotation}
+	scale={{ x: swell * pose.scaleX * (1 - 0.45 * c * c), y: swell * pose.scaleY * (1 - 0.45 * c * c) }}
+	rotation={pose.rotation + (c > 0 ? Math.sin(c * 40) * 0.12 * (1 - c) : 0)}
 	y={pose.y * SYMBOL_SIZE}
+	alpha={1 - Math.max(0, c - 0.55) / 0.45}
 >
 	<!-- both stay mounted: the clip's frame shows over the picture's place while it plays -->
-	<Sprite {key} anchor={0.5} width={SYMBOL_SIZE} height={SYMBOL_SIZE} alpha={frame ? 0 : 1} />
+	<Sprite {key} anchor={0.5} width={SYMBOL_SIZE} height={SYMBOL_SIZE} alpha={frame ? 0 : 1} tint={char} />
 	{#if frames}
 		<BaseSprite texture={frame ?? frames[0]} anchor={0.5} width={SYMBOL_SIZE * liveScale()} height={SYMBOL_SIZE * liveScale()} alpha={frame ? 1 : 0} />
 	{/if}

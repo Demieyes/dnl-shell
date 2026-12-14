@@ -1,5 +1,6 @@
 // What the shell does for each event in a book. This is where the DNL bonus
 // flow lives: title card, scene change, win banners, summary card.
+import type { RawSymbol } from './gameConfig';
 import _ from 'lodash';
 
 import { recordBookEvent, checkIsMultipleRevealEvents, type BookEventHandlerMap } from 'utils-book';
@@ -37,22 +38,27 @@ const tumbling = game.board?.kind === 'tumble';
 
 // Goat of Valhalla: the wilds the goat zaps onto the board this spin, struck in once its reels stop.
 let pendingZap: { reel: number; row: number; multiplier: number }[] = [];
+// what lands in a zapped cell before the goat burns it away: an ordinary paying symbol
+const DECOYS = ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5'];
 
-/** The goat strikes each zapped cell with lightning, one after another, and the wild appears under the flash. */
-const strikeZap = async (wilds: { reel: number; row: number; multiplier: number }[]) => {
+/** The goat strikes each zapped cell with lightning, one after another: the symbol that landed there is
+ *  burnt to a crisp and the wild takes its place. */
+const strikeZap = async (wilds: { reel: number; row: number; multiplier: number; raw: RawSymbol }[]) => {
 	stateShellDerived.react('win');
 	const pace = stateShellDerived.pace();
 	for (const [order, wild] of wilds.entries()) {
 		const id = `zap:${Date.now()}:${order}`;
 		stateGame.zapBolts = [...stateGame.zapBolts, { id, reel: wild.reel, row: wild.row }];
 		audio.play('sfx.wildland');
-		await waitForTimeout(110 * pace);
+		await waitForTimeout(90 * pace);
 		const reelSymbol = stateGame.board[wild.reel]?.reelState.symbols[wild.row];
+		if (reelSymbol) reelSymbol.rawSymbol = { ...reelSymbol.rawSymbol, crisp: true };
+		await waitForTimeout(300 * pace);
 		if (reelSymbol) {
-			reelSymbol.rawSymbol = { ...reelSymbol.rawSymbol, hidden: false };
+			reelSymbol.rawSymbol = wild.raw;
 			reelSymbol.symbolState = 'land';
 		}
-		await waitForTimeout(260 * pace);
+		await waitForTimeout(200 * pace);
 	}
 	await waitForTimeout(300 * pace);
 	stateGame.zapBolts = [];
@@ -92,13 +98,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			return;
 		}
 		stateShell.canStop = !stateShellDerived.jurisdiction().disabledSlamstop;
-		// zapped cells stay empty while the reels land; the goat strikes them in afterwards
-		const zap = pendingZap;
-		pendingZap = [];
-		for (const wild of zap) {
+		// a zapped cell lands with an ordinary symbol; the goat burns it away into the wild afterwards
+		const zap = pendingZap.flatMap((wild) => {
 			const cell = bookEvent.board[wild.reel]?.[wild.row];
-			if (cell) bookEvent.board[wild.reel][wild.row] = { ...cell, hidden: true };
-		}
+			if (!cell) return [];
+			const below = bookEvent.board[wild.reel]?.[wild.row - 1]?.name;
+			const choices = DECOYS.filter((name) => name !== below);
+			bookEvent.board[wild.reel][wild.row] = { name: choices[Math.floor(Math.random() * choices.length)] };
+			return [{ ...wild, raw: cell as RawSymbol }];
+		});
+		pendingZap = [];
 		planLandingSounds(bookEvent.board, bookEvent.anticipation);
 		const spinning = stateGameDerived.enhancedBoard.spin({
 			revealEvent: bookEvent,

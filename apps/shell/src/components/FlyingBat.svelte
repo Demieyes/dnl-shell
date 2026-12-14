@@ -4,7 +4,7 @@
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
 	import { cubicInOut } from 'svelte/easing';
-	import { Container, Sprite, Text } from 'pixi-svelte';
+	import { Container, Rectangle, Sprite, Text } from 'pixi-svelte';
 
 	import { getSymbolX } from '../game/utils';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -28,6 +28,23 @@
 	const toY = $derived(props.bat.to ? cellY(props.bat.to.row) : fromY - SYMBOL_SIZE * 1.2);
 	const lift = $derived(props.bat.still ? 0 : Math.sin(Math.PI * p));
 </script>
+
+<!-- A sticky thunder hammer stands on its own plate, so the reel spinning under it does not show through -->
+{#if stateGame.thunderMult && props.bat.to}
+	<Rectangle
+		x={toX}
+		y={toY}
+		anchor={0.5}
+		width={SYMBOL_SIZE * 0.94}
+		height={SYMBOL_SIZE * 0.94}
+		borderRadius={SYMBOL_SIZE * 0.16}
+		backgroundColor={0x0e1830}
+		backgroundAlpha={props.bat.still ? 1 : Math.min(1, p * 2)}
+		borderColor={0x6fc4ff}
+		borderWidth={4}
+		borderAlpha={0.55 * (props.bat.still ? 1 : Math.min(1, p * 2))}
+	/>
+{/if}
 
 <Container
 	x={fromX + (toX - fromX) * p}

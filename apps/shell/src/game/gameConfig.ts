@@ -14,6 +14,8 @@ export type RawSymbol = {
 	wild?: boolean;
 	/** Set by the shell while a walking wild has lifted off this cell. */
 	hidden?: boolean;
+	/** Set by the shell while the goat's lightning burns this symbol away. */
+	crisp?: boolean;
 };
 
 type MathSymbol = { paytable?: Record<string, number>[] | null; special_properties?: string[] };
