@@ -140,3 +140,5 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - He cannot code. Replies are short, answer first, in plain language.
 - He shares tester feedback from his Discord and wants it fixed.
 - After each change he gets a fresh front end zip he can upload.
+
+- Character clips are made on a 900 x 1600 canvas with the character at 85% and room above his head, so a raised prop never leaves the frame; every clip starts and ends on the same start frame, and each clip is checked frame by frame for the prop staying the same and staying inside the picture.

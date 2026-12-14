@@ -24,7 +24,7 @@ export default {
 
 	// He stands on the right, opposite the logo.
 	// he stands right of the board and turns to face it, a little smaller so his hammer fits on screen
-	character: { side: 'right', flip: true, scale: 0.82 },
+	character: { side: 'right', flip: true, scale: 0.88 },
 
 	intro: {
 		volatility: 4,
