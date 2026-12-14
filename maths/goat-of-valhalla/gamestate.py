@@ -14,7 +14,8 @@ class GameState(GameStateOverride):
             if self.betmode in self.config.feature_spins:
                 self.run_feature_spin()
             else:
-                self.draw_board(emit_event=True)
+                self.draw_board(emit_event=False)
+                self.goat_zap()
                 self.evaluate_ways_board()
                 self.win_manager.update_gametype_wins(self.gametype)
                 if self.check_fs_condition() and self.check_freespin_entry():
@@ -55,6 +56,7 @@ class GameState(GameStateOverride):
         """Thunder Hammers. Hammers that land stick where they are until the free spins end, and
         before every spin after the first each one charges up. New hammers can land on reels 2-6."""
         self.reset_fs_spin()
+        self.zap_mult = 1
         tier = self.config.bonus_tiers[min(max(self.count_special_symbols("scatter"), 3), 5)]
         conditions = self.get_current_distribution_conditions()
         chance = conditions.get("land_chance", tier["land_chance"])
@@ -68,6 +70,7 @@ class GameState(GameStateOverride):
             if self.fs > 1:
                 self.charge_hammers(tier["charge"])
                 new_hammers = self.land_hammers(chance, tier["mults"])
+            new_hammers += self.zap_hammer(tier["mults"])
             self.reveal_with_hammers(new_hammers)
             self.evaluate_ways_board()
             self.win_manager.update_gametype_wins(self.gametype)

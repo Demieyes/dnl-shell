@@ -1,6 +1,6 @@
 """Writes the reel strips. Run once; the CSVs are the source of truth afterwards.
 
-BR0  main game: all symbols, thunder hammer wilds on reels 2-5, bonus symbols on every reel
+BR0  main game: paying symbols and bonus symbols on every reel; its wilds come from the Goat Zap
 FR0  free spins and feature spins: paying symbols only (hammers are placed by the game)
 HR0  Max Goat spin: high symbols only
 """
@@ -10,7 +10,7 @@ LENGTH = 120
 PAY = {"H1": 5, "H2": 6, "H3": 7, "H4": 8, "L1": 11, "L2": 12, "L3": 12, "L4": 13, "L5": 13}
 HIGH = {"H1": 3, "H2": 4, "H3": 5, "H4": 6}
 SPEC = {
-    "BR0": {"weights": PAY, "scatters": 3, "wilds": 2, "stacks": (85, 13, 2)},
+    "BR0": {"weights": PAY, "scatters": 3, "wilds": 0, "stacks": (85, 13, 2)},
     "FR0": {"weights": PAY, "scatters": 0, "wilds": 0, "stacks": (85, 13, 2)},
     "HR0": {"weights": HIGH, "scatters": 0, "wilds": 0},
 }

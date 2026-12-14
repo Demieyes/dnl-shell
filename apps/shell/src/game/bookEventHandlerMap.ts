@@ -34,6 +34,29 @@ const landBats = () => {
 };
 
 const tumbling = game.board?.kind === 'tumble';
+
+// Goat of Valhalla: the wilds the goat zaps onto the board this spin, struck in once its reels stop.
+let pendingZap: { reel: number; row: number; multiplier: number }[] = [];
+
+/** The goat strikes each zapped cell with lightning, one after another, and the wild appears under the flash. */
+const strikeZap = async (wilds: { reel: number; row: number; multiplier: number }[]) => {
+	stateShellDerived.react('win');
+	const pace = stateShellDerived.pace();
+	for (const [order, wild] of wilds.entries()) {
+		const id = `zap:${Date.now()}:${order}`;
+		stateGame.zapBolts = [...stateGame.zapBolts, { id, reel: wild.reel, row: wild.row }];
+		audio.play('sfx.wildland');
+		await waitForTimeout(110 * pace);
+		const reelSymbol = stateGame.board[wild.reel]?.reelState.symbols[wild.row];
+		if (reelSymbol) {
+			reelSymbol.rawSymbol = { ...reelSymbol.rawSymbol, hidden: false };
+			reelSymbol.symbolState = 'land';
+		}
+		await waitForTimeout(260 * pace);
+	}
+	await waitForTimeout(300 * pace);
+	stateGame.zapBolts = [];
+};
 // what the last winInfo lit, so the tumble that follows knows what to burst
 let lastWinPositions: Position[] = [];
 
@@ -63,11 +86,19 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			return;
 		}
 		if (stateShell.skipping) {
+			pendingZap = [];
 			stateGameDerived.enhancedBoard.settle(bookEvent.board);
 			landBats();
 			return;
 		}
 		stateShell.canStop = !stateShellDerived.jurisdiction().disabledSlamstop;
+		// zapped cells stay empty while the reels land; the goat strikes them in afterwards
+		const zap = pendingZap;
+		pendingZap = [];
+		for (const wild of zap) {
+			const cell = bookEvent.board[wild.reel]?.[wild.row];
+			if (cell) bookEvent.board[wild.reel][wild.row] = { ...cell, hidden: true };
+		}
 		planLandingSounds(bookEvent.board, bookEvent.anticipation);
 		const spinning = stateGameDerived.enhancedBoard.spin({
 			revealEvent: bookEvent,
@@ -79,6 +110,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShell.canStop = false;
 		endTease();
 		landBats();
+		if (zap.length) await strikeZap(zap);
+	},
+	goatZap: async (bookEvent: BookEventOfType<'goatZap'>) => {
+		// The reveal that follows already has the wilds on its board; it keeps them hidden until the goat strikes.
+		if (stateShell.skipping) return;
+		pendingZap = bookEvent.wilds;
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
 		if (tumbling) {
@@ -277,6 +314,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			still: !hammer.isNew,
 			steady: true,
 		}));
+		const zapped = bookEvent.hammers.filter((hammer) => hammer.zapped);
+		if (zapped.length) {
+			// the goat zaps in an extra hammer: his lightning strikes where it lands
+			stateShellDerived.react('win');
+			stateGame.zapBolts = zapped.map((hammer) => ({ id: `zap:${bookEvent.index}:${hammer.reel}:${hammer.row}`, reel: hammer.reel, row: hammer.row }));
+			setTimeout(() => (stateGame.zapBolts = []), 700 * stateShellDerived.pace());
+		}
 		if (bookEvent.hammers.some((hammer) => hammer.isNew)) {
 			audio.play('sfx.wildland');
 			await waitForTimeout(520 * stateShellDerived.pace());

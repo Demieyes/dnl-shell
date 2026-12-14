@@ -100,6 +100,8 @@ export const stateGame = $state({
 	board,
 	gameType: 'basegame' as GameType,
 	flyingBats: [] as FlyingBat[],
+	/** Goat of Valhalla: the goat's lightning bolts striking cells (rows count the padding row). */
+	zapBolts: [] as { id: string; reel: number; row: number }[],
 	/** Goat of Valhalla: the Thunder multiplier on this spin (all hammer charges added), or null. */
 	thunderMult: null as number | null,
 	/** First reel of the tease outline, while the last reels spin on for the bonus. */

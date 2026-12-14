@@ -16,9 +16,18 @@ CAP = {10: 2, 20: 2, 50: 1}
 # hammer with `land_chance` (multiplier from `mults`). Hammers stick until the free spins end, and before
 # every spin after the first each one charges up by `charge`.
 BONUS_TIERS = {
-    3: {"name": "thunder", "spins": 10, "seed": 1, "seed_mults": ONE, "land_chance": 0.0012, "mults": ONE, "charge": 1},
-    4: {"name": "super", "spins": 12, "seed": 1, "seed_mults": TWO, "land_chance": 0.0025, "mults": ONE, "charge": 1},
-    5: {"name": "royal", "spins": 15, "seed": 2, "seed_mults": LOW, "land_chance": 0.004, "mults": LOW, "charge": 1},
+    3: {"name": "thunder", "spins": 10, "seed": 1, "seed_mults": ONE, "land_chance": 0.0002, "mults": ONE, "charge": 1},
+    4: {"name": "super", "spins": 12, "seed": 1, "seed_mults": TWO, "land_chance": 0.001, "mults": ONE, "charge": 1},
+    5: {"name": "royal", "spins": 15, "seed": 2, "seed_mults": LOW, "land_chance": 0.002, "mults": LOW, "charge": 1},
+}
+
+# The Goat Zap. In a regular spin (base game and the three chance features) the goat may zap wilds onto
+# random cells of reels 2-6, each with a multiplier; a win running through two of them is multiplied by both. In the free spins he may zap in an extra thunder hammer on top of the ones that land.
+GOAT_ZAP = {
+    "chance": 1 / 12,
+    "count": {1: 85, 2: 15},
+    "mults": {2: 75, 3: 20, 5: 5},
+    "bonus_chance": 0.028,
 }
 
 # One-spin features: which reels (0-based) always get a hammer, and how rich the hammers are.
@@ -74,6 +83,7 @@ class GameConfig(Config):
         # the least a Valhalla Storm (5 or more bonus symbols) pays, in bets (gamestate.run_spin)
         self.royal_floor = 1000
         self.feature_spins = FEATURE_SPINS
+        self.goat_zap = GOAT_ZAP
         self.max_hammer_mult = 100
         self.freespin_triggers = {
             self.basegame_type: {**{count: tier["spins"] for count, tier in BONUS_TIERS.items()}, 6: BONUS_TIERS[5]["spins"]},

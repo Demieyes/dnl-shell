@@ -51,7 +51,15 @@ type Bite = {
 type Thunder = {
 	index: number;
 	type: 'thunder';
-	hammers: { reel: number; row: number; multiplier: number; isNew: boolean }[];
+	hammers: { reel: number; row: number; multiplier: number; isNew: boolean; zapped?: boolean }[];
+};
+
+// Goat of Valhalla: before a regular spin's reveal, the goat zaps these wilds onto the board.
+type GoatZap = {
+	index: number;
+	type: 'goatZap';
+	wilds: { reel: number; row: number; multiplier: number }[];
+	multiplier: number;
 };
 
 type BatSwarm = {
@@ -86,6 +94,7 @@ export type BookEvent =
 	| FireBoost
 	| Bite
 	| Thunder
+	| GoatZap
 	| CreateBonusSnapshot;
 
 export type Bet = BetType<BookEvent>;

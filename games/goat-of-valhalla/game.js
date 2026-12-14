@@ -99,10 +99,11 @@ export default {
 
 	rules: [
 		'Wins pay for 3 or more of the same high symbol, or 4 or more of the same rune stone, on reels next to each other, starting from the first reel, in any row: 15,625 ways.',
-		'The thunder hammer is wild: it substitutes for every symbol except the bonus symbol. Hammers land on reels 2 to 5.',
+		'The thunder hammer is wild: it substitutes for every symbol except the bonus symbol.',
+		'Goat Zap: on any regular spin the goat may zap 1 or 2 wild hammers onto reels 2 to 6, each with a x2, x3 or x5 multiplier. A win through a zapped wild is multiplied by its multiplier; a win through two of them is multiplied by both.',
 		'3 bonus symbols start Thunder Hammers with 10 free spins, 4 start Hall of Hammers with 12, and 5 or 6 start Valhalla Storm with 15.',
 		'Valhalla Storm always pays at least 1,000x the bet.',
-		'In the free spins a thunder hammer sticks where it lands until the free spins end. New hammers can land on reels 2 to 6.',
+		'In the free spins a thunder hammer sticks where it lands until the free spins end. New hammers can land on reels 2 to 6, and on any free spin the goat may zap in an extra one.',
 		'Every hammer starts with a charge (x1, sometimes x2) and charges up by 1 before every free spin after it landed.',
 		'The Thunder multiplier is the charges of every hammer on the board added together. Every win in that spin is multiplied by it.',
 		'Hammer Drop, Thunder Spin and Max Goat are single spins with guaranteed charged thunder hammers and the Thunder multiplier. They do not start free spins.',

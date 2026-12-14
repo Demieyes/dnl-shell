@@ -13,9 +13,14 @@ const { default: game } = await import(`../games/${gameId}/game.js`);
 const books = (mode) => JSON.parse(fs.readFileSync(path.join(here, `../games/${gameId}/dev-books/${mode}.json`), 'utf8'));
 const base = books('base');
 const plain = base.filter((b) => b.payoutMultiplier > 0 && !b.events.some((e) => /freeSpin|fsTrigger/i.test(e.type)));
-const win = plain.find((b) => b.payoutMultiplier >= 1500 && b.payoutMultiplier <= 6000) ?? plain.sort((a, b) => b.payoutMultiplier - a.payoutMultiplier)[0];
+// a game with a special spin event (Goat Zap) shows one where it happens
+const special = plain.filter((b) => b.events.some((e) => e.type === 'goatZap'));
+const pool = special.length ? special : plain;
+const win = pool.find((b) => b.payoutMultiplier >= 300 && b.payoutMultiplier <= 6000) ?? pool.sort((a, b) => b.payoutMultiplier - a.payoutMultiplier)[0];
 const buy = game.features.find((f) => f.slot === 7);
-const bonus = books(buy.mode).filter((b) => b.payoutMultiplier > 0 && b.payoutMultiplier < 3000).sort((a, b) => b.events.length - a.events.length)[0];
+const bonusPool = books(buy.mode).filter((b) => b.payoutMultiplier > 0 && b.payoutMultiplier < 3000);
+const zapped = bonusPool.filter((b) => b.events.some((e) => e.type === 'thunder' && e.hammers.some((h) => h.zapped)));
+const bonus = (zapped.length ? zapped : bonusPool).sort((a, b) => b.events.length - a.events.length)[0];
 const out = path.join(here, 'shots', `record-${gameId}-${W}x${H}`);
 fs.rmSync(out, { recursive: true, force: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

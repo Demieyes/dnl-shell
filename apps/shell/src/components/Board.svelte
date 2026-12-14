@@ -12,6 +12,7 @@
 	import BoardContainer from './BoardContainer.svelte';
 	import ReelSymbol from './ReelSymbol.svelte';
 	import FlyingBat from './FlyingBat.svelte';
+	import ZapBolt from './ZapBolt.svelte';
 
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
@@ -127,6 +128,9 @@
 		{/if}
 		{#each context.stateGame.flyingBats as bat (bat.id)}
 			<FlyingBat {bat} />
+		{/each}
+		{#each context.stateGame.zapBolts as bolt (bolt.id)}
+			<ZapBolt reel={bolt.reel} row={bolt.row} />
 		{/each}
 	</BoardContainer>
 </BoardContext>

@@ -7,6 +7,7 @@ class GameStateOverride(GameExecutables):
     def reset_book(self):
         super().reset_book()
         self.hammers = []
+        self.zap_mult = 1
 
     def assign_special_sym_function(self):
         self.special_symbol_functions = {"W": [self.assign_mult_property]}
