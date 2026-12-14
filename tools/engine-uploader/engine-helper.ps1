@@ -33,7 +33,8 @@ if (-not $Fixed) {
     if (-not $pick) { Write-Host "No front-end folder found in $downloads. Run the Join bat first, or drag a folder onto this bat."; Read-Host 'Press Enter to close'; exit 1 }
     $Folder = $pick.FullName
 }
-if (-not (Test-Path -LiteralPath (Join-Path $Folder 'index.html'))) { Write-Host "$Folder has no index.html, so it is not a front end."; Read-Host 'Press Enter to close'; exit 1 }
+# a front end has index.html at its top; a maths folder has index.json
+if (-not (Test-Path -LiteralPath (Join-Path $Folder 'index.html')) -and -not (Test-Path -LiteralPath (Join-Path $Folder 'index.json'))) { Write-Host "$Folder has no index.html or index.json, so it is not a front end or a maths folder."; Read-Host 'Press Enter to close'; exit 1 }
 
 # the first free port of 47321-47325 (an older helper window may still hold the first)
 $listener = $null
