@@ -119,6 +119,9 @@ export type GameDefinition = {
 	};
 	/** The logo's own life (shell/LogoArt.svelte), on top of the breathing and shine every logo has: a fire strip
 	 *  behind it, its box given in fractions of the logo picture, and sparks that rise from points of it. */
+	/** Live lightning over painted art: a strip of `frames` frames per asset key (title.logo, banner.nice, ...),
+	 *  made by tools/make-bolts.py from the art itself, played at `fps` over the painted image. */
+	bolts?: { frames?: number; fps?: number; files: Record<string, string> };
 	logoLife?: { flames?: Strip & { box: [number, number, number, number] }; sparks?: [number, number][]; /** flame crowns cut from the logo, each [x0, y0, x1, y1] in fractions of it, flickering up from their base */ tips?: { src: string; box: [number, number, number, number] }[] };
 	/** The cuts of ui/digits.png: sheet size, and [x, y, width, height] for each character. */
 	/** The game's win-number font: the money counting up on the board. A face bundled in shell/theme.css,

@@ -54,6 +54,22 @@ export default {
 		candles: { wide: [], tall: [] },
 	},
 
+	// Live lightning over the painted logo and win banners (tools/make-bolts.py cuts it out of the art):
+	// a strip of frames per image, flickering and crawling over the painted bolts.
+	bolts: {
+		frames: 6,
+		fps: 12,
+		files: {
+			'title.logo': 'titles/logo-bolts.webp',
+			'banner.nice': 'banners/nice-bolts.webp',
+			'banner.amazing': 'banners/amazing-bolts.webp',
+			'banner.epic': 'banners/epic-bolts.webp',
+			'banner.mega': 'banners/mega-bolts.webp',
+			'banner.insane': 'banners/insane-bolts.webp',
+			'banner.max': 'banners/max-bolts.webp',
+		},
+	},
+
 	// The win numbers counting up on the board, in this face (Dylan's pick).
 	winFont: 'Germania One',
 

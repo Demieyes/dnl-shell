@@ -5,6 +5,7 @@
 	// the logo fills the width it is given.
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
+	import Bolts from './Bolts.svelte';
 
 	const logo = assetUrl('title.logo');
 	const lifeOf = game.logoLife;
@@ -42,6 +43,7 @@
 		{/if}
 		<span class="breathe">
 			<img class="logo" src={logo} alt="" draggable="false" />
+			<Bolts asset="title.logo" />
 			{#each tips as tip}
 				{#if tip.src}
 					<img class="tip" src={tip.src} alt="" draggable="false" style:left="{tip.left}%" style:top="{tip.top}%" style:width="{tip.width}%" style:height="{tip.height}%" style:animation-duration="{tip.time}s" style:animation-delay="{tip.delay}s" />

@@ -6,6 +6,7 @@
 	import { onMount } from 'svelte';
 
 	import { assetUrl } from '../game/assets';
+	import Bolts from './Bolts.svelte';
 	import type { WinTier } from '../game/gameTypes';
 	import { stateShellDerived, type Overlay } from './stateShell.svelte';
 	import { formatMoney, bookAmountToMoney, bookAmountToMultiple } from './format';
@@ -163,7 +164,7 @@
 	<div class="inner">
 		{#key shownTier}
 			{#if lettering}
-				<img class="lettering" src={lettering} alt={shownTier} draggable="false" />
+				<span class="lettering"><img src={lettering} alt={shownTier} draggable="false" /><Bolts asset="banner.{shownTier}" /></span>
 			{:else}
 				<h2 class="display">{shownTier === 'max' ? 'Max win' : shownTier}</h2>
 			{/if}
@@ -240,8 +241,14 @@
 	}
 
 	.lettering {
+		position: relative;
+		display: block;
 		width: calc(820 * var(--u));
 		max-width: 92vw;
+	}
+	.lettering img {
+		display: block;
+		width: 100%;
 		height: auto;
 	}
 
