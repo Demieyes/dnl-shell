@@ -24,7 +24,7 @@ export default {
 	// the win banners are taller than the default 1400 x 500: the big ones burst with flames above the plate
 	bannerSize: [1400, 700],
 	frameArt: { size: [1396, 1128], window: [98, 176, 1200, 857] },
-	board: { kind: 'tumble', symbolScale: { L1: 0.8, L2: 0.8, L3: 0.8, L4: 0.8, L5: 0.8, H1: 1.05, M: 1.05 }, l2d: 'dumpster_fire',
+	board: { kind: 'tumble', symbolScale: { L1: 0.8, L2: 0.8, L3: 0.8, L4: 0.8, L5: 0.8, H1: 1.05, M: 0.9 }, l2d: 'dumpster_fire',
 		// each animated symbol drawn at the still picture's size: [scale, art centre x, art centre y] (0..1 of its square)
 		l2dFit: {H1: [1.127, 0.499, 0.5], H2: [1.129, 0.5, 0.499], H3: [1.133, 0.5, 0.499], H4: [0.937, 0.455, 0.509], L1: [1.22, 0.499, 0.501], L2: [1.22, 0.499, 0.501], L3: [1.22, 0.499, 0.501], L4: [1.22, 0.499, 0.501], L5: [1.22, 0.499, 0.501], S: [0.917, 0.496, 0.499], M: [1.169, 0.524, 0.513]},
 		// the bonus symbol's fire was choppy: a 24-frame inked fire plays over it (tools/fx/flames.py --outline)

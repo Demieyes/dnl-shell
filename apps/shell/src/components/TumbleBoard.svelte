@@ -37,7 +37,9 @@
 	const speed = $derived(stateShell.hurry ? 1 / stateShellDerived.pace() : 1);
 	// upright screens have the logo over the frame's top bar, so there the plaque sits on the bottom bar
 	const upright = $derived(['portrait', 'tablet'].includes(context.stateLayoutDerived.layoutType()));
-	const multAt = $derived(upright ? { x: MULT_AT.x, y: SYMBOL_SIZE * (numRows + 0.5) } : MULT_AT);
+	const multAt = $derived(upright ? { x: MULT_AT.x, y: SYMBOL_SIZE * (numRows + 0.62) } : MULT_AT);
+	// on an upright phone the whole board is drawn small: the multiplier sign and the can numbers are drawn bigger to stay readable
+	const phoneUp = $derived(upright ? 1.3 : 1);
 	// the bonus symbol's fire, played smoothly over its own (board.scatterFire: a strip from tools/fx/flames.py)
 	const scatterFire = game.board?.scatterFire;
 	let fireFrames = $state<Texture[] | null>(null);
@@ -110,7 +112,7 @@
 				y={SYMBOL_SIZE * 0.2}
 				x={-SYMBOL_SIZE * 0.04}
 				text={`+${cell.symbol.multiplier}`}
-				style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.26, fill: 0xffffff, stroke: { color: 0x1a0a05, width: 7 } }}
+				style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.26 * phoneUp, fill: 0xffffff, stroke: { color: 0x1a0a05, width: 7 } }}
 			/>
 		{/if}
 	</Container>
@@ -154,7 +156,7 @@
 			y={flying.y + (multAt.y - flying.y) * flying.t - Math.sin(flying.t * Math.PI) * SYMBOL_SIZE * 0.5}
 			scale={1 + 0.5 * Math.sin(flying.t * Math.PI)}
 			text={`+${flying.value}`}
-			style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.36, fill: 0xff5ad0, stroke: { color: 0x2a0626, width: 9 } }}
+			style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.36 * phoneUp, fill: 0xff5ad0, stroke: { color: 0x2a0626, width: 9 } }}
 		/>
 	{/each}
 	<!-- the fire multiplier: a sign on the frame's top bar (on the bottom bar when upright); it jumps on every rise -->
@@ -163,7 +165,7 @@
 		{@const signW = SYMBOL_SIZE * 2.25}
 		{@const signH = signW / 2}
 		{@const numberY = signH * 0.12}
-		<Container x={multAt.x} y={multAt.y} scale={1 + 0.22 * stateTumble.multPulse}>
+		<Container x={multAt.x} y={multAt.y} scale={phoneUp * (1 + 0.22 * stateTumble.multPulse)}>
 			<Sprite key="frame.plaque" anchor={0.5} width={signW} height={signH} />
 			<Text
 				anchor={0.5}
@@ -187,7 +189,7 @@
 	{:else}
 	{@const plaqueW = SYMBOL_SIZE * 2.3}
 	{@const plaqueH = SYMBOL_SIZE * 0.86}
-	<Container x={multAt.x} y={multAt.y} scale={1 + 0.22 * stateTumble.multPulse}>
+	<Container x={multAt.x} y={multAt.y} scale={phoneUp * (1 + 0.22 * stateTumble.multPulse)}>
 		<Rectangle
 			x={-plaqueW / 2}
 			y={-plaqueH / 2}

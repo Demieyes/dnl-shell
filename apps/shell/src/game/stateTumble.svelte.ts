@@ -164,6 +164,7 @@ let cleared: Cell[] = [];
 const clear = async () => {
 	const old = stateTumble.cells;
 	if (!old.length) return;
+	const oldIds = new Set(old.map((cell) => cell.id));
 	cleared = old.map((cell) => ({ ...cell }));
 	const height = SYMBOL_SIZE * (numRows + 1);
 	const starts = new Map(old.map((cell) => [cell.id, cell.y]));
@@ -173,7 +174,8 @@ const clear = async () => {
 			cell.y = starts.get(cell.id)! + height * easeIn(local);
 		}
 	});
-	stateTumble.cells = [];
+	// only the old cells go: a new board may already be falling in
+	stateTumble.cells = stateTumble.cells.filter((cell) => !oldIds.has(cell.id));
 };
 
 /** The spin request failed: the board that was cleared comes back as it was. */
@@ -186,25 +188,31 @@ const restore = () => {
 const drop = async (board: RawSymbol[][]) => {
 	if (!stateShell.skipping) audio.fx('drop', 1, 0.7);
 	const height = SYMBOL_SIZE * (numRows + 1);
-	await clear();
-	cleared = [];
+	// the old board drops out and, a beat later, the new one follows it in, so the reels never stand empty
+	const clearing = clear();
+	if (stateTumble.cells.length) await wait(110);
 	topPad = board.map((column) => column[0]);
 	const fresh = board.flatMap((column, reel) =>
 		column.slice(1, numRows + 1).map((symbol, index) => make(symbol, reel, index + 1, cellY(index + 1) - height)),
 	);
-	stateTumble.cells = fresh;
+	const freshIds = new Set(fresh.map((cell) => cell.id));
+	stateTumble.cells = [...stateTumble.cells, ...fresh];
 	// the cells are read back through the state so the moves below are seen by the canvas
-	await fall(stateTumble.cells, 55);
+	await Promise.all([clearing, fall(stateTumble.cells.filter((cell) => freshIds.has(cell.id)), 55)]);
+	cleared = [];
 };
 
 /** Dims the board, swells the winning symbols and shows the amount on them. */
 const win = async (positions: Position[], amount: number) => {
 	const winners = positions.map(find).filter((cell): cell is Cell => Boolean(cell));
-	for (const cell of winners) Object.assign(cell, { lit: true, clip: 'win' });
+	// an animated symbol's own win clip swells it; the cell is held a little smaller so a winner never
+	// grows over its neighbours or the amount
+	for (const cell of winners) Object.assign(cell, { lit: true, clip: 'win' }, stateTumble.animated ? { scaleX: 0.86, scaleY: 0.86 } : {});
 	stateTumble.amount = amount;
 	stateTumble.amountAt = {
 		x: winners.reduce((sum, cell) => sum + cellX(cell.reel), 0) / Math.max(1, winners.length),
-		y: winners.reduce((sum, cell) => sum + cell.y, 0) / Math.max(1, winners.length),
+		// never lower than the middle of the bottom row, so the amount stays clear of the multiplier sign under the board
+		y: Math.min(cellY(numRows) - SYMBOL_SIZE * 0.25, winners.reduce((sum, cell) => sum + cell.y, 0) / Math.max(1, winners.length)),
 	};
 	await animate(180, (t) => {
 		stateTumble.dim = easeOut(t);
@@ -304,7 +312,8 @@ const boost = async (cans: (Position & { value: number })[], to: number) => {
 /** Lights the given cells (scatters on a trigger) and pulses them. */
 const flash = async (positions: Position[]) => {
 	const cells = positions.map(find).filter((cell): cell is Cell => Boolean(cell));
-	for (const cell of cells) Object.assign(cell, { lit: true, clip: 'trigger' });
+	// held smaller for the same reason: three to six bonus symbols swelling at once must stay apart and inside the frame
+	for (const cell of cells) Object.assign(cell, { lit: true, clip: 'trigger' }, stateTumble.animated ? { scaleX: 0.7, scaleY: 0.7 } : {});
 	await animate(160, (t) => (stateTumble.dim = easeOut(t)));
 	if (stateTumble.animated) await hold(2340);
 	else await animate(900, (t) => {

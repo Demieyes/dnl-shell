@@ -24,8 +24,9 @@
 	const topSymbol = assetUrl(`symbol.${symbolIds.find((id) => id.startsWith('H')) ?? 'H1'}`);
 	const volatility = game.intro.volatility ?? 4;
 
-	// a live card's multiplier ticks through its steps
+	// a live card's multiplier climbs through its steps, holds at the top for three beats, then climbs again
 	let tick = $state(0);
+	const HOLD = 3;
 	$effect(() => {
 		const timer = setInterval(() => (tick += 1), 900);
 		return () => clearInterval(timer);
@@ -56,8 +57,8 @@
 			{@const live = item.live}
 			{@const strip = live.strip ? game.life?.strips?.[live.strip] : undefined}
 			{@const stripSrc = strip ? fileUrl(strip.src) : undefined}
-			{@const step = live.count ? tick % live.count.length : 0}
-			{@const grow = live.count ? 0.8 + 0.35 * (step / (live.count.length - 1)) : 1}
+			{@const step = live.count ? Math.min(tick % (live.count.length + HOLD), live.count.length - 1) : 0}
+			{@const grow = live.count ? 0.78 + 0.2 * (step / (live.count.length - 1)) : 1}
 			<div class="live" class:counting={Boolean(live.count)}>
 				{#if strip && stripSrc}
 					<span class="fire" style:--grow={grow} style:aspect-ratio={strip.size[0] / strip.size[1]}>
@@ -74,7 +75,7 @@
 				{#if live.count}
 					<div class="plaque" class:art={Boolean(plaqueArt)} style:background-image={plaqueArt ? `url("${plaqueArt}")` : undefined}>
 						{#if live.label && !plaqueArt}<small>{live.label}</small>{/if}
-						{#key tick}
+						{#key step}
 							<b class="count" class:top={step === live.count.length - 1}><PaintedNumber text={`x${live.count[step]}`} height="calc(var(--s) * 3.6)" /></b>
 							{#each Array(6) as _, k}<i class="burst" style:--a="{k * 60 + 20}deg"></i>{/each}
 						{/key}
@@ -302,6 +303,12 @@
 		height: calc(var(--s) * 6.4);
 	}
 	/* the title in the logo's fire colours, with the logo's dark edge */
+	/* the card's name always reads in front of its live fire */
+	.card h2,
+	.card .title {
+		position: relative;
+		z-index: 3;
+	}
 	.card h2 {
 		margin: 0;
 		font-size: calc(var(--s) * 3.1);
@@ -356,9 +363,9 @@
 	}
 	.live .piece {
 		position: absolute;
-		left: -4%;
-		width: 108%;
-		bottom: 2%;
+		left: 17%;
+		width: 66%;
+		bottom: 14%;
 		object-fit: contain;
 		transform-origin: 50% 100%;
 		animation: hop 1.8s ease-in-out infinite;
@@ -470,7 +477,8 @@
 		animation: tickup 0.9s ease-out both;
 	}
 	.live .tag {
-		bottom: -12%;
+		bottom: -6%;
+		z-index: 2;
 		font-size: calc(var(--s) * 2.6);
 		color: #fff4d6;
 		animation: float 2.4s ease-in-out infinite;
@@ -486,7 +494,7 @@
 		80% { transform: translateY(0) rotate(-2deg) scale(1.08, 0.92); }
 	}
 	@keyframes tickup {
-		0% { transform: scale(1.8); opacity: 0; }
+		0% { transform: scale(1.35); opacity: 1; }
 		25% { transform: scale(0.92); opacity: 1; }
 		40% { transform: scale(1.06); }
 		60%, 100% { transform: scale(1); }

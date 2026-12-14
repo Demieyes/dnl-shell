@@ -172,6 +172,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShell.hurry = false;
 		await stateShellDerived.wipe(() => {
 			stateGame.gameType = 'freegame';
+			// the free spins start their own multiplier: what the trigger spin built up is not carried in
+			if (tumbling) tumbleBoard.setMult(1, true);
 			stateShellDerived.setScene('bonus');
 			stateShell.freeSpins = { current: 0, total: bookEvent.totalFs };
 		});

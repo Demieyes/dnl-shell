@@ -17,6 +17,8 @@
 
 	const context = getContext();
 	const mark = assetUrl('ui.mark');
+	// the bonus button's mark is fetched as soon as the game loads, so the button never shows up empty
+	if (mark && typeof Image !== 'undefined') new Image().src = mark;
 
 	// ---- sizing -------------------------------------------------------------
 	const size = $derived(context.stateLayoutDerived.canvasSizes());
@@ -366,6 +368,19 @@
 		font-family: 'Titan One', 'Rubik Variable', ui-sans-serif, system-ui, sans-serif;
 		font-size: 15px;
 		letter-spacing: normal;
+	}
+
+	/* on phones the bar's buttons sit over the scene's busiest part (its foreground props): a soft dark
+	   floor behind them keeps every button and number clear of the art */
+	.hud.port::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 24%;
+		background: linear-gradient(to bottom, rgba(8, 5, 12, 0), rgba(8, 5, 12, 0.55) 40%, rgba(8, 5, 12, 0.8));
+		pointer-events: none;
 	}
 
 	.hud button {
