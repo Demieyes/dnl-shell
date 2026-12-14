@@ -88,3 +88,8 @@ board, about 55 px on 7x7), not zoomed in.
 8. Menu fits one screen, cards built from game symbols.
 
 Only games actually played are a valid reference: Ganja Snail, Waylanders Forge, Zeus Dash (12 Dec 2026).
+
+## Studio intros (14 Dec 2026, Fun Play)
+- Every game on stake.com opens with Stake's own animated "Only on Stake" sting (~3 s: layered blue curves sweep in from a corner, then the wordmark).
+- After it: Valkyrie shows a clean studio card (gold emblem + wordmark on black, still, a few seconds). Paperclip (Alice, Xmas Xpand), Terminal (XXXL) and Donut (Hot Tub Kuck) show no studio intro and go straight to their loading/title screen.
+- Lesson: the studio part is short or absent; the motion players see first is Stake's sting, so a studio intro should be about 2 s, in the same smooth motion-graphics style, or left out.
