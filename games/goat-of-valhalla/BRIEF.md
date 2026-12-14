@@ -26,6 +26,6 @@ Flat comic cartoon art in Dumpster Fire's style. Only on Stake concept, picked b
   checks 6 of 6. Dev books exported. Event `thunder` added to the shell, with the Thunder multiplier shown over the board.
 - Art in the game: goat (idle and win clips, see-through), both scenes wide and upright, 11 symbols, logo, reel frame,
   all nine feature cards, callouts, all six win banners, total-win lettering.
-- Still to make: goat big-win/bonus/let-down clips, symbol layers for win animations (LLM2D), snow instead of the default petals, music.
+- Goat clips: idle, win (lightning strikes the raised hammer), big win (bolt hits the slammed hammer, then a storm on the hammer held high), bonus, let-down; all see-through. Still to make: symbol layers for win animations (LLM2D), snow instead of the default petals, music.
 - Sound: LLMdB effects pack rendered (recorded instruments, D minor, epic style, wood/metal/stone), review page sent
   to Dylan. Music not written yet. Nothing wired in until Dylan picks by ear.
