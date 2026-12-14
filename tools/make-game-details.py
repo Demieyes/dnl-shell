@@ -81,7 +81,7 @@ rtp = f"{100 * rtps[0]:.2f} % in every mode" if same else " / ".join(f"{100 * r:
 tumble = (game.get("board") or {}).get("kind") == "tumble"
 ways = f"{rows ** reels:,} ways" if "ways" in game["questionnaire"]["mathsModel"] else game["questionnaire"]["mathsModel"]
 grid_rule = ("8 or more of a symbol anywhere on the board, winning symbols tumble away and new ones fall in"
-             if tumble else "3, 4 or 5 of a kind from the leftmost reel, any row")
+             if tumble else "3 or more of a kind from the leftmost reel, any row")
 text = f"""## {game['title'].upper()} - game details (front {game['version']})
 
 **Grid:** {reels} reels x {rows} rows, {(f"pay anywhere: {grid_rule}") if tumble else f"{ways} ({grid_rule})"}. **RTP:** {rtp}. **Max win:** {max_win:,}x the bet (the round ends as soon as it is reached). **Modes:** {len(index)}.
