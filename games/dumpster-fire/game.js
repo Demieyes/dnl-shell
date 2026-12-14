@@ -28,7 +28,7 @@ export default {
 		// each animated symbol drawn at the still picture's size: [scale, art centre x, art centre y] (0..1 of its square)
 		l2dFit: {H1: [1.127, 0.499, 0.5], H2: [1.129, 0.5, 0.499], H3: [1.133, 0.5, 0.499], H4: [0.937, 0.455, 0.509], L1: [1.22, 0.499, 0.501], L2: [1.22, 0.499, 0.501], L3: [1.22, 0.499, 0.501], L4: [1.22, 0.499, 0.501], L5: [1.22, 0.499, 0.501], S: [0.917, 0.496, 0.499], M: [1.169, 0.524, 0.513]},
 		// the bonus symbol's fire was choppy: a 24-frame inked fire plays over it (tools/fx/flames.py --outline)
-		scatterFire: { src: 'decor/fire_scatter.webp', frames: 24, size: [360, 260], fps: 15, at: [0.54, 0.475], w: 0.74 } },
+		scatterFire: { src: 'decor/fire_scatter.webp', frames: 24, cols: 6, size: [360, 260], fps: 15, at: [0.54, 0.475], w: 0.74 } },
 
 	palette: { primary: '#e8641c', secondary: '#ffd23c' },
 
@@ -76,25 +76,23 @@ export default {
 
 	// Scene life (from the Only on Stake study): bulbs twinkle, the door lamp stutters, the wall vent's painted
 	// smoke drifts, the bonus dumpsters burn (fire strips over the painted fires), embers rise.
-	// Sound: effects rendered by LLMdB on our own machine (source/llmdb: profile and rights note; imported by
-	// source/tools/import_llmdb.py), game sounds in A minor at the music's tempo, no coin or money sounds.
-	// The tumble pop and the petrol can's shake are kept from the first batch; the music is the 4-level loop.
+	// Sound: the effects Dylan picked by ear from the first test batch (source/sound, made by
+	// source/tools/make_audio.py), with his fixes: no board whoosh, quiet lands, a much quieter tin can, the petrol
+	// can's shake only, no sound after the tumble pop, no extra note when winners are found. The bonus fire wipe
+	// and the big-win sounds are silent until he picks new ones. The music is the funky 4-level loop.
 	audio: {
 		fx: {
-			land: ['audio/land-1', 'audio/land-2', 'audio/land-3'],
+			land: ['audio/land-1', 'audio/land-2', 'audio/land-3', 'audio/land-4'],
 			pop: 'audio/pop', petrol: 'audio/petrol',
-			scatter: ['audio/scatter-1', 'audio/scatter-2', 'audio/scatter-3', 'audio/scatter-4', 'audio/scatter-5'],
-			anticipation: 'audio/anticipation', winlow: 'audio/winlow', winover: 'audio/winover',
-			countup: 'audio/countup', countupEnd: 'audio/countup-end', transitionOut: 'audio/transition-out',
+			anticipation: 'audio/anticipation', tick: 'audio/tick', winlow: 'audio/winlow', winover: 'audio/winover',
 		},
 		levels: {
 			base: ['audio/music-base-0', 'audio/music-base-1', 'audio/music-base-2', 'audio/music-base-3'],
 			bonus: ['audio/music-bonus-0', 'audio/music-bonus-1', 'audio/music-bonus-2', 'audio/music-bonus-3'],
 		},
 		ambience: 'audio/ambience', ambienceVolume: 0.5, musicVolume: 0.55,
-		// kept simple: quiet lands, a soft pop, a light count-up, and no extra note when winners are found
-		volumes: { land: 0.35, pop: 0.5, countup: 0.4, scatter: 0.8, winlow: 0.7, winover: 0.8 },
-		silence: ['sfx.win'],
+		volumes: { land: 0.3, pop: 0.5 },
+		silence: ['sfx.win', 'sfx.transition', 'stinger.bigwin', 'stinger.maxwin'],
 	},
 	// into and out of free spins: a wave of fire with the alley's rubbish thrown up in it
 	wipe: { flame: 'decor/flame.png', debris: ['H1', 'H2', 'H3', 'H4', 'M', 'L1', 'L3'] },
@@ -132,9 +130,8 @@ export default {
 		},
 	},
 
-	// the logo burns: a fire strip behind its FIRE, sparks off the lid (shell/LogoArt.svelte)
+	// the logo's own life on top of its breathing and shine: sparks off the lid (shell/LogoArt.svelte)
 	logoLife: {
-		flames: { src: 'decor/fire_row.webp', frames: 24, size: [560, 300], fps: 15, box: [0.16, 0.2, 0.84, 0.74] },
 		sparks: [[0.43, 0.05], [0.46, 0.09], [0.48, 0.12]],
 	},
 

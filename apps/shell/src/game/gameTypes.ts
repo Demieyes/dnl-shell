@@ -147,4 +147,4 @@ export type LifeSet = {
 };
 
 /** A sprite strip made by tools/fx/flames.py: one row of frames. */
-export type Strip = { src: string; frames: number; size: [number, number]; fps?: number };
+export type Strip = { src: string; frames: number; size: [number, number]; fps?: number; /** frames per row when laid out in rows (canvas strips: at most 4096 px a side) */ cols?: number };

@@ -67,6 +67,7 @@ def main():
     ap.add_argument('--glow', type=float, default=0.5)
     ap.add_argument('--quality', type=int, default=88)
     ap.add_argument('--outline', type=float, default=0, help='a dark cartoon outline round the fire, in pixels (0: none)')
+    ap.add_argument('--cols', type=int, default=0, help='frames per row (0: one row). A canvas texture must stay within 4096 px a side on every graphics card, so a strip for the canvas is laid out in rows')
     ap.add_argument('--preview')
     a = ap.parse_args()
     W, H = (int(v) for v in a.size.split('x'))
@@ -181,7 +182,11 @@ def main():
         out_a = out_a * edge
         frames.append(np.dstack([np.clip(col, 0, 255), np.clip(out_a * 255, 0, 255)]).astype(np.uint8))
 
-    strip = Image.fromarray(np.concatenate(frames, axis=1), 'RGBA')
+    if a.cols:
+        rows = [np.concatenate((frames[r * a.cols:(r + 1) * a.cols] + [np.zeros_like(frames[0])] * a.cols)[:a.cols], axis=1) for r in range(math.ceil(len(frames) / a.cols))]
+        strip = Image.fromarray(np.concatenate(rows, axis=0), 'RGBA')
+    else:
+        strip = Image.fromarray(np.concatenate(frames, axis=1), 'RGBA')
     if a.out.endswith('.webp'):
         strip.save(a.out, quality=a.quality, method=6, alpha_quality=90)
     else:

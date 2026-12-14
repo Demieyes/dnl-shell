@@ -45,7 +45,8 @@
 		Assets.load<Texture>(fireSrc)
 			.then((sheet) => {
 				const [fw, fh] = scatterFire.size;
-				fireFrames = Array.from({ length: scatterFire.frames }, (_, i) => new Texture({ source: sheet.source, frame: new PixiRect(i * fw, 0, fw, fh) }));
+				const cols = scatterFire.cols ?? scatterFire.frames;
+				fireFrames = Array.from({ length: scatterFire.frames }, (_, i) => new Texture({ source: sheet.source, frame: new PixiRect((i % cols) * fw, Math.floor(i / cols) * fh, fw, fh) }));
 			})
 			.catch(() => (fireFrames = null));
 
