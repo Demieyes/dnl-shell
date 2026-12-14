@@ -394,7 +394,8 @@
 	}
 	.land .art { aspect-ratio: 16 / 7; }
 	.land .confirm { width: calc(var(--f) * 520); --t: calc(var(--f) * 20); }
-	.land .confirm .art { aspect-ratio: 16 / 8; }
+	/* the confirm card shows its whole picture (16:10), lettering at the bottom included */
+	.land .confirm .art { aspect-ratio: 16 / 10; }
 	.land .dock { display: flex; justify-content: center; align-items: center; gap: calc(var(--f) * 60); padding: calc(var(--f) * 14) 0; font-size: calc(var(--f) * 15); }
 	.land .wallet { gap: calc(var(--f) * 26); }
 	.land .amount span { font-size: calc(var(--f) * 15); }
@@ -422,6 +423,7 @@
 	.port .card .price { padding-top: calc(var(--t) * 0.3); font-size: calc(var(--t) * 1.5); }
 	.port .card .go { height: calc(var(--t) * 2.3); font-size: calc(var(--t) * 1.05); }
 	.port .confirm { width: calc(var(--f) * 335); --t: calc(var(--f) * 15.5); }
+	.port .confirm .art { aspect-ratio: 16 / 10; }
 	.port .dock { padding: calc(var(--f) * 10) 0 calc(var(--f) * 12 + env(safe-area-inset-bottom, 0px)); font-size: calc(var(--f) * 10.5); }
 	.port .wallet { gap: calc(var(--f) * 22); margin-top: calc(var(--f) * 6); }
 	.port .amount span { font-size: calc(var(--f) * 12); }

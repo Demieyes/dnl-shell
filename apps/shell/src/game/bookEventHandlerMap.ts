@@ -202,6 +202,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await stateShellDerived.wipe(() => {
 			stateGame.gameType = 'basegame';
 			stateShell.freeSpins = null;
+			// the main game's fire multiplier starts again at x1: the bonus's never carries over
+			if (tumbling) tumbleBoard.setMult(1, true);
 			stateShellDerived.setScene('base');
 		});
 		await waitForTimeout(300);

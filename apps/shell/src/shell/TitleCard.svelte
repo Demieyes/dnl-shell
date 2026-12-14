@@ -8,6 +8,7 @@
 	import { stateShellDerived, type Overlay } from './stateShell.svelte';
 	import { audio } from './audio';
 	import Backdrop from './Backdrop.svelte';
+	import LogoArt from './LogoArt.svelte';
 
 	type Props = { overlay: Extract<Overlay, { type: 'title' }> };
 	const props: Props = $props();
@@ -18,6 +19,8 @@
 		(props.overlay.lettering ? assetUrl(props.overlay.lettering) : undefined) ??
 			(slot ? assetUrl(`title.feature.${slot}`) : undefined),
 	);
+	// the bonus named after the game shows the game's own (living) logo instead of plain lettering
+	const useLogo = $derived(props.overlay.name.trim().toLowerCase() === game.title.trim().toLowerCase() && Boolean(assetUrl('title.logo')));
 	const symbol = assetUrl(`symbol.${game.bonus.triggerSymbol}`);
 	const symbols = $derived(props.overlay.retrigger ? 0 : Math.min(props.overlay.symbols ?? 3, 5));
 
@@ -40,7 +43,9 @@
 <button class="start" onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} free spins. Press to continue">
 	<Backdrop />
 	<div class="box">
-		{#if lettering}
+		{#if useLogo}
+			<div class="logo"><LogoArt /></div>
+		{:else if lettering}
 			<img class="lettering" src={lettering} alt={props.overlay.name} draggable="false" />
 		{:else}
 			<h2 class="name">{props.overlay.name}</h2>
@@ -88,6 +93,12 @@
 	.lettering {
 		width: 100%;
 		height: auto;
+		filter: drop-shadow(0 calc(1 * var(--c)) calc(2 * var(--c)) rgba(0, 0, 0, 0.7));
+		animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	}
+
+	.logo {
+		width: 78%;
 		filter: drop-shadow(0 calc(1 * var(--c)) calc(2 * var(--c)) rgba(0, 0, 0, 0.7));
 		animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 	}
