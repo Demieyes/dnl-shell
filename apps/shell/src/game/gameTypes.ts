@@ -17,7 +17,10 @@ export type WinTier = 'nice' | 'amazing' | 'epic' | 'mega' | 'insane' | 'max';
 
 // live: the card's circle is a small moving scene of real game pieces instead of a still picture.
 // flame is a 6-frame flame strip; count makes a multiplier tick up; symbol pops a game symbol out of the circle.
-export type IntroCallout = { title: string; line: string; featureSlot?: number; live?: {
+export type IntroCallout = { title: string; line: string; featureSlot?: number;
+	/** a looping clip of the card's own art (a file in the game folder), shown whole in place of the picture */
+	video?: string;
+	live?: {
 	flame?: string;
 	/** a fire strip by its name in life.strips, burning behind the pieces (it grows with the count) */
 	strip?: string;

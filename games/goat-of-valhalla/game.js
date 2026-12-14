@@ -28,8 +28,8 @@ export default {
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: 'Hammer Drop', line: 'One spin with thunder hammers on reels 2 and 3', featureSlot: 4 },
-			{ title: 'Max Goat', line: 'One spin of high symbols and thunder hammers, up to 50,000x', featureSlot: 6 },
+			{ title: 'Hammer Drop', line: 'One spin with thunder hammers on reels 2 and 3', featureSlot: 4, video: 'cards/intro-1.mp4' },
+			{ title: 'Max Goat', line: 'One spin of high symbols and thunder hammers, up to 50,000x', featureSlot: 6, video: 'cards/intro-2.mp4' },
 		],
 	},
 

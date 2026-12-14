@@ -82,6 +82,9 @@
 					</div>
 				{/if}
 			</div>
+		{:else if item.video && fileUrl(item.video)}
+			<!-- a video card: the feature's own card art, moving, shown whole (never cropped into a circle) -->
+			<video class="vid" src={fileUrl(item.video)} poster={picture} autoplay muted loop playsinline disablepictureinpicture></video>
 		{:else if picture}<img class="pic" src={picture} alt="" draggable="false" />{/if}
 		<p>{item.line}</p>
 	</div>
@@ -331,6 +334,15 @@
 		border-radius: 50%;
 		object-fit: cover;
 		box-shadow: 0 0 0 calc(var(--s) * 0.35) #e6a52a, 0 0 calc(var(--s) * 2) #000a;
+	}
+	.card .vid {
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		object-fit: contain;
+		border-radius: calc(var(--s) * 0.8);
+		box-shadow: 0 0 0 calc(var(--s) * 0.3) #e6a52a, 0 0 calc(var(--s) * 2) #000a;
+		background: #000;
+		pointer-events: none;
 	}
 	/* a live card: the circle holds moving game pieces that break out over its rim */
 	.card .live {
