@@ -210,9 +210,11 @@
 		visibility: hidden;
 	}
 
+	/* A clip is as wide as the box and stands on its bottom edge. A clip taller than 900 x 1400
+	   (a hammer raised overhead) reaches above the box instead of shrinking him. */
 	video {
 		position: absolute;
-		inset: 0;
+		inset: auto 0 0 0;
 	}
 
 	img,
@@ -221,6 +223,10 @@
 		height: 100%;
 		object-fit: contain;
 		object-position: bottom;
+	}
+
+	video {
+		height: auto;
 	}
 
 	img {
