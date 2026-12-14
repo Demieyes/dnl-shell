@@ -9,7 +9,7 @@
 	import { game, symbols, modes, maxWin, numReels, numRows, paylines } from '../game/gameConfig';
 	import { assetUrl } from '../game/assets';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
-	import { formatMoney, formatMultiple } from './format';
+	import { formatMoney, formatMultiple, socialText } from './format';
 
 	const social = $derived(Boolean(stateShellDerived.jurisdiction().socialCasino));
 	const betWord = $derived(social ? 'play amount' : 'bet');
@@ -117,7 +117,7 @@
 
 <svelte:window onkeydown={(event) => event.key === 'Escape' && close()} />
 
-<section class="info" role="dialog" aria-modal="true" aria-label="Game info">
+<section class="info" role="dialog" aria-modal="true" aria-label="Game info" use:socialText={social}>
 	<header>
 		<h2>Info</h2>
 		<button class="close" aria-label="Close" onclick={close}>
@@ -247,11 +247,19 @@
 			<section class="legal">
 				<p>
 					The result of every round is decided when the round starts. A round that is interrupted resumes
-					where it stopped when the game is opened again. Malfunction voids all pays and plays.
+					where it stopped when the game is opened again.
 				</p>
 				<p>
 					The return to player is a theoretical average over a very large number of rounds; a single
 					session can differ widely from it. The reels shown are an illustration of the result.
+				</p>
+				<!-- Engine's general game disclaimer, word for word (required in every game's rules) -->
+				<p>
+					Malfunction voids all wins and plays. A consistent internet connection is required. In the event of a
+					disconnection, reload the game to finish any uncompleted rounds. The expected return is calculated over
+					many plays. The game display is not representative of any physical device and is for illustrative
+					purposes only. Winnings are settled according to the amount received from the Remote Game Server and not
+					from events within the web browser. TM and © 2026 Engine.
 				</p>
 				<p class="version">{game.title} · DNL Studios · v{game.version}</p>
 			</section>

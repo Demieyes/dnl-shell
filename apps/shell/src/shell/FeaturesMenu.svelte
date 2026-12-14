@@ -21,7 +21,7 @@
 	} from '../game/gameConfig';
 	import { assetUrl } from '../game/assets';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
-	import { formatMoney } from './format';
+	import { formatMoney, socialText } from './format';
 	import { audio } from './audio';
 
 	const context = getContext();
@@ -107,7 +107,7 @@
 
 <svelte:window onkeydown={(event) => event.key === 'Escape' && close()} />
 
-<div class="dlg" class:land class:port={!land} style:--f="{unit}px" role="dialog" aria-modal="true" aria-label="Bonus menu">
+<div class="dlg" class:land class:port={!land} style:--f="{unit}px" role="dialog" aria-modal="true" aria-label="Bonus menu" use:socialText={social}>
 	<div class="backdrop" role="presentation" onclick={close}></div>
 
 	<button type="button" class="close" aria-label={pending ? 'Back' : 'Close'} onclick={close}>
