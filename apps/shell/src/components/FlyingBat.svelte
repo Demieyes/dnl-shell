@@ -8,7 +8,7 @@
 
 	import { getSymbolX } from '../game/utils';
 	import { SYMBOL_SIZE } from '../game/constants';
-	import type { FlyingBat } from '../game/stateGame.svelte';
+	import { stateGame, type FlyingBat } from '../game/stateGame.svelte';
 	import { stateShellDerived } from '../shell/stateShell.svelte';
 
 	type Props = { bat: FlyingBat };
@@ -45,9 +45,10 @@
 			style={{
 				fontFamily: 'Cinzel',
 				fontWeight: '900',
-				fontSize: SYMBOL_SIZE * 0.3,
+				// a charging hammer (the Thunder games) carries its number big enough to read on a phone
+				fontSize: SYMBOL_SIZE * (stateGame.thunderMult ? 0.42 : 0.3),
 				fill: 0xfff3c4,
-				stroke: { color: 0x1a0a05, width: 6 },
+				stroke: { color: 0x1a0a05, width: stateGame.thunderMult ? 9 : 6 },
 			}}
 		/>
 	{/if}

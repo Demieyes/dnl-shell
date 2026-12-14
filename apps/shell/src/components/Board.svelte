@@ -4,7 +4,7 @@
 	// winning symbol can grow past the reel window.
 	import { waitForResolve } from 'utils-shared/wait';
 	import { BoardContext } from 'components-shared';
-	import { Rectangle, Text } from 'pixi-svelte';
+	import { Container, Rectangle, Text } from 'pixi-svelte';
 	import { formatMoney, bookAmountToMoney } from '../shell/format';
 
 	import { getContext } from '../game/context';
@@ -89,20 +89,41 @@
 			<Rectangle x={(from + 1) * SYMBOL_SIZE - 10} width={6} height={layout.height} backgroundColor={0xffb3d4} backgroundAlpha={0.9} />
 		{/if}
 		{#if context.stateGame.thunderMult}
-			<!-- Goat of Valhalla: the Thunder multiplier, all hammer charges added, over the top of the board -->
-			<Text
-				anchor={0.5}
-				x={layout.width * 0.2}
-				y={-SYMBOL_SIZE * 0.3}
-				text={`x${context.stateGame.thunderMult}`}
-				style={{
-					fontFamily: 'Titan One',
-					fontSize: SYMBOL_SIZE * 0.5,
-					fill: 0x9fdcff,
-					stroke: { color: 0x0b2a66, width: 10 },
-					dropShadow: { color: 0x2f8cff, alpha: 0.9, blur: 14, distance: 0, angle: 0 },
-				}}
-			/>
+			<!-- Goat of Valhalla: the Thunder multiplier, all hammer charges added, on a sign over the frame's bottom bar,
+			     where it reads clearly on a phone and covers no symbol -->
+			{@const signW = SYMBOL_SIZE * 1.9}
+			{@const signH = SYMBOL_SIZE * 0.78}
+			<Container x={layout.width / 2} y={layout.height + SYMBOL_SIZE * 0.4}>
+				<Rectangle
+					x={-signW / 2}
+					y={-signH / 2}
+					width={signW}
+					height={signH}
+					borderRadius={signH * 0.3}
+					backgroundColor={0x0a1630}
+					backgroundAlpha={0.94}
+					borderColor={0x6fc4ff}
+					borderWidth={7}
+				/>
+				<Text
+					anchor={0.5}
+					y={-signH * 0.27}
+					text="THUNDER"
+					style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.14, fill: 0xbfe6ff, letterSpacing: 3 }}
+				/>
+				<Text
+					anchor={0.5}
+					y={signH * 0.1}
+					text={`x${context.stateGame.thunderMult}`}
+					style={{
+						fontFamily: 'Titan One',
+						fontSize: SYMBOL_SIZE * 0.46,
+						fill: 0x9fdcff,
+						stroke: { color: 0x0b2a66, width: 10 },
+						dropShadow: { color: 0x2f8cff, alpha: 0.9, blur: 14, distance: 0, angle: 0 },
+					}}
+				/>
+			</Container>
 		{/if}
 		{#each context.stateGame.flyingBats as bat (bat.id)}
 			<FlyingBat {bat} />

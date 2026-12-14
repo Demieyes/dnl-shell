@@ -269,7 +269,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.thunderMult = bookEvent.hammers.reduce((sum, hammer) => sum + hammer.multiplier, 0);
 		if (stateShell.skipping) return;
 		stateGame.flyingBats = bookEvent.hammers.map((hammer) => ({
-			id: `${bookEvent.index}:${hammer.reel}:${hammer.row}`,
+			// one id per cell: a hammer that stays keeps its picture and only its number changes, with no second copy flashing
+			id: `thunder:${hammer.reel}:${hammer.row}`,
 			from: { reel: hammer.reel, row: hammer.row },
 			to: { reel: hammer.reel, row: hammer.row },
 			multiplier: hammer.multiplier,
