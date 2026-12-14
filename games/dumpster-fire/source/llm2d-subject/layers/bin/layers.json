@@ -3,13 +3,13 @@
  "height": 768,
  "layers": [
   {
-   "file": "01_body.png",
-   "name": "body",
+   "file": "02_lid.png",
+   "name": "lid",
    "hidden": false
   },
   {
-   "file": "02_lid.png",
-   "name": "lid",
+   "file": "01_body.png",
+   "name": "body",
    "hidden": false
   },
   {

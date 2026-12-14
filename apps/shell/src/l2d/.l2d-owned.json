@@ -5,31 +5,31 @@
 	"assets": "l2d-assets",
 	"paths": {
 		"l2d-assets/dumpster_fire/h1-0.5x.atlas": {
-			"sha": "0d5cf3efab4075316273d47d0ca79afce0997a52f29b3339f35a29f10855a0ce",
+			"sha": "9c7dcd80ecb65855ea0b6f5f75dffc8faddb5371c907eab618c93dd6369771ca",
 			"owner": "dumpster_fire"
 		},
 		"l2d-assets/dumpster_fire/h1-0.5x.png": {
-			"sha": "a171301e8e3c9854ff7797de176af07408297be1ab7930eb2a5911b871f944a6",
+			"sha": "2dc62b47723460ce5e9f61f24c879581066a078e1a266ebfe38748c4c578cc71",
 			"owner": "dumpster_fire"
 		},
 		"l2d-assets/dumpster_fire/h1-0.5x.webp": {
-			"sha": "11d18314f5700350c5eed900cc6ad54f84a3ff59eb8911700a93f9a60b01f122",
+			"sha": "0ae55e072c3bda83da5a374bcc624ff0e88c3622491683482186a48fc822fbba",
 			"owner": "dumpster_fire"
 		},
 		"l2d-assets/dumpster_fire/h1.atlas": {
-			"sha": "b057d26a3243f43f3de562394cb07cf7e02a9cf5800ebcc57649be863907c150",
+			"sha": "16071a01c435da4e458e4ade75efaee7efcdb98ca537b8c701358bef012216e5",
 			"owner": "dumpster_fire"
 		},
 		"l2d-assets/dumpster_fire/h1.l2db": {
-			"sha": "cb38cc1e02aebce96d71517e450c8279370450dc754fe718dcf93e65fce34435",
+			"sha": "ea1651c51fbc478ccefc7869ae644815c1a938174357b2d4d4c186050349bd1e",
 			"owner": "dumpster_fire"
 		},
 		"l2d-assets/dumpster_fire/h1.png": {
-			"sha": "2db4143eb2fe2675e00560433ba9b9cdfe836b605a2531625842637ba5e01cae",
+			"sha": "c1b6e02338efff2f21ee6647c8a37623c9a41563d7af00958b552ff82f8900e8",
 			"owner": "dumpster_fire"
 		},
 		"l2d-assets/dumpster_fire/h1.webp": {
-			"sha": "84b7ffb60e199e01f91a502f98cc45dc9d1b2b3d3e5e68f7eed512d40641fd0a",
+			"sha": "729537d04b9e1f06a3b1daf217525d47abe2f29ffb02b255cfbf234e4dff9914",
 			"owner": "dumpster_fire"
 		},
 		"l2d-assets/dumpster_fire/h2-0.5x.atlas": {

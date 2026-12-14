@@ -1,10 +1,10 @@
 h1.webp
 size:792,988
 filter:Linear,Linear
-00_body
-bounds:2,228,375,374
-01_lid
+00_lid
 bounds:2,2,406,210
+01_body
+bounds:2,228,375,374
 02_crown
 bounds:410,272,304,204
 glow

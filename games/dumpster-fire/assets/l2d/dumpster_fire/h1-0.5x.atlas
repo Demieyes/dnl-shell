@@ -1,11 +1,11 @@
 h1-0.5x.webp
 size:408,536
 filter:Linear,Linear
-00_body
+00_lid
+bounds:2,2,203,105
+01_body
 bounds:2,123,188,187
 offsets:0,0,187.5,187
-01_lid
-bounds:2,2,203,105
 02_crown
 bounds:206,145,152,102
 glow
