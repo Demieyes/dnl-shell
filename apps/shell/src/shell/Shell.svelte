@@ -109,6 +109,8 @@
 		{#if stateShell.screen === 'game'}
 			{#if layoutType === 'desktop' || layoutType === 'landscape'}
 				<Character />
+			{:else if layoutType === 'portrait' && game.character?.portrait}
+				<Character portrait />
 			{/if}
 			<Logo />
 			<Ambient />

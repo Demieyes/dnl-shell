@@ -112,6 +112,31 @@
 	{/each}
 {/if}
 
+<!-- the high symbols sit on a gold-rimmed plate so they out-rank the lows (game.plates) -->
+{#if game.plates?.symbols.includes(props.rawSymbol.name) && !(props.rawSymbol.name === 'W' && stateGame.thunderMult)}
+	<Rectangle
+		anchor={0.5}
+		width={SYMBOL_SIZE * 0.95}
+		height={SYMBOL_SIZE * 0.95}
+		borderRadius={SYMBOL_SIZE * 0.17}
+		backgroundColor={game.plates.fill}
+		backgroundAlpha={0.92}
+		borderColor={game.plates.rim}
+		borderWidth={SYMBOL_SIZE * 0.045}
+	/>
+	<Rectangle
+		anchor={0.5}
+		width={SYMBOL_SIZE * 0.82}
+		height={SYMBOL_SIZE * 0.82}
+		borderRadius={SYMBOL_SIZE * 0.12}
+		backgroundColor={game.plates.glow}
+		backgroundAlpha={0.22 + 0.25 * pop.current}
+		borderColor={game.plates.rim}
+		borderWidth={SYMBOL_SIZE * 0.012}
+		borderAlpha={0.5}
+	/>
+{/if}
+
 <!-- a sticky thunder hammer keeps the plate it rode in on while the reels spun under it -->
 {#if props.rawSymbol.name === 'W' && stateGame.thunderMult}
 	<Rectangle

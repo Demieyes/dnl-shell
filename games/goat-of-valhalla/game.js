@@ -24,7 +24,7 @@ export default {
 
 	// He stands on the right, opposite the logo.
 	// he stands right of the board and turns to face it, a little smaller so his hammer fits on screen
-	character: { side: 'right', flip: true, scale: 0.88, canvas: [900, 1600] },
+	character: { side: 'right', flip: true, scale: 0.88, canvas: [900, 1600], portrait: true },
 
 	intro: {
 		volatility: 4,
@@ -74,6 +74,12 @@ export default {
 	winFont: 'Germania One',
 	// the slow-spin tease: lightning crawls down the waiting reel and arcs to the bonus symbols already down
 	tease: { style: 'storm', color: 0x4f9dff },
+	// the high symbols (helmet, axe, shield, horn) on gold-rimmed plates, so they out-rank the rune stones
+	// carved-wood control bar with gold trim, and the buy bonus on its own big gold coin
+	// the bonus opens with lightning striking across the screen, then a bigger rimmed start card
+	bonusStart: { style: 'storm' },
+	hud: { skin: 'viking', buyCoin: true },
+	plates: { symbols: ['H1', 'H2', 'H3', 'H4'], fill: 0x2a1408, rim: 0xf2b53a, glow: 0x8a3c10 },
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {

@@ -8,6 +8,9 @@
 	import { stateShell } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
 
+	// on a phone held upright (game.character.portrait) he stands smaller, bottom-left, between the board and the bar
+	const { portrait = false }: { portrait?: boolean } = $props();
+
 	// A game can give its character on LLM2D's player; the video clips below stay as the fallback.
 	let llm2d = $state(Boolean(game.character.llm2d));
 	// until the player has its first frame, the poster (the rest clip's first frame) stands in
@@ -87,7 +90,7 @@
 {#if seat?.fire && stateShell.scene === 'bonus'}
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
-<div class="character" data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat)} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1}">
+<div class="character" class:port={portrait} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat)} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1}">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} transition:fade={{ duration: CROSS_MS }}></video>
@@ -278,5 +281,15 @@
 		35% {
 			transform: translateY(-3%) scale(1.04);
 		}
+	}
+
+	/* on a phone held upright: smaller, standing in the open scene under the board, left, above the bar */
+	.character.port,
+	.character.port[data-side='left'],
+	.character.port[data-side='right'] {
+		--h: 31vh;
+		top: auto;
+		bottom: 13vh;
+		left: -3vw;
 	}
 </style>

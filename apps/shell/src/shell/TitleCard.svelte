@@ -31,6 +31,21 @@
 		return () => clearTimeout(timeout);
 	});
 
+	// game.bonusStart 'storm': the bonus opens with lightning striking across the screen and a white
+	// flash, then the card lands bigger, in a gold-rimmed panel (the top games sweep a themed transition in)
+	const storm = game.bonusStart?.style === 'storm';
+	const jag = (x0: number, x1: number) => {
+		const points: string[] = [];
+		const steps = 9;
+		for (let i = 0; i <= steps; i += 1) {
+			const t = i / steps;
+			const x = x0 + (x1 - x0) * t + (i === 0 || i === steps ? 0 : (Math.random() - 0.5) * 14);
+			points.push(`${x.toFixed(1)},${(t * 100).toFixed(1)}`);
+		}
+		return points.join(' ');
+	};
+	const bolts = storm ? [jag(18 + Math.random() * 10, 30 + Math.random() * 14), jag(46 + Math.random() * 8, 50 + Math.random() * 8), jag(70 + Math.random() * 10, 62 + Math.random() * 12)] : [];
+
 	const proceed = () => {
 		if (!ready) return;
 		audio.play('sfx.confirm');
@@ -40,8 +55,17 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="start" onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} free spins. Press to continue">
+<button class="start" class:storm onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} free spins. Press to continue">
 	<Backdrop />
+	{#if storm}
+		<svg class="strikes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+			{#each bolts as bolt, index}
+				<polyline points={bolt} class="glow" style:animation-delay="{index * 90}ms" />
+				<polyline points={bolt} class="core" style:animation-delay="{index * 90}ms" />
+			{/each}
+		</svg>
+		<div class="flash" aria-hidden="true"></div>
+	{/if}
 	<div class="box">
 		{#if useLogo}
 			<div class="logo"><LogoArt /></div>
@@ -181,5 +205,50 @@
 	@keyframes pulse {
 		0%, 100% { opacity: 0.35; }
 		50% { opacity: 1; }
+	}
+
+	/* ---------- the storm opening (game.bonusStart 'storm') ---------- */
+	.storm { --c: calc(min(78vw, 64vh, 640px) / 100); }
+	.storm .box {
+		padding: calc(6 * var(--c)) calc(8 * var(--c)) calc(7 * var(--c));
+		border-radius: calc(5 * var(--c));
+		background: radial-gradient(ellipse at 50% 35%, rgba(60, 110, 190, 0.55), rgba(10, 16, 34, 0.88) 70%);
+		box-shadow: 0 0 0 calc(0.8 * var(--c)) #2a1608, 0 0 0 calc(1.6 * var(--c)) #f2b53a, 0 0 calc(10 * var(--c)) rgba(90, 170, 255, 0.55), inset 0 0 calc(8 * var(--c)) rgba(120, 190, 255, 0.35);
+		animation: land 520ms 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	}
+	.storm .count { font-size: calc(11 * var(--c)); }
+	.storm .line { font-size: calc(4.8 * var(--c)); max-width: calc(84 * var(--c)); }
+	.storm .tap { color: #ffe6a0; bottom: 4vh; }
+	.strikes {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+	.strikes polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; opacity: 0; animation: strike 900ms ease-out both; }
+	.strikes .glow { stroke: #4f9dff; stroke-width: 2.2; filter: blur(1.2px); }
+	.strikes .core { stroke: #ffffff; stroke-width: 0.6; }
+	.flash {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(ellipse at 50% 40%, #ffffff, #bfe0ff 40%, rgba(80, 150, 255, 0) 75%);
+		pointer-events: none;
+		animation: flash 700ms ease-out both;
+	}
+	@keyframes strike {
+		0% { opacity: 0; }
+		8% { opacity: 1; }
+		22% { opacity: 0.25; }
+		30% { opacity: 1; }
+		100% { opacity: 0; }
+	}
+	@keyframes flash {
+		0% { opacity: 0; }
+		12% { opacity: 0.95; }
+		100% { opacity: 0; }
+	}
+	@keyframes land {
+		from { transform: scale(0.5) translateY(4vh); opacity: 0; }
 	}
 </style>

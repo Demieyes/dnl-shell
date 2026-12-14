@@ -45,10 +45,18 @@ export type GameDefinition = {
 	palette: { primary: string; secondary: string };
 	/** the look of the slow-spin tease (a reel spinning on with the bonus one symbol away): 'glow' (the default,
 	 *  a tinted column) or 'storm' (lightning crawls down the waiting reel and arcs to the bonus symbols already down) */
+	/** symbols that sit on a rimmed plate so they read as the prizes (the high symbols) */
+	plates?: { symbols: string[]; fill: number; rim: number; glow: number };
+	/** the control bar's own look: 'viking' carved wood and gold trim; buyCoin puts the buy bonus on its own big coin */
+	hud?: { skin?: 'viking'; buyCoin?: boolean };
+	/** how the bonus opens: 'storm' strikes lightning across the screen and lands a bigger, rimmed start card */
+	bonusStart?: { style?: 'storm' };
 	tease?: { style?: 'glow' | 'storm'; color?: number };
 	character: {
 		/** mirror the clips so the character faces the board (studio rule: the mascot always faces the reels) */
 		flip?: boolean;
+		/** also show him on a phone held upright (smaller, under the board, left) */
+		portrait?: boolean;
 		/** his height against the screen's (1 = full height); smaller so what he holds fits beside the board */
 		scale?: number;
 		/** the clips' canvas in pixels (the poster has the same size) */

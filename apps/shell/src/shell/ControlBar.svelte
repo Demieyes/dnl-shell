@@ -4,8 +4,10 @@
 	// The layout is the one worked out for Vampire Husband, which was measured
 	// from the Bride: every position below is in --k (wide screens, one unit of
 	// a 1622 x 900 stage) or --pu (upright screens, one unit of a 375 x 640
-	// stage). Do not restyle per game. A game changes one thing only: --cta,
-	// its primary palette colour.
+	// stage). The layout and the buttons never change per game. A game may change
+	// only its look: --cta (its primary palette colour), and game.hud (a skin such
+	// as carved wood, and the buy bonus as its own big coin), added after the
+	// final review against the top 10 Engine games (Dec 2026).
 	import { stateBet, stateConfig } from 'state-shared';
 
 	import { getContext } from '../game/context';
@@ -212,7 +214,7 @@
 		<button type="button" class="scrim-clear" aria-label="Close menu" onclick={() => (pop = null)}></button>
 	{/if}
 
-	<footer class="bar">
+	<footer class="bar" class:viking={game.hud?.skin === 'viking'}>
 		<div class="rowbg r1"></div>
 		<div class="rowbg r2"></div>
 		<div class="spinbar"></div>
@@ -225,12 +227,13 @@
 			<button
 				type="button"
 				class="bonus-btn buy"
+				class:coin={game.hud?.buyCoin}
 				class:is-on={special}
 				aria-label={special ? 'Switch the feature off' : 'Bonus menu'}
 				disabled={busy || autoRunning || inBonus}
 				onclick={bonus}
 			>
-				{#if special}<span class="x">{@render icon('close', 2.2)}</span>{:else}<i></i>{/if}
+				{#if special}<span class="x">{@render icon('close', 2.2)}</span>{:else if game.hud?.buyCoin}<span class="coinlabel">BUY<br />BONUS</span>{:else}<i></i>{/if}
 			</button>
 		{/if}
 
@@ -663,4 +666,46 @@
 	.port .menuPop { left: calc(var(--pu) * 7); bottom: calc(100% + 8px); }
 	.port .betPop { left: 50%; transform: translateX(-50%); bottom: calc(100% + 8px); min-width: min(320px, calc(100vw - 16px)); }
 	.port .autoPop { left: calc(var(--pu) * 7); bottom: calc(100% + 8px); min-width: 250px; }
+
+	/* ---------- a game's own skin (game.hud) ---------- */
+	/* the buy bonus as its own big round coin, as every top game has it */
+	.bonus-btn.coin {
+		border-radius: 50% !important;
+		background: radial-gradient(circle at 50% 38%, #fff0b8, #f6c04a 40%, #c47a12 72%, #6a3606);
+		box-shadow: 0 0 0 calc(var(--u) * 3) #2a1608, 0 0 0 calc(var(--u) * 6) #f2b53a, 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(0, 0, 0, 0.55);
+		color: #3a1604;
+		animation: coin-glow 2.6s ease-in-out infinite;
+	}
+	.bonus-btn.coin .coinlabel {
+		font-family: 'Germania One', 'Titan One', sans-serif;
+		font-size: calc(var(--u) * 30);
+		line-height: 0.9;
+		text-align: center;
+		letter-spacing: 0.03em;
+		color: #fff6da;
+		-webkit-text-stroke: calc(var(--u) * 2.4) #4a1a02;
+		paint-order: stroke fill;
+		text-shadow: 0 calc(var(--u) * 2) 0 #4a1a02;
+	}
+	.bonus-btn.coin.is-on { animation: none; background: var(--panel); color: var(--accent); }
+	.bonus-btn.coin:disabled { animation: none; filter: saturate(0.4) brightness(0.75); opacity: 1; }
+	@keyframes coin-glow {
+		50% { box-shadow: 0 0 0 calc(var(--u) * 3) #2a1608, 0 0 0 calc(var(--u) * 6) #ffd56a, 0 0 calc(var(--u) * 26) #ffb52e, 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(0, 0, 0, 0.55); }
+	}
+	.land .bonus-btn.coin { --u: var(--k); left: calc(var(--k) * -172); top: calc(var(--k) * -58); width: calc(var(--k) * 150); height: calc(var(--k) * 150); }
+	.port .bonus-btn.coin { --u: calc(var(--pu) * 0.5); border-radius: 50% !important; }
+
+	/* carved wood with a gold trim instead of the plain dark panel */
+	.bar.viking {
+		--soft: linear-gradient(180deg, rgba(118, 70, 32, 0.97), rgba(70, 38, 14, 0.97) 55%, rgba(44, 22, 8, 0.97));
+		--dim: #f1cf86;
+	}
+	.land .bar.viking::before {
+		background:
+			repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 26px),
+			linear-gradient(180deg, rgba(118, 70, 32, 0.97), rgba(70, 38, 14, 0.97) 55%, rgba(44, 22, 8, 0.97));
+		box-shadow: inset 0 0 0 calc(var(--k) * 3) #f2b53a, inset 0 0 0 calc(var(--k) * 6) #2a1608;
+	}
+	.bar.viking .spin { box-shadow: 0 0 0 calc(var(--spinD) * 0.035) #f2b53a, 0 0 0 calc(var(--spinD) * 0.07) #2a1608, 0 10px 26px rgba(0, 0, 0, 0.45); }
+	.port .bar.viking .ibtn, .port .bar.viking .betm, .port .bar.viking .betp { background: #3b200d; box-shadow: inset 0 0 0 1px #f2b53a88; }
 </style>
