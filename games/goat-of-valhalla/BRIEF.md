@@ -24,9 +24,8 @@ Flat comic cartoon art in Dumpster Fire's style. Only on Stake concept, picked b
 ## Status, 13 Dec 2026 (night)
 - Maths: full Math SDK run, all ten modes 96.70%, 50,000x reachable in every mode, upload checks pass, Stake risk
   checks 6 of 6. Dev books exported. Event `thunder` added to the shell, with the Thunder multiplier shown over the board.
-- Art in the game: goat (idle clip, see-through), both scenes wide and upright, 11 symbols, logo, reel frame,
-  feature cards 1 and 3-9, callouts, banners nice/amazing/mega/insane/max, total-win lettering.
-- Stand-ins still to replace: feature card 2 (drawn in code), the Epic Win banner (font), goat win/big-win/bonus/
-  let-down clips, symbol layers for win animations (LLM2D), snow instead of the default petals, music.
+- Art in the game: goat (idle and win clips, see-through), both scenes wide and upright, 11 symbols, logo, reel frame,
+  all nine feature cards, callouts, all six win banners, total-win lettering.
+- Still to make: goat big-win/bonus/let-down clips, symbol layers for win animations (LLM2D), snow instead of the default petals, music.
 - Sound: LLMdB effects pack rendered (recorded instruments, D minor, epic style, wood/metal/stone), review page sent
   to Dylan. Music not written yet. Nothing wired in until Dylan picks by ear.
