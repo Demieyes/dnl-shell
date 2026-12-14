@@ -8,7 +8,7 @@
 	import { formatMoney, bookAmountToMoney } from '../shell/format';
 	import { game, numRows } from '../game/gameConfig';
 	import BoardContainer from './BoardContainer.svelte';
-	import { stateShellDerived } from '../shell/stateShell.svelte';
+	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 	import * as l2d from '../l2d';
 	import type { SkeletonData, ExportedSet } from '../l2d';
 	import { L2DProvider, L2DTrack, L2DEvents, L2DBone, loadSet, pickTier } from '../l2d';
@@ -33,7 +33,8 @@
 			})
 			.catch((error) => console.error('animated symbols failed, using pictures', error));
 	const skeletonOf = (cell: Cell) => skeletons?.[cell.symbol.name.toLowerCase()];
-	const speed = $derived(1 / stateShellDerived.pace());
+	// symbol clips keep their own speed in every turbo; only a press (hurry) fast-forwards them
+	const speed = $derived(stateShell.hurry ? 1 / stateShellDerived.pace() : 1);
 	// upright screens have the logo over the frame's top bar, so there the plaque sits on the bottom bar
 	const upright = $derived(['portrait', 'tablet'].includes(context.stateLayoutDerived.layoutType()));
 	const multAt = $derived(upright ? { x: MULT_AT.x, y: SYMBOL_SIZE * (numRows + 0.5) } : MULT_AT);

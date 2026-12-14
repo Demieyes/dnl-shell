@@ -93,11 +93,13 @@ export default {
 			base: ['audio/music-base-0', 'audio/music-base-1', 'audio/music-base-2', 'audio/music-base-3'],
 			bonus: ['audio/music-bonus-0', 'audio/music-bonus-1', 'audio/music-bonus-2', 'audio/music-bonus-3'],
 		},
-		ambience: 'audio/ambience', ambienceVolume: 0.5, musicVolume: 0.55,
+		// the street ambience sits under the music (v12: the music was lost under it)
+		ambience: 'audio/ambience', ambienceVolume: 0.25, musicVolume: 0.7,
 		volumes: { land: 0.3, pop: 0.5 },
 		silence: ['sfx.win', 'sfx.transition', 'stinger.bigwin', 'stinger.maxwin', 'sfx.wildland', 'sfx.reelstop'],
-		// the bonus music starts full (level 2): its muffled level 0 hid the guitar until the fire multiplier reached 3x
-		levelFloor: { bonus: 2 },
+		// the bonus music starts full (level 2), and its loop now opens on the guitar section (source/tools/make_bonus_loop.py)
+		// v12: the main music too starts on its full level: its muffled level 0 was hard to hear over the street
+		levelFloor: { base: 2, bonus: 2 },
 	},
 	// into and out of free spins: a wave of fire with the alley's rubbish thrown up in it
 	wipe: { flame: 'decor/flame.png', debris: ['H1', 'H2', 'H3', 'H4', 'M', 'L1', 'L3'] },

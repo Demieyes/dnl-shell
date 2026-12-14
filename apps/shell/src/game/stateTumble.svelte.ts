@@ -75,12 +75,22 @@ const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
 const make = (symbol: RawSymbol, reel: number, row: number, y: number, clip = 'static'): Cell => ({
 	id: nextId++, symbol, reel, row, y, scaleX: 1, scaleY: 1, alpha: 1, lit: false, rotation: 0, clip,
 });
-/** Waits for a clip's moment at the pace in force. */
-const hold = (ms: number) => animate(ms, () => {});
+/** Waits for a clip's moment. Symbol clips play at their own speed in every turbo (only a press hurries them),
+ *  so this wait follows the same clock. */
+const clipPace = () => (stateShell.hurry ? stateShellDerived.pace() : 1);
+const hold = async (ms: number) => {
+	let t = 0;
+	let last = performance.now();
+	while (t < 1) {
+		const now = await frame();
+		t = Math.min(1, t + (now - last) / (ms * clipPace()));
+		last = now;
+	}
+};
 const find = (position: Position) => stateTumble.cells.find((cell) => cell.reel === position.reel && cell.row === position.row);
 
 /** Falls each cell from where it is to its row, column by column, with a squash on landing. */
-const fall = async (cells: Cell[], columnDelay: number) => {
+const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new Set()) => {
 	const starts = new Map(cells.map((cell) => [cell.id, cell.y]));
 	const columns = [...new Set(cells.map((cell) => cell.reel))].sort((a, b) => a - b);
 	const order = new Map(columns.map((reel, index) => [reel, index]));
@@ -105,7 +115,8 @@ const fall = async (cells: Cell[], columnDelay: number) => {
 					landedCols.add(cell.reel);
 					audio.fx('land', 0.94 + Math.random() * 0.12);
 				}
-				if (cell.symbol.name === game.bonus.triggerSymbol && !landedAt.has(cell.id)) {
+				// a bonus symbol that was already on the board and only drops down in a tumble lands quietly
+				if (cell.symbol.name === game.bonus.triggerSymbol && !landedAt.has(cell.id) && !moved.has(cell.id)) {
 					// each bonus symbol lands bigger, a step higher in pitch, with a jolt of the board
 					landedAt.set(cell.id, t);
 					if (!stateShell.skipping) {
@@ -234,6 +245,7 @@ const burst = async (positions: Position[]) => {
  */
 const tumble = async (newSymbols: RawSymbol[][]) => {
 	const moving: Cell[] = [];
+	const moved = new Set<number>();
 	for (let reel = 0; reel < numReels; reel += 1) {
 		const incoming = newSymbols[reel] ?? [];
 		if (!incoming.length) continue;
@@ -242,6 +254,7 @@ const tumble = async (newSymbols: RawSymbol[][]) => {
 		topPad[reel] = incoming[0];
 		const fresh = entering.map((symbol, index) => make(symbol, reel, index + 1, cellY(index + 1 - entering.length)));
 		survivors.forEach((cell, index) => (cell.row = entering.length + index + 1));
+		for (const cell of survivors) moved.add(cell.id);
 		stateTumble.cells.push(...fresh);
 	}
 	for (const cell of stateTumble.cells)
@@ -249,7 +262,7 @@ const tumble = async (newSymbols: RawSymbol[][]) => {
 			cell.clip = 'static';
 			moving.push(cell);
 		}
-	await fall(moving, 30);
+	await fall(moving, 30, moved);
 };
 
 /** The fire multiplier changes: the number jumps. */
