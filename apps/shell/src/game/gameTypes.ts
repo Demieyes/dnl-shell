@@ -44,6 +44,10 @@ export type GameDefinition = {
 	};
 	palette: { primary: string; secondary: string };
 	character: {
+		/** mirror the clips so the character faces the board (studio rule: the mascot always faces the reels) */
+		flip?: boolean;
+		/** his height against the screen's (1 = full height); smaller so what he holds fits beside the board */
+		scale?: number;
 		/** the clips' canvas in pixels (the poster has the same size) */
 		canvas?: [number, number];
 		/** a folder of clips (idle, win, bigwin, letdown, tease .webm and poster.png) worn in the bonus scene */

@@ -75,7 +75,7 @@
 {#if seat?.fire && stateShell.scene === 'bonus'}
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
-<div class="character" data-side={game.character.side} class:reacting class:seated={Boolean(seat)} style={seatVars}>
+<div class="character" data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat)} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1}">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={backToIdle}></video>
@@ -102,21 +102,29 @@
 	   Sideways he is centred in the space between the reel frame and the edge of the screen. */
 	.character {
 		position: absolute;
-		--h: 100vh;
+		--h: calc(100vh * var(--char-scale, 1));
 		--w: calc(var(--h) * 900 / 1400);
 		--frame: calc(var(--board-width) / 12);
 		height: var(--h);
 		width: var(--w);
-		top: 15vh;
+		/* his feet stay the same distance below the screen edge whatever his size */
+		top: calc(115vh - var(--h));
 		pointer-events: none;
 	}
 
-	.character[data-side='left'] {
-		left: calc((var(--board-left) - var(--frame)) / 2 - var(--w) / 2);
+	/* turned to face the board: mirrored about his own centre (the scale property sits on top of any
+	   transform his clips or a seat use) */
+	.character.flip {
+		scale: -1 1;
 	}
 
+	.character[data-side='left'] {
+		left: max(calc((var(--board-left) - var(--frame)) / 2 - var(--w) / 2), 0px);
+	}
+
+	/* never past the screen edge: what he holds (a hammer behind his head) stays whole */
 	.character[data-side='right'] {
-		left: calc((var(--board-left) + var(--board-width) + var(--frame) + 100vw) / 2 - var(--w) / 2);
+		left: min(calc((var(--board-left) + var(--board-width) + var(--frame) + 100vw) / 2 - var(--w) / 2), calc(100vw - var(--w)));
 	}
 
 	/* seated: lifted by the seat's height and scaled about his feet */

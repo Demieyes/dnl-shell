@@ -47,6 +47,8 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - The character stands on the floor beside the reels, feet below the screen edge behind
   foreground plants. Never floating. Opposite side from the logo.
 - Phones show the board without the character.
+- The character faces the board (`character.flip` mirrors him), never covers a symbol, and
+  what he holds stays whole on screen (`character.scale` shrinks him to fit; feet stay below the edge).
 - The game opens with the animated DNL Studios intro at the Bride's size, then a start screen
   that shows the logo, the max win, the volatility and two features.
 - Bonus start card and total-win card use the Bride's layout: the scene blurred and dimmed
