@@ -1,0 +1,212 @@
+{
+ "captured": "2026-12-14, stake.com Fun Play, Engine games sorted by Popular, desktop page (game area 980x550 css)",
+ "note": "numbers and notes only, no art, sound or code from these games",
+ "idle_motion_pct": [
+  1.4,
+  1.9,
+  3.4,
+  3.6,
+  3.7,
+  3.8,
+  5.5,
+  7.8,
+  20.0
+ ],
+ "idle_brightness_pct": [
+  25,
+  26,
+  27,
+  27,
+  35,
+  36,
+  51,
+  53
+ ],
+ "patterns": {
+  "intro_with_max_win_and_tap_to_continue": "10/10",
+  "intro_framed_panels_of_real_symbols": "7/10 (the rest: one screen of real symbols, or a carousel)",
+  "logo_on_game_screen": "10/10 (top-left in 7)",
+  "board_in_themed_frame": "10/10",
+  "character_on_screen": "8/10, standing on the ground or cut by the bottom edge, beside the board, never over symbols",
+  "buy_bonus_button_styled_and_separate": "10/10 (round coin or themed icon in the side gutter or bottom-left)",
+  "buy_menu_cards_with_price_description_volatility": "seen 2/2 opened (9 and 6 cards)",
+  "meter_or_collection_on_screen": "3/10",
+  "feature_hit_dims_the_rest_of_the_board": "seen in the games watched"
+ },
+ "games": [
+  {
+   "rank": 1,
+   "game": "Xmas Xpand",
+   "studio": "Paperclip Gaming",
+   "grid": "5x5",
+   "intro": {
+    "type": "3 framed themed panels showing real game symbols + logo + press to continue",
+    "motion_pct": 3.7
+   },
+   "idle": {
+    "motion_pct": 20.0,
+    "brightness_pct": 53,
+    "moving": "Santa animates constantly (reads list, waves, laughs), logo letters animate, string lights twinkle on the frame, snowflakes"
+   },
+   "layout": "board centred and dressed (frame with lights, bells, stockings); character right standing on the ground cut by the bottom edge; prop character (snowman) left; logo top-left in the scene; bet bar styled in theme",
+   "spin": {
+    "motion_pct": 52.4,
+    "notes": "reel strips; screenshots ~1.3 s apart so timing not measured"
+   },
+   "buy_menu": "9 cards in two rows, each with art, volatility bolts, profit chance, hit rates, max win, price; volatility filter row; confirm popup with description, profit chance, max win",
+   "feature": "non-winning symbols dim hard so the feature symbol pops; Xpand wild grows with a multiplier badge on it"
+  },
+  {
+   "rank": 2,
+   "game": "Waylanders Forge",
+   "studio": "Valkyrie",
+   "grid": "6x4",
+   "intro": {
+    "type": "studio splash, then one static screen: logo + three real symbols with short labels (4 bonuses, max win 80,085x, 7 feature symbols) + press to continue",
+    "motion_pct": null
+   },
+   "idle": {
+    "motion_pct": 1.4,
+    "brightness_pct": 27,
+    "moving": "almost nothing: the viking king breathes; scene static"
+   },
+   "layout": "logo top-left; board centre-right on a camp scene; character left of the board standing on a crate, feet visible; symbols are framed tiles with coloured backings; round in-theme buttons (turbo bolt, spin, buy sword)",
+   "spin": {
+    "notes": "clean drop; tiles read clearly at small size"
+   },
+   "buy_menu": "(seen 12 Dec) bonus cards",
+   "feature": "see TOP-GAMES-STUDY.md"
+  },
+  {
+   "rank": 3,
+   "game": "XXXL",
+   "studio": "Terminal Games",
+   "grid": "5x5",
+   "intro": {
+    "type": "logo over the scene + swipeable carousel of 3 slides (arrows, dots) + big CONTINUE button + quick toggles",
+    "motion_pct": null
+   },
+   "idle": {
+    "motion_pct": 5.5,
+    "brightness_pct": 27,
+    "moving": "the big character (eating a burger) moves; scene mostly still"
+   },
+   "layout": "logo top-left; board centre in a heavy grimy frame; huge character right, waist-up, overlapping the board edge; oversized round buttons left (buy) and right (spin) in the side gutters; balance/bet in big text; gritty dark theme fully committed",
+   "spin": {},
+   "buy_menu": "6 cards in one row, each a themed 3D item, coloured name banner, one-line plain description, price, activate/buy button; bet shown with up/down",
+   "feature": "not watched"
+  },
+  {
+   "rank": 4,
+   "game": "Hot Tub Kuck",
+   "studio": "Donut Gaming",
+   "grid": "5x4",
+   "intro": {
+    "type": "logo + 3 tilted neon-framed cards (bonus, features, max win) with real symbols/character + click to continue",
+    "motion_pct": "see measure"
+   },
+   "idle": {
+    "moving": "fake live-stream chat scrolling on the left, character on the right, a 'viewer counter' and progress meter top-right",
+    "motion_pct": 3.6,
+    "brightness_pct": 26
+   },
+   "layout": "board sits in a tablet/phone device frame; logo top-left; a running gag UI (stream chat, viewer count) is part of the theme; huge round spin on the right, buy coin on the left; character right, cropped",
+   "buy_menu": "not opened",
+   "feature": "not watched"
+  },
+  {
+   "rank": 5,
+   "game": "Alice",
+   "studio": "Paperclip Gaming",
+   "grid": "5x5",
+   "from": "ONLY-ON-STAKE-STUDY.md #4",
+   "intro": {
+    "type": "3 tall themed framed panels of real symbols + text",
+    "motion_pct": 1
+   },
+   "idle": {
+    "motion_pct": 3.4,
+    "moving": "logo shimmer, floating cards, bonus symbols pulse a glow ring, frame lanterns flicker, particles; no character"
+   }
+  },
+  {
+   "rank": 6,
+   "game": "Loki Ways",
+   "studio": "Titan Gaming",
+   "grid": "6x4 ways",
+   "intro": {
+    "type": "single static screen: full-figure character behind a big logo, one line of features + max win, click to continue, 'don't show again' tick",
+    "motion_pct": null
+   },
+   "idle": {
+    "moving": "character breathes; clouds",
+    "motion_pct": 3.8,
+    "brightness_pct": 35
+   },
+   "layout": "logo top-left small; board centre in a stone/metal frame; full-figure character standing right, feet on the frame bottom line; plain BUY BONUS button bottom-left; conventional controls",
+   "buy_menu": "not opened",
+   "feature": "not watched"
+  },
+  {
+   "rank": 7,
+   "game": "Ganja Snail",
+   "studio": "Donut Gaming",
+   "from": "TOP-GAMES-STUDY.md (12 Dec)"
+  },
+  {
+   "rank": 8,
+   "game": "Odin's Vault",
+   "studio": "Valkyrie",
+   "grid": "6x6",
+   "intro": {
+    "type": "logo + 2 framed symbol panels (special symbols, freespins) + max win line + press to continue",
+    "motion_pct": null
+   },
+   "idle": {
+    "moving": "torches flicker, character still",
+    "motion_pct": 7.8,
+    "brightness_pct": 36
+   },
+   "layout": "logo top-right; board centre in an ornate stone-and-rune frame with a multiplier bar on top; a collection meter (eye vault, 2x6 slots) to the left of the board; full-figure Odin standing right on the ground; same Valkyrie round control bar as Waylanders",
+   "buy_menu": "not opened",
+   "feature": "not watched"
+  },
+  {
+   "rank": 9,
+   "game": "Goat God",
+   "studio": "Twist Gaming",
+   "grid": "6x5",
+   "intro": {
+    "type": "big logo + 3 temple-pillar framed panels (multiplier, freespins, wild 10,000x) with real symbols + press anywhere to continue",
+    "motion_pct": null
+   },
+   "idle": {
+    "moving": "small goat statue/character on a pedestal top-left, vines",
+    "motion_pct": 3.7,
+    "brightness_pct": 51
+   },
+   "layout": "board between two marble columns, bright gold-and-white temple; multiplier meter + empty collection box left; logo top-right; round gold BUY BONUS coin bottom-left, big round spin bottom-right; small character (top-left, on a plinth) instead of a big mascot",
+   "buy_menu": "not opened",
+   "feature": "not watched",
+   "note": "closest theme to Goat of Valhalla: their goat is small and decorative; ours is a big reacting mascot"
+  },
+  {
+   "rank": 10,
+   "game": "Mystery Dragon",
+   "studio": "Uppercut Gaming",
+   "grid": "6x5",
+   "intro": {
+    "type": "logo + 3 wooden-framed panels (bonus games, dragon's hoard, max win 25,000x) with real symbols + press to continue",
+    "motion_pct": null
+   },
+   "idle": {
+    "moving": "dragon breathes/blinks, forest light",
+    "motion_pct": 1.9,
+    "brightness_pct": 25
+   },
+   "layout": "logo top-left; board in a wooden frame centre; full-figure dragon character sitting bottom-right on the ground; round yellow BUY BONUS coin left of the control bar; symbols are 3D gem/item icons, no tile backings",
+   "buy_menu": "not opened",
+   "feature": "not watched"
+  }
+ ]
+}
