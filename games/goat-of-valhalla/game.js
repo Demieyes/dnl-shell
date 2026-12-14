@@ -35,6 +35,17 @@ export default {
 
 	// Snow drifts down the scene and the lanterns glow.
 	// each symbol's own small movement while it rests on the reels
+	// living symbols: hand-drawn win clips made from each symbol's own picture (Dec 2026)
+	liveSymbols: {
+		frame: 160,
+		cols: 6,
+		scale: 768 / 560,
+		clips: {
+			H1: { frames: 30, ms: 1800 }, H2: { frames: 30, ms: 1800 }, H3: { frames: 30, ms: 1800 }, H4: { frames: 30, ms: 1800 },
+			W: { frames: 30, ms: 1800 }, S: { frames: 30, ms: 1800 },
+			L1: { frames: 30, ms: 1500 }, L2: { frames: 30, ms: 1400 }, L3: { frames: 30, ms: 1170 }, L4: { frames: 30, ms: 1500 }, L5: { frames: 30, ms: 1500 },
+		},
+	},
 	idle: { H1: 'bob', H2: 'tip', H3: 'rock', H4: 'tick', W: 'beat', S: 'breathe', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	ambient: {
 		petals: 26,

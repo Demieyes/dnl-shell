@@ -78,6 +78,12 @@ export type GameDefinition = {
 		/** a smooth fire strip over the bonus symbol's own fire: `at` its bottom centre and `w` its width, in parts of the symbol */
 		scatterFire?: Strip & { at: [number, number]; w: number; /** follow a bone of the symbol's skeleton, so the fire grows and moves with it: bone-space bottom centre [x, y up] and width, in skeleton units */ bone?: { name: string; at: [number, number]; w: number } } };
 	idle?: Record<string, 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe'>;
+	/**
+	 * Living symbols: each symbol's hand-drawn win clip, a sheet of frames in a grid (symbols/live/<id>.webp).
+	 * The clip starts and ends on the symbol's own picture. `scale` is the clip frame's size against the
+	 * symbol's cell (the drawing sits smaller in its frame to leave room for flashes); `ms` is each clip's length.
+	 */
+	liveSymbols?: { frame: number; cols: number; scale: number; clips: Record<string, { frames: number; ms: number }> };
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
 	ambient?: {
 		petals?: number;

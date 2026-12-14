@@ -11,10 +11,12 @@
 	import Board from './Board.svelte';
 	import TumbleBoard from './TumbleBoard.svelte';
 	import { game } from '../game/gameConfig';
+	import { preloadLiveSymbols } from '../game/liveSymbols';
 
 	const context = getContext();
 
 	onMount(() => {
+		preloadLiveSymbols();
 		const { unsubscribe } = gameActor.subscribe((snapshot) => {
 			context.stateXstate.value = snapshot.value;
 		});

@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut, sineInOut } from 'svelte/easing';
-	import { Container, Sprite, Text, Rectangle } from 'pixi-svelte';
+	import { BaseSprite, Container, Sprite, Text, Rectangle } from 'pixi-svelte';
 
 	import { hasAsset } from '../game/assets';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -13,6 +13,7 @@
 	import { stateShellDerived } from '../shell/stateShell.svelte';
 	import { game } from '../game/gameConfig';
 	import { idleClock, idlePose } from '../game/idle.svelte';
+	import { liveFrames, liveMs, liveScale } from '../game/liveSymbols';
 
 	type Props = { state: SymbolState; rawSymbol: RawSymbol; oncomplete?: () => void };
 
@@ -26,8 +27,23 @@
 	const resting = $derived(props.state === 'static' || props.state === 'postWinStatic');
 	const pose = $derived(idlePose(resting ? game.idle?.[props.rawSymbol.name] : undefined, idleClock.now + offset));
 
+	// A living symbol plays its own hand-drawn clip on a win in place of the swell.
+	const frames = $derived(liveFrames(props.rawSymbol.name));
+	const clip = new Tween(-1);
+	const frame = $derived(frames && clip.current >= 0 ? frames[Math.min(frames.length - 1, Math.floor(clip.current))] : undefined);
+
 	const playWin = async () => {
 		const pace = stateShellDerived.pace();
+		if (frames) {
+			await clip.set(0, { duration: 0 });
+			await Promise.all([
+				clip.set(frames.length - 0.001, { duration: liveMs(props.rawSymbol.name) * pace }),
+				pop.set(1, { duration: 200 * pace, easing: cubicOut }).then(() => pop.set(0, { duration: 900 * pace, easing: sineInOut })),
+			]);
+			clip.set(-1, { duration: 0 });
+			props.oncomplete?.();
+			return;
+		}
 		await pop.set(1, { duration: 220 * pace, easing: cubicOut });
 		await pop.set(0.35, { duration: 200 * pace, easing: sineInOut });
 		await pop.set(1, { duration: 200 * pace, easing: sineInOut });
@@ -37,7 +53,7 @@
 
 	// Wilds and bonus symbols announce themselves with a short bump when they land.
 	const bump = new Tween(0);
-	const swell = $derived(1 + 0.14 * pop.current + 0.16 * bump.current);
+	const swell = $derived(1 + (frame ? 0 : 0.14 * pop.current) + 0.16 * bump.current);
 	const playLand = async () => {
 		if (props.rawSymbol.wild || props.rawSymbol.scatter) {
 			const pace = stateShellDerived.pace();
@@ -62,7 +78,8 @@
 </script>
 
 <!-- A soft halo behind a winning symbol, in place of a box around it. -->
-{#if pop.current > 0}
+<!-- a living symbol carries its own glow in its clip -->
+{#if pop.current > 0 && !frames}
 	{#each [1.3, 1.2, 1.1, 1.0, 0.9, 0.8, 0.7] as size}
 		<Rectangle
 			anchor={0.5}
@@ -80,8 +97,12 @@
 	rotation={pose.rotation}
 	y={pose.y * SYMBOL_SIZE}
 >
-	<Sprite {key} anchor={0.5} width={SYMBOL_SIZE} height={SYMBOL_SIZE} />
-	{#if hasAsset(`${key}.mid`)}
+	<!-- both stay mounted: the clip's frame shows over the picture's place while it plays -->
+	<Sprite {key} anchor={0.5} width={SYMBOL_SIZE} height={SYMBOL_SIZE} alpha={frame ? 0 : 1} />
+	{#if frames}
+		<BaseSprite texture={frame ?? frames[0]} anchor={0.5} width={SYMBOL_SIZE * liveScale()} height={SYMBOL_SIZE * liveScale()} alpha={frame ? 1 : 0} />
+	{/if}
+	{#if !frame && hasAsset(`${key}.mid`)}
 		<Sprite
 			key={`${key}.mid`}
 			anchor={0.5}
@@ -89,7 +110,7 @@
 			height={SYMBOL_SIZE * (1 + 0.05 * pop.current)}
 		/>
 	{/if}
-	{#if hasAsset(`${key}.front`)}
+	{#if !frame && hasAsset(`${key}.front`)}
 		<Sprite
 			key={`${key}.front`}
 			anchor={0.5}
