@@ -99,7 +99,9 @@ export default {
 		silence: ['sfx.win', 'sfx.transition', 'stinger.bigwin', 'stinger.maxwin', 'sfx.wildland', 'sfx.reelstop'],
 		// the bonus music starts full (level 2), and its loop now opens on the guitar section (source/tools/make_bonus_loop.py)
 		// v12: the main music too starts on its full level: its muffled level 0 was hard to hear over the street
-		levelFloor: { base: 2, bonus: 2 },
+		// v13: every bonus plays the music's fullest mix (level 3) from its first moment, as the 6-scatter bonus did
+		// (it starts its fire at x25, which already put the music on level 3)
+		levelFloor: { base: 2, bonus: 3 },
 	},
 	// into and out of free spins: a wave of fire with the alley's rubbish thrown up in it
 	wipe: { flame: 'decor/flame.png', debris: ['H1', 'H2', 'H3', 'H4', 'M', 'L1', 'L3'] },
