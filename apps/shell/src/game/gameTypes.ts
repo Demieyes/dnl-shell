@@ -121,6 +121,9 @@ export type GameDefinition = {
 	 *  behind it, its box given in fractions of the logo picture, and sparks that rise from points of it. */
 	logoLife?: { flames?: Strip & { box: [number, number, number, number] }; sparks?: [number, number][]; /** flame crowns cut from the logo, each [x0, y0, x1, y1] in fractions of it, flickering up from their base */ tips?: { src: string; box: [number, number, number, number] }[] };
 	/** The cuts of ui/digits.png: sheet size, and [x, y, width, height] for each character. */
+	/** The game's win-number font: the money counting up on the board. A face bundled in shell/theme.css,
+	 *  drawn in gold with a dark bronze edge. Picked by Dylan for each game. */
+	winFont?: string;
 	digits?: { width: number; height: number; glyphs: Record<string, [number, number, number, number]> };
 	/** The tint of the reel window, which the scene shows through. */
 	glass?: { color: string; alpha: number };

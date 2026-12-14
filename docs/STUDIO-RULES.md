@@ -103,8 +103,9 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - One design per object across the whole game: the wild (a hammer, a bat) looks the same on
   the reels, in the intro, in every card clip, the bonus menu and the banners.
 - Every game has its own win-number style for the money counting up on the board (and the
-  banners): themed, easy to read on a phone, catchy. Dylan picks it from options like the
-  rest of the art.
+  banners): themed, easy to read on a phone, catchy, in polished gold with a dark bronze edge.
+  Dylan picks the face from options like the rest of the art; it is set as `winFont` in the
+  game's game.js and bundled in shell/theme.css (Goat of Valhalla: Germania One).
 - Intro video cards have no panel behind them: title on one line, both titles level, the clip
   at the same size on both, a clear gap before the line of text.
 - Character clips are video with a see-through background. A new clip starts and ends on the

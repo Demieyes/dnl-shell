@@ -7,6 +7,8 @@
 @import '@fontsource/barlow-condensed/700.css';
 /* the control bar's faces, as on Vampire Bride */
 @import '@fontsource/titan-one/400.css';
+/* win-number faces a game can pick (game.winFont) */
+@import '@fontsource/germania-one/400.css';
 @import '@fontsource-variable/rubik/index.css';
 
 .dnl {

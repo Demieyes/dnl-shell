@@ -54,6 +54,9 @@ export default {
 		candles: { wide: [], tall: [] },
 	},
 
+	// The win numbers counting up on the board, in this face (Dylan's pick).
+	winFont: 'Germania One',
+
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {
 		width: 1088,

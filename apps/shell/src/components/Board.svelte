@@ -5,6 +5,8 @@
 	import { waitForResolve } from 'utils-shared/wait';
 	import { BoardContext } from 'components-shared';
 	import { Container, Rectangle, Text } from 'pixi-svelte';
+	import { FillGradient } from 'pixi.js';
+	import { game } from '../game/gameConfig';
 	import { formatMoney, bookAmountToMoney } from '../shell/format';
 
 	import { getContext } from '../game/context';
@@ -16,6 +18,23 @@
 
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
+	// the win numbers: the game's own face in polished gold, a dark bronze edge and a soft drop
+	const WIN_FONT = game.winFont ?? 'Titan One';
+	const winGold = new FillGradient({
+		type: 'linear',
+		start: { x: 0, y: 0 },
+		end: { x: 0, y: 1 },
+		textureSpace: 'local',
+		colorStops: [
+			{ offset: 0, color: 0xfffac8 },
+			{ offset: 0.38, color: 0xffd640 },
+			{ offset: 0.55, color: 0xec9614 },
+			{ offset: 0.75, color: 0xffc43c },
+			{ offset: 1, color: 0xaa500a },
+		],
+	});
+	// a canvas text is drawn once its face has loaded, so the first win never shows in a stand-in face
+	if (typeof document !== 'undefined') document.fonts?.load(`64px "${WIN_FONT}"`).catch(() => {});
 
 	context.eventEmitter.subscribeOnMount({
 		boardStop: () => context.stateGameDerived.enhancedBoard.stop(),
@@ -68,11 +87,12 @@
 				y={layout.height / 2}
 				text={formatMoney(bookAmountToMoney(context.stateGame.winAmount))}
 				style={{
-					fontFamily: 'Titan One',
-					fontSize: SYMBOL_SIZE * 0.62,
-					fill: 0xffb81f,
-					stroke: { color: 0x7a1206, width: 12 },
-					dropShadow: { color: 0x000000, alpha: 0.6, blur: 8, distance: 5, angle: Math.PI / 2 },
+					fontFamily: WIN_FONT,
+					fontSize: SYMBOL_SIZE * 0.68,
+					fill: winGold,
+					stroke: { color: 0x4a1604, width: 14, join: 'round' },
+					dropShadow: { color: 0x000000, alpha: 0.7, blur: 10, distance: 6, angle: Math.PI / 2 },
+					letterSpacing: 2,
 				}}
 			/>
 		{/if}

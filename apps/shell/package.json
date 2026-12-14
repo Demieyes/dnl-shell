@@ -20,6 +20,7 @@
 		"@fontsource-variable/rubik": "5.2.5",
 		"@fontsource/barlow-condensed": "5.2.5",
 		"@fontsource/cinzel": "5.2.5",
+		"@fontsource/germania-one": "5.2.5",
 		"@fontsource/titan-one": "5.2.5",
 		"@sveltejs/kit": "2.17.3",
 		"@types/howler": "2.2.12",
@@ -31,6 +32,7 @@
 		"howler": "2.2.4",
 		"lodash": "4.17.16",
 		"pixi-svelte": "workspace:*",
+		"pixi.js": "8.8.1",
 		"rgs-requests": "workspace:*",
 		"state-shared": "workspace:*",
 		"svelte": "5.20.5",
@@ -41,7 +43,6 @@
 		"utils-shared": "workspace:*",
 		"utils-slots": "workspace:*",
 		"utils-xstate": "workspace:*",
-		"vite": "6.2.0",
-		"pixi.js": "8.8.1"
+		"vite": "6.2.0"
 	}
 }
