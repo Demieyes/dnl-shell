@@ -1,0 +1,22 @@
+RIGHTS NOTE: Captain Squawk
+
+Every sound in this pack was rendered by the buyer's own copy of LLMdB on the buyer's own machine, from scores and
+sound recipes written for this game. No outside AI service, no generation API and no third-party recording was used
+apart from the public-domain instrument recordings listed below,
+released under CC0 1.0, a public-domain dedication, which LLMdB performs note by note.
+
+Who owns it: the person or company that rendered this pack owns the rendered audio and may use it in commercial games
+(including real-money and social-casino slots), trailers and marketing, with no royalty and no attribution required.
+The instrument libraries are public domain; they are credited below out of courtesy, not obligation.
+The raw sample libraries themselves are not part of this pack and are not redistributed.
+
+Sources:
+
+- VCSL: Versilian Community Sample Library (Versilian Studios): CC0 1.0 (https://github.com/sgossner/VCSL)
+- VSCO 2 Community Edition (Versilian Studios): CC0 1.0 (https://github.com/sgossner/VSCO-2-CE)
+- Karoryfer Samples open-source libraries (incl. Virtuosity Drums with Versilian Studios): CC0 1.0 (https://github.com/sfzinstruments)
+- LLMdB synthesis, physical models and effects: original code, no third-party audio.
+
+No voices, no copied melodies, no sound taken from another game or song.
+
+Exported 2026-12-15 by LLMdB.

@@ -39,6 +39,17 @@ export default {
 	// the skip button stands under the first reels, clear of the Squawk's Grab sign under the board
 	hud: { skipAside: true },
 
+	// LLMdB sound (source/llmdb, imported by source/tools/import_llmdb.py): thumps, stomps and a jig; no chimes or
+	// twang (Dylan, 15 Dec 2026)
+	audio: {
+		fx: {
+			scatter: ['audio/sfx-bonusland', 'audio/scatter-2', 'audio/scatter-3', 'audio/scatter-4', 'audio/scatter-5'],
+			anticipation: 'audio/anticipation', transitionOut: 'audio/transition-out',
+			winlow: 'audio/winlow', winover: 'audio/winover', countup: 'audio/countup', countupEnd: 'audio/countup-end',
+		},
+		musicVolume: 0.6,
+	},
+
 	// the slow spin waits for 3 bonus symbols where fewer can never start a bonus
 	tease: { teaseAt: { blood: 3, crown: 3 } },
 

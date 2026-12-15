@@ -71,7 +71,9 @@ const onReelLand = (reelIndex: number) => {
 	if (plan.wilds) audio.play('sfx.wildland');
 	for (let i = 0; i < plan.scatters; i += 1) {
 		const semitones = BONUS_STEPS[Math.min(landing.step, BONUS_STEPS.length - 1)];
-		audio.play('sfx.bonusland', 2 ** (semitones / 12));
+		// a game with its own rising set (game.audio.fx.scatter: one file per bonus symbol) plays it; otherwise the
+		// one bonus-land sound is pitched up a step each time
+		if (!audio.fxAt('scatter', landing.step + 1)) audio.play('sfx.bonusland', 2 ** (semitones / 12));
 		landing.step += 1;
 	}
 	// the tease ends once its reel is down (counted after this reel's bonus symbols, so a hit is a hit)
