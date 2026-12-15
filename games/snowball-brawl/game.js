@@ -1,0 +1,92 @@
+// Snowball Brawl on the DNL shell, started from the scatter template (Sample Scatter) by tools/new-game.mjs.
+// A grumpy snowman in a snowball fight: his snowball bombs add up and multiply the win; golden snow globes pay at once.
+//
+// Maths: maths/snowball-brawl (Stake Engine Math SDK game). 6 columns x 5 rows, 8 or more of a symbol anywhere pays,
+// winners tumble, multiplier bombs (M) that add up and multiply the win when the tumbles end, super bonus symbols (Z)
+// that pay an instant prize when a bonus starts, the nine-feature DNL ladder, 96.70% in every mode, 50,000x.
+//
+// Symbols: H1 golden sleigh bell, H2 gingerbread man, H3 candy cane, H4 red mitten; L1-L5 glass baubles (red, green,
+// blue, purple, gold); S a wrapped present; Z a golden snow globe; M a snowball bomb with its value.
+// Art, sound and character clips are still placeholders. The numbers match the template maths (maths/snowball-brawl).
+
+/** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
+export default {
+	id: 'snowball-brawl',
+	title: 'Snowball Brawl',
+	version: '0.1.0',
+
+	questionnaire: {
+		character: 'Frosty Pete, a grumpy, round cartoon snowman in a battered top hat and red scarf, arms full of snowballs',
+		setting: 'A snowy village square at dusk, snow forts and fairy lights; the bonus in a howling blizzard',
+		mathsModel: '6x5, 8 or more of a symbol anywhere pays, tumbling wins',
+		twist: 'Snowball bombs that add up and multiply the win; golden snow globes that pay up to 50,000x when a bonus starts',
+		maxWin: 50000,
+	},
+
+	palette: { primary: '#1b6fb8', secondary: '#f3c64a' },
+
+	// a tumbling, pay-anywhere board. Bombs (M) show their value and multiply the win; the sign over the board holds the
+	// bomb total in free spins. Z is the super bonus symbol.
+	board: { kind: 'tumble', bombs: { label: 'SNOWBALL MULTI', superSymbol: 'Z' }, symbolScale: { L1: 0.85, L2: 0.85, L3: 0.85, L4: 0.85, L5: 0.85, M: 0.9 } },
+
+	// the studio standard (every game since Goat of Valhalla): one full-scene title screen, then an animated entrance
+	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true },
+	titleScreen: {},
+	entrance: { style: 'storm' },
+	hud: { skipAside: true },
+
+	intro: {
+		volatility: 5,
+		callouts: [
+			{ title: 'Golden Snow Globes', line: 'Start a bonus with them for up to 50,000x at once', featureSlot: 9 },
+			{ title: 'Max Brawl', line: 'One spin of top symbols and 9 to 11 giant snowballs', featureSlot: 6 },
+		],
+	},
+
+	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', S: 'rock', Z: 'rock', M: 'beat', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
+	ambient: {},
+
+	features: [
+		{ slot: 1, mode: 'boost', name: 'Snow Day', line: 'The Snowball Fight lands about seven times as often.', rating: 2 },
+		{ slot: 2, mode: 'blood', name: 'Cold Front', line: 'Every bonus that lands is Blizzard Brawl or Avalanche.', rating: 3 },
+		{ slot: 3, mode: 'crown', name: 'Avalanche Watch', line: 'Every bonus that lands is Avalanche, and every spin starts with 2 or 3 double snowballs.', rating: 4 },
+		{ slot: 4, mode: 'attack', name: 'Snowball Volley', line: 'One spin with 6 to 8 snowball bombs.', rating: 4 },
+		{ slot: 5, mode: 'spins', name: 'Big Freeze', line: 'One spin with 9 to 11 snowballs of x100 to x500.', rating: 5 },
+		{ slot: 6, mode: 'maxh', name: 'Max Brawl', line: 'One spin of top symbols with 9 to 11 giant snowballs.', rating: 5 },
+		{ slot: 7, mode: 'swarm', name: 'Snowball Fight', line: '15 free spins. Every snowball adds to the snowball multiplier.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Blizzard Brawl', line: '15 free spins with the snowball multiplier starting on x35.', rating: 4 },
+		{ slot: 9, mode: 'mystery', name: 'Mystery Present', line: 'Always a bonus: Snowball Fight, Blizzard Brawl or Avalanche.', rating: 5 },
+	],
+
+	strictLadder: true,
+
+	bonus: {
+		name: 'Snowball Fight',
+		triggerSymbol: 'S',
+		triggerCount: 4,
+		tiers: { 4: 'Snowball Fight', 5: 'Blizzard Brawl', 6: 'Avalanche' },
+		// Avalanche has no buy of its own, so its start card borrows Avalanche Watch's picture.
+		tierSlots: { 4: 7, 5: 8, 6: 3 },
+		tierLines: {
+			4: '15 free spins · every snowball adds to the multiplier',
+			5: '15 free spins · the snowball multiplier starts on x35',
+			6: '15 free spins · the snowball multiplier starts on x60 · pays at least 1,000x',
+		},
+	},
+
+	rules: [
+		'Wins pay for 8 or more of the same symbol anywhere on the board.',
+		'Winning symbols burst. The symbols above fall down and new symbols drop in. This repeats until there is no win.',
+		'A snowball bomb lands with a value: x2 to x100 in the main game and free spins, up to x250 in Avalanche and up to x500 in the feature spins. When the tumbles end with a win, every snowball on the board is added up and the win is multiplied by the total.',
+		'4 presents start Snowball Fight, 5 start Blizzard Brawl and 6 start Avalanche, each with 15 free spins.',
+		'A golden snow globe counts as a present. When a bonus starts, its golden snow globes pay at once: 1 pays 100x the bet, 2 pay 500x, 3 pay 5,000x and 4 pay 50,000x.',
+		'In free spins every snowball in a winning sequence is added to the snowball multiplier, which never resets, and the sequence\'s win is multiplied by it. Blizzard Brawl starts it on x35 and Avalanche on x60.',
+		'Avalanche always pays at least 1,000x the bet.',
+		'3 or more presents in a free spin add 5 more free spins.',
+		'Snowball Volley, Big Freeze and Max Brawl are single spins with snowballs guaranteed. They do not start free spins.',
+		'Avalanche Watch\'s spins each start with 2 or 3 snowballs at double value.',
+		'The most a round can pay is 50,000x the bet. The round ends if that is reached.',
+	],
+
+	winTiers: { nice: 10, amazing: 50, epic: 50, mega: 100, insane: 500 },
+};
