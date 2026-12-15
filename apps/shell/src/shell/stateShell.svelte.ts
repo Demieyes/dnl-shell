@@ -51,6 +51,8 @@ export const stateShell = $state({
 	zoom: false,
 	/** the storm entrance after the title screen is playing (game.entrance) */
 	entering: false,
+	/** the title screen is leaving behind the sailing ship (game.titleScreen.exit) */
+	sailing: false,
 	// the player pressed spin during a round: stop the reels and cut the waits short
 	hurry: false,
 	// counts up each time the scene wipe plays; 0 while none is on screen

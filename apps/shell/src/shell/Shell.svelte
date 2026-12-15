@@ -169,7 +169,7 @@
 		{/if}
 	{/if}
 
-	{#if stateShell.screen === 'intro'}
+	{#if stateShell.screen === 'intro' || stateShell.sailing}
 		{#if game.titleScreen}<TitleScreen />{:else}<IntroCard />{/if}
 	{/if}
 
@@ -339,7 +339,7 @@
 	/* individual translate/scale/opacity so nothing fights the parts' own transforms */
 	.entering .canvas { animation: dnl-board-drop 860ms 900ms cubic-bezier(0.34, 1.3, 0.6, 1) both; }
 	.entering .stage { animation: dnl-thud 420ms 1700ms ease-out; }
-	.entering :global(.logo) { animation: dnl-logo-slam 620ms 1800ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+	.entering .stage :global(.logo) { animation: dnl-logo-slam 620ms 1800ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 	.entering :global(.character) { animation: dnl-hero-in 700ms 2420ms ease-out both; }
 	.entering :global(.hud) { animation: dnl-hud-rise 600ms 2800ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 	@keyframes -global-dnl-board-drop { from { translate: 0 -115vh; } }
@@ -355,7 +355,7 @@
 	/* the board comes up out of the water and bobs to rest; the logo swings down on its ropes; he slides in */
 	.entering[data-entrance='rise'] .canvas { animation: dnl-board-rise 1150ms 350ms cubic-bezier(0.25, 0.9, 0.35, 1) both; }
 	.entering[data-entrance='rise'] .stage { animation: dnl-cannon-kick 380ms 1350ms ease-out; }
-	.entering[data-entrance='rise'] :global(.logo) {
+	.entering[data-entrance='rise'] .stage :global(.logo) {
 		transform-origin: 50% 0;
 		animation: dnl-logo-swing 1100ms 1650ms cubic-bezier(0.3, 1.2, 0.5, 1) both;
 	}

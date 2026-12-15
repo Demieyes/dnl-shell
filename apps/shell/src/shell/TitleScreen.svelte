@@ -6,7 +6,7 @@
 	import { onMount } from 'svelte';
 
 	import { getContext } from '../game/context';
-	import { assetUrl } from '../game/assets';
+	import { assetUrl, fileUrl } from '../game/assets';
 	import { game, maxWin } from '../game/gameConfig';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { stateUrlDerived, stateBet } from 'state-shared';
@@ -47,8 +47,37 @@
 		return () => cancelAnimationFrame(frame);
 	});
 
+	// The way out (game.titleScreen.exit 'sail'): a ship crosses the screen left to right and the title screen is
+	// cut away along its main mast, so the board is already there behind it; nothing snaps.
+	const exit = game.titleScreen?.exit;
+	const ship = exit?.style === 'sail' ? fileUrl('decor/ship.png') : undefined;
+	let root: HTMLElement | undefined = $state();
+	let shipX = $state(0);
+	let seam = $state(0);
+	let shipW = $state(0);
+	const sail = () => {
+		const box = root!.getBoundingClientRect();
+		shipW = box.height * 1.05 * (1400 / 1500);
+		const mast = exit?.mastAt ?? 0.536;
+		const ms = exit?.ms ?? 1500;
+		const startAt = performance.now();
+		const tick = (now: number) => {
+			const t = Math.min(1, (now - startAt) / ms);
+			const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+			shipX = -shipW + e * (box.width + shipW);
+			seam = Math.max(0, shipX + mast * shipW);
+			if (t < 1) requestAnimationFrame(tick);
+			else stateShell.sailing = false;
+		};
+		seam = 0;
+		shipX = -shipW;
+		stateShell.sailing = true;
+		requestAnimationFrame(tick);
+	};
+
 	const start = () => {
-		if (!done) return;
+		if (!done || stateShell.sailing) return;
+		if (ship && root) sail();
 		audio.play('sfx.confirm');
 		audio.music('music.base');
 		if (game.entrance?.style) stateShell.entering = true;
@@ -60,11 +89,17 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && start()} />
 
-<button class="title intro" class:portrait onclick={start} aria-label="{game.title}: {replay ? 'play the replay' : 'tap to continue'}">
+<button
+	bind:this={root}
+	class="title intro"
+	class:portrait
+	class:leaving={stateShell.sailing}
+	style:clip-path={stateShell.sailing ? `inset(0 0 0 ${seam}px)` : undefined}
+	onclick={start} aria-label="{game.title}: {replay ? 'play the replay' : 'tap to continue'}">
 	{#if scene}<img class="scene" src={scene} alt="" draggable="false" />{/if}
 	<div class="shade"></div>
 
-	<div class="logo"><LogoArt /></div>
+	<div class="tlogo"><LogoArt /></div>
 	{#if game.titleScreen?.maxWin !== false}
 		<div class="max">WIN UP TO <b>{maxWin.toLocaleString('en-US')}x</b></div>
 	{/if}
@@ -92,8 +127,20 @@
 	{/if}
 	<span class="tap" class:on={done}>{replay ? 'REPLAY · TAP TO PLAY' : 'TAP TO CONTINUE'}</span>
 </button>
+{#if stateShell.sailing && ship}
+	<div class="sea" aria-hidden="true">
+		<div class="ship" style:width="{shipW}px" style:transform="translateX({shipX}px)">
+			<img src={ship} alt="" draggable="false" />
+		</div>
+	</div>
+{/if}
 
 <style>
+	.leaving { pointer-events: none; }
+	.sea { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 60; }
+	.ship { position: absolute; left: 0; bottom: -3%; height: 105%; will-change: transform; }
+	.ship img { width: 100%; height: 100%; display: block; transform-origin: 50% 88%; animation: dnl-ship-roll 1.1s ease-in-out infinite alternate; filter: drop-shadow(0 0.6vh 1.2vh rgba(0, 0, 0, 0.35)); }
+	@keyframes dnl-ship-roll { from { transform: rotate(-1.6deg) translateY(0); } to { transform: rotate(1.4deg) translateY(-1.2%); } }
 	.title {
 		position: absolute;
 		inset: 0;
@@ -129,7 +176,7 @@
 		background: linear-gradient(to bottom, rgba(6, 8, 20, 0.15), rgba(6, 8, 20, 0) 35%, rgba(6, 8, 20, 0) 62%, rgba(6, 8, 20, 0.6));
 	}
 
-	.logo {
+	.tlogo {
 		position: absolute;
 		left: 50%;
 		top: 3vh;

@@ -57,7 +57,12 @@ export type GameDefinition = {
 	bonusStart?: { style?: 'storm' | 'broadside' };
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
-	titleScreen?: { maxWin?: boolean };
+	titleScreen?: {
+		maxWin?: boolean;
+		/** how the title screen gives way to the board: 'sail', a ship (decor/ship.png, bow to the right, main mast
+		 *  at mastAt of its width) crosses the screen and the board shows behind it. Without it the screen cuts. */
+		exit?: { style: 'sail'; mastAt?: number; ms?: number };
+	};
 	/** the entrance after the title screen: 'storm' darkens the sky, drops the board in, slams the logo, strikes
 	 *  the character in with lightning and raises the controls; 'rise' (a sea game) brings the board up out of the
 	 *  water with spray, fires a cannon, swings the logo down on its ropes and slides the character in */
