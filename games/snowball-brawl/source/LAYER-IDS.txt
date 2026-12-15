@@ -4,3 +4,15 @@ pete.png    Frosty Pete character        file 19445a60-b393-48b8-a07e-0d400c0a06
 sheet1.png  H1 H2 H3 / H4 S Z            file 157cfe10-ba24-43e9-bede-9b21d1016f4e   10.2 CU
 sheet2.png  M L1 L2 / L3 L4 L5           file efd96ca7-2f89-452a-a6b8-d1260b021279   10.2 CU
 cut.py keys the magenta, cuts the sheets into symbols/*.png, fits the poster and crops the backgrounds.
+
+Batch 2, 15 Dec 2026 (gpt-image-2.6-sunburst max unless noted):
+logo d73b6e69-5135-4051-a1cc-d0eee0fb049d (10.2) | frame 83079562-6cf8-4753-9239-07c4d48bc043 (15.3, sides stretched to a 6:5 window by hand)
+bonus wide 6b499d15-e044-4415-8b7a-60ec08511360 (10.2) | base upright 8b3b7aa6-8c4f-4989-a5a0-e844e8dec4da (10.2) | bonus upright 784ef3ca-465b-40f4-b632-12e6259845f3 (10.2)
+banners 2x3 87500bd2-6b1a-4a45-b9c6-76037af6b873 (10.2) | cards 3x3 c6e197b0-bf4e-4a7d-bbf8-7752c6775b82 (10.2; card 7 had children, replaced by fad1cbd5-3754-43a0-a85f-b5965fc9bd72, 10.2)
+lettering df074573-9926-4c4e-8847-b0c54f0391a6, 9c43aede-8518-4659-9aa4-f1aea90ba752 (10.2 each)
+Living symbols (minimax-h3-max 720x720 5 s, 2.18 each): first frames source/live/*_first.png; L4 redone twice (the cut-out had holes; cut.py now keeps holes solid)
+Frosty clips (minimax-h3-max 1080x1920 6 s, 8.87 each) on magenta from pete-first a1dde6ab-59dc-4a36-81e8-087be667063e:
+idle b8f0d0be, win c345e3b8, letdown f63245ca, tease 229a6a28, bigwin 5da846b0 (redo: first had a glowing background), bonus 8d6e1dee (redo: snow cloud)
+Intro films (minimax-h3-max 1280x800 5 s, 3.49 each) from cards 2 and 6: 68372d18, 29a5b1d8
+keym.py keys the magenta clips to WebM + WebP; cut2.py cuts logo, banners, cards, lettering, backgrounds, frame.
+decor/petals.png: six snowflakes drawn in code (no Layer).

@@ -1,7 +1,19 @@
 import numpy as np
 from PIL import Image
 A='/home/claude/dnl-shell/games/snowball-brawl/assets/'
+import cv2
 def key(im):
+    k=_key(im); a=np.array(k); bg=(a[...,3]<128).astype(np.uint8)
+    # background = only the see-through area joined to the picture's edge; holes inside a symbol stay solid
+    num,lab=cv2.connectedComponents(bg,4)
+    edge=set(lab[0])|set(lab[-1])|set(lab[:,0])|set(lab[:,-1]); edge.discard(0)
+    outside=np.isin(lab,list(edge))
+    src=np.asarray(im.convert('RGB'))
+    sf=src.astype(np.float32); d=np.sqrt((255-sf[...,0])**2+sf[...,1]**2+(255-sf[...,2])**2)
+    hole=(~outside)&(a[...,3]<255)&(d>40)   # real background trapped inside a shape (pure magenta) still goes
+    a[hole,:3]=src[hole]; a[hole,3]=255
+    return Image.fromarray(a,'RGBA')
+def _key(im):
     a=np.asarray(im.convert('RGB')).astype(np.float32)
     r,g,b=a[...,0],a[...,1],a[...,2]
     # magenta-ness: high r and b, low g

@@ -14,6 +14,7 @@
 	import { L2DProvider, L2DTrack, L2DEvents, L2DBone, loadSet, pickTier } from '../l2d';
 	import { Assets, Texture, Rectangle as PixiRect } from 'pixi.js';
 	import { hasAsset, fileUrl } from '../game/assets';
+	import { liveFrames, liveMs, liveScale, preloadLiveSymbols } from '../game/liveSymbols';
 
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
@@ -57,6 +58,17 @@
 	// lettering (gold on a red edge and a dark outer edge), drawn as two layers of text
 	const plaqueArt = hasAsset('frame.plaque');
 
+	// Living symbols (game.liveSymbols, made by tools/make-live-symbols.py) on a board without animated skeletons:
+	// a symbol plays its own clip as it wins, as a bonus symbol triggers, and as a bomb or can goes off.
+	let liveReady = $state(false);
+	if (game.liveSymbols) preloadLiveSymbols().then(() => (liveReady = true));
+	const LIVE_CLIPS = ['win', 'trigger', 'boost'];
+	/** a win is over in well under a second on a tumbling board, so its clip plays faster to finish before the burst */
+	const liveSpeed = (cell: Cell, frames: number) => {
+		const ms = cell.clip === 'win' ? 900 : liveMs(cell.symbol.name) || 1800;
+		return frames / ((ms / 1000) * 60) / (stateShell.hurry ? stateShellDerived.pace() : 1);
+	};
+
 </script>
 
 {#snippet cellView(cell: Cell)}
@@ -90,7 +102,14 @@
 				{/if}
 			</L2DProvider>
 		{:else}
-			<Sprite key={`symbol.${cell.symbol.name}`} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} />
+			{@const frames = liveReady && LIVE_CLIPS.includes(cell.clip) ? liveFrames(cell.symbol.name) : undefined}
+			{#if frames}
+				{#key cell.clip}
+					<AnimatedSprite textures={frames} anchor={0.5} width={sizeOf(cell) * liveScale()} height={sizeOf(cell) * liveScale()} animationSpeed={liveSpeed(cell, frames.length)} loop={false} play />
+				{/key}
+			{:else}
+				<Sprite key={`symbol.${cell.symbol.name}`} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} />
+			{/if}
 		{/if}
 		{#if fireFrames && scatterFire && !(scatterFire.bone && data) && cell.symbol.name === game.bonus.triggerSymbol}
 			{@const size = sizeOf(cell)}

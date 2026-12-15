@@ -29,6 +29,9 @@ importers:
       '@fontsource/germania-one':
         specifier: 5.2.5
         version: 5.2.5
+      '@fontsource/mountains-of-christmas':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/rye':
         specifier: ^5.3.1
         version: 5.3.1
@@ -676,7 +679,7 @@ importers:
         version: 10.2.0(eslint@9.21.0(jiti@1.21.7))
       eslint-config-turbo:
         specifier: latest
-        version: 2.11.14(eslint@9.21.0(jiti@1.21.7))(turbo@2.11.14)
+        version: 2.11.15(eslint@9.21.0(jiti@1.21.7))(turbo@2.11.14)
       eslint-plugin-svelte:
         specifier: latest
         version: 3.24.1(eslint@9.21.0(jiti@1.21.7))(svelte@5.20.5)
@@ -1621,6 +1624,9 @@ packages:
 
   '@fontsource/germania-one@5.2.5':
     resolution: {integrity: sha512-a94VOYAZINbGNFZzuIxhVS4+RrnPRe/+Rlwn4M6ipew51kRyFemkB56JtQdK01BOLjm9GpuhWpJJRbKll3w1hA==}
+
+  '@fontsource/mountains-of-christmas@5.3.1':
+    resolution: {integrity: sha512-+fO+4fcDd0qTcVAl8h7oTBVoP7nHa4YIixe0Qv8aDn3GW9sFDFxnQNY1R/rmxHs4ylYlkhwGH6Htg6yYITLt0Q==}
 
   '@fontsource/rye@5.3.1':
     resolution: {integrity: sha512-/Sk7cj1qK4VjW9l3xpWsY/HWQF9eaCR7kBl3fgDgV/hsECxSdEg0N3UBWw3kpwv08jqH1qb5/+qoWej04FFLlw==}
@@ -2656,8 +2662,8 @@ packages:
     peerDependencies:
       eslint: '>=7.0.0'
 
-  eslint-config-turbo@2.11.14:
-    resolution: {integrity: sha512-gNsJRLKsC5GRpa2V5zadfjS4wXcHK0UHOFwzpsOF1K5yng7OuceRf5o5qd1d4TBguG8gV9/eCtizGArf9ZFRDQ==}
+  eslint-config-turbo@2.11.15:
+    resolution: {integrity: sha512-CJpGDr8X3whyp+SkPq9CtlbmWJta+RgZUC8C2mvEbE1MAtxB1IiyYUdfyCzk6h2dk6OgA1NdbrnzWyZCX/YnFA==}
     peerDependencies:
       eslint: '>6.6.0'
       turbo: '>2.0.0'
@@ -2672,11 +2678,14 @@ packages:
       svelte:
         optional: true
 
-  eslint-plugin-turbo@2.11.14:
-    resolution: {integrity: sha512-NzezS5WyMrn4I3fGQPhE+Cy899FfcNQYRVFTyDEA8sp8ieFi/lSNz8fQNEvHGOMctpN/GGZeTeWvbrS/tFKyBA==}
+  eslint-plugin-turbo@2.11.15:
+    resolution: {integrity: sha512-WMrI6f6rnZXdmC0+6osKX8fV6Lo23gmeCdUWfl1wbJzA9eMENilVdWe60/C2MOpWtviuUkkrRQJaOo7/08ziwg==}
     peerDependencies:
       eslint: '>6.6.0'
       turbo: '>2.0.0'
+    peerDependenciesMeta:
+      eslint:
+        optional: true
 
   eslint-scope@8.4.0:
     resolution: {integrity: sha512-sNXOfKCn74rt8RICKMvJS7XKV/Xk9kA7DyJr8mJik3S7Cwgy3qlkkmyS2uQB3jiJg6VNdZd/pDBJu0nvG2NlTg==}
@@ -4202,6 +4211,8 @@ snapshots:
 
   '@fontsource/germania-one@5.2.5': {}
 
+  '@fontsource/mountains-of-christmas@5.3.1': {}
+
   '@fontsource/rye@5.3.1': {}
 
   '@fontsource/titan-one@5.2.5': {}
@@ -5233,10 +5244,10 @@ snapshots:
     dependencies:
       eslint: 9.21.0(jiti@1.21.7)
 
-  eslint-config-turbo@2.11.14(eslint@9.21.0(jiti@1.21.7))(turbo@2.11.14):
+  eslint-config-turbo@2.11.15(eslint@9.21.0(jiti@1.21.7))(turbo@2.11.14):
     dependencies:
       eslint: 9.21.0(jiti@1.21.7)
-      eslint-plugin-turbo: 2.11.14(eslint@9.21.0(jiti@1.21.7))(turbo@2.11.14)
+      eslint-plugin-turbo: 2.11.15(eslint@9.21.0(jiti@1.21.7))(turbo@2.11.14)
       turbo: 2.11.14
 
   eslint-plugin-svelte@3.24.1(eslint@9.21.0(jiti@1.21.7))(svelte@5.20.5):
@@ -5257,11 +5268,12 @@ snapshots:
     transitivePeerDependencies:
       - ts-node
 
-  eslint-plugin-turbo@2.11.14(eslint@9.21.0(jiti@1.21.7))(turbo@2.11.14):
+  eslint-plugin-turbo@2.11.15(eslint@9.21.0(jiti@1.21.7))(turbo@2.11.14):
     dependencies:
       dotenv: 16.0.3
-      eslint: 9.21.0(jiti@1.21.7)
       turbo: 2.11.14
+    optionalDependencies:
+      eslint: 9.21.0(jiti@1.21.7)
 
   eslint-scope@8.4.0:
     dependencies:

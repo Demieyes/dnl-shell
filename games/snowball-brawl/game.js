@@ -27,24 +27,38 @@ export default {
 
 	// a tumbling, pay-anywhere board. Bombs (M) show their value and multiply the win; the sign over the board holds the
 	// bomb total in free spins. Z is the super bonus symbol.
+	// the snowy plank frame (Layer); its window is the 6 x 5 board, the straight candy-cane sides stretched to fit
+	frameArt: { size: [1524, 1470], window: [104, 191, 1316, 1097] },
 	board: { kind: 'tumble', bombs: { label: 'SNOWBALL MULTI', superSymbol: 'Z' }, symbolScale: { L1: 0.85, L2: 0.85, L3: 0.85, L4: 0.85, L5: 0.85, M: 0.9 } },
 
 	// the studio standard (every game since Goat of Valhalla): one full-scene title screen, then an animated entrance
-	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true },
-	titleScreen: {},
+	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 6550, crossMs: 450 },
+	// the title screen plays the two intro films in framed cards (cards/intro-N.mp4, posters cards/callout-N.jpg)
+	titleScreen: { films: true },
 	entrance: { style: 'storm' },
 	hud: { skipAside: true },
 
 	intro: {
 		volatility: 5,
 		callouts: [
-			{ title: 'Golden Snow Globes', line: 'Start a bonus with them for up to 50,000x at once', featureSlot: 9 },
-			{ title: 'Max Brawl', line: 'One spin of top symbols and 9 to 11 giant snowballs', featureSlot: 6 },
+			{ title: 'Golden Snow Globes', line: 'Start a bonus with them for up to 50,000x at once', featureSlot: 9, video: 'cards/intro-1.mp4' },
+			{ title: 'Max Brawl', line: 'One spin of top symbols and 9 to 11 giant snowballs', featureSlot: 6, video: 'cards/intro-2.mp4' },
 		],
 	},
 
+	// living symbols: each symbol's own clip (tools/make-live-symbols.py, MiniMax H3 Max, Dec 2026), played as it wins,
+	// as a present or snow globe triggers and as a snowball goes off
+	liveSymbols: { frame: 160, cols: 6, scale: 768 / 560, clips: {H1: {frames: 30, ms: 1800}, H2: {frames: 30, ms: 1800}, H3: {frames: 30, ms: 1800}, H4: {frames: 30, ms: 1800}, L1: {frames: 30, ms: 1800}, L2: {frames: 30, ms: 1800}, L3: {frames: 30, ms: 1800}, L4: {frames: 30, ms: 1800}, L5: {frames: 30, ms: 1800}, M: {frames: 30, ms: 1800}, S: {frames: 30, ms: 1800}, Z: {frames: 30, ms: 1800}} },
+
 	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', S: 'rock', Z: 'rock', M: 'beat', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
-	ambient: {},
+	// snow falls over the village (decor/petals.png: six snowflakes drawn by source/make_snowflakes in the art notes)
+	ambient: { petals: 46 },
+
+	// the logo sways a little and its icy letters glint
+	logoLife: { sway: true, glints: [[0.18, 0.3], [0.46, 0.2], [0.8, 0.3], [0.3, 0.72], [0.62, 0.7], [0.86, 0.66]] },
+
+	// the count-up and win amounts are lettered in a Christmas face
+	winFont: 'Mountains of Christmas',
 
 	features: [
 		{ slot: 1, mode: 'boost', name: 'Snow Day', line: 'The Snowball Fight lands about seven times as often.', rating: 2 },
