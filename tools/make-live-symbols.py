@@ -4,7 +4,8 @@ Two steps, both from the game folder's symbols:
 
   1. python3 tools/make-live-symbols.py frames <game-id>
      writes source/live/<ID>_first.png for every symbol: the symbol at 560 px centred on a 768 x 768 flat green
-     square. Each one is the first frame of a short image-to-video clip (Layer: MiniMax H3 Max, 720 x 720, 5 s,
+     square, or flat magenta for a symbol that is itself green (an emerald, a green rune: a green screen would key
+     the symbol away; Goat's L5 needed the same), recorded in source/live/screens.json. Each one is the first frame of a short image-to-video clip (Layer: MiniMax H3 Max, 720 x 720, 5 s,
      first frame and last frame both this picture, a prompt for the symbol's own move, ending where it began).
      Save each clip as source/live/<ID>.mp4.
 
@@ -28,21 +29,33 @@ def frames(game):
     out = os.path.join(ROOT, 'games', game, 'source', 'live')
     os.makedirs(out, exist_ok=True)
     ids = sorted(f[:-4] for f in os.listdir(sym) if f.endswith('.png') and len(f) <= 6)
+    screens = {}
     for sid in ids:
         art = Image.open(os.path.join(sym, sid + '.png')).convert('RGBA')
         art = art.resize((SYMBOL, SYMBOL), Image.LANCZOS)
-        canvas = Image.new('RGBA', (CANVAS, CANVAS), (0, 255, 0, 255))
+        px = np.asarray(art).astype(np.int16)
+        solid = px[..., 3] > 128
+        greenish = (px[..., 1] - np.maximum(px[..., 0], px[..., 2]) > 25) & solid
+        screens[sid] = 'magenta' if greenish.sum() > 0.04 * solid.sum() else 'green'
+        canvas = Image.new('RGBA', (CANVAS, CANVAS), (255, 0, 255, 255) if screens[sid] == 'magenta' else (0, 255, 0, 255))
         canvas.alpha_composite(art, ((CANVAS - SYMBOL) // 2, (CANVAS - SYMBOL) // 2))
         canvas.convert('RGB').save(os.path.join(out, sid + '_first.png'))
-    print(' '.join(ids), '->', out)
+    json.dump(screens, open(os.path.join(out, 'screens.json'), 'w'), indent=1)
+    print(' '.join(f'{i}({screens[i][0]})' for i in ids), '->', out, '(m = magenta screen: say "flat pure magenta" in its prompt)')
 
 
-def key(rgb):
-    """Green off (soft edge, spill removed), with a round fade at the border so a splash never shows a square."""
+def key(rgb, screen='green'):
+    """The screen colour off (soft edge, spill removed), with a round fade at the border so a splash never shows a
+    square. Green: green above red and blue; magenta: red and blue above green."""
     rgb = rgb.astype(np.int16)
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    a = np.clip(255 - (g - np.maximum(r, b) - 30) * 4, 0, 255)
-    g = np.minimum(g, np.maximum(r, b) + 8)
+    if screen == 'magenta':
+        a = np.clip(255 - (np.minimum(r, b) - g - 30) * 4, 0, 255)
+        lim = g + 8
+        r, b = np.minimum(r, np.maximum(lim, (r + b) // 2 - 40)), np.minimum(b, np.maximum(lim, (r + b) // 2 - 40))
+    else:
+        a = np.clip(255 - (g - np.maximum(r, b) - 30) * 4, 0, 255)
+        g = np.minimum(g, np.maximum(r, b) + 8)
     h, w = a.shape
     yy, xx = np.mgrid[0:h, 0:w]
     rr = np.hypot(xx - (w - 1) / 2, yy - (h - 1) / 2) / (w / 2)
@@ -55,14 +68,26 @@ def sheets(game):
     out = os.path.join(ROOT, 'games', game, 'assets', 'symbols', 'live')
     os.makedirs(out, exist_ok=True)
     clips = {}
+    screens_path = os.path.join(src, 'screens.json')
+    screens = json.load(open(screens_path)) if os.path.exists(screens_path) else {}
     for f in sorted(os.listdir(src)):
-        if not f.endswith('.mp4'):
+        if not f.endswith('.mp4') or f.startswith('intro'):
             continue
         sid = f[:-4]
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(src, f), '-vf', 'fps=24,scale=256:256:flags=lanczos',
                             os.path.join(tmp, '%03d.png')], check=True)
             raw = [np.asarray(Image.open(os.path.join(tmp, p)).convert('RGB')) for p in sorted(os.listdir(tmp))]
+        # skip an opening that does not match the symbol (a chest clip that starts closed): start on the first frame
+        # within the first second that looks like the symbol as it rests on the reels
+        ref_path = os.path.join(src, sid + '_first.png')
+        if os.path.exists(ref_path):
+            ref = np.asarray(Image.open(ref_path).convert('RGB').resize((256, 256), Image.LANCZOS), dtype=np.int16)
+            d = [np.abs(fr.astype(np.int16) - ref).mean() for fr in raw[:24]]
+            start = next(i for i, v in enumerate(d) if v <= min(d) + 3)
+            raw = raw[start:]
+            if start:
+                print(sid, 'skips', start, 'opening frames')
         # trim the still tail: the clip ends a few frames after it last moves
         last = raw[-1].astype(np.int16)
         moving = [i for i, fr in enumerate(raw) if np.abs(fr.astype(np.int16) - last).mean() > 1.2]
@@ -71,7 +96,7 @@ def sheets(game):
         pick = [keep[round(i * (len(keep) - 1) / (COLS * ROWS - 1))] for i in range(COLS * ROWS)]
         sheet = Image.new('RGBA', (COLS * FRAME, ROWS * FRAME), (0, 0, 0, 0))
         for i, fr in enumerate(pick):
-            cell = Image.fromarray(key(fr), 'RGBA').resize((FRAME, FRAME), Image.LANCZOS)
+            cell = Image.fromarray(key(fr, screens.get(sid, 'green')), 'RGBA').resize((FRAME, FRAME), Image.LANCZOS)
             sheet.paste(cell, ((i % COLS) * FRAME, (i // COLS) * FRAME))
         sheet.save(os.path.join(out, sid + '.webp'), quality=85, method=5)
         # played a little faster than filmed (as Goat's), at most 1.8 s

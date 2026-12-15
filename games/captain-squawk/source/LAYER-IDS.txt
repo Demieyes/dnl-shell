@@ -7,3 +7,12 @@ clips: idle b4920f96, win 6baba504 (redo), bigwin 300b26f0, bonus 51b0dd03, letd
 bonus scene wide: 127192be-a692-4e40-9a22-d870c2d47ded, upright: d7b56eca-2ecd-46f6-985c-bce7eac24ff6
 card sheet (3x3): c41c118d-b75b-45eb-a907-924e73c66ccf
 logo: 2fa84be3-283b-443c-97c2-bbc7aeb98013; win banners (2x3 sheet): e2e0cc00-8bd5-4acf-b1aa-7f27abaae1f6; reel frame: 94e1f230-f834-4e0b-a213-63efb95df706
+
+Living symbols (minimax-h3-max 720x720 5 s, 2.184 CU each), 15 Dec 2026:
+H1 277d7610-a816-42fa-86e5-7946185797cd  H3 9ff506c9-f43a-453e-a3b6-8ba302a69326  H4 874574b9-be37-407d-b3f8-c69adb5c240c
+W ae5e6912-ca6d-447b-9bc8-faedc76b132e  S 789e17d2-d819-4f12-9fed-d36fdb4b102b  C a4b187ad-ab1a-4b3e-9449-82fdda354c8d
+P 04fe7a09-2492-40aa-baa5-6ec3d1d4598e  L1 4b9acb97-0b20-4760-bd08-c8f084e0559e  L2 a28dc77e-412f-4905-a40a-e538435feefe
+L3 (magenta redo) 4ebb86b5-7c8f-440c-973a-6b6a7fbe3a95 (first, green, unusable: fa6e9041-8ff4-4d36-bd56-f17d3c15b736)
+L4 b3fc63bb-eaa2-4f20-897d-8fb0ac7c2a11  L5 6836f345-1df6-4399-a93c-934628ab6064
+Tease clip (1080x1920 6 s): e88cfa4c-4fcf-46d3-a90a-b5178232b658
+Intro films (1280x800 5 s): Broadside b8f85fff-154a-4c88-9508-386927e86b37, Max Squawk b825643b-bfc5-4dd9-9a14-cee9c6e777e1

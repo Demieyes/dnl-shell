@@ -26,11 +26,22 @@ export default {
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: 'Broadside', line: 'One spin with Squawk on reel 5 and rich gold coins', featureSlot: 4 },
-			{ title: 'Max Squawk', line: 'Two parrots and the biggest coins, up to 50,000x', featureSlot: 6 },
+			{ title: 'Broadside', line: 'One spin with Squawk on reel 5 and rich gold coins', featureSlot: 4, video: 'cards/intro-1.mp4' },
+			{ title: 'Max Squawk', line: 'Two parrots and the biggest coins, up to 50,000x', featureSlot: 6, video: 'cards/intro-2.mp4' },
 		],
 	},
 
+	// living symbols: win clips made from each symbol's own picture (tools/make-live-symbols.py, Dec 2026)
+	liveSymbols: {
+		frame: 160,
+		cols: 6,
+		scale: 768 / 560,
+		clips: {
+			H1: { frames: 30, ms: 1800 }, H2: { frames: 30, ms: 1800 }, H3: { frames: 30, ms: 1800 }, H4: { frames: 30, ms: 1800 },
+			W: { frames: 30, ms: 1800 }, S: { frames: 30, ms: 1800 }, C: { frames: 30, ms: 1800 }, P: { frames: 30, ms: 1800 },
+			L1: { frames: 30, ms: 1800 }, L2: { frames: 30, ms: 1800 }, L3: { frames: 30, ms: 1800 }, L4: { frames: 30, ms: 1800 }, L5: { frames: 30, ms: 1800 },
+		},
+	},
 	// each symbol's own small movement while it rests on the reels
 	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', C: 'bob', P: 'beat', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 
