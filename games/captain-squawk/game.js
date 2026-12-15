@@ -20,7 +20,7 @@ export default {
 	palette: { primary: '#0f8fa3', secondary: '#f2c14e' },
 
 	// he stands on the right, like the goat; the logo takes the left
-	character: { side: 'right' },
+	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true },
 
 	intro: {
 		volatility: 4,
