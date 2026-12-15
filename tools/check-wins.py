@@ -1,0 +1,76 @@
+"""Two of Engine's checklist lines, checked from the game's own files.
+
+  python3 tools/check-wins.py <game> [<maths library folder>]
+
+1. "Check 5 wins for each game mode against the Game Rules": for five rounds with a ways win in
+   every mode's dev books, each win must equal the paytable value the rules page shows
+   (games/<game>/math/config_fe.json, the same file the rules page reads) x ways x multiplier.
+2. "Mystery Mode chances are accurate": the `chances` in game.js for the mystery mode must match the
+   share of each bonus size in the published maths, weighted by its lookup table, to 0.1%.
+   Needs the maths library folder (with publish_files/); skipped without it.
+Exit code 1 on any mismatch.
+"""
+import io, json, re, sys, csv, os
+
+game = sys.argv[1]
+library = sys.argv[2] if len(sys.argv) > 2 else None
+root = os.path.join(os.path.dirname(__file__), "..", "games", game)
+fails = []
+
+pays = {}
+for entry in json.load(open(os.path.join(root, "math", "config_fe.json")))["symbols"]:
+    for sym, spec in entry.items():
+        for row in spec.get("paytable") or []:
+            for kind, value in row.items():
+                pays[(sym, int(kind))] = value
+
+for file in sorted(os.listdir(os.path.join(root, "dev-books"))):
+    mode = file[:-5]
+    checked = 0
+    for book in json.load(open(os.path.join(root, "dev-books", file))):
+        for event in book["events"]:
+            if event["type"] != "winInfo" or checked >= 5:
+                continue
+            for win in event["wins"]:
+                meta = win.get("meta", {})
+                expected = pays.get((win["symbol"], win["kind"]))
+                if expected is None:
+                    continue
+                want = round(expected * meta.get("ways", 1) * max(meta.get("globalMult", 1), 1) * 100)  # ways already counts wild multipliers
+                if abs(want - win["win"]) > 1:
+                    fails.append(f"{mode} book {book['id']}: {win['symbol']} x{win['kind']} paid {win['win']/100}x, rules say {want/100}x")
+            checked += 1
+    print(f"{mode:8} {checked} rounds with wins checked against the rules' paytable")
+
+text = open(os.path.join(root, "game.js")).read()
+m = re.search(r"mode:\s*'mystery'[\s\S]*?chances:\s*(\[\[[\s\S]*?\]\])", text)
+if not m:
+    print("mystery: no chances listed in game.js" + ("" if "'mystery'" not in text else " (MISSING: Engine checks the odds shown)"))
+    if "'mystery'" in text:
+        fails.append("mystery mode has no chances in game.js")
+elif not library:
+    print("mystery: chances listed; pass the maths library folder to check them")
+else:
+    import zstandard
+    pub = os.path.join(library, "publish_files") if os.path.isdir(os.path.join(library, "publish_files")) else library
+    shown = [float(v) for v in re.findall(r"\[\s*'[^']*'\s*,\s*([\d.]+)\s*\]", m.group(1))]
+    weights = {int(r[0]): int(r[1]) for r in csv.reader(open(os.path.join(pub, "lookUpTable_mystery_0.csv")))}
+    whole = os.path.join(pub, "books_mystery.jsonl.zst")
+    parts = sorted(f for f in os.listdir(pub) if f.startswith("books_mystery.jsonl.zst.part"))
+    raw = open(whole, "rb").read() if os.path.exists(whole) else b"".join(open(os.path.join(pub, f), "rb").read() for f in parts)
+    lines = io.TextIOWrapper(zstandard.ZstdDecompressor().stream_reader(io.BytesIO(raw)), encoding="utf-8")
+    share, total = {3: 0, 4: 0, 5: 0}, 0
+    for line in lines:
+        book = json.loads(line)
+        weight = weights.get(book["id"], 0)
+        total += weight
+        trigger = next((e for e in book["events"] if e["type"] == "freeSpinTrigger"), None)
+        count = len(trigger["positions"]) if trigger else 0
+        share[min(max(count, 3), 5)] += weight
+    actual = [round(100 * share[k] / total, 1) for k in (3, 4, 5)]
+    print(f"mystery: shown {shown}, maths {actual}")
+    if [round(v, 1) for v in shown] != actual:
+        fails.append(f"mystery chances shown {shown} but the maths gives {actual}")
+
+print("\n".join(fails) if fails else "PASS")
+sys.exit(1 if fails else 0)

@@ -111,7 +111,13 @@ DNL_GAME=<id> node tools/check-screens.mjs portrait
 DNL_GAME=<id> node tools/check-sizes.mjs                      Stake's seven preview sizes
 DNL_GAME=<id> node tools/check-bonus-play.mjs                 skip button, turbo off, click to hurry, let-down clip
 pnpm check                                                    only the known SDK type errors may remain
+DNL_GAME=<id> node tools/check-guidelines.mjs                 Engine's 52-item checklist, every browser-testable line
+python3 tools/check-wins.py <id> <library dir>                5 wins per mode vs the rules; mystery odds vs the maths
 ```
+
+All of these must pass before step 7. `docs/ENGINE-GUIDELINES.md` lists the 52 items and how each is met.
+Then the harsh final review (`docs/FINAL-REVIEW.md`), then Engine's own AI review prompt
+(Start Approval -> Readiness -> AI review). How Goat of Valhalla passed: `docs/GOAT-OF-VALHALLA-FINAL.md`.
 
 Look at the screenshots in `tools/shots` before showing anything. A private demo page
 (`node tools/build-demo.mjs`) lets Dylan play on his phone before upload.

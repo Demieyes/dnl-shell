@@ -27,7 +27,13 @@ const loadBooks = async (mode: string) => {
 	return books.get(mode)!;
 };
 
-let balance = 5000 * API;
+// Test switches for tools/check-guidelines.mjs (dev only), all read from the page's own address:
+// dev_currency=EUR, dev_balance=0.5 (in currency units), dev_levels=0.1,0.2,1 (bet levels),
+// dev_default=0.2 (default bet), dev_resume=<book id> with dev_resume_amount=2 and dev_resume_mode=base
+// (authenticate hands back an unfinished round to resume).
+const devParam = (key: string) => new URLSearchParams(location.search).get(key);
+const currency = () => (devParam('dev_currency') || 'USD').toUpperCase();
+let balance = devParam('dev_balance') !== null ? Number(devParam('dev_balance')) * API : 5000 * API;
 let round: null | { payout: number } = null;
 let betId = 0;
 let realFetch: typeof fetch | undefined;
@@ -37,18 +43,31 @@ const respond = (body: unknown) =>
 	new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
 
 const handlers: Record<string, (body: Record<string, any>) => Promise<unknown>> = {
-	'/wallet/authenticate': async () => ({
-		balance: { amount: balance, currency: 'USD' },
-		config: {
-			minBet: 0.1 * API,
-			maxBet: 100 * API,
-			stepBet: 0.1 * API,
-			defaultBetLevel: API,
-			betLevels: [0.1, 0.2, 0.4, 0.6, 0.8, 1, 2, 4, 6, 8, 10, 20, 50, 100].map((value) => value * API),
-			jurisdiction: {},
-		},
-		round: {},
-	}),
+	'/wallet/authenticate': async () => {
+		const levels = (devParam('dev_levels') || '0.1,0.2,0.4,0.6,0.8,1,2,4,6,8,10,20,50,100').split(',').map((value) => Number(value) * API);
+		let resume: Record<string, unknown> = {};
+		if (devParam('dev_resume')) {
+			const mode = (devParam('dev_resume_mode') || 'base').toLowerCase();
+			const book = (await loadBooks(mode)).find((candidate) => String(candidate.id) === devParam('dev_resume'));
+			const amount = Number(devParam('dev_resume_amount') || 1) * API;
+			if (book) {
+				round = { payout: (amount * book.payoutMultiplier) / 100 };
+				resume = { betID: 999, amount, payout: round.payout, payoutMultiplier: book.payoutMultiplier / 100, active: true, state: book.events, mode: mode.toUpperCase(), event: null };
+			}
+		}
+		return {
+			balance: { amount: balance, currency: currency() },
+			config: {
+				minBet: levels[0],
+				maxBet: levels[levels.length - 1],
+				stepBet: 0.1 * API,
+				defaultBetLevel: devParam('dev_default') ? Number(devParam('dev_default')) * API : levels.includes(API) ? API : levels[0],
+				betLevels: levels,
+				jurisdiction: {},
+			},
+			round: resume,
+		};
+	},
 	'/wallet/play': async (body) => {
 		const mode = String(body.mode || 'base').toLowerCase();
 		const pool = await loadBooks(mode);
@@ -65,7 +84,7 @@ const handlers: Record<string, (body: Record<string, any>) => Promise<unknown>> 
 		round = { payout };
 		betId += 1;
 		return {
-			balance: { amount: balance, currency: 'USD' },
+			balance: { amount: balance, currency: currency() },
 			round: {
 				betID: betId,
 				amount: body.amount,
@@ -81,7 +100,7 @@ const handlers: Record<string, (body: Record<string, any>) => Promise<unknown>> 
 	'/wallet/end-round': async () => {
 		if (round) balance += round.payout;
 		round = null;
-		return { balance: { amount: balance, currency: 'USD' } };
+		return { balance: { amount: balance, currency: currency() } };
 	},
 	'/bet/event': async (body) => ({ event: body.event }),
 };
@@ -107,6 +126,8 @@ export const installLocalRgs = (options: { demo?: boolean } = {}) => {
 		}
 		const handler = endpoint ? handlers[endpoint] : undefined;
 		const body = init?.body ? JSON.parse(String(init.body)) : {};
+		// every request the game sends, for tools/check-guidelines.mjs
+		((window as unknown as { __rgsLog?: unknown[] }).__rgsLog ??= []).push({ endpoint, mode: body.mode, amount: body.amount });
 		return respond(handler ? await handler(body) : { error: { message: `No handler for ${raw}` } });
 	};
 };

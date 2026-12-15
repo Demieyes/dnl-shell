@@ -66,6 +66,13 @@
 				stateConfig.betMenuOptions = stateConfig.betAmountOptions.filter((_, index) =>
 					MOST_USED_BET_INDEXES.includes(index),
 				);
+				// DNL: start on the operator's default bet level (an unfinished round below sets its own),
+				// or the nearest level to it, never a bet that is not one of the levels.
+				const levels = stateConfig.betAmountOptions;
+				const wanted = (authenticateData.config?.defaultBetLevel ?? 0) / API_AMOUNT_MULTIPLIER || levels[0];
+				if (levels.length) {
+					stateBet.betAmount = levels.reduce((best, level) => (Math.abs(level - wanted) < Math.abs(best - wanted) ? level : best), levels[0]);
+				}
 			}
 
 			// round

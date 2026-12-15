@@ -170,6 +170,8 @@ export type GameDefinition = {
 		tierSlots?: Record<number, number>;
 		/** For each tier: the line under the title on its start card. */
 		tierLines?: Record<number, string>;
+		/** The retrigger rule as the rules page states it. Left out: free spins cannot be retriggered. */
+		retrigger?: string;
 	};
 	rules: string[];
 	winTiers: Record<Exclude<WinTier, 'max'>, number>;

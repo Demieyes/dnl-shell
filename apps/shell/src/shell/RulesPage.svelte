@@ -203,6 +203,8 @@
 								{:else}
 									<p>{game.bonus.triggerCount} or more start {game.bonus.name}.</p>
 								{/if}
+								<!-- Engine checks that the retrigger rule is stated, whichever way it goes -->
+								<p>{game.bonus.retrigger ?? 'Free spins cannot be retriggered: no more free spins are added during the free spins.'}</p>
 							</div>
 						</article>
 					{/if}

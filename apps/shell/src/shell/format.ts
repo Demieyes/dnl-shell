@@ -4,20 +4,29 @@ import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 // Stake's social currencies have no ISO code, so they are written as a prefix.
 const SOCIAL_CURRENCIES: Record<string, string> = { XGC: 'GC', XSC: 'SC' };
 
+// Sub-cent amounts keep their real digits (up to 4): a 0.004 win reads 0.004, never 0.00.
+const digitsFor = (amount: number) => {
+	for (let digits = 2; digits < 4; digits += 1) {
+		if (Math.abs(Math.round(amount * 10 ** digits) - amount * 10 ** digits) < 1e-6) return digits;
+	}
+	return 4;
+};
+
 export const formatMoney = (value: number) => {
 	const amount = Number.isFinite(value) ? value : 0;
+	const digits = digitsFor(amount);
 	if (stateBet.currency in SOCIAL_CURRENCIES) {
-		return `${SOCIAL_CURRENCIES[stateBet.currency]} ${amount.toFixed(2)}`;
+		return `${SOCIAL_CURRENCIES[stateBet.currency]} ${amount.toFixed(digits)}`;
 	}
 	try {
 		return new Intl.NumberFormat(undefined, {
 			style: 'currency',
 			currency: stateBet.currency,
 			minimumFractionDigits: 2,
-			maximumFractionDigits: 2,
+			maximumFractionDigits: digits,
 		}).format(amount);
 	} catch {
-		return `${amount.toFixed(2)} ${stateBet.currency}`;
+		return `${amount.toFixed(digits)} ${stateBet.currency}`;
 	}
 };
 

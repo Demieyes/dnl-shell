@@ -150,3 +150,10 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - A number earned by an effect shows when the effect lands, never before (the zapped hammer's multiplier appears as the bolt hits).
 - Safari and every iPhone browser drop the see-through background of WebM clips: each character clip also ships as an animated WebP (character/<clip>.webp, 360x640, 12 fps, made from the clip's own keyed frames), and WebKit plays those instead.
 - On a phone held upright the character is sized to the open space between the frame and the control bar on that screen; where that is small he keeps at least 160 px and stands behind the bar (legs hidden by it), never on the reels.
+
+## Frozen games
+
+- **Goat of Valhalla is frozen** at front v20 (commit `f3e514a`) and maths v1, as submitted and passed.
+  Never rebuild, repackage, re-upload or republish it, and never edit `games/goat-of-valhalla/`, unless
+  Dylan asks for a change to Goat itself. Shell changes after `f3e514a` are for the games after it.
+  See `docs/GOAT-OF-VALHALLA-FINAL.md`.
