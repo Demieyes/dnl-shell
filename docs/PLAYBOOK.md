@@ -68,6 +68,12 @@ Layer's own estimate before asking for his yes.
 - Clips: idle, win, big win, bonus, let-down. Each is made on a flat green background from
   the idle clip's first frame, used as both first and last frame, then cut out and saved as
   WebM with a see-through background at the idle clip's size.
+- Low symbols: one object, five pay levels (Dylan, 15 Dec 2026: no 10-J-Q-K-A). Make ONE picture of a
+  themed object with a coloured centre in a gold setting (a gem, a rune stone...), cut it out, then
+  `python3 tools/make-tier-symbols.py <picture.png> games/<id>/assets/symbols` makes L1-L5: own colour
+  per level, gold, gold, silver, silver, bronze setting, 100 to 84 % size. Goat used runes, Captain
+  Squawk gems. The symbol check will call them the same shape; that is the point, colour and setting
+  tell them apart.
 - `node tools/validate-assets.mjs <id> --ship` lists what is still empty or the wrong size;
   `node tools/check-symbols.mjs <id>` checks the symbol set; `node tools/make-mobile.mjs <id>`
   makes the phone copies.
