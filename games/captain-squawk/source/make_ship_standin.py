@@ -1,5 +1,5 @@
-"""Captain Squawk: the galleon that sails across the screen between the title screen and the board
-(game.titleScreen.exit 'sail'; decor/ship.png, 1400 x 1500, bow to the right). A stand-in drawn here in the
+"""Kept as a code-drawn fallback: the game now uses a painted ship (source/ship.png, Layer). Captain Squawk: the galleon that sails across the screen between the title screen and the board
+(game.titleScreen.exit 'sail'; bow to the right). A stand-in drawn here in the
 game's cartoon style: dark oak hull with gold trim, cannon ports, lit stern windows, three masts of billowing
 cream sails, a black flag, and a foam crest along the waterline. Swap in a painted ship of the same size and
 facing any time (the main mast should sit near the middle: the shell reveals the board behind it)."""
@@ -130,7 +130,7 @@ for i in range(40):
     x = random.uniform(0, W); y = WATER + random.uniform(50, 180); r = random.uniform(6, 16)
     c.arc(x, y, r, 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, 0.55); c.fill()
 
-out = os.path.join(os.path.dirname(__file__), '..', 'assets', 'decor', 'ship.png')
+out = os.path.join(os.path.dirname(__file__), '..', 'source', 'ship-standin.png')
 surf.write_to_png(out)
 print('wrote', os.path.normpath(out))
 

@@ -52,12 +52,19 @@
 	const exit = game.titleScreen?.exit;
 	const ship = exit?.style === 'sail' ? fileUrl('decor/ship.png') : undefined;
 	let root: HTMLElement | undefined = $state();
+	// the ship's own width to height, read from the picture once it has loaded
+	let shipAspect = 1400 / 1500;
+	if (ship) {
+		const probe = new Image();
+		probe.onload = () => probe.naturalHeight && (shipAspect = probe.naturalWidth / probe.naturalHeight);
+		probe.src = ship;
+	}
 	let shipX = $state(0);
 	let seam = $state(0);
 	let shipW = $state(0);
 	const sail = () => {
 		const box = root!.getBoundingClientRect();
-		shipW = box.height * 1.05 * (1400 / 1500);
+		shipW = box.height * 1.05 * shipAspect;
 		const mast = exit?.mastAt ?? 0.536;
 		const ms = exit?.ms ?? 1500;
 		const startAt = performance.now();

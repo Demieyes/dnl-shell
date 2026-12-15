@@ -66,7 +66,7 @@ export default {
 	bonusStart: { style: 'broadside' },
 	// the Goat intro, pirate style: one full-scene title screen (logo, Squawk, loading bar, tap to continue), then the
 	// board rises out of the sea, a cannon fires, the logo swings down on its ropes and Squawk slides in
-	titleScreen: { exit: { style: 'sail' } },
+	titleScreen: { exit: { style: 'sail', mastAt: 0.52 } },
 	entrance: { style: 'rise' },
 
 	// LLMdB sound (source/llmdb, imported by source/tools/import_llmdb.py): thumps, stomps and a jig; no chimes or
