@@ -29,6 +29,9 @@ importers:
       '@fontsource/germania-one':
         specifier: 5.2.5
         version: 5.2.5
+      '@fontsource/rye':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/titan-one':
         specifier: 5.2.5
         version: 5.2.5
@@ -1618,6 +1621,9 @@ packages:
 
   '@fontsource/germania-one@5.2.5':
     resolution: {integrity: sha512-a94VOYAZINbGNFZzuIxhVS4+RrnPRe/+Rlwn4M6ipew51kRyFemkB56JtQdK01BOLjm9GpuhWpJJRbKll3w1hA==}
+
+  '@fontsource/rye@5.3.1':
+    resolution: {integrity: sha512-/Sk7cj1qK4VjW9l3xpWsY/HWQF9eaCR7kBl3fgDgV/hsECxSdEg0N3UBWw3kpwv08jqH1qb5/+qoWej04FFLlw==}
 
   '@fontsource/titan-one@5.2.5':
     resolution: {integrity: sha512-OOmpzzDuLJ1sWPZduT2lJxn5TtyWZAo93XZxMwovt1EZtEXgjNtytTLwu/vLL40f4dGSzRC+WAKYUYhKXBgmiw==}
@@ -4195,6 +4201,8 @@ snapshots:
   '@fontsource/cinzel@5.2.5': {}
 
   '@fontsource/germania-one@5.2.5': {}
+
+  '@fontsource/rye@5.3.1': {}
 
   '@fontsource/titan-one@5.2.5': {}
 

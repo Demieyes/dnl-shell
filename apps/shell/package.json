@@ -21,6 +21,7 @@
 		"@fontsource/barlow-condensed": "5.2.5",
 		"@fontsource/cinzel": "5.2.5",
 		"@fontsource/germania-one": "5.2.5",
+		"@fontsource/rye": "^5.3.1",
 		"@fontsource/titan-one": "5.2.5",
 		"@sveltejs/kit": "2.17.3",
 		"@types/howler": "2.2.12",

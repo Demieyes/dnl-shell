@@ -1,7 +1,8 @@
 <script lang="ts">
 	// A win amount drawn with the game's painted number sheet (ui/digits.png). Each glyph's
 	// cut is listed in game.js under `digits`. A character with no glyph is written in the
-	// title face in matching colours. Without a sheet the whole amount is plain lettering.
+	// title face in matching colours. Without a sheet the whole amount is lettered in the game's own win font
+	// (game.winFont), the same face as the count-up on the board.
 	import { assetUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
 
@@ -10,10 +11,11 @@
 
 	const sheet = assetUrl('ui.digits');
 	const map = game.digits;
+	const face = sheet && map ? 'Titan One' : (game.winFont ?? 'Titan One');
 	const glyphs = $derived([...props.text].map((char) => ({ char, cut: sheet && map ? map.glyphs[char] : undefined })));
 </script>
 
-<span class="number" style:--h={props.height} aria-label={props.text} role="img">
+<span class="number" style:--h={props.height} style:--face="'{face}'" aria-label={props.text} role="img">
 	{#each glyphs as glyph}
 		{#if glyph.cut && map}
 			{@const [x, y, w, h] = glyph.cut}
@@ -49,8 +51,8 @@
 
 	b {
 		align-self: center;
-		font: 400 calc(var(--h) * 0.8) / 1 'Titan One', sans-serif;
-		color: #ffc21f;
+		font: 400 calc(var(--h) * 0.8) / 1 var(--face), sans-serif;
+		color: #ffcf3a;
 		-webkit-text-stroke: calc(var(--h) * 0.07) #7a1206;
 		paint-order: stroke fill;
 	}
