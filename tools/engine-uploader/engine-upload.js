@@ -5,6 +5,9 @@
 // "Publish after upload" stays off. Set START to true to also press Engine's "Start upload".
 (async () => {
 	const START = globalThis.__dnlStart === true;
+	// which folder: 'front' (a front end, index.html) or 'math' (a maths library, index.json); set globalThis.__dnlKind
+	const KIND = globalThis.__dnlKind === 'math' ? 'math' : 'front';
+	const wanted = KIND === 'math' ? /-math-v\d+$/ : /-frontend-v\d+$/;
 	const m = location.pathname.match(/\/teams\/([^/]+)\/games\/([^/]+)\/files/);
 	if (!m) return { error: 'Open a game\'s Files page in Engine first.' };
 	const [, team, game] = m;
@@ -28,11 +31,12 @@
 		const base = 'http://localhost:' + port;
 		try {
 			const i = await fetch(base + '/info').then((r) => r.json());
+			if (!wanted.test(i.name)) continue;
 			const v = +(i.name.match(/-v(\d+)$/)?.[1] ?? 0);
 			if (!info || v > +(info.name.match(/-v(\d+)$/)?.[1] ?? 0)) { info = i; BASE = base; }
 		} catch {}
 	}
-	if (!BASE) return { error: 'The helper is not reachable: double-click Start-Engine-helper.bat on the PC.' };
+	if (!BASE) return { error: `No helper is lending a ${KIND === 'math' ? 'maths' : 'front-end'} folder: double-click the game's Start-Engine-helper bat on the PC.` };
 	list = await fetch(BASE + '/list').then((r) => r.json());
 
 	// the type a browser gives a file picked from disk, by extension (Engine stores it with the file)
@@ -87,7 +91,7 @@
 	});
 	// Engine reads and fingerprints every file here (a few minutes for a big build): it runs on in the page, and
 	// globalThis.__dnlStatus() reports how far it is
-	const up = Uploader.get(team, game, 'front');
+	const up = Uploader.get(team, game, KIND);
 	globalThis.__dnlUp = up;
 	const scanned = up.setDirectory(root);
 	globalThis.__dnlStatus = () => ({ status: ['unselected', 'scanning', 'ready', 'uploading', 'complete', 'failed'][up.status], ...summary() });
