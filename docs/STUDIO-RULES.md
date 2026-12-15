@@ -148,3 +148,5 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - Every build passes the harsh final review (docs/FINAL-REVIEW.md) before Dylan sees it and before it is submitted: judged against the top 10 Engine games on Stake, any category under 7 fails.
 - Opening: a full-scene title screen (logo, character, themed loading bar, tap to continue), then an entrance: the board, logo, character and controls arrive one after another in a themed way (Goat: storm, board drops, logo slams, goat struck in by lightning). Never just appear.
 - A number earned by an effect shows when the effect lands, never before (the zapped hammer's multiplier appears as the bolt hits).
+- Safari and every iPhone browser drop the see-through background of WebM clips: each character clip also ships as an animated WebP (character/<clip>.webp, 360x640, 12 fps, made from the clip's own keyed frames), and WebKit plays those instead.
+- On a phone held upright the character is sized to the open space between the frame and the control bar on that screen; where it is under 100 px he is left out rather than cover the reels or the buttons.

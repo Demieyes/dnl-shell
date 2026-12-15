@@ -53,6 +53,72 @@
 		? `--seat-w:${seat.width}vh;--seat-h:${seat.width / seat.aspect}vh;--seat-bottom:${seat.bottom}vh;--lift:${seat.lift}vh;--sit-scale:${seat.scale ?? 1};--shift:${seat.shift ?? 0}vh`
 		: '';
 
+	// Safari and every iPhone browser (all WebKit) play the clips but drop their see-through background, so
+	// they would show him in a solid box. There he plays the same moves as animated WebP pictures instead
+	// (character/<clip>.webp, made from the clips' own frames), which WebKit draws with transparency.
+	const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
+	const noAlphaVideo =
+		/iPhone|iPad|iPod/.test(ua) ||
+		(/Safari\//.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Edg|Android/.test(ua)) ||
+		(typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	const pictures = {
+		idle: fileUrl('character/idle.webp'),
+		win: fileUrl('character/win.webp'),
+		bonus: fileUrl('character/bonus.webp') ?? fileUrl('character/win.webp'),
+		bigwin: fileUrl('character/bigwin.webp') ?? fileUrl('character/win.webp'),
+		letdown: fileUrl('character/letdown.webp'),
+		tease: fileUrl('character/tease.webp'),
+	};
+	const usePictures = noAlphaVideo && Boolean(pictures.idle);
+	// each showing restarts the picture's animation from its first frame
+	let showing = 0;
+	const picture = $derived.by(() => {
+		const url = pictures[stateShell.characterClip] ?? pictures.idle;
+		showing += 1;
+		return url ? `${url}#${stateShell.characterClip}-${showing}` : undefined;
+	});
+	// a reaction picture loops by itself: it is sent back to idle after one play (62 frames at 12 a second)
+	$effect(() => {
+		if (!usePictures) return;
+		const clip = stateShell.characterClip;
+		if (clip === 'idle' || clip === 'tease' || !pictures[clip]) return;
+		const timeout = setTimeout(() => {
+			if (stateShell.characterClip === clip) backToIdle();
+		}, 5150);
+		return () => clearTimeout(timeout);
+	});
+
+	// On a phone held upright he stands in the open space between the reel frame and the control bar,
+	// measured on the screen itself (it differs a lot between phones and browser windows): he fills it,
+	// feet just behind the top of the bar, and is left out where it is too small to show him properly.
+	let portH = $state(0);
+	let portTop = $state(0);
+	$effect(() => {
+		if (!portrait) return;
+		const fit = () => {
+			const root = document.querySelector('.dnl');
+			const bar = document.querySelector('.hud .bar');
+			if (!root || !bar) return;
+			const css = getComputedStyle(root);
+			const boardBottom = parseFloat(css.getPropertyValue('--board-top')) + parseFloat(css.getPropertyValue('--board-height'));
+			const frameBottom = boardBottom + parseFloat(css.getPropertyValue('--board-height')) * 0.12;
+			// the bar's resting place (offsets ignore the entrance's slide-in), not where it is mid-animation
+			let barTop = 0;
+			for (let el = bar as HTMLElement | null; el; el = el.offsetParent as HTMLElement | null) barTop += el.offsetTop;
+			const h = Math.min((barTop - frameBottom) * 1.15, window.innerHeight * 0.31);
+			portH = h >= 100 ? h : 0;
+			portTop = barTop - portH * 0.97;
+		};
+		const frame = requestAnimationFrame(fit);
+		const later = setTimeout(fit, 400);
+		window.addEventListener('resize', fit);
+		return () => {
+			cancelAnimationFrame(frame);
+			clearTimeout(later);
+			window.removeEventListener('resize', fit);
+		};
+	});
+
 	const src = $derived(clips[stateShell.characterClip] ?? clips.idle);
 	const looping = $derived(['idle', 'tease'].includes(stateShell.characterClip) || src === clips.idle);
 	// one clip hands over to the next with a short cross-fade, so a reaction that cuts in on another never jumps
@@ -90,7 +156,7 @@
 {#if seat?.fire && stateShell.scene === 'bonus'}
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
-<div class="character" class:port={portrait} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat)} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1}">
+<div class="character" class:port={portrait} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat)} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1};--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} transition:fade={{ duration: CROSS_MS }}></video>
@@ -101,6 +167,10 @@
 		<div class="layer" class:hidden={inOutfit}><CharacterLlm2d onfail={() => (llm2d = false)} onready={() => (llm2dReady = true)} /></div>
 	{:else if inOutfit}
 		<!-- the outfit above stands in -->
+	{:else if usePictures && picture}
+		{#key picture}
+			<img class="moving" src={picture} alt="" draggable="false" transition:fade={{ duration: CROSS_MS }} />
+		{/key}
 	{:else if src}
 		{#key src}
 			<video {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} transition:fade={{ duration: CROSS_MS }}></video>
@@ -287,9 +357,10 @@
 	.character.port,
 	.character.port[data-side='left'],
 	.character.port[data-side='right'] {
-		--h: 31vh;
-		top: auto;
-		bottom: 13vh;
+		/* sized and placed by fitPortrait(): he fills the open space between the frame and the bar */
+		--h: var(--port-h, 0px);
+		top: var(--port-top, 100vh);
+		bottom: auto;
 		left: auto;
 		right: -3vw;
 	}
