@@ -90,7 +90,7 @@
 
 	// On a phone held upright he stands in the open space between the reel frame and the control bar,
 	// measured on the screen itself (it differs a lot between phones and browser windows): he fills it,
-	// feet just behind the top of the bar, and is left out where it is too small to show him properly.
+	// feet just behind the top of the bar; where it is small he keeps his size and stands behind the bar.
 	let portH = $state(0);
 	let portTop = $state(0);
 	$effect(() => {
@@ -105,9 +105,10 @@
 			// the bar's resting place (offsets ignore the entrance's slide-in), not where it is mid-animation
 			let barTop = 0;
 			for (let el = bar as HTMLElement | null; el; el = el.offsetParent as HTMLElement | null) barTop += el.offsetTop;
-			const h = Math.min((barTop - frameBottom) * 1.15, window.innerHeight * 0.31);
-			portH = h >= 100 ? h : 0;
-			portTop = barTop - portH * 0.97;
+			// at least 160 px tall: where the gap is smaller he starts just under the frame and his legs go
+			// behind the control bar (it is drawn over him), so he is always on screen and never on the reels
+			portH = Math.min(Math.max((barTop - frameBottom) * 1.15, 160), window.innerHeight * 0.31);
+			portTop = Math.max(barTop - portH * 0.97, frameBottom - 4);
 		};
 		const frame = requestAnimationFrame(fit);
 		const later = setTimeout(fit, 400);
