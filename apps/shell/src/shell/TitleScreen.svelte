@@ -8,10 +8,21 @@
 	import { getContext } from '../game/context';
 	import { assetUrl } from '../game/assets';
 	import { game, maxWin } from '../game/gameConfig';
-	import { stateShell } from './stateShell.svelte';
-	import { stateUrlDerived } from 'state-shared';
+	import { stateShell, stateShellDerived } from './stateShell.svelte';
+	import { stateUrlDerived, stateBet } from 'state-shared';
+	import { features } from '../game/gameConfig';
+	import { formatMoney } from './format';
 
+	// A replay's start screen says what is being replayed: the mode, the base bet and its multiplier,
+	// and what the round cost (Engine's Start Replay requirements).
 	const replay = stateUrlDerived.replay();
+	const replayMode = stateShellDerived.armedMode();
+	const replayName = (features.find((feature) => feature.mode === replayMode.key)?.name ?? 'Base game').toUpperCase();
+	const replayLine = $derived(
+		replayMode.cost > 1
+			? `${formatMoney(stateBet.betAmount)} × ${replayMode.cost} = ${formatMoney(stateBet.betAmount * replayMode.cost)}`
+			: formatMoney(stateBet.betAmount),
+	);
 	import { audio } from './audio';
 	import LogoArt from './LogoArt.svelte';
 
@@ -76,6 +87,9 @@
 		</div>
 		<span class="cap right"></span>
 	</div>
+	{#if replay}
+		<div class="replayInfo"><b>REPLAY · {replayName}</b><span>{stateShellDerived.jurisdiction().socialCasino ? 'PLAY AMOUNT' : 'BET'} {replayLine}</span></div>
+	{/if}
 	<span class="tap" class:on={done}>{replay ? 'REPLAY · TAP TO PLAY' : 'TAP TO CONTINUE'}</span>
 </button>
 
@@ -242,4 +256,25 @@
 	@keyframes pulse {
 		50% { transform: scale(1.06); }
 	}
+	.replayInfo {
+		position: absolute;
+		left: 50%;
+		bottom: calc(22 * var(--t));
+		transform: translateX(-50%);
+		display: grid;
+		gap: 0.3em;
+		justify-items: center;
+		padding: 0.5em 1.2em;
+		border-radius: 0.6em;
+		background: rgba(10, 16, 30, 0.72);
+		border: 2px solid rgba(242, 181, 58, 0.85);
+		color: #fff;
+		font-family: 'Titan One', sans-serif;
+		font-size: max(11px, calc(3.2 * var(--t)));
+		letter-spacing: 0.04em;
+		white-space: nowrap;
+		z-index: 3;
+	}
+	.replayInfo b { color: #f2b53a; font-weight: 400; }
+	.portrait .replayInfo { bottom: calc(26 * var(--t)); }
 </style>
