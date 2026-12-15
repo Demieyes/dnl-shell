@@ -17,3 +17,4 @@ L4 b3fc63bb-eaa2-4f20-897d-8fb0ac7c2a11  L5 6836f345-1df6-4399-a93c-934628ab6064
 Tease clip (1080x1920 6 s): e88cfa4c-4fcf-46d3-a90a-b5178232b658
 Intro films (1280x800 5 s): Broadside b8f85fff-154a-4c88-9508-386927e86b37, Max Squawk b825643b-bfc5-4dd9-9a14-cee9c6e777e1
 Sailing ship for the title exit (gpt-image-2.6-sunburst 1280x1536 max, 12.78 CU, style ref = backgrounds/base.jpg 1e1b4e72-f412-4c0c-a137-0381a694d4c5): run 314a782c-19ca-426f-8d67-3cf3042c5a54, file b4a6e0c8-12a3-4a43-ac92-8e73dc293afa
+Seagull sheet (gpt-image-2.6-sunburst 1536x1024 max, 10.2 CU, style ref 1e1b4e72): run 4daf6fd5-48b1-4b24-a4f0-a6e0bc0050a7, file bac01e5f-95b3-4f2e-ba58-e9edd3ab66ab -> source/gull-sheet.png -> source/make_gull_sheet.py -> decor/flyer.png

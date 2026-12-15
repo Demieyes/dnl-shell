@@ -21,7 +21,7 @@ export default {
 
 	// he stands on the right, like the goat; the logo takes the left
 	// his clips are 6.6 s (158 frames at 24 a second; the iPhone pictures 79 at 12): clipMs keeps them whole
-	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 6550 },
+	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 6550, crossMs: 450 },
 
 	intro: {
 		volatility: 4,
@@ -57,7 +57,7 @@ export default {
 	ambient: {
 		rays: 3,
 		candles: { wide: [[0.122, 0.315], [0.036, 0.42]], tall: [] },
-		flocks: true,
+		flocks: 'natural',
 		// the pirate version of Goat's snow: the sea glitters all the time and clouds drift across the sky
 		glints: { count: 40, wide: [0.15, 0.48, 1, 0.7], tall: [0, 0.555, 1, 0.76] },
 		clouds: { count: 4, wide: [0.03, 0.28], tall: [0.02, 0.2] },
@@ -68,6 +68,8 @@ export default {
 	plates: { symbols: ['H1', 'H2', 'H3', 'H4'], fill: 0x2a1408, rim: 0xf2b53a, glow: 0x0f8fa3 },
 	// the win numbers in the logo's chunky face
 	winFont: 'Rye',
+	// the gold coins glint on their own now and then (and at every grab), on the reels and held in the bonus
+	liveAtRest: ['C'],
 	// the bonus opens with a broadside: three cannons fire across the screen, then the card lands in oak and gold
 	bonusStart: { style: 'broadside' },
 	// the Goat intro, pirate style: one full-scene title screen (logo, Squawk, loading bar, tap to continue), then the

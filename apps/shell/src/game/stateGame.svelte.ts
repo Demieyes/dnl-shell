@@ -127,6 +127,8 @@ export const stateGame = $state({
 	/** Captain Squawk: coins on their way into a parrot. */
 	coinFlights: [] as { id: string; from: { reel: number; row: number }; to: { reel: number; row: number }; delay: number }[],
 	/** Captain Squawk: what a parrot just grabbed, shown over him (book units), or null. */
+	/** Captain Squawk: counts up at each grab; every coin on show plays its glint clip as it does */
+	coinShine: 0,
 	grabPop: null as null | { id: string; reel: number; row: number; amount: number; multiplier: number },
 	/** Captain Squawk: the grab level in the free spins (index into game.grab.levels) and parrots towards the next. */
 	grab: null as null | { level: number; seen: number },

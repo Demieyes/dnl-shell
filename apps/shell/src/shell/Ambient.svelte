@@ -112,7 +112,8 @@
 			flock = Array.from({ length: count }, (_, index) => ({
 				id: (flockId += 1),
 				top: top + index * 2.6 * (Math.random() - 0.3),
-				size: 5 + Math.random() * 2.5,
+				// a painted gull sits smaller in its cell than a bat: drawn a third larger
+				size: (5 + Math.random() * 2.5) * (game.ambient?.flocks === 'natural' ? 1.35 : 1),
 				delay: index * 0.32,
 				time,
 				back,
@@ -176,6 +177,7 @@
 	{#each flock as bat (bat.id)}
 		<i
 			class="flyer"
+			class:natural={game.ambient?.flocks === 'natural'}
 			class:back={bat.back}
 			style:top="{bat.top}vh"
 			style:width="{bat.size}vmax"
@@ -271,6 +273,9 @@
 		aspect-ratio: 1;
 		filter: brightness(0.78) saturate(0.6);
 		animation: flock linear both;
+	}
+	.flyer.natural {
+		filter: drop-shadow(0 0.3vmax 0.4vmax rgba(40, 70, 110, 0.25));
 	}
 	.flyer.back {
 		animation-name: flock-back;

@@ -86,6 +86,8 @@ export type GameDefinition = {
 		scale?: number;
 		/** how long one play of a reaction clip lasts, in ms (default 5150, Goat's); the iPhone pictures go back to idle after it */
 		clipMs?: number;
+		/** how long one clip takes to fade in over the last (ms, default 220) */
+		crossMs?: number;
 		/** the clips' canvas in pixels (the poster has the same size) */
 		canvas?: [number, number];
 		/** a folder of clips (idle, win, bigwin, letdown, tease .webm and poster.png) worn in the bonus scene */
@@ -138,7 +140,8 @@ export type GameDefinition = {
 		/** Warm flicker over each candle: [x, y] as fractions of the background picture. */
 		candles?: { wide: [number, number][]; tall: [number, number][] };
 		/** Small flocks of decor/flyer.png cross the top of the scene now and then. */
-		flocks?: boolean;
+		/** 'natural' leaves the flyers their own colours (a white gull), true dims them into the distance (bats) */
+		flocks?: boolean | 'natural';
 		/** Sparkles twinkling on the painted sea: the band [x0, y0, x1, y1] in fractions of the background, per crop. */
 		glints?: { count?: number; wide?: [number, number, number, number]; tall?: [number, number, number, number] };
 		/** Soft clouds drifting across the sky band [y0, y1] (fractions of the screen), per crop. */
@@ -173,6 +176,9 @@ export type GameDefinition = {
 	/** The game's win-number font: the money counting up on the board. A face bundled in shell/theme.css,
 	 *  drawn in gold with a dark bronze edge. Picked by Dylan for each game. */
 	winFont?: string;
+	/** symbols that play their living clip on their own now and then while they rest (every 4 to 9 s, each
+	 *  on its own timer), as well as on a win: Captain Squawk's gold coins */
+	liveAtRest?: string[];
 	digits?: { width: number; height: number; glyphs: Record<string, [number, number, number, number]> };
 	/** The tint of the reel window, which the scene shows through. */
 	glass?: { color: string; alpha: number };

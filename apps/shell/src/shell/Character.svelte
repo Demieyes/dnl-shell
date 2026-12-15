@@ -4,7 +4,6 @@
 	// stands in so the layout can be judged before the character is animated.
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
-	import { fade } from 'svelte/transition';
 	import { stateShell } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
 
@@ -132,7 +131,11 @@
 	const src = $derived(clips[stateShell.characterClip] ?? clips.idle);
 	const looping = $derived(['idle', 'tease'].includes(stateShell.characterClip) || src === clips.idle);
 	// one clip hands over to the next with a short cross-fade, so a reaction that cuts in on another never jumps
-	const CROSS_MS = 220;
+	// A clip change is a true cross-fade: the new clip fades in on top while the old one stays solid underneath
+	// until it is covered, so he never turns see-through (both half-faded let the scene show through him).
+	const CROSS_MS = game.character.crossMs ?? 220;
+	const fadeIn = (_node: Element, { duration }: { duration: number }) => ({ duration, css: (t: number) => `opacity:${t};z-index:2` });
+	const holdOut = (_node: Element, { duration }: { duration: number }) => ({ duration, css: () => 'z-index:1' });
 	let reacting = $state(false);
 
 	const backToIdle = () => {
@@ -169,7 +172,7 @@
 <div class="character" class:port={portrait} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat)} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1};--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
-			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} transition:fade={{ duration: CROSS_MS }}></video>
+			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
 		{/key}
 	{/if}
 	{#if llm2d}
@@ -179,11 +182,11 @@
 		<!-- the outfit above stands in -->
 	{:else if usePictures && picture}
 		{#key picture}
-			<img class="moving" src={picture} alt="" draggable="false" transition:fade={{ duration: CROSS_MS }} />
+			<img class="moving" src={picture} alt="" draggable="false" in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }} />
 		{/key}
 	{:else if src}
 		{#key src}
-			<video {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} transition:fade={{ duration: CROSS_MS }}></video>
+			<video {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
 		{/key}
 	{:else if poster}
 		<img src={poster} alt="" draggable="false" />

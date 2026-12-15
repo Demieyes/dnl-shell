@@ -350,6 +350,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			return;
 		}
 		stateShellDerived.react('win');
+		// every coin on show flashes its glint before it flies
+		stateGame.coinShine += 1;
+		await waitForTimeout(450 * stateShellDerived.pace());
 		for (const [index, parrot] of bookEvent.parrots.entries()) {
 			const to = { reel: parrot.reel, row: parrot.row };
 			stateGame.coinFlights = bookEvent.coins.map((coin, i) => ({

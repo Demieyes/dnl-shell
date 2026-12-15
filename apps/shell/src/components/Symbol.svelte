@@ -53,6 +53,35 @@
 		props.oncomplete?.();
 	};
 
+	// A coin (game.liveAtRest) plays its clip on its own now and then while it rests, and every coin on show
+	// flashes it at each of Squawk's grabs (stateGame.coinShine), just before it flies.
+	const shine = async () => {
+		if (!frames || clip.current >= 0) return;
+		await clip.set(0, { duration: 0 });
+		await clip.set(frames.length - 0.001, { duration: liveMs(props.rawSymbol.name) * stateShellDerived.pace() });
+		clip.set(-1, { duration: 0 });
+	};
+	const atRest = $derived(Boolean(game.liveAtRest?.includes(props.rawSymbol.name)));
+	$effect(() => {
+		if (!atRest || !resting) return;
+		let timer: ReturnType<typeof setTimeout>;
+		const next = () => {
+			timer = setTimeout(() => {
+				shine();
+				next();
+			}, 4000 + Math.random() * 5000);
+		};
+		next();
+		return () => clearTimeout(timer);
+	});
+	let shineSeen = stateGame.coinShine;
+	$effect(() => {
+		const count = stateGame.coinShine;
+		if (count === shineSeen) return;
+		shineSeen = count;
+		if (props.rawSymbol.prize) shine();
+	});
+
 	// Wilds and bonus symbols announce themselves with a short bump when they land.
 	const bump = new Tween(0);
 	const swell = $derived(1 + (frame ? 0 : 0.14 * pop.current) + 0.16 * bump.current);
@@ -194,7 +223,7 @@
 	{/if}
 	{#if props.rawSymbol.prize}
 		<!-- Captain Squawk: a gold coin shows what it is worth at this bet -->
-		<Text anchor={0.5} y={SYMBOL_SIZE * 0.3} text={coinLabel(props.rawSymbol.prize)} style={COIN_TEXT(SYMBOL_SIZE)} />
+		<Text anchor={0.5} y={SYMBOL_SIZE * 0.3} text={coinLabel(props.rawSymbol.prize)} style={COIN_TEXT(SYMBOL_SIZE)} alpha={frame ? 0.35 : 1} />
 	{/if}
 	{#if props.rawSymbol.multiplier && props.rawSymbol.multiplier > 1}
 		<Text
