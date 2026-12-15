@@ -101,6 +101,8 @@
 			['Cost', `${formatMultiple(mode.cost)} ${social ? 'play' : 'bet'}`],
 			['Return', percent(mode.rtp)],
 			['Max win', formatMultiple(mode.maxWin)],
+			// a mystery buy lists which bonus it gives and how often
+			...(mode.feature?.chances ?? []).map(([name, value]) => [name, `${value.toFixed(1)}%`]),
 		],
 	})));
 

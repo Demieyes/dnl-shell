@@ -110,7 +110,15 @@ export default {
 		{ slot: 6, mode: 'maxh', name: 'Max Goat', line: 'One spin of high symbols only, with a thunder hammer on reels 2 to 5, sometimes reel 6.', rating: 5 },
 		{ slot: 7, mode: 'swarm', name: 'Thunder Hammers', line: '10 free spins. One hammer starts on the board.', rating: 3 },
 		{ slot: 8, mode: 'super', name: 'Hall of Hammers', line: '12 free spins. One hammer starts at x2 and more hammers land.', rating: 4 },
-		{ slot: 9, mode: 'mystery', name: 'Mystery Gate', line: 'Always a bonus: Thunder Hammers, Hall of Hammers or Valhalla Storm.', rating: 5 },
+		{
+			slot: 9,
+			mode: 'mystery',
+			name: 'Mystery Gate',
+			line: 'Always a bonus: Thunder Hammers, Hall of Hammers or Valhalla Storm.',
+			rating: 5,
+			// measured from the published maths v1 (books_mystery weighted by lookUpTable_mystery_0): 50.2 / 40.0 / 9.8 %
+			chances: [['Thunder Hammers', 50.2], ['Hall of Hammers', 40.0], ['Valhalla Storm', 9.8]],
+		},
 	],
 
 	// the carved viking frame: its window is the 6 x 5 board; the helmet crest stands above it

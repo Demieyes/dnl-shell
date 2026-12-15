@@ -11,6 +11,9 @@ export type FeatureDefinition = {
 	line: string;
 	/** Volatility, 1 to 5 bolts. */
 	rating: 1 | 2 | 3 | 4 | 5;
+	/** A mystery buy's odds: which bonus it gives and how often, in percent, measured from the published
+	 *  maths (weighted by the mode's lookup table). Shown on its card, its confirm card and in the info. */
+	chances?: [string, number][];
 };
 
 export type WinTier = 'nice' | 'amazing' | 'epic' | 'mega' | 'insane' | 'max';

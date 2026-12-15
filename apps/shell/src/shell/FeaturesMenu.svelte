@@ -59,6 +59,8 @@
 		].filter((row): row is [string, string] => Boolean(row[1]));
 	};
 	const baseStats = statRows(BASE_MODE);
+	// a mystery buy's odds, rounded to whole percent for the cards
+	const chanceRows = (feature: Feature) => (feature.chances ?? []).map(([name, value]) => [name, `${Math.round(value)}%`] as [string, string]);
 
 	const price = (feature: Feature) => stateBet.betAmount * feature.cost;
 	const buttonLabel = (feature: Feature) => {
@@ -122,6 +124,11 @@
 				{@render bolts(pending.rating)}
 				<h3>{pending.name}</h3>
 				<p class="line">{pending.line}</p>
+				{#if pending.chances}
+					<p class="inline chances">
+						{#each chanceRows(pending) as [label, value]}<span>{label} <b>{value}</b></span>{/each}
+					</p>
+				{/if}
 				{#if stats.length}
 					<p class="inline">
 						{#each stats as [label, value]}<span>{label} <b>{value}</b></span>{/each}
@@ -144,9 +151,9 @@
 					<div class="body">
 						{@render bolts(feature.rating)}
 						<h3>{feature.name}</h3>
-						{#if stats.length}
+						{#if stats.length || feature.chances}
 							<dl>
-								{#each stats as [label, value]}<div><dt>{label}</dt><dd>{value}</dd></div>{/each}
+								{#each [...chanceRows(feature), ...stats] as [label, value]}<div><dt>{label}</dt><dd>{value}</dd></div>{/each}
 							</dl>
 						{/if}
 						<strong class="price">{formatMoney(price(feature))}</strong>
