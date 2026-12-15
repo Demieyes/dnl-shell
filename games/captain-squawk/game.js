@@ -20,7 +20,8 @@ export default {
 	palette: { primary: '#0f8fa3', secondary: '#f2c14e' },
 
 	// he stands on the right, like the goat; the logo takes the left
-	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true },
+	// his clips are 6.6 s (158 frames at 24 a second; the iPhone pictures 79 at 12): clipMs keeps them whole
+	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 6550 },
 
 	intro: {
 		volatility: 4,
@@ -38,6 +39,20 @@ export default {
 
 	// the skip button stands under the first reels, clear of the Squawk's Grab sign under the board
 	hud: { skipAside: true },
+	// scene life (Goat has snow and lanterns): sunbeams on the deck, the ship's lanterns flicker, gulls cross the sky
+	ambient: {
+		rays: 3,
+		candles: { wide: [[0.122, 0.315], [0.036, 0.42]], tall: [] },
+		flocks: true,
+	},
+	// the gull only crosses the sky: the bonus wipe stays a plain fade, not a swarm of gulls
+	wipe: { flyers: false },
+	// the high symbols (map, spyglass, barrel, cutlass) on oak-and-gold plates, so they out-rank the gems
+	plates: { symbols: ['H1', 'H2', 'H3', 'H4'], fill: 0x2a1408, rim: 0xf2b53a, glow: 0x0f8fa3 },
+	// the win numbers in the logo's chunky face
+	winFont: 'Titan One',
+	// the bonus opens with a broadside: three cannons fire across the screen, then the card lands in oak and gold
+	bonusStart: { style: 'broadside' },
 	// the Goat intro, pirate style: one full-scene title screen (logo, Squawk, loading bar, tap to continue), then the
 	// board rises out of the sea, a cannon fires, the logo swings down on its ropes and Squawk slides in
 	titleScreen: {},
@@ -57,7 +72,8 @@ export default {
 	},
 
 	// the slow spin waits for 3 bonus symbols where fewer can never start a bonus
-	tease: { teaseAt: { blood: 3, crown: 3 } },
+	// the slow spin glows gold down the waiting reel
+	tease: { style: 'glow', color: 0xf2c14e, teaseAt: { blood: 3, crown: 3 } },
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {

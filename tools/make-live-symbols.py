@@ -1,0 +1,84 @@
+"""Living symbols, the studio's repeatable way (as Goat of Valhalla): every symbol plays its own short animated win clip.
+
+Two steps, both from the game folder's symbols:
+
+  1. python3 tools/make-live-symbols.py frames <game-id>
+     writes source/live/<ID>_first.png for every symbol: the symbol at 560 px centred on a 768 x 768 flat green
+     square. Each one is the first frame of a short image-to-video clip (Layer: MiniMax H3 Max, 720 x 720, 5 s,
+     first frame and last frame both this picture, a prompt for the symbol's own move, ending where it began).
+     Save each clip as source/live/<ID>.mp4.
+
+  2. python3 tools/make-live-symbols.py sheets <game-id>
+     keys each clip off its green, trims the still tail, takes 30 frames and lays them out as one sheet
+     (assets/symbols/live/<ID>.webp: 6 columns x 5 rows of 160 px, as the shell reads them), and prints the
+     game.js entry: liveSymbols: { frame: 160, cols: 6, scale: 768 / 560, clips: { ...: { frames: 30, ms } } }.
+
+The shell (game/liveSymbols.ts) loads the sheets at start and plays each symbol's clip over its place when it wins.
+"""
+import json, os, subprocess, sys, tempfile
+import numpy as np
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FRAME, COLS, ROWS, CANVAS, SYMBOL = 160, 6, 5, 768, 560
+
+
+def frames(game):
+    sym = os.path.join(ROOT, 'games', game, 'assets', 'symbols')
+    out = os.path.join(ROOT, 'games', game, 'source', 'live')
+    os.makedirs(out, exist_ok=True)
+    ids = sorted(f[:-4] for f in os.listdir(sym) if f.endswith('.png') and len(f) <= 6)
+    for sid in ids:
+        art = Image.open(os.path.join(sym, sid + '.png')).convert('RGBA')
+        art = art.resize((SYMBOL, SYMBOL), Image.LANCZOS)
+        canvas = Image.new('RGBA', (CANVAS, CANVAS), (0, 255, 0, 255))
+        canvas.alpha_composite(art, ((CANVAS - SYMBOL) // 2, (CANVAS - SYMBOL) // 2))
+        canvas.convert('RGB').save(os.path.join(out, sid + '_first.png'))
+    print(' '.join(ids), '->', out)
+
+
+def key(rgb):
+    """Green off (soft edge, spill removed), with a round fade at the border so a splash never shows a square."""
+    rgb = rgb.astype(np.int16)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    a = np.clip(255 - (g - np.maximum(r, b) - 30) * 4, 0, 255)
+    g = np.minimum(g, np.maximum(r, b) + 8)
+    h, w = a.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    rr = np.hypot(xx - (w - 1) / 2, yy - (h - 1) / 2) / (w / 2)
+    a = (a * np.clip((1.0 - rr) / 0.16, 0, 1)).astype(np.uint8)
+    return np.dstack([r, g, b, a]).astype(np.uint8)
+
+
+def sheets(game):
+    src = os.path.join(ROOT, 'games', game, 'source', 'live')
+    out = os.path.join(ROOT, 'games', game, 'assets', 'symbols', 'live')
+    os.makedirs(out, exist_ok=True)
+    clips = {}
+    for f in sorted(os.listdir(src)):
+        if not f.endswith('.mp4'):
+            continue
+        sid = f[:-4]
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(src, f), '-vf', 'fps=24,scale=256:256:flags=lanczos',
+                            os.path.join(tmp, '%03d.png')], check=True)
+            raw = [np.asarray(Image.open(os.path.join(tmp, p)).convert('RGB')) for p in sorted(os.listdir(tmp))]
+        # trim the still tail: the clip ends a few frames after it last moves
+        last = raw[-1].astype(np.int16)
+        moving = [i for i, fr in enumerate(raw) if np.abs(fr.astype(np.int16) - last).mean() > 1.2]
+        end = min(len(raw) - 1, (max(moving) if moving else len(raw) - 1) + 5)
+        keep = raw[:end + 1]
+        pick = [keep[round(i * (len(keep) - 1) / (COLS * ROWS - 1))] for i in range(COLS * ROWS)]
+        sheet = Image.new('RGBA', (COLS * FRAME, ROWS * FRAME), (0, 0, 0, 0))
+        for i, fr in enumerate(pick):
+            cell = Image.fromarray(key(fr), 'RGBA').resize((FRAME, FRAME), Image.LANCZOS)
+            sheet.paste(cell, ((i % COLS) * FRAME, (i // COLS) * FRAME))
+        sheet.save(os.path.join(out, sid + '.webp'), quality=85, method=5)
+        # played a little faster than filmed (as Goat's), at most 1.8 s
+        clips[sid] = {'frames': COLS * ROWS, 'ms': int(min(1800, round(len(keep) / 24 * 1000 / 1.6)))}
+        print(sid, len(raw), '->', len(keep), 'frames,', clips[sid]['ms'], 'ms')
+    print('\nliveSymbols: { frame: %d, cols: %d, scale: 768 / 560, clips: %s },' % (FRAME, COLS, json.dumps(clips).replace('"', '')))
+
+
+if __name__ == '__main__':
+    {'frames': frames, 'sheets': sheets}[sys.argv[1]](sys.argv[2])

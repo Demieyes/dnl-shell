@@ -32,7 +32,8 @@
 		{ size: 27, shade: 0.7, count: 20 },
 		{ size: 36, shade: 1, count: 15 },
 	];
-	const pieces = flyer && !wave
+	// game.wipe.flyers false: the flyer only crosses the sky now and then (Captain Squawk's gulls), never as a swarm
+	const pieces = flyer && !wave && game.wipe?.flyers !== false
 		? LAYERS.flatMap((layer, depth) =>
 				Array.from({ length: layer.count }, (_, index) => {
 					const seed = depth * 100 + index;

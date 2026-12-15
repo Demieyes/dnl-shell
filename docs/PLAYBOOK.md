@@ -68,6 +68,9 @@ Layer's own estimate before asking for his yes.
 - Clips: idle, win, big win, bonus, let-down. Each is made on a flat green background from
   the idle clip's first frame, used as both first and last frame, then cut out and saved as
   WebM with a see-through background at the idle clip's size.
+- Living symbols (as Goat): `python3 tools/make-live-symbols.py frames <id>` makes each symbol's first frame on
+  green; one short clip per symbol on Layer (MiniMax H3 Max, 720 x 720, 5 s, first and last frame the same);
+  `python3 tools/make-live-symbols.py sheets <id>` cuts the sheets and prints the liveSymbols entry for game.js.
 - Low symbols: one object, five pay levels (Dylan, 15 Dec 2026: no 10-J-Q-K-A). Make ONE picture of a
   themed object with a coloured centre in a gold setting (a gem, a rune stone...), cut it out, then
   `python3 tools/make-tier-symbols.py <picture.png> games/<id>/assets/symbols` makes L1-L5: own colour
@@ -80,6 +83,14 @@ Layer's own estimate before asking for his yes.
 
 Lessons: paint cards from the character picture, not from a written description, or the
 character drifts. Lettering is easiest on a green background, then cut out.
+
+### 3c. Parity with Goat (before Engine)
+
+`node tools/check-parity.mjs <id>` checks the game against everything Goat of Valhalla shipped with: title screen
+and entrance, a painted and living logo, intro films, all six character clips with their iPhone pictures and the
+right clip length (game.character.clipMs), living symbols, resting moves, plates, frame, scene life, banners, win
+font, themed tease and bonus opening, control bar, sound. Each game keeps its own theme; the check is that each
+kind of life is there. Goat itself scores 29 of 29. Fix every MISSING; decide every CHECK with Dylan.
 
 ### 3b. The opening (every game, as Goat of Valhalla)
 
@@ -126,6 +137,7 @@ DNL_GAME=<id> node tools/check-sizes.mjs                      Stake's seven prev
 DNL_GAME=<id> node tools/check-bonus-play.mjs                 skip button, turbo off, click to hurry, let-down clip
 pnpm check                                                    only the known SDK type errors may remain
 DNL_GAME=<id> node tools/check-guidelines.mjs                 Engine's 52-item checklist, every browser-testable line
+node tools/check-parity.mjs <id>                              everything Goat shipped with (living symbols, clips, intro, scene life)
 python3 tools/check-wins.py <id> <library dir>                5 wins per mode vs the rules; mystery odds vs the maths
 ```
 

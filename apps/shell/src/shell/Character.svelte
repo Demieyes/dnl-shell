@@ -72,19 +72,28 @@
 	const usePictures = noAlphaVideo && Boolean(pictures.idle);
 	// each showing restarts the picture's animation from its first frame
 	let showing = 0;
+	// a clip with no picture (a game without a tease clip) keeps the idle playing on, rather than restarting it
+	// from its first frame (which showed as a jump on every slow spin)
+	let lastPicture: string | undefined;
 	const picture = $derived.by(() => {
-		const url = pictures[stateShell.characterClip] ?? pictures.idle;
+		const own = pictures[stateShell.characterClip];
+		if (!own && lastPicture?.startsWith(`${pictures.idle}#idle`)) return lastPicture;
+		const clip = own ? stateShell.characterClip : 'idle';
+		const url = own ?? pictures.idle;
 		showing += 1;
-		return url ? `${url}#${stateShell.characterClip}-${showing}` : undefined;
+		lastPicture = url ? `${url}#${clip}-${showing}` : undefined;
+		return lastPicture;
 	});
-	// a reaction picture loops by itself: it is sent back to idle after one play (62 frames at 12 a second)
+	// a reaction picture loops by itself: it is sent back to idle after one play. Its length is the game's clip
+	// length (game.character.clipMs; Goat's clips are 62 frames at 12 a second, 5.15 s): cutting a longer clip
+	// short made him jump back to idle mid-move.
 	$effect(() => {
 		if (!usePictures) return;
 		const clip = stateShell.characterClip;
 		if (clip === 'idle' || clip === 'tease' || !pictures[clip]) return;
 		const timeout = setTimeout(() => {
 			if (stateShell.characterClip === clip) backToIdle();
-		}, 5150);
+		}, game.character.clipMs ?? 5150);
 		return () => clearTimeout(timeout);
 	});
 

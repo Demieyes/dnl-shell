@@ -53,7 +53,8 @@ export type GameDefinition = {
 	/** the control bar's own look: 'viking' carved wood and gold trim; buyCoin puts the buy bonus on its own big coin */
 	hud?: { skin?: 'viking'; buyCoin?: boolean; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean };
 	/** how the bonus opens: 'storm' strikes lightning across the screen and lands a bigger, rimmed start card */
-	bonusStart?: { style?: 'storm' };
+	/** 'broadside' (a sea game): three cannons fire across the screen, then the card lands in an oak-and-gold panel */
+	bonusStart?: { style?: 'storm' | 'broadside' };
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: { maxWin?: boolean };
@@ -76,6 +77,8 @@ export type GameDefinition = {
 		portrait?: boolean;
 		/** his height against the screen's (1 = full height); smaller so what he holds fits beside the board */
 		scale?: number;
+		/** how long one play of a reaction clip lasts, in ms (default 5150, Goat's); the iPhone pictures go back to idle after it */
+		clipMs?: number;
 		/** the clips' canvas in pixels (the poster has the same size) */
 		canvas?: [number, number];
 		/** a folder of clips (idle, win, bigwin, letdown, tease .webm and poster.png) worn in the bonus scene */
@@ -134,7 +137,7 @@ export type GameDefinition = {
 	// extra sound (files without extension; .webm and .mp3 of each): effects with variants, music in levels, ambience
 	audio?: { fx?: Record<string, string | string[]>; levels?: { base?: string[]; bonus?: string[] }; ambience?: string; ambienceVolume?: number; musicVolume?: number; volumes?: Record<string, number>; silence?: string[]; /** the lowest music level each piece plays at (0 = muffled) */ levelFloor?: { base?: number; bonus?: number } };
 	// the bonus wipe as a fire wave: a 6-frame flame strip and the symbols tossed up in it
-	wipe?: { flame: string; debris?: string[] };
+	wipe?: { flame?: string; debris?: string[]; /** false: no swarm of decor/flyer.png in the wipe (the fade alone) */ flyers?: boolean };
 	life?: {
 		/** a horizontal strip of six fire frames, played as a flipbook */
 		flame?: string;

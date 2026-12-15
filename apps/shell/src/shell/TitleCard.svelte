@@ -44,6 +44,10 @@
 		}
 		return points.join(' ');
 	};
+	// game.bonusStart 'broadside' (a sea game): three cannons fire across the screen, flash and smoke, then the card
+	// lands in an oak-and-gold panel
+	const broadside = game.bonusStart?.style === 'broadside';
+	const shots = broadside ? [16, 50, 84].map((x, i) => ({ x: x + (Math.random() - 0.5) * 6, y: 38 + Math.random() * 24, delay: i * 170 })) : [];
 	const bolts = storm ? [jag(18 + Math.random() * 10, 30 + Math.random() * 14), jag(46 + Math.random() * 8, 50 + Math.random() * 8), jag(70 + Math.random() * 10, 62 + Math.random() * 12)] : [];
 
 	const proceed = () => {
@@ -55,7 +59,7 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="start" class:storm onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} free spins. Press to continue">
+<button class="start" class:storm class:broadside onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} free spins. Press to continue">
 	<Backdrop />
 	{#if storm}
 		<svg class="strikes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -65,6 +69,22 @@
 			{/each}
 		</svg>
 		<div class="flash" aria-hidden="true"></div>
+	{/if}
+	{#if broadside}
+		{#each shots as shot}
+			<i class="muzzle" aria-hidden="true" style:left="{shot.x}%" style:top="{shot.y}%" style:animation-delay="{shot.delay}ms"></i>
+			{#each [0, 1, 2, 3] as k}
+				<i
+					class="smoke"
+					aria-hidden="true"
+					style:left="{shot.x}%"
+					style:top="{shot.y}%"
+					style:--dx="{(k - 1.5) * 4}vw"
+					style:--dy="{-4 - k * 3}vh"
+					style:animation-delay="{shot.delay + 60 + k * 50}ms"
+				></i>
+			{/each}
+		{/each}
 	{/if}
 	<div class="box">
 		{#if useLogo}
@@ -247,6 +267,50 @@
 		0% { opacity: 0; }
 		12% { opacity: 0.95; }
 		100% { opacity: 0; }
+	}
+	/* ---------- the broadside opening (game.bonusStart 'broadside') ---------- */
+	.broadside { --c: calc(min(78vw, 64vh, 640px) / 100); }
+	.broadside .box {
+		padding: calc(6 * var(--c)) calc(8 * var(--c)) calc(7 * var(--c));
+		border-radius: calc(5 * var(--c));
+		background: radial-gradient(ellipse at 50% 35%, rgba(120, 70, 30, 0.6), rgba(30, 14, 6, 0.9) 70%);
+		box-shadow: 0 0 0 calc(0.8 * var(--c)) #2a1608, 0 0 0 calc(1.6 * var(--c)) #f2b53a, 0 0 calc(10 * var(--c)) rgba(255, 170, 60, 0.5), inset 0 0 calc(8 * var(--c)) rgba(255, 190, 90, 0.3);
+		animation: land 520ms 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	}
+	.broadside .count { font-size: calc(11 * var(--c)); }
+	.broadside .line { font-size: calc(4.8 * var(--c)); max-width: calc(84 * var(--c)); }
+	.broadside .tap { color: #ffe6a0; bottom: 4vh; }
+	.muzzle {
+		position: absolute;
+		width: 34vmin;
+		height: 34vmin;
+		translate: -50% -50%;
+		border-radius: 50%;
+		background: radial-gradient(circle, #fff8d8, rgba(255, 200, 90, 0.9) 18%, rgba(255, 120, 30, 0.5) 40%, rgba(255, 90, 20, 0) 70%);
+		pointer-events: none;
+		opacity: 0;
+		animation: muzzle 480ms ease-out both;
+	}
+	.smoke {
+		position: absolute;
+		width: 18vmin;
+		height: 18vmin;
+		translate: -50% -50%;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(236, 232, 224, 0.85), rgba(205, 200, 190, 0.45) 55%, rgba(205, 200, 190, 0));
+		pointer-events: none;
+		opacity: 0;
+		animation: smoke 1500ms ease-out both;
+	}
+	@keyframes muzzle {
+		0% { opacity: 0; scale: 0.3; }
+		15% { opacity: 1; scale: 1; }
+		100% { opacity: 0; scale: 1.25; }
+	}
+	@keyframes smoke {
+		0% { opacity: 0; scale: 0.4; }
+		15% { opacity: 0.9; }
+		100% { opacity: 0; scale: 2.4; translate: calc(-50% + var(--dx)) calc(-50% + var(--dy)); }
 	}
 	@keyframes land {
 		from { transform: scale(0.5) translateY(4vh); opacity: 0; }
