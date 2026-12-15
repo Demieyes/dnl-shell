@@ -1,1 +1,8 @@
 char: layer file 70ecb624-2e7a-4fff-803c-291d847d5244 (picked option 2); symbols sheet ca91af46-b5c1-468f-a8f9-3490f2cf109f
+15 Dec 2026 (session 65f91c03-56c0-4516-8249-5340f351e6c8)
+symbol sheet 1 (highs, wild, bonus, coin, parrot): 792150b4-36d4-4aaa-9ff1-828dec2f8e39
+gem (low symbols, made into L1-L5 by tools/make-tier-symbols.py): bca7ce94-b1f8-4cf4-8f9e-aba27b024d4f
+green first frame for clips: 21e3d5c1-d5d2-4757-8db3-c6f588ea227d
+clips: idle b4920f96, win 6baba504 (redo), bigwin 300b26f0, bonus 51b0dd03, letdown c82b9290
+bonus scene wide: 127192be-a692-4e40-9a22-d870c2d47ded, upright: d7b56eca-2ecd-46f6-985c-bce7eac24ff6
+card sheet (3x3): c41c118d-b75b-45eb-a907-924e73c66ccf
