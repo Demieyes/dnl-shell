@@ -14,6 +14,8 @@
 	ready(assetUrl('ui.digits'));
 	import Game from '../components/Game.svelte';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
+	import { stateUrlDerived, stateBet } from 'state-shared';
+	import { getMode } from '../game/gameConfig';
 	import Scene from './Scene.svelte';
 	import Ambient from './Ambient.svelte';
 	import Life from './Life.svelte';
@@ -31,6 +33,10 @@
 	import Entrance from './Entrance.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import MessagePanel from './MessagePanel.svelte';
+
+	// a replay plays its round in the mode the link names: the board, prices and win tiers follow that mode
+	if (stateUrlDerived.replay() && stateUrlDerived.mode() && getMode(stateUrlDerived.mode()).key.toLowerCase() === stateUrlDerived.mode().toLowerCase()) stateShellDerived.arm(getMode(stateUrlDerived.mode()).key);
+	if (stateUrlDerived.replay() && stateBet.betToResume) stateShell.replayBet = JSON.parse(JSON.stringify($state.snapshot(stateBet.betToResume)));
 
 	const context = getContext();
 	const rect = $derived(context.stateGameDerived.boardRect());

@@ -110,14 +110,28 @@
 		stateBet.betAmount = (stateUrlDerived.amount() / API_AMOUNT_MULTIPLIER) || 0;
 		stateBet.wageredBetAmount = (stateUrlDerived.amount() / API_AMOUNT_MULTIPLIER) || 0;
 		stateBet.activeBetModeKey = stateUrlDerived.mode();
+		// a replay has no session: its currency and social mode come from the link
+		// @ts-ignore
+		if (stateUrlDerived.currency()) stateBet.currency = stateUrlDerived.currency().toUpperCase();
+		// @ts-ignore
+		stateConfig.jurisdiction = { ...(stateConfig.jurisdiction || {}), socialCasino: stateUrlDerived.social() };
 
-		const data = await requestReplay({
+		let data;
+		try {
+			data = await requestReplay({
 			rgsUrl: stateUrlDerived.rgsUrl(),
 			game: stateUrlDerived.game(),
 			mode: stateUrlDerived.mode(),
 			version: stateUrlDerived.version(),
 			event: stateUrlDerived.event(),
-		});
+			});
+			// @ts-ignore
+			if (!data || data.error || !Array.isArray(data.state)) throw data?.error ? data : { error: 'ERR_GEN', message: 'This replay could not be loaded.' };
+		} catch (error) {
+			console.error(error);
+			stateModal.modal = { name: 'error', error };
+			data = null;
+		}
 
 		if(data) {
 			// @ts-ignore

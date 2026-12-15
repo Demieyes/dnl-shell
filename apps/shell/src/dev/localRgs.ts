@@ -97,6 +97,14 @@ export const installLocalRgs = (options: { demo?: boolean } = {}) => {
 		const endpoint = Object.keys(handlers).find((key) => raw.split('?')[0].endsWith(key));
 		const isLocal = demoMode ? Boolean(endpoint) : /^https?:\/\/local\//.test(raw);
 		if (!isLocal) return original(input, init);
+		// a replay link fetches one past round: /bet/replay/<game>/<version>/<mode>/<event>, no session
+		const replayMatch = raw.split('?')[0].match(/\/bet\/replay\/[^/]+\/[^/]+\/([^/]+)\/([^/]+)$/);
+		if (replayMatch) {
+			const pool = await loadBooks(replayMatch[1].toLowerCase());
+			const book = pool.find((candidate) => String(candidate.id) === replayMatch[2]);
+			if (!book) return new Response(JSON.stringify({ error: 'ERR_VAL', message: 'No such round' }), { status: 404, headers: { 'content-type': 'application/json' } });
+			return respond({ payoutMultiplier: book.payoutMultiplier / 100, costMultiplier: costs[replayMatch[1].toLowerCase()] ?? 1, state: book.events });
+		}
 		const handler = endpoint ? handlers[endpoint] : undefined;
 		const body = init?.body ? JSON.parse(String(init.body)) : {};
 		return respond(handler ? await handler(body) : { error: { message: `No handler for ${raw}` } });

@@ -1,6 +1,6 @@
 // State of the DNL shell screens. The Pixi board never reads this; the HTML
 // layer and the book event handlers do.
-import { stateBet, stateBetDerived, stateConfig } from 'state-shared';
+import { stateBet, stateBetDerived, stateConfig, stateUrlDerived } from 'state-shared';
 
 import { game, getMode, maxWin, BASE_MODE, type Mode } from '../game/gameConfig';
 import type { WinTier } from '../game/gameTypes';
@@ -21,6 +21,8 @@ const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, letdown: 1, win: 2, 
 
 export const stateShell = $state({
 	screen: 'loading' as 'loading' | 'intro' | 'game',
+	/** A replay link's round, kept as fetched so the Replay button can play it again. */
+	replayBet: null as unknown,
 	/** Counts the spins pressed: scene life that reacts to a spin starting watches it. */
 	spins: 0,
 	/** Which panel is open over the game. */
@@ -73,7 +75,11 @@ const dismissOverlay = () => {
 	resolve?.();
 };
 
-const jurisdiction = () => (stateConfig.jurisdiction || {}) as Record<string, boolean | number>;
+// the operator's settings, with social mode also on when the launch link says social=true
+const jurisdiction = () => {
+	const config = (stateConfig.jurisdiction || {}) as Record<string, boolean | number>;
+	return stateUrlDerived.social() && !config.socialCasino ? { ...config, socialCasino: true } : config;
+};
 
 const armedMode = (): Mode => getMode(stateShell.armedMode);
 const spinCost = () => stateBet.betAmount * armedMode().cost;

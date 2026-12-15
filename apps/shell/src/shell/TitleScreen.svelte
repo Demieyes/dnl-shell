@@ -9,6 +9,9 @@
 	import { assetUrl } from '../game/assets';
 	import { game, maxWin } from '../game/gameConfig';
 	import { stateShell } from './stateShell.svelte';
+	import { stateUrlDerived } from 'state-shared';
+
+	const replay = stateUrlDerived.replay();
 	import { audio } from './audio';
 	import LogoArt from './LogoArt.svelte';
 
@@ -46,7 +49,7 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && start()} />
 
-<button class="title intro" class:portrait onclick={start} aria-label="{game.title}: tap to continue">
+<button class="title intro" class:portrait onclick={start} aria-label="{game.title}: {replay ? 'play the replay' : 'tap to continue'}">
 	{#if scene}<img class="scene" src={scene} alt="" draggable="false" />{/if}
 	<div class="shade"></div>
 
@@ -73,7 +76,7 @@
 		</div>
 		<span class="cap right"></span>
 	</div>
-	<span class="tap" class:on={done}>TAP TO CONTINUE</span>
+	<span class="tap" class:on={done}>{replay ? 'REPLAY · TAP TO PLAY' : 'TAP TO CONTINUE'}</span>
 </button>
 
 <style>

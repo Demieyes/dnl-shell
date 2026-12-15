@@ -8,7 +8,7 @@
 	// only its look: --cta (its primary palette colour), and game.hud (a skin such
 	// as carved wood, and the buy bonus as its own big coin), added after the
 	// final review against the top 10 Engine games (Dec 2026).
-	import { stateBet, stateConfig } from 'state-shared';
+	import { stateBet, stateConfig, stateUrlDerived } from 'state-shared';
 
 	import { getContext } from '../game/context';
 	import { game, features, BASE_MODE } from '../game/gameConfig';
@@ -61,7 +61,24 @@
 			: formatMoney(stateShellDerived.spinCost()),
 	);
 
-	const roundWin = $derived(inBonus ? stateBet.winBookEventAmount : stateShell.spinWin);
+	// ---- replay -------------------------------------------------------------
+	// A replay link (replay=true) shows one past round: no betting, no balance, the bet and what the round
+	// cost on show, and a Replay button that plays the same round again once it has finished.
+	const replay = stateUrlDerived.replay();
+	const replayBet = $derived(stateShell.replayBet);
+	const replayCost = $derived(stateShellDerived.armedMode().cost);
+	const replayAgain = () => {
+		if (!replayBet || !idle || stateShell.overlay || stateShell.panel) return;
+		click();
+		stateShell.spinWin = 0;
+		stateBet.winBookEventAmount = 0;
+		// @ts-ignore the same round as the link gave it
+		stateBet.betToResume = JSON.parse(JSON.stringify($state.snapshot(replayBet)));
+		context.eventEmitter.broadcast({ type: 'resumeBet' });
+	};
+
+	// a finished replay keeps the round's total win on show
+	const roundWin = $derived(inBonus || (replay && idle) ? stateBet.winBookEventAmount || stateShell.spinWin : stateShell.spinWin);
 
 	// ---- pop-ups ------------------------------------------------------------
 	let pop = $state<null | 'menu' | 'bet' | 'auto'>(null);
@@ -89,6 +106,14 @@
 		pop = null;
 		if (autoRunning) {
 			stateBet.autoSpinsCounter = 0;
+			return;
+		}
+		if (replay) {
+			if (idle) replayAgain();
+			else if (!jurisdiction.disabledSlamstop) {
+				stateShell.hurry = true;
+				context.eventEmitter.broadcast({ type: 'boardStop' });
+			}
 			return;
 		}
 		if (!idle) {
@@ -151,10 +176,16 @@
 		if (event.code !== 'Space' || event.repeat) return;
 		if (jurisdiction.disabledSpacebar) return;
 		event.preventDefault();
+		// in a replay the space bar never starts anything: it only hurries the round on screen
+		if (replay) {
+			if (!idle && !jurisdiction.disabledSlamstop) spin();
+			return;
+		}
 		spin();
 	};
 
 	const spinLabel = $derived.by(() => {
+		if (replay) return idle ? 'Replay' : 'Stop';
 		if (autoRunning) return 'Stop autoplay';
 		if (!idle) return 'Stop';
 		if (handStarted) return social ? 'Play' : 'Buy';
@@ -208,6 +239,7 @@
 	class:land
 	class:port={!land}
 	class:coin-tight={coinTight}
+	class:replay
 	style:--k="{k}px"
 	style:--coin-x="{Math.max(6 - barLeft, -172 * k)}px"
 	style:--pu="{pu}px"
@@ -229,7 +261,7 @@
 			{@render icon('menu', 2.2)}
 		</button>
 
-		{#if hasFeatures}
+		{#if hasFeatures && !replay}
 			<button
 				type="button"
 				class="bonus-btn buy"
@@ -239,11 +271,16 @@
 				disabled={busy || autoRunning || inBonus}
 				onclick={bonus}
 			>
-				{#if special}<span class="x">{@render icon('close', 2.2)}</span>{:else if game.hud?.buyCoin}<span class="coinlabel">BUY<br />BONUS</span>{:else}<i></i>{/if}
+				{#if special}<span class="x">{@render icon('close', 2.2)}</span>{:else if game.hud?.buyCoin}<span class="coinlabel">{social ? 'GET' : 'BUY'}<br />BONUS</span>{:else}<i></i>{/if}
 			</button>
 		{/if}
 
-		<div class="amount pbox sBal"><span>BALANCE</span><strong>{formatMoney(stateBet.balanceAmount)}</strong></div>
+		{#if replay}
+			<!-- the bet behind the round, and for a priced mode its multiplier: the round cost bet x multiplier -->
+			<div class="amount pbox sBal replayTag"><span>REPLAY</span><strong>{replayCost > 1 ? `${formatMoney(stateBet.betAmount)} × ${replayCost}` : formatMoney(stateBet.betAmount)}</strong></div>
+		{:else}
+			<div class="amount pbox sBal"><span>BALANCE</span><strong>{formatMoney(stateBet.balanceAmount)}</strong></div>
+		{/if}
 
 		<div class="amount pbox sWin" class:is-shown={roundWin > 0 || !idle} class:is-win={roundWin > 0}>
 			<span>{inBonus ? 'TOTAL WIN' : 'WIN'}</span><strong>{formatMoney(bookAmountToMoney(roundWin))}</strong>
@@ -254,20 +291,22 @@
 			class="amount pbox betBtn"
 			aria-label="Choose {social ? 'play amount' : 'bet'}"
 			style:--level={betLevel}
-			disabled={lock || inBonus}
+			disabled={lock || inBonus || replay}
 			onclick={() => toggle('bet')}
 		>
 			<span class:is-mode={special || inBonus}>{betLabel}</span><strong>{betValue}</strong>
 		</button>
 
+		{#if !replay}
 		<button type="button" class="cell betp" aria-label="Raise {social ? 'play amount' : 'bet'}" disabled={lock || inBonus || betIndex >= betOptions.length - 1} onclick={() => stepBet(1)}>
 			<span class="chev">{@render icon('chevronUp', 2.6)}</span><span class="pplus">{@render icon('plus', 2.6)}</span>
 		</button>
 		<button type="button" class="cell betm" aria-label="Lower {social ? 'play amount' : 'bet'}" disabled={lock || inBonus || betIndex <= 0} onclick={() => stepBet(-1)}>
 			<span class="chev">{@render icon('chevronDown', 2.6)}</span><span class="pmin">{@render icon('minus', 2.6)}</span>
 		</button>
+		{/if}
 
-		{#if !jurisdiction.disabledAutoplay}
+		{#if !jurisdiction.disabledAutoplay && !replay}
 			<button
 				type="button"
 				class="cell ibtn auto"
@@ -302,9 +341,10 @@
 			class="spin"
 			class:is-stop={!idle && !autoRunning}
 			class:is-auto={autoRunning}
-			class:is-armed={handStarted && idle && !autoRunning}
+			class:is-armed={handStarted && idle && !autoRunning && !replay}
+			class:is-replay={replay && idle}
 			aria-label={spinLabel}
-			disabled={stateShell.panel !== null || stateShell.overlay !== null}
+			disabled={stateShell.panel !== null || stateShell.overlay !== null || (replay && idle && !replayBet)}
 			onclick={spin}
 		>
 			{#if autoRunning}
@@ -719,4 +759,17 @@
 	}
 	.bar.viking .spin { box-shadow: 0 0 0 calc(var(--spinD) * 0.035) #f2b53a, 0 0 0 calc(var(--spinD) * 0.07) #2a1608, 0 10px 26px rgba(0, 0, 0, 0.45); }
 	.port .bar.viking .ibtn, .port .bar.viking .betm, .port .bar.viking .betp { background: #3b200d; box-shadow: inset 0 0 0 1px #f2b53a88; }
+	/* replay: the spin button replays the round, and says so */
+	.spin.is-replay::after {
+		content: 'REPLAY';
+		position: absolute;
+		left: 50%;
+		bottom: 14%;
+		transform: translateX(-50%);
+		font-family: 'Titan One', sans-serif;
+		font-size: 0.62em;
+		letter-spacing: 0.06em;
+		color: currentColor;
+	}
+	.replayTag span { color: var(--accent); }
 </style>
