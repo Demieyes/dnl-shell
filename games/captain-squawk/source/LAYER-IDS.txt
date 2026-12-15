@@ -6,3 +6,4 @@ green first frame for clips: 21e3d5c1-d5d2-4757-8db3-c6f588ea227d
 clips: idle b4920f96, win 6baba504 (redo), bigwin 300b26f0, bonus 51b0dd03, letdown c82b9290
 bonus scene wide: 127192be-a692-4e40-9a22-d870c2d47ded, upright: d7b56eca-2ecd-46f6-985c-bce7eac24ff6
 card sheet (3x3): c41c118d-b75b-45eb-a907-924e73c66ccf
+logo: 2fa84be3-283b-443c-97c2-bbc7aeb98013; win banners (2x3 sheet): e2e0cc00-8bd5-4acf-b1aa-7f27abaae1f6; reel frame: 94e1f230-f834-4e0b-a213-63efb95df706

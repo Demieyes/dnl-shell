@@ -91,6 +91,8 @@ export default {
 		},
 	],
 
+	// the oak-and-gold frame (Layer, 15 Dec 2026): its window cut, so the board sits exactly inside it
+	frameArt: { size: [1432, 1258], window: [141, 169, 1152, 922] },
 	strictLadder: true,
 
 	bonus: {
