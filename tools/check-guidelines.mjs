@@ -139,17 +139,23 @@ await check('An unfinished round restores its bet amount from authenticate', asy
 	await page.close();
 });
 
+// Engine's currency table (guideline 219, and the AI review prompt): symbol or code, its place, its decimals
 for (const [currency, expect, banned] of [
-	['EUR', '€', null],
-	['JPY', '¥', null],
-	['BRL', 'R$', null],
-	['XSC', 'SC', '$'],
-	['XGC', 'GC', '$'],
+	['USD', /^\$[\d,]+\.\d{2}$/, null],
+	['EUR', /^€[\d,]+\.\d{2}$/, null],
+	['CAD', /^CA\$[\d,]+\.\d{2}$/, null],
+	['MXN', /^MX\$[\d,]+\.\d{2}$/, null],
+	['JPY', /^¥[\d,]+$/, null],
+	['BRL', /^R\$[\d,]+\.\d{2}$/, null],
+	['USDT', /^[\d,]+\.\d{2} USDT$/, null],
+	['BTC', /^[\d,]+\.\d{6} BTC$/, null],
+	['XSC', /^[\d,]+\.\d{2} SC$/, '$'],
+	['XGC', /^[\d,]+\.\d{2} GC$/, '$'],
 ]) {
 	await check(`Currency ${currency} shows correctly${banned ? ' with no "$"' : ''}`, async () => {
 		const page = await open(`&dev_currency=${currency}${banned ? '&social=true' : ''}`);
-		const balance = await page.locator('.sBal strong').innerText();
-		assert(balance.includes(expect), `balance reads "${balance}"`);
+		const balance = (await page.locator('.sBal strong').innerText()).trim();
+		assert(expect.test(balance), `balance reads "${balance}"`);
 		if (banned) assert(!(await text(page)).includes(banned), `"${banned}" on screen in ${currency}`);
 		await page.close();
 		return balance;

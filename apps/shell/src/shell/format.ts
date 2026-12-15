@@ -1,34 +1,56 @@
 import { stateBet } from 'state-shared';
 import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 
-// Stake's social currencies have no ISO code, so they are written as a prefix.
-const SOCIAL_CURRENCIES: Record<string, string> = { XGC: 'GC', XSC: 'SC' };
+// Engine's currency table (approval guideline 219): most codes show as Intl writes them in English (USD $10.00,
+// EUR €10.00, CAD CA$10.00, MXN MX$10.00, JPY ¥10 with no decimals); these are written as the code after the
+// amount, with their own decimals: social coins (no ISO code), USDT and other codes Intl cannot name, and BTC
+// with six places.
+const SUFFIXED: Record<string, { label: string; decimals: number }> = {
+	XSC: { label: 'SC', decimals: 2 },
+	XEC: { label: 'SC', decimals: 2 },
+	XGC: { label: 'GC', decimals: 2 },
+	USDT: { label: 'USDT', decimals: 2 },
+	BTC: { label: 'BTC', decimals: 6 },
+};
 
-// Sub-cent amounts keep their real digits (up to 4): a 0.004 win reads 0.004, never 0.00. A cent or
-// more shows the usual two places (a counting-up win must not flicker through extra digits).
-const digitsFor = (amount: number) => {
-	if (Math.abs(amount) >= 0.01 || amount === 0) return 2;
-	for (let digits = 2; digits < 4; digits += 1) {
+// the currency's own number of decimals (JPY 0, USD 2); 2 for a code Intl does not know
+const decimalsOf = (currency: string) => {
+	if (SUFFIXED[currency]) return SUFFIXED[currency].decimals;
+	try {
+		return new Intl.NumberFormat('en-US', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+	} catch {
+		return 2;
+	}
+};
+
+// Sub-cent amounts keep their real digits (up to two more than the currency's own): a 0.004 win reads 0.004,
+// never 0.00. Anything at or above the currency's smallest unit shows its usual places (a counting-up win must
+// not flicker through extra digits).
+const digitsFor = (amount: number, base: number) => {
+	if (amount === 0 || Math.abs(amount) >= 10 ** -base) return base;
+	for (let digits = base; digits < base + 2; digits += 1) {
 		if (Math.abs(Math.round(amount * 10 ** digits) - amount * 10 ** digits) < 1e-6) return digits;
 	}
-	return 4;
+	return base + 2;
 };
 
 export const formatMoney = (value: number) => {
 	const amount = Number.isFinite(value) ? value : 0;
-	const digits = digitsFor(amount);
-	if (stateBet.currency in SOCIAL_CURRENCIES) {
-		return `${SOCIAL_CURRENCIES[stateBet.currency]} ${amount.toFixed(digits)}`;
-	}
+	const currency = stateBet.currency;
+	const base = decimalsOf(currency);
+	const digits = digitsFor(amount, base);
+	const plain = (label: string) =>
+		`${amount.toLocaleString('en-US', { minimumFractionDigits: base, maximumFractionDigits: digits })} ${label}`;
+	if (SUFFIXED[currency]) return plain(SUFFIXED[currency].label);
 	try {
-		return new Intl.NumberFormat(undefined, {
+		return new Intl.NumberFormat('en-US', {
 			style: 'currency',
-			currency: stateBet.currency,
-			minimumFractionDigits: 2,
+			currency,
+			minimumFractionDigits: base,
 			maximumFractionDigits: digits,
 		}).format(amount);
 	} catch {
-		return `${amount.toFixed(digits)} ${stateBet.currency}`;
+		return plain(currency);
 	}
 };
 
