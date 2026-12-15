@@ -59,6 +59,8 @@ export type GameDefinition = {
 	entrance?: { style?: 'storm' };
 	/** every symbol drawn at this share of its cell (1 = the whole cell); below 1 leaves room for frame corners */
 	symbolScale?: number;
+	/** draw the frame art over the spinning symbols (for frames whose bars reach into the window) */
+	frameOnTop?: boolean;
 	tease?: { style?: 'glow' | 'storm'; color?: number };
 	character: {
 		/** mirror the clips so the character faces the board (studio rule: the mascot always faces the reels) */

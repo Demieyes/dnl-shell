@@ -39,7 +39,7 @@
 <App>
 	{#if context.stateApp.loaded}
 		<MainContainer>
-			<BoardFrame />
+			<BoardFrame part={game.frameOnTop ? 'back' : 'all'} />
 		</MainContainer>
 		<MainContainer>
 			{#if game.board?.kind === 'tumble'}<TumbleBoard />{:else}<Board />{/if}

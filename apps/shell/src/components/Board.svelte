@@ -16,6 +16,7 @@
 	import FlyingBat from './FlyingBat.svelte';
 	import ZapBolt from './ZapBolt.svelte';
 	import TeaseStorm from './TeaseStorm.svelte';
+	import BoardFrame from './BoardFrame.svelte';
 
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
@@ -73,6 +74,10 @@
 		{@render symbols()}
 	</BoardContainer>
 </BoardContext>
+
+<!-- game.frameOnTop: the carved frame over the resting and spinning symbols (its bars hide them as they
+     pass the edge, like a real reel window), under the winning ones and the effects -->
+{#if game.frameOnTop}<BoardFrame part="art" />{/if}
 
 <BoardContext animate={true}>
 	<BoardContainer>
