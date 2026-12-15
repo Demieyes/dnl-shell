@@ -58,6 +58,9 @@ export default {
 		rays: 3,
 		candles: { wide: [[0.122, 0.315], [0.036, 0.42]], tall: [] },
 		flocks: true,
+		// the pirate version of Goat's snow: the sea glitters all the time and clouds drift across the sky
+		glints: { count: 40, wide: [0.15, 0.48, 1, 0.7], tall: [0, 0.555, 1, 0.76] },
+		clouds: { count: 4, wide: [0.03, 0.28], tall: [0.02, 0.2] },
 	},
 	// the gull only crosses the sky: the bonus wipe stays a plain fade, not a swarm of gulls
 	wipe: { flyers: false },

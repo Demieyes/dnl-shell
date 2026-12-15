@@ -114,6 +114,7 @@
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div class="stage" class:zoom={stateShell.zoom} onclick={hurry}>
 		<Scene />
+		{#if stateShell.screen === 'game' && (game.ambient?.clouds || game.ambient?.glints)}<Ambient back avoid={rect} />{/if}
 
 		<div class="canvas"><Game /></div>
 

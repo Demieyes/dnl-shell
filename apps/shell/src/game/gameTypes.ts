@@ -139,6 +139,10 @@ export type GameDefinition = {
 		candles?: { wide: [number, number][]; tall: [number, number][] };
 		/** Small flocks of decor/flyer.png cross the top of the scene now and then. */
 		flocks?: boolean;
+		/** Sparkles twinkling on the painted sea: the band [x0, y0, x1, y1] in fractions of the background, per crop. */
+		glints?: { count?: number; wide?: [number, number, number, number]; tall?: [number, number, number, number] };
+		/** Soft clouds drifting across the sky band [y0, y1] (fractions of the screen), per crop. */
+		clouds?: { count?: number; wide?: [number, number]; tall?: [number, number] };
 	};
 	/** Scene life (shell/Life.svelte): positions are [x, y] fractions of the background picture, per crop. */
 	// extra sound (files without extension; .webm and .mp3 of each): effects with variants, music in levels, ambience

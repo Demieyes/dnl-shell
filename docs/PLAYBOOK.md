@@ -84,6 +84,10 @@ Layer's own estimate before asking for his yes.
 Lessons: paint cards from the character picture, not from a written description, or the
 character drifts. Lettering is easiest on a green background, then cut out.
 
+Scene life that stays in the painted sky or sea (game.ambient.clouds, game.ambient.glints): run
+`python3 tools/make-scene-masks.py <id> <horizon-wide> <horizon-tall>` to cut the open-sky and open-sea masks
+(decor/sky*.png, sea*.png) from the base scene, so masts, sails, palms and rails stay in front. Look at the masks.
+
 ### 3c. Parity with Goat (before Engine)
 
 `node tools/check-parity.mjs <id>` checks the game against everything Goat of Valhalla shipped with: title screen

@@ -4,9 +4,11 @@
 	// petals drifting down. All of it is optional art (decor/ in the asset manifest) and
 	// none of it takes input.
 	import { getContext } from '../game/context';
-	import { assetUrl } from '../game/assets';
+	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
 
+	// back: the layer behind the board (clouds and sea glints, painted-scene life); otherwise the layer in front
+	const { back = false, avoid }: { back?: boolean; avoid?: { left: number; top: number; width: number; height: number } } = $props();
 	const context = getContext();
 	const layoutType = $derived(context.stateLayoutDerived.layoutType());
 	const wide = $derived(layoutType === 'desktop' || layoutType === 'landscape');
@@ -32,6 +34,66 @@
 			left: width / 2 + (x - 0.5) * bw * scale,
 			top: height / 2 + (y - 0.5) * bh * scale,
 		}));
+	});
+
+	// The clouds and glints are clipped to masks of the open sky and sea cut from the painted scene
+	// (tools/make-scene-masks.py), so the mast, sails, palms and rail stay in front of them. The masks sit
+	// exactly where the background is drawn: cover-fitted, centred.
+	const maskFor = (name: string) => fileUrl(`decor/${name}${wide ? '' : '.portrait'}.png`);
+	const maskBox = $derived.by(() => {
+		const [bw, bh] = BACKGROUND[wide ? 'wide' : 'tall'];
+		const scale = Math.max(width / bw, height / bh) * 1.03;
+		return { size: `${bw * scale}px ${bh * scale}px`, at: `${width / 2 - (bw * scale) / 2}px ${height / 2 - (bh * scale) / 2}px` };
+	});
+	const skyMask = $derived(back ? maskFor('sky') : undefined);
+	const seaMask = $derived(back ? maskFor('sea') : undefined);
+
+	// Glints on the water (game.ambient.glints): small star sparkles scattered over the painted sea, each
+	// twinkling in its own time, so the water never stands still. The sea band is given per crop as
+	// [x0, y0, x1, y1] fractions of the background picture, like the candles.
+	const seeded = (n: number) => {
+		const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+		return x - Math.floor(x);
+	};
+	const toScreen = (x: number, y: number) => {
+		const [bw, bh] = BACKGROUND[wide ? 'wide' : 'tall'];
+		const scale = Math.max(width / bw, height / bh) * 1.03;
+		return [width / 2 + (x - 0.5) * bw * scale, height / 2 + (y - 0.5) * bh * scale];
+	};
+	const glints = $derived.by(() => {
+		if (!back || !seaMask) return [];
+		const sea = game.ambient?.glints;
+		const band = sea?.[wide ? 'wide' : 'tall'];
+		if (!sea || !band || !width) return [];
+		// only where the sea shows: none behind the board (a little margin round it)
+		const hidden = (x: number, y: number) =>
+			avoid && x > avoid.left - 8 && x < avoid.left + avoid.width + 8 && y > avoid.top - 8 && y < avoid.top + avoid.height + 8;
+		const [, y0] = toScreen(0, band[1]);
+		const [, y1] = toScreen(0, band[3]);
+		const out: { left: number; top: number; size: number; time: number; delay: number }[] = [];
+		for (let index = 0; out.length < (sea.count ?? 24) && index < 600; index += 1) {
+			const r = (k: number) => seeded(index * 13 + k + 400);
+			const [left, top] = toScreen(band[0] + r(1) * (band[2] - band[0]), band[1] + r(2) ** 1.4 * (band[3] - band[1]));
+			if (left < 0 || left > width || top < 0 || top > height || hidden(left, top)) continue;
+			// nearer the horizon a glint is smaller
+			const near = (top - y0) / Math.max(1, y1 - y0);
+			out.push({ left, top, size: 2.4 + near * 3 + r(3) * 1.2, time: 1.8 + r(4) * 2.4, delay: -r(5) * 5 });
+		}
+		return out;
+	});
+
+	// Clouds (game.ambient.clouds): soft white puffs drifting slowly across the sky band, [y0, y1] fractions
+	// of the screen per crop, each taking a minute or two to cross.
+	const clouds = $derived.by(() => {
+		if (!back || !skyMask) return [];
+		const sky = game.ambient?.clouds;
+		const band = sky?.[wide ? 'wide' : 'tall'];
+		if (!sky || !band) return [];
+		return Array.from({ length: sky.count ?? 3 }, (_, index) => {
+			const r = (k: number) => seeded(index * 17 + k + 900);
+			const time = 45 + r(1) * 30;
+			return { top: (band[0] + r(2) * (band[1] - band[0])) * 100, size: 18 + r(3) * 14, time, delay: -((index + r(4) * 0.6) / (sky.count ?? 3)) * time, dim: 0.85 + r(5) * 0.15 };
+		});
 	});
 
 	// A few flyers cross the top of the scene every six to eleven seconds.
@@ -69,10 +131,6 @@
 		{ share: 0.38, size: [2.8, 4.0], fall: [10, 14], dim: 0.9, blur: 0 },
 		{ share: 0.17, size: [5.6, 8.0], fall: [6.5, 8.5], dim: 1, blur: 1.4 },
 	];
-	const seeded = (n: number) => {
-		const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-		return x - Math.floor(x);
-	};
 	const count = game.ambient?.petals ?? 0;
 	const petals = Array.from({ length: count }, (_, index) => {
 		const at = (index + 0.5) / Math.max(count, 1);
@@ -98,6 +156,17 @@
 </script>
 
 <div class="ambient" class:wide aria-hidden="true" bind:clientWidth={width} bind:clientHeight={height}>
+	<div class="clip" style:mask-image={skyMask ? `url(${skyMask})` : undefined} style:-webkit-mask-image={skyMask ? `url(${skyMask})` : undefined} style:mask-size={maskBox.size} style:-webkit-mask-size={maskBox.size} style:mask-position={maskBox.at} style:-webkit-mask-position={maskBox.at}>
+		{#each clouds as cloud}
+			<span class="cloud" style:top="{cloud.top}%" style:width="{cloud.size}vmax" style:animation-duration="{cloud.time}s" style:animation-delay="{cloud.delay}s" style:opacity={cloud.dim}><i></i><i></i><i></i></span>
+		{/each}
+	</div>
+	<div class="clip" style:mask-image={seaMask ? `url(${seaMask})` : undefined} style:-webkit-mask-image={seaMask ? `url(${seaMask})` : undefined} style:mask-size={maskBox.size} style:-webkit-mask-size={maskBox.size} style:mask-position={maskBox.at} style:-webkit-mask-position={maskBox.at}>
+		{#each glints as glint}
+			<span class="glint" style:left="{glint.left}px" style:top="{glint.top}px" style:--g="{glint.size}vmin" style:animation-duration="{glint.time}s" style:animation-delay="{glint.delay}s"></span>
+		{/each}
+	</div>
+	{#if !back}
 	{#each rays as ray}
 		<span class="ray" style:left="{ray.left}%" style:animation-duration="{ray.pulse}s" style:animation-delay="{ray.delay}s"></span>
 	{/each}
@@ -159,6 +228,7 @@
 		<img class="bush left" src={bush} alt="" draggable="false" />
 		<img class="bush right" src={bush} alt="" draggable="false" />
 	{/if}
+	{/if}
 </div>
 
 <style>
@@ -212,6 +282,50 @@
 		animation: flap 620ms steps(1) infinite;
 	}
 
+	.clip { position: absolute; inset: 0; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; }
+	/* a puff of three soft circles, blurred, drifting left to right and off the far side */
+	.cloud {
+		position: absolute;
+		left: 0;
+		aspect-ratio: 3 / 1;
+		filter: blur(3px) drop-shadow(0 0.6vmax 0.8vmax rgba(90, 130, 190, 0.35));
+		animation: cloud linear infinite;
+		will-change: transform;
+	}
+	.cloud i {
+		position: absolute;
+		border-radius: 50%;
+		background: radial-gradient(circle at 50% 35%, #fff 0 50%, #eef5ff 62%, rgba(238, 245, 255, 0) 71%);
+	}
+	.cloud i:nth-child(1) { left: 0; top: 30%; width: 45%; height: 135%; }
+	.cloud i:nth-child(2) { left: 25%; top: 0; width: 50%; height: 160%; }
+	.cloud i:nth-child(3) { left: 55%; top: 28%; width: 45%; height: 130%; }
+	@keyframes cloud {
+		from { transform: translateX(-45vmax); }
+		to { transform: translateX(calc(100vw + 10vmax)); }
+	}
+	/* a four-point star that flashes up and fades, over and over at its own pace */
+	.glint {
+		position: absolute;
+		width: var(--g);
+		height: var(--g);
+		margin: calc(var(--g) / -2) 0 0 calc(var(--g) / -2);
+		background:
+			radial-gradient(ellipse 50% 12% at 50% 50%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 100%),
+			radial-gradient(circle, #fff 0 9%, rgba(255, 255, 250, 0.85) 15%, rgba(255, 255, 255, 0) 32%),
+			linear-gradient(90deg, transparent 44%, #fff 50%, transparent 56%) 50% 50% / 100% 100% no-repeat,
+			linear-gradient(0deg, transparent 45%, #fff 50%, transparent 55%) 50% 50% / 100% 70% no-repeat;
+		-webkit-mask: radial-gradient(circle, #000 0 28%, transparent 62%);
+		mask: radial-gradient(circle, #000 0 28%, transparent 62%);
+		filter: drop-shadow(0 0 3px rgba(255, 255, 230, 0.9));
+		opacity: 0;
+		animation: glint ease-in-out infinite;
+	}
+	@keyframes glint {
+		0%, 62%, 100% { opacity: 0; transform: scale(0.3); }
+		74% { opacity: 1; transform: scale(1.3); }
+		86% { opacity: 0.4; transform: scale(0.6); }
+	}
 	@keyframes ray {
 		0%, 100% { opacity: 0.05; transform: rotate(16.5deg); }
 		50% { opacity: 0.17; transform: rotate(20deg); }
