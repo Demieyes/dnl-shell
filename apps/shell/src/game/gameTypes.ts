@@ -179,6 +179,10 @@ export type GameDefinition = {
 	/** symbols that play their living clip on their own now and then while they rest (every 4 to 9 s, each
 	 *  on its own timer), as well as on a win: Captain Squawk's gold coins */
 	liveAtRest?: string[];
+	/** symbols that play their living clip as they land */
+	liveOnLand?: string[];
+	/** symbols that play their living clip at each grab (stateGame.coinShine), with the coins: the parrot */
+	grabbers?: string[];
 	digits?: { width: number; height: number; glyphs: Record<string, [number, number, number, number]> };
 	/** The tint of the reel window, which the scene shows through. */
 	glass?: { color: string; alpha: number };

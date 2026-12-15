@@ -79,13 +79,15 @@
 		const count = stateGame.coinShine;
 		if (count === shineSeen) return;
 		shineSeen = count;
-		if (props.rawSymbol.prize) shine();
+		if (props.rawSymbol.prize || game.grabbers?.includes(props.rawSymbol.name)) shine();
 	});
 
 	// Wilds and bonus symbols announce themselves with a short bump when they land.
 	const bump = new Tween(0);
 	const swell = $derived(1 + (frame ? 0 : 0.14 * pop.current) + 0.16 * bump.current);
 	const playLand = async () => {
+		// a symbol in game.liveOnLand plays its clip as it lands (Captain Squawk arriving on the reel)
+		if (game.liveOnLand?.includes(props.rawSymbol.name)) shine();
 		if (props.rawSymbol.wild || props.rawSymbol.scatter) {
 			const pace = stateShellDerived.pace();
 			await bump.set(1, { duration: 110 * pace, easing: cubicOut });

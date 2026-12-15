@@ -69,7 +69,10 @@ export default {
 	// the win numbers in the logo's chunky face
 	winFont: 'Rye',
 	// the gold coins glint on their own now and then (and at every grab), on the reels and held in the bonus
-	liveAtRest: ['C'],
+	liveAtRest: ['C', 'P'],
+	// Squawk plays his clip as he lands and again as he grabs the coins
+	liveOnLand: ['P'],
+	grabbers: ['P'],
 	// the bonus opens with a broadside: three cannons fire across the screen, then the card lands in oak and gold
 	bonusStart: { style: 'broadside' },
 	// the Goat intro, pirate style: one full-scene title screen (logo, Squawk, loading bar, tap to continue), then the
