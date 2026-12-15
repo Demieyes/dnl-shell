@@ -73,7 +73,12 @@ export default {
 	// The win numbers counting up on the board, in this face (Dylan's pick).
 	winFont: 'Germania One',
 	// the slow-spin tease: lightning crawls down the waiting reel and arcs to the bonus symbols already down
-	tease: { style: 'storm', color: 0x4f9dff },
+	tease: {
+		style: 'storm',
+		color: 0x4f9dff,
+		// Mead Hall Night needs 4 bonus symbols and Storm Hunt 5, so the slow spin starts at 3 there, not 2
+		teaseAt: { blood: 3, crown: 3 },
+	},
 	// the high symbols (helmet, axe, shield, horn) on gold-rimmed plates, so they out-rank the rune stones
 	// carved-wood control bar with gold trim, and the buy bonus on its own big gold coin
 	// the bonus opens with lightning striking across the screen, then a bigger rimmed start card

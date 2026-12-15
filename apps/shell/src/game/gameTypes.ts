@@ -64,7 +64,10 @@ export type GameDefinition = {
 	symbolScale?: number;
 	/** draw the frame art over the spinning symbols (for frames whose bars reach into the window) */
 	frameOnTop?: boolean;
-	tease?: { style?: 'glow' | 'storm'; color?: number };
+	/** style: the look of the tease. teaseAt: for a bought mode where fewer bonus symbols can never give a bonus,
+	 *  how many bonus symbols must be down before the slow spin and the lean-in start (by mode key, lower case);
+	 *  the usual start is one short of bonus.triggerCount. */
+	tease?: { style?: 'glow' | 'storm'; color?: number; teaseAt?: Record<string, number> };
 	character: {
 		/** mirror the clips so the character faces the board (studio rule: the mascot always faces the reels) */
 		flip?: boolean;

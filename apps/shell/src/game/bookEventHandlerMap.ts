@@ -4,6 +4,18 @@ import { ZAP_REACH_MS } from '../components/ZapBolt.svelte';
 import type { RawSymbol } from './gameConfig';
 import _ from 'lodash';
 
+// The slow-spin plan (same shape as the maths gives): a reel spins on once `from` bonus symbols are down on the
+// reels before it, each one a step longer than the last.
+const slowSpinFrom = (board: RawSymbol[][], from: number) => {
+	let landed = 0;
+	let step = 0;
+	return board.map((reel) => {
+		const value = landed >= from ? ++step : 0;
+		landed += reel.slice(1, -1).filter((symbol) => symbol?.scatter).length;
+		return value;
+	});
+};
+
 import { recordBookEvent, checkIsMultipleRevealEvents, type BookEventHandlerMap } from 'utils-book';
 import { stateBet } from 'state-shared';
 import { sequence } from 'utils-shared/sequence';
@@ -118,6 +130,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			return [{ ...wild, raw: cell as RawSymbol }];
 		});
 		pendingZap = [];
+		// in a bought mode that needs more bonus symbols, the slow spin waits until that many are down
+		const teaseAt = game.tease?.teaseAt?.[stateBet.activeBetModeKey.toLowerCase()];
+		if (teaseAt && bookEvent.gameType === 'basegame') bookEvent.anticipation = slowSpinFrom(bookEvent.board, teaseAt);
 		planLandingSounds(bookEvent.board, bookEvent.anticipation);
 		const spinning = stateGameDerived.enhancedBoard.spin({
 			revealEvent: bookEvent,
@@ -184,12 +199,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// A banner only for a win that reaches a tier (Nice Win starts at its normal size), in
 		// every mode. A single bought spin is only celebrated from twice the price paid; the
 		// spins inside a bonus go by the tiers alone.
+		// On an enhancer (a mode where every spin costs more, like Storm Hunt) the tiers go by what the spin cost:
+		// a $1 bet at 20x is a $20 spin, so Nice Win starts where it would on a $20 spin (its bonus spins too).
 		const inBonus = stateGame.gameType === 'freegame';
 		const price = inBonus ? 0 : (armedPurchase()?.cost ?? 0);
-		const tier = multiple >= price * 2 ? stateShellDerived.tierForMultiple(multiple) : null;
+		const enhancer = features.find((feature) => feature.mode === stateShell.armedMode && feature.kind === 'chance');
+		const per = enhancer?.cost ?? 1;
+		const tier = multiple >= price * 2 ? stateShellDerived.tierForMultiple(multiple / per) : null;
 		if (tier) {
 			stateShellDerived.react(['nice', 'amazing'].includes(tier) ? 'win' : 'bigwin');
-			await stateShellDerived.present({ type: 'banner', tier, amount: bookEvent.amount });
+			await stateShellDerived.present({ type: 'banner', tier, amount: bookEvent.amount, per });
 		} else {
 			await waitForTimeout(450 * stateShellDerived.pace());
 		}

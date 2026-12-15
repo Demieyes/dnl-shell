@@ -25,7 +25,7 @@ import { audio } from '../shell/audio';
 // symbols that end up in view make a sound, and each bonus symbol can sound a step higher
 // than the one before it: the build-up towards a bonus.
 const BONUS_STEPS = [0, 2, 4, 5, 7, 9]; // semitones above the first bonus symbol
-const landing = { plan: [] as { scatters: number; wilds: number }[], done: [] as boolean[], step: 0, anticipation: [] as number[] };
+const landing = { plan: [] as { scatters: number; wilds: number }[], done: [] as boolean[], step: 0, anticipation: [] as number[], teaseAt: 0 };
 
 export const endTease = () => {
 	if (stateGame.teaseFrom === null) return;
@@ -33,7 +33,7 @@ export const endTease = () => {
 	stateShell.zoom = false;
 	// the character's side of it: the bonus landed (its own reaction follows) or it missed and he is let down
 	// (on a hit he stays leaning in and the bonus reaction takes over from it; idle only if that never comes)
-	if (landing.step >= game.bonus.triggerCount) setTimeout(() => stateShellDerived.endTeaseClip(), 1500);
+	if (landing.step >= Math.max(game.bonus.triggerCount, landing.teaseAt + 1)) setTimeout(() => stateShellDerived.endTeaseClip(), 1500);
 	else stateShellDerived.react('letdown');
 };
 
@@ -61,6 +61,7 @@ const onReelLand = (reelIndex: number) => {
 	// covers the reels still to land and shrinks as each one stops.
 	if ((landing.anticipation[reelIndex + 1] ?? 0) > 0) {
 		if (stateGame.teaseFrom === null) {
+			landing.teaseAt = landing.step + plan.scatters;
 			stateShell.zoom = true;
 			// he leans in for the last bonus symbol
 			stateShellDerived.react('tease');

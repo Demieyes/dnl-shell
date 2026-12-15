@@ -38,7 +38,7 @@
 	const target = props.overlay.amount;
 	const duration = props.overlay.quick ? 1200 : COUNT_MS[props.overlay.tier];
 	const tier = $derived(
-		done ? props.overlay.tier : (stateShellDerived.tierForMultiple(bookAmountToMultiple(counted)) ?? 'nice'),
+		done ? props.overlay.tier : (stateShellDerived.tierForMultiple(bookAmountToMultiple(counted) / (props.overlay.per ?? 1)) ?? 'nice'),
 	);
 	// The lettering of every tier is loaded and decoded before it is needed, and a new tier's lettering
 	// replaces the last one only once it is ready, so the title never blinks out as the win climbs.
