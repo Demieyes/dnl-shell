@@ -1,0 +1,6 @@
+Layer (gpt-image-2.6-sunburst, max quality), 15 Dec 2026, workspace d596ba6d..., session 65f91c03...
+bg.png      village square background   file 3b56f2bc-85dd-45b5-be0b-e7b3f4ccda68   10.2 CU
+pete.png    Frosty Pete character        file 19445a60-b393-48b8-a07e-0d400c0a062b   12.78 CU
+sheet1.png  H1 H2 H3 / H4 S Z            file 157cfe10-ba24-43e9-bede-9b21d1016f4e   10.2 CU
+sheet2.png  M L1 L2 / L3 L4 L5           file efd96ca7-2f89-452a-a6b8-d1260b021279   10.2 CU
+cut.py keys the magenta, cuts the sheets into symbols/*.png, fits the poster and crops the backgrounds.
