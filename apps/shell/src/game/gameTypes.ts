@@ -51,7 +51,7 @@ export type GameDefinition = {
 	/** symbols that sit on a rimmed plate so they read as the prizes (the high symbols) */
 	plates?: { symbols: string[]; fill: number; rim: number; glow: number };
 	/** the control bar's own look: 'viking' carved wood and gold trim; buyCoin puts the buy bonus on its own big coin */
-	hud?: { skin?: 'viking'; buyCoin?: boolean };
+	hud?: { skin?: 'viking'; buyCoin?: boolean; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean };
 	/** how the bonus opens: 'storm' strikes lightning across the screen and lands a bigger, rimmed start card */
 	bonusStart?: { style?: 'storm' };
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the

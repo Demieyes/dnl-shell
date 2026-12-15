@@ -87,7 +87,7 @@ export default {
 	// after the tap: the sky darkens, lightning, the board drops in, the logo slams, the goat is struck in
 	entrance: { style: 'storm' },
 	bonusStart: { style: 'storm' },
-	hud: { skin: 'viking', buyCoin: true },
+	hud: { skin: 'viking', buyCoin: true, skipAside: true },
 	// the frame's round corner shields reach into the corner cells: symbols sit a little smaller so none is covered
 	symbolScale: 0.86,
 	// the carved bars reach into the window: the frame is drawn over the spinning symbols so they pass behind it

@@ -9,6 +9,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
+// Past the title screen: wait for its bar to finish, tap, then let the entrance (board, logo, goat, bar) play out.
+const enterGame = async (page) => {
+	await page.waitForSelector('.intro', { timeout: 60000 });
+	if (await page.locator('.title.intro').count()) await page.waitForSelector('.title .tap.on', { timeout: 60000 });
+	await page.waitForTimeout(400);
+	await page.locator('.intro').click();
+	await page.waitForSelector('.hud .bar', { timeout: 60000 });
+	await page.waitForFunction(() => !document.querySelector('.entering'), null, { timeout: 15000 });
+	await page.waitForTimeout(600);
+};
+
 export const STAKE_SIZES = {
 	desktop: [1200, 675], laptop: [1024, 576], 'popout-s': [400, 225], 'popout-l': [800, 450],
 	'mobile-l': [425, 812], 'mobile-m': [375, 667], 'mobile-s': [320, 568],
@@ -33,7 +44,7 @@ for (const [name, [width, height]] of Object.entries(STAKE_SIZES)) {
 	};
 	await page.goto(`${base}?rgs_url=local&sessionID=dev`, { waitUntil: 'load' });
 	await step('intro', async () => { await page.waitForSelector('.intro', { timeout: 60000 }); await page.waitForTimeout(700); await shot('1-intro'); });
-	await step('main', async () => { await page.locator('.intro').click(); await page.waitForSelector('.hud .bar'); await page.waitForTimeout(1200); await shot('2-main'); });
+	await step('main', async () => { await enterGame(page); await shot('2-main'); });
 	await step('features', async () => { await press('Bonus menu'); await page.waitForTimeout(600); await shot('3-features'); await press('Close'); });
 	await step('info', async () => { await press('Menu'); await press('Info'); await page.waitForTimeout(500); await shot('4-info'); await press('Close'); });
 	// anything that sticks out past the screen edge is a layout fault

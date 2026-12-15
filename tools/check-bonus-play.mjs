@@ -6,6 +6,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
+// Past the title screen: wait for its bar to finish, tap, then let the entrance (board, logo, goat, bar) play out.
+const enterGame = async (page) => {
+	await page.waitForSelector('.intro', { timeout: 60000 });
+	if (await page.locator('.title.intro').count()) await page.waitForSelector('.title .tap.on', { timeout: 60000 });
+	await page.waitForTimeout(400);
+	await page.locator('.intro').click();
+	await page.waitForSelector('.hud .bar', { timeout: 60000 });
+	await page.waitForFunction(() => !document.querySelector('.entering'), null, { timeout: 15000 });
+	await page.waitForTimeout(600);
+};
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(here, 'shots');
 const gameId = process.env.DNL_GAME || 'sample-lines';
@@ -22,10 +33,7 @@ const run = async (name, width, height, clicking) => {
 	page.on('pageerror', (error) => errors.push(String(error)));
 	const press = (label) => page.getByRole('button', { name: label }).first().click();
 	await page.goto(`http://localhost:3001/?rgs_url=local&sessionID=dev&book=${book.id}`, { waitUntil: 'load' });
-	await page.waitForSelector('.intro', { timeout: 60000 });
-	await page.waitForTimeout(600);
-	await page.locator('.intro').click();
-	await page.waitForSelector('.hud .bar');
+	await enterGame(page);
 	await press(/^Turbo/);
 	const turboBefore = await page.getByRole('button', { name: /turbo/i }).first().getAttribute('aria-label');
 	await press('Bonus menu');

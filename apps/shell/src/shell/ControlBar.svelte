@@ -26,6 +26,10 @@
 	const size = $derived(context.stateLayoutDerived.canvasSizes());
 	const land = $derived(size.width > size.height * 1.05);
 	const k = $derived(Math.min(size.width / 1622, size.height / 900) * (land && size.height < 500 ? 1.5 : 1));
+	// The buy coin stands in the gutter left of the bar. Where the bar fills the width (Stake's popout sizes)
+	// there is no gutter: the coin then sits at the screen's left edge, just above the bar's left end.
+	const barLeft = $derived(size.width / 2 - 507 * k);
+	const coinTight = $derived(land && barLeft < 178 * k);
 	const pu = $derived(Math.min(size.width / 375, size.height / 640));
 
 	// ---- state --------------------------------------------------------------
@@ -203,7 +207,9 @@
 	class="hud"
 	class:land
 	class:port={!land}
+	class:coin-tight={coinTight}
 	style:--k="{k}px"
+	style:--coin-x="{Math.max(6 - barLeft, -172 * k)}px"
 	style:--pu="{pu}px"
 	style:--mark={mark ? `url("${mark}")` : 'none'}
 >
@@ -693,6 +699,7 @@
 		50% { box-shadow: 0 0 0 calc(var(--u) * 3) #2a1608, 0 0 0 calc(var(--u) * 6) #ffd56a, 0 0 calc(var(--u) * 26) #ffb52e, 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(0, 0, 0, 0.55); }
 	}
 	.land .bonus-btn.coin { --u: var(--k); left: calc(var(--k) * -172); top: calc(var(--k) * -58); width: calc(var(--k) * 150); height: calc(var(--k) * 150); }
+	.land.coin-tight .bonus-btn.coin { left: var(--coin-x); top: calc(var(--k) * -166); }
 	/* on a phone the coin takes the left end of the bar; menu, turbo and autoplay move to the right end */
 	.port .bonus-btn.coin { --u: calc(var(--pu) * 0.5); border-radius: 50% !important; left: calc(var(--pu) * 8); }
 	.port .bar:has(.coin) .menu { left: calc(var(--pu) * 334); }

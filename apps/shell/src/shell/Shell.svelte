@@ -71,13 +71,13 @@
 	// bottom rail (the riveted edge), never the symbols' window, so it can stay big enough to find at a glance
 	const windowBottom = $derived(rect.top + rect.height);
 	const skipRoom = $derived(Math.max(skipGap - 2, barTop - 1 - (windowBottom + (frameBottom - windowBottom) * 0.5)));
-	const skipHeight = $derived(wide ? Math.max(26, Math.min(skipRoom, 46)) : Math.min(44, Math.max(36, skipGap * 0.5)));
+	const skipHeight = $derived(wide ? Math.max(size.height < 300 ? 16 : 26, Math.min(skipRoom, 46)) : Math.min(44, Math.max(36, skipGap * 0.5)));
 	// centred in the gap on wide screens, and never over the bar; just under the frame on upright ones
 	// (upright, a tumbling board's fire plaque hangs under the frame: the button goes under the plaque)
 	const plaqueBottom = $derived(game.board?.kind === 'tumble' ? rect.top + rect.height + (rect.height / numRows) * 0.95 : 0);
 	const skipTop = $derived(
 		wide
-			? Math.max(windowBottom + 2, Math.min(frameBottom + (skipGap - skipHeight) / 2, barTop - skipHeight - 1))
+			? Math.min(Math.max(windowBottom + 2, Math.min(frameBottom + (skipGap - skipHeight) / 2, barTop - skipHeight - 1)), barTop - skipHeight - 1)
 			: Math.max(frameBottom + Math.min(14, (skipGap - skipHeight) / 2), plaqueBottom + 10),
 	);
 	const skip = () => {
@@ -129,7 +129,7 @@
 		{/if}
 
 		{#if stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
-			<button type="button" class="skip" style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (asking = true)}>Skip bonus</button>
+			<button type="button" class="skip" class:aside={Boolean(game.hud?.skipAside)} style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (asking = true)}>Skip bonus</button>
 		{/if}
 		{#if asking && stateShell.freeSpins}
 			<div class="ask" role="dialog" aria-modal="true" aria-label="Skip bonus">
@@ -281,11 +281,20 @@
 		border-color: #ff6a5c;
 	}
 
+	/* a game with its own sign centred under the board (Goat of Valhalla's Thunder multiplier) moves the skip
+	   button under the first reels, clear of that sign */
+	.skip.aside {
+		left: calc(var(--board-left) + var(--board-width) * 0.17);
+	}
 	.skip:hover {
 		filter: brightness(1.12);
 	}
 	:global(.dnl[data-layout='portrait']) .skip {
 		font-size: calc(var(--u) * 40);
+	}
+	:global(.dnl[data-layout='portrait']) .skip.aside {
+		left: calc(var(--board-left) + 4px);
+		transform: none;
 	}
 
 	.demo {
