@@ -32,7 +32,7 @@ export default {
 	board: { kind: 'tumble', bombs: { label: 'SNOWBALL MULTI', superSymbol: 'Z' }, symbolScale: { L1: 0.85, L2: 0.85, L3: 0.85, L4: 0.85, L5: 0.85, M: 0.9 } },
 
 	// the studio standard (every game since Goat of Valhalla): one full-scene title screen, then an animated entrance
-	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 6550, crossMs: 450 },
+	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 5000, crossMs: 450 },
 	// the title screen plays the two intro films in framed cards (cards/intro-N.mp4, posters cards/callout-N.jpg)
 	titleScreen: { films: true },
 	entrance: { style: 'storm' },
