@@ -1,0 +1,4 @@
+{"style": "winter", "cue": "base_loop", "key": "G major", "tempo": 116, "meter": 4, "length_s": 60,
+ "mood": "a grumpy snowman's cheeky snowball fight in a cosy village on Christmas Eve: bouncy and mischievous, a gentle swing, sleigh bells, glockenspiel and pizzicato strings, warm horns; bonus layer: a howling blizzard brawl, full strings and horns, tubular bells, more drive; real instruments only, original tune, never a carol",
+ "no": ["synth:bass", "synth:kick", "synth:pad", "synth:pluck", "synth:brass", "synth:snare", "synth:hat"],
+ "motif": [[0, 1, 0.5, 0.85], [0.5, 3, 0.5, 0.8], [1, 5, 1, 0.9], [2, 6, 0.5, 0.82], [2.5, 5, 0.5, 0.8], [3, 8, 1, 1.0]]}

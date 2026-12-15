@@ -53,6 +53,22 @@ export default {
 	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', S: 'rock', Z: 'rock', M: 'beat', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	// snow falls over the village (decor/petals.png: six snowflakes drawn by source/make_snowflakes in the art notes)
 	ambient: { petals: 46 },
+	// sound: an LLMdB pack (source/tools/import_llmdb.py). Dylan, 15 Dec 2026: no twang and no chimes, ever; solid
+	// sounds like Goat and Captain Squawk (a stomping brass band, bass drum, stomps)
+	audio: {
+		fx: {
+			land: ['audio/land-1', 'audio/land-2', 'audio/land-3'],
+			pop: ['audio/pop-1', 'audio/pop-2', 'audio/pop-3'],
+			petrol: ['audio/smash-1', 'audio/smash-2'],
+			multup: ['audio/multup-1', 'audio/multup-2', 'audio/multup-3'],
+			scatter: ['audio/sfx-bonusland', 'audio/scatter-2', 'audio/scatter-3', 'audio/scatter-4', 'audio/scatter-5'],
+			anticipation: 'audio/anticipation', transitionOut: 'audio/transition-out',
+			winlow: 'audio/winlow', winover: 'audio/winover', countup: 'audio/countup', countupEnd: 'audio/countup-end',
+		},
+		musicVolume: 0.6,
+		// the landings sit back, as on Dumpster Fire and Captain Squawk
+		volumes: { land: 0.3, pop: 0.5, 'sfx.reelstop': 0.45 },
+	},
 
 	// the logo sways a little and its icy letters glint
 	logoLife: { sway: true, glints: [[0.18, 0.3], [0.46, 0.2], [0.8, 0.3], [0.3, 0.72], [0.62, 0.7], [0.86, 0.66]] },
