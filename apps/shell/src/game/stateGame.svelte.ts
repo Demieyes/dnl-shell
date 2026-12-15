@@ -120,6 +120,14 @@ export const stateGame = $state({
 	zapBolts: [] as { id: string; reel: number; row: number }[],
 	/** Goat of Valhalla: the Thunder multiplier on this spin (all hammer charges added), or null. */
 	thunderMult: null as number | null,
+	/** Captain Squawk: gold coins held on the board through the free spins (rows count the padding row). */
+	heldCoins: [] as { id: string; reel: number; row: number; prize: number; isNew: boolean; hidden?: boolean }[],
+	/** Captain Squawk: coins on their way into a parrot. */
+	coinFlights: [] as { id: string; from: { reel: number; row: number }; to: { reel: number; row: number }; delay: number }[],
+	/** Captain Squawk: what a parrot just grabbed, shown over him (book units), or null. */
+	grabPop: null as null | { id: string; reel: number; row: number; amount: number; multiplier: number },
+	/** Captain Squawk: the grab level in the free spins (index into game.grab.levels) and parrots towards the next. */
+	grab: null as null | { level: number; seen: number },
 	/** First reel of the tease outline, while the last reels spin on for the bonus. */
 	teaseFrom: null as number | null,
 	/** True while a win is being shown, so the other symbols can step back. */

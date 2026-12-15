@@ -62,6 +62,27 @@ type GoatZap = {
 	multiplier: number;
 };
 
+// Captain Squawk: before a free spin's reveal, every gold coin held on the board (they stay until the
+// free spins end) and its value x the bet; isNew marks the ones that landed on this spin.
+type CoinsHeld = {
+	index: number;
+	type: 'coinsHeld';
+	coins: { reel: number; row: number; prize: number; isNew: boolean }[];
+};
+
+// Captain Squawk: after a reveal, each parrot in turn grabs every coin, times the grab multiplier it
+// landed on. amount and the parrots' amounts are x the bet x 100 (book units). The grab level may go
+// up part-way (levelFrom -> levelTo; in the free spins only).
+type SquawkGrab = {
+	index: number;
+	type: 'squawkGrab';
+	parrots: { reel: number; row: number; multiplier: number; amount: number }[];
+	coins: { reel: number; row: number; prize: number }[];
+	levelFrom: number;
+	levelTo: number;
+	amount: number;
+};
+
 type BatSwarm = {
 	index: number;
 	type: 'batSwarm';
@@ -95,6 +116,8 @@ export type BookEvent =
 	| Bite
 	| Thunder
 	| GoatZap
+	| CoinsHeld
+	| SquawkGrab
 	| CreateBonusSnapshot;
 
 export type Bet = BetType<BookEvent>;

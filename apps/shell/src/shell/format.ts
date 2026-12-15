@@ -4,8 +4,10 @@ import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 // Stake's social currencies have no ISO code, so they are written as a prefix.
 const SOCIAL_CURRENCIES: Record<string, string> = { XGC: 'GC', XSC: 'SC' };
 
-// Sub-cent amounts keep their real digits (up to 4): a 0.004 win reads 0.004, never 0.00.
+// Sub-cent amounts keep their real digits (up to 4): a 0.004 win reads 0.004, never 0.00. A cent or
+// more shows the usual two places (a counting-up win must not flicker through extra digits).
 const digitsFor = (amount: number) => {
+	if (Math.abs(amount) >= 0.01 || amount === 0) return 2;
 	for (let digits = 2; digits < 4; digits += 1) {
 		if (Math.abs(Math.round(amount * 10 ** digits) - amount * 10 ** digits) < 1e-6) return digits;
 	}

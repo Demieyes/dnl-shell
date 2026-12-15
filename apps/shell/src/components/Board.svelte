@@ -4,7 +4,7 @@
 	// winning symbol can grow past the reel window.
 	import { waitForResolve } from 'utils-shared/wait';
 	import { BoardContext } from 'components-shared';
-	import { Container, Rectangle, Text } from 'pixi-svelte';
+	import { Circle, Container, Rectangle, Text } from 'pixi-svelte';
 	import { FillGradient } from 'pixi.js';
 	import { game } from '../game/gameConfig';
 	import { formatMoney, bookAmountToMoney } from '../shell/format';
@@ -15,6 +15,9 @@
 	import ReelSymbol from './ReelSymbol.svelte';
 	import FlyingBat from './FlyingBat.svelte';
 	import ZapBolt from './ZapBolt.svelte';
+	import HeldCoin from './HeldCoin.svelte';
+	import CoinFlight from './CoinFlight.svelte';
+	import GrabPop from './GrabPop.svelte';
 	import TeaseStorm from './TeaseStorm.svelte';
 	import BoardFrame from './BoardFrame.svelte';
 
@@ -155,6 +158,57 @@
 					}}
 				/>
 			</Container>
+		{/if}
+		{#if game.grab && context.stateGame.grab}
+			<!-- Captain Squawk: the grab level in the free spins, on a sign over the frame's top bar (the bottom
+			     is the bar's and the skip button's), with a pip for each parrot towards the next level -->
+			{@const grab = context.stateGame.grab}
+			{@const top = grab.level >= game.grab.levels.length - 1}
+			{@const signW = SYMBOL_SIZE * 2.3}
+			{@const signH = SYMBOL_SIZE * 0.8}
+			<Container x={layout.width / 2} y={-SYMBOL_SIZE * 0.42}>
+				<Rectangle
+					x={-signW / 2}
+					y={-signH / 2}
+					width={signW}
+					height={signH}
+					borderRadius={signH * 0.3}
+					backgroundColor={0x062a33}
+					backgroundAlpha={0.95}
+					borderColor={0xf2b53a}
+					borderWidth={7}
+				/>
+				<Text anchor={0.5} y={-signH * 0.29} text="SQUAWK'S GRAB" style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.12, fill: 0xffe7a3, letterSpacing: 2 }} />
+				<Text
+					anchor={0.5}
+					x={-signW * 0.16}
+					y={signH * 0.1}
+					text={`x${game.grab.levels[grab.level]}`}
+					style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.4, fill: 0x7ff0ff, stroke: { color: 0x053a44, width: 10 } }}
+				/>
+				{#each Array(game.grab.perLevel) as _, i}
+					<Circle
+						x={signW * 0.12 + i * SYMBOL_SIZE * 0.2}
+						y={signH * 0.1}
+						anchor={0.5}
+						diameter={SYMBOL_SIZE * 0.14}
+						backgroundColor={top || i < grab.seen ? 0xffc94a : 0x123c46}
+						borderColor={0xf2b53a}
+						borderWidth={3}
+					/>
+				{/each}
+			</Container>
+		{/if}
+		{#each context.stateGame.heldCoins.filter((coin) => !coin.hidden) as coin (coin.id)}
+			<HeldCoin {coin} />
+		{/each}
+		{#each context.stateGame.coinFlights as flight (flight.id)}
+			<CoinFlight {flight} />
+		{/each}
+		{#if context.stateGame.grabPop}
+			{#key context.stateGame.grabPop.id}
+				<GrabPop pop={context.stateGame.grabPop} />
+			{/key}
 		{/if}
 		{#each context.stateGame.flyingBats as bat (bat.id)}
 			<FlyingBat {bat} />

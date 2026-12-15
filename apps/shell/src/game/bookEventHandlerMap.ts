@@ -84,6 +84,27 @@ const strikeZap = async (wilds: { reel: number; row: number; multiplier: number;
 // what the last winInfo lit, so the tumble that follows knows what to burst
 let lastWinPositions: Position[] = [];
 
+// Captain Squawk: parrots that have landed in this bonus (every few lift the grab a level), and
+// the coins that landed on this spin, shown once their reel stops.
+let parrotsSeen = 0;
+let startLevel = 0;
+let pendingCoins: { reel: number; row: number; prize: number }[] = [];
+const grabLevel = () => (game.grab ? Math.min(startLevel + Math.floor(parrotsSeen / game.grab.perLevel), game.grab.levels.length - 1) : 0);
+const showGrab = () => {
+	if (!game.grab) return;
+	const level = grabLevel();
+	stateGame.grab = { level, seen: level >= game.grab.levels.length - 1 ? game.grab.perLevel : parrotsSeen % game.grab.perLevel };
+};
+const holdAll = (board: RawSymbol[][]) => {
+	// a parrot that lands on a held coin stands over it: the coin is still held, just not drawn
+	const under = (coin: { reel: number; row: number }) => board[coin.reel]?.[coin.row]?.name === 'P';
+	stateGame.heldCoins = [
+		...stateGame.heldCoins.map((coin) => ({ ...coin, isNew: false, hidden: under(coin) })),
+		...pendingCoins.map((coin) => ({ id: `coin:${coin.reel}:${coin.row}`, ...coin, isNew: false, hidden: under(coin) })),
+	];
+	pendingCoins = [];
+};
+
 const armedPurchase = () =>
 	features.find((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance');
 const armedFeatureSlot = () => armedPurchase()?.slot;
@@ -113,6 +134,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			pendingZap = [];
 			stateGameDerived.enhancedBoard.settle(bookEvent.board);
 			landBats();
+			if (game.grab && bookEvent.gameType === 'freegame') {
+				holdAll(bookEvent.board as RawSymbol[][]);
+				parrotsSeen += bookEvent.board.flat().filter((symbol) => symbol?.name === 'P').length;
+				showGrab();
+			}
 			return;
 		}
 		// A press belongs to the spin it was made in. Only the first reveal of a round may be hurried by a press
@@ -144,6 +170,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShell.canStop = false;
 		endTease();
 		landBats();
+		if (game.grab && bookEvent.gameType === 'freegame') {
+			holdAll(bookEvent.board as RawSymbol[][]);
+			parrotsSeen += bookEvent.board.flat().filter((symbol) => symbol?.name === 'P').length;
+		}
 		if (zap.length) await strikeZap(zap);
 	},
 	goatZap: async (bookEvent: BookEventOfType<'goatZap'>) => {
@@ -221,6 +251,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>) => {
 		lastBats = [];
+		if (game.grab) {
+			parrotsSeen = 0;
+			startLevel = game.grab.startLevel[Math.min(Math.max(bookEvent.positions.length, 3), 5)] ?? 0;
+			stateGame.heldCoins = [];
+			pendingCoins = [];
+		}
 		stateShell.skipping = false;
 		// Every bonus, spun in or bought, starts at normal speed; one that lands during play
 		// also ends autoplay.
@@ -251,6 +287,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			if (tumbling) tumbleBoard.setMult(1, true);
 			stateShellDerived.setScene('bonus');
 			stateShell.freeSpins = { current: 0, total: bookEvent.totalFs };
+			showGrab();
 		});
 		await waitForTimeout(300);
 	},
@@ -285,9 +322,51 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			// the main game's fire multiplier starts again at x1: the bonus's never carries over
 			if (tumbling) tumbleBoard.setMult(1, true);
 			stateGame.thunderMult = null;
+			stateGame.heldCoins = [];
+			stateGame.grab = null;
 			stateShellDerived.setScene('base');
 		});
 		await waitForTimeout(300);
+	},
+	coinsHeld: async (bookEvent: BookEventOfType<'coinsHeld'>) => {
+		// Captain Squawk: the coins already held stay on their cells over the spinning reels; the ones
+		// that land on this spin come in with the reels and are held from then on.
+		const held = bookEvent.coins.filter((coin) => !coin.isNew);
+		stateGame.heldCoins = held.map((coin) => ({ id: `coin:${coin.reel}:${coin.row}`, ...coin, isNew: false }));
+		pendingCoins = bookEvent.coins.filter((coin) => coin.isNew);
+		// coins placed at the start of the bonus (none held yet) drop in before the first spin
+		if (!held.length && pendingCoins.length && !stateShell.skipping) {
+			stateGame.heldCoins = pendingCoins.map((coin) => ({ id: `coin:${coin.reel}:${coin.row}`, ...coin, isNew: true }));
+			pendingCoins = [];
+			audio.play('sfx.wildland');
+			await waitForTimeout(520 * stateShellDerived.pace());
+		}
+	},
+	squawkGrab: async (bookEvent: BookEventOfType<'squawkGrab'>) => {
+		// Captain Squawk: each parrot in turn grabs every coin on the board; the coins fly into him and
+		// what he took pops up over him. In the free spins his grab may level up as he does.
+		if (stateShell.skipping) {
+			showGrab();
+			return;
+		}
+		stateShellDerived.react('win');
+		for (const [index, parrot] of bookEvent.parrots.entries()) {
+			const to = { reel: parrot.reel, row: parrot.row };
+			stateGame.coinFlights = bookEvent.coins.map((coin, i) => ({
+				id: `fly:${bookEvent.index}:${index}:${i}`,
+				from: { reel: coin.reel, row: coin.row },
+				to,
+				delay: i * 55,
+			}));
+			audio.play('sfx.bonusland');
+			await waitForTimeout((380 + bookEvent.coins.length * 55) * stateShellDerived.pace());
+			stateGame.coinFlights = [];
+			audio.play('sfx.win');
+			stateGame.grabPop = { id: `pop:${bookEvent.index}:${index}`, reel: parrot.reel, row: parrot.row, amount: parrot.amount, multiplier: parrot.multiplier };
+			await waitForTimeout(700 * stateShellDerived.pace());
+		}
+		stateGame.grabPop = null;
+		if (stateGame.gameType === 'freegame') showGrab();
 	},
 	batSwarm: async (bookEvent: BookEventOfType<'batSwarm'>) => {
 		// The reveal that follows already has every bat on its board. Here the bats from the

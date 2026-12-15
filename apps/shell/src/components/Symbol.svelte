@@ -15,6 +15,7 @@
 	import { idleClock, idlePose } from '../game/idle.svelte';
 	import { liveFrames, liveMs, liveScale } from '../game/liveSymbols';
 	import { stateGame } from '../game/stateGame.svelte';
+	import { coinLabel, COIN_TEXT } from '../game/coins';
 
 	type Props = { state: SymbolState; rawSymbol: RawSymbol; oncomplete?: () => void };
 
@@ -190,6 +191,10 @@
 			width={SYMBOL_SIZE * (1 + 0.11 * pop.current)}
 			height={SYMBOL_SIZE * (1 + 0.11 * pop.current)}
 		/>
+	{/if}
+	{#if props.rawSymbol.prize}
+		<!-- Captain Squawk: a gold coin shows what it is worth at this bet -->
+		<Text anchor={0.5} y={SYMBOL_SIZE * 0.3} text={coinLabel(props.rawSymbol.prize)} style={COIN_TEXT(SYMBOL_SIZE)} />
 	{/if}
 	{#if props.rawSymbol.multiplier && props.rawSymbol.multiplier > 1}
 		<Text

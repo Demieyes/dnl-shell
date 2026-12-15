@@ -1,8 +1,6 @@
-// Captain Squawk on the DNL shell.
-//
-// STAND-IN: started by tools/new-game.mjs from Vampire Husband. The id, title and version are this
-// game's; every feature name, rule, bonus name and tier line below still describes Vampire Husband
-// and its maths. Rewrite them as BRIEF.md is answered and the maths in maths/captain-squawk is built.
+// Captain Squawk on the DNL shell. A cocky cartoon pirate parrot on his ship's deck; Squawk's Grab:
+// gold coins land with values and the parrot grabs every coin on the board.
+// Maths: maths/captain-squawk (5x4, 1,024 ways, 96.70% in every mode, 50,000x).
 
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
 export default {
@@ -11,34 +9,38 @@ export default {
 	version: '0.1.0',
 
 	questionnaire: {
-		character: 'A vampire groom in a caped tailcoat, a rose on his lapel',
-		setting: 'A castle hall under a full moon, dressed for a wedding',
+		character: 'Captain Squawk, a cocky cartoon pirate parrot in a black tricorn and a navy captain\'s coat',
+		setting: "A pirate ship's deck in a sunny tropical bay; the bonus in the treasure cave",
 		mathsModel: '5x4, 1,024 ways, left to right',
-		twist: 'Bat Swarm: wild bats with multipliers that walk one reel left every free spin',
+		twist: "Squawk's Grab: gold coins with values; the parrot grabs every coin on the board",
 		maxWin: 50000,
 	},
 
-	palette: { primary: '#c40b0d', secondary: '#e8be64' },
+	// ocean teal and gold
+	palette: { primary: '#0f8fa3', secondary: '#f2c14e' },
 
-	// He stands on the right, opposite the Bride's side; the logo takes the left.
+	// he stands on the right, like the goat; the logo takes the left
 	character: { side: 'right' },
 
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: 'Bat Attack', line: 'One spin with wild bats on reels 2 and 3', featureSlot: 4 },
-			{ title: 'Max Husband', line: 'One spin of high symbols and wild bats, up to 50,000x', featureSlot: 6 },
+			{ title: 'Broadside', line: 'One spin with Squawk on reel 5 and rich gold coins', featureSlot: 4 },
+			{ title: 'Max Squawk', line: 'Two parrots and the biggest coins, up to 50,000x', featureSlot: 6 },
 		],
 	},
 
-	// Rose petals drift down the scene.
 	// each symbol's own small movement while it rests on the reels
-	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
-	ambient: { petals: 26, petalColor: '#d3243e',
-		rays: 5,
-		candles: { wide: [[0.18, 0.3], [0.82, 0.3]], tall: [[0.105, 0.33], [0.895, 0.33]] },
-		flocks: true,
-	 },
+	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', C: 'bob', P: 'beat', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
+
+	// Squawk's Grab (maths: GRAB_LEVELS, PER_LEVEL, BONUS_TIERS levels)
+	grab: { levels: [1, 2, 3, 5, 10], perLevel: 3, startLevel: { 3: 0, 4: 1, 5: 2 } },
+
+	// the skip button stands under the first reels, clear of the Squawk's Grab sign under the board
+	hud: { skipAside: true },
+
+	// the slow spin waits for 3 bonus symbols where fewer can never start a bonus
+	tease: { teaseAt: { blood: 3, crown: 3 } },
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {
@@ -53,43 +55,52 @@ export default {
 	},
 
 	features: [
-		{ slot: 1, mode: 'boost', name: 'Bonus Boost', line: 'Bat Swarm lands about five times as often.', rating: 2 },
-		{ slot: 2, mode: 'blood', name: 'Blood Moon', line: 'Every bonus that lands is Super or Royal Bat Swarm.', rating: 3 },
-		{ slot: 3, mode: 'crown', name: 'Royal Hunt', line: 'Every bonus that lands is Royal Bat Swarm.', rating: 4 },
-		{ slot: 4, mode: 'attack', name: 'Bat Attack', line: 'One spin with a wild bat on reels 2 and 3, sometimes reel 4.', rating: 4 },
-		{ slot: 5, mode: 'spins', name: 'Bat Swarm Spin', line: 'One spin with a wild bat on reels 2, 3 and 4, sometimes reel 5.', rating: 5 },
-		{ slot: 6, mode: 'maxh', name: 'Max Husband', line: 'One spin of high symbols only, with a wild bat on reels 2 to 5.', rating: 5 },
-		{ slot: 7, mode: 'swarm', name: 'Bat Swarm', line: '10 free spins. Two bats start on reel 5.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Super Bat Swarm', line: '12 free spins. Three bats start on reel 5 and more bats land.', rating: 4 },
-		{ slot: 9, mode: 'mystery', name: 'Mystery Coffin', line: 'Always a bonus: Bat Swarm, Super or Royal Bat Swarm.', rating: 5 },
+		{ slot: 1, mode: 'boost', name: 'Parrot Lure', line: 'Treasure Spins lands about five times as often.', rating: 2 },
+		{ slot: 2, mode: 'blood', name: "Captain's Map", line: "Every bonus that lands is Golden Haul or Squawk's Fortune.", rating: 3 },
+		{ slot: 3, mode: 'crown', name: "Squawk's Call", line: "Every bonus that lands is Squawk's Fortune.", rating: 4 },
+		{ slot: 4, mode: 'attack', name: 'Broadside', line: 'One spin with Squawk on reel 5 and 5 to 8 rich gold coins.', rating: 4 },
+		{ slot: 5, mode: 'spins', name: 'Full Broadside', line: 'One spin with Squawk on reels 1 and 5, both grabbing 5 to 8 big coins.', rating: 5 },
+		{ slot: 6, mode: 'maxh', name: 'Max Squawk', line: 'One spin of high symbols only, two parrots and the biggest coins.', rating: 5 },
+		{ slot: 7, mode: 'swarm', name: 'Treasure Spins', line: '10 free spins. Coins stay; every parrot grabs them all.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Golden Haul', line: '12 free spins. The grab starts at x2 with 6 coins down.', rating: 4 },
+		{
+			slot: 9,
+			mode: 'mystery',
+			name: 'Mystery Chest',
+			line: "Always a bonus: Treasure Spins, Golden Haul or Squawk's Fortune.",
+			rating: 5,
+			// measured from the maths (books_mystery weighted by lookUpTable_mystery_0), checked by tools/check-wins.py
+			chances: [['Treasure Spins', 51.5], ['Golden Haul', 30.0], ["Squawk's Fortune", 18.4]],
+		},
 	],
 
 	strictLadder: true,
 
 	bonus: {
-		name: 'Bat Swarm',
+		name: 'Treasure Spins',
 		triggerSymbol: 'S',
 		triggerCount: 3,
-		tiers: { 3: 'Bat Swarm', 4: 'Super Bat Swarm', 5: 'Royal Bat Swarm' },
-		// Royal Bat Swarm has no buy of its own, so its start card borrows Royal Hunt's picture.
+		tiers: { 3: 'Treasure Spins', 4: 'Golden Haul', 5: "Squawk's Fortune" },
+		// Squawk's Fortune has no buy of its own, so its start card borrows Squawk's Call's picture.
 		tierSlots: { 3: 7, 4: 8, 5: 3 },
 		tierLines: {
-			3: '10 free spins · 2 bats to start · they step one reel left each spin',
-			4: '12 free spins · 3 bats to start · they step one reel left each spin',
-			5: '15 free spins · 4 bats to start · pays at least 1,000x',
+			3: '10 free spins · 2 coins to start · the grab starts at x1',
+			4: '12 free spins · 6 coins to start · the grab starts at x2',
+			5: '15 free spins · 4 coins to start · the grab starts at x3 · pays at least 1,000x',
 		},
+		retrigger: 'Free spins cannot be retriggered: no bonus symbols land during the free spins.',
 	},
 
 	rules: [
 		'Wins pay for 3, 4 or 5 of the same symbol on reels next to each other, starting from the first reel, in any row: 1,024 ways.',
-		'The wild substitutes for every symbol except the bonus symbol. Wilds land on reels 2, 3 and 4.',
-		'A wild can carry a multiplier. Its multiplier applies to every win it is part of; multipliers on different reels multiply each other.',
-		'3 bonus symbols start Bat Swarm with 10 free spins, 4 start Super Bat Swarm with 12, and 5 start Royal Bat Swarm with 15.',
-		'Royal Bat Swarm always pays at least 1,000x the bet.',
-		'In the free spins wilds are bats. Bats start on reel 5 and more can land on reels 3, 4 and 5.',
-		'Before every free spin each bat moves one reel to the left and its multiplier goes up by 1. A bat on reel 2 flies away.',
-		'A bat that lands on another bat joins it and their multipliers are added, up to x100.',
-		'Bat Attack, Bat Swarm Spin and Max Husband are single spins with guaranteed wild bats. They do not start free spins.',
+		'The Jolly Roger is wild: it substitutes for every symbol except the bonus chest, gold coins and Squawk. Wilds land on reels 2, 3 and 4.',
+		'Gold coins land with a value (shown at your bet). Coins pay only when Squawk grabs them.',
+		'In the main game Squawk lands on reel 5 only. When he lands, he grabs every gold coin on the board and pays their values added together.',
+		"3 bonus chests start Treasure Spins with 10 free spins, 4 start Golden Haul with 12, and 5 start Squawk's Fortune with 15.",
+		"Squawk's Fortune always pays at least 1,000x the bet.",
+		'In the free spins Squawk can land on any reel. Gold coins that land stay where they are until the free spins end, and every Squawk that lands grabs all of them again.',
+		"Squawk's Grab multiplies what he grabs: x1, x2, x3, x5 and x10. Every 3 Squawks that land lift it one step. Treasure Spins starts at x1, Golden Haul at x2 and Squawk's Fortune at x3.",
+		'Broadside, Full Broadside and Max Squawk are single spins with Squawk and gold coins guaranteed. They do not start free spins.',
 		'The most a round can pay is 50,000x the bet. The round ends if that is reached.',
 	],
 

@@ -1,9 +1,3 @@
-/* Double tap to zoom off on every phone: iOS Safari ignores user-scalable=no in the viewport tag. */
-html,
-body {
-	touch-action: manipulation;
-}
-
 /* DNL shell look. A game changes only --primary and --secondary (its two
    palette colours); sizes are in --u, one main-layout unit in CSS pixels,
    so every screen scales with the game canvas. */

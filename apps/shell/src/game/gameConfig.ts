@@ -10,6 +10,10 @@ import type { FeatureDefinition } from './gameTypes';
 export type RawSymbol = {
 	name: string;
 	multiplier?: number;
+	/** Captain Squawk: a gold coin's value, x the bet. */
+	prize?: number;
+	/** Captain Squawk: the parrot that grabs the coins. */
+	collector?: boolean;
 	scatter?: boolean;
 	wild?: boolean;
 	/** Set by the shell while a walking wild has lifted off this cell. */

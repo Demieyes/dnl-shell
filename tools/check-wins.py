@@ -53,7 +53,7 @@ elif not library:
 else:
     import zstandard
     pub = os.path.join(library, "publish_files") if os.path.isdir(os.path.join(library, "publish_files")) else library
-    shown = [float(v) for v in re.findall(r"\[\s*'[^']*'\s*,\s*([\d.]+)\s*\]", m.group(1))]
+    shown = [float(v) for v in re.findall(r"\[\s*(?:'[^']*'|\"[^\"]*\")\s*,\s*([\d.]+)\s*\]", m.group(1))]
     weights = {int(r[0]): int(r[1]) for r in csv.reader(open(os.path.join(pub, "lookUpTable_mystery_0.csv")))}
     whole = os.path.join(pub, "books_mystery.jsonl.zst")
     parts = sorted(f for f in os.listdir(pub) if f.startswith("books_mystery.jsonl.zst.part"))

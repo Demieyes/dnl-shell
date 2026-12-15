@@ -165,6 +165,10 @@ export type GameDefinition = {
 	/** False only for test games whose maths was not built to the ladder's prices. */
 	strictLadder?: boolean;
 	/** `tiers` names the bonus by how many trigger symbols landed, when more of them gives a better bonus. */
+	/** Captain Squawk: Squawk's Grab. levels are the grab multipliers; every perLevel parrots in the
+	 *  free spins lift the grab one level; startLevel is the level each bonus size starts on, by the
+	 *  number of bonus symbols that started it. */
+	grab?: { levels: number[]; perLevel: number; startLevel: Record<number, number> };
 	bonus: { name: string; triggerSymbol: string; triggerCount: number; tiers?: Record<number, string>;
 		/** For each tier: the ladder slot whose card art and title lettering its start card shows. */
 		tierSlots?: Record<number, number>;
