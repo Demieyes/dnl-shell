@@ -31,6 +31,7 @@
 	import IntroCard from './IntroCard.svelte';
 	import TitleScreen from './TitleScreen.svelte';
 	import Entrance from './Entrance.svelte';
+	import EntranceRise from './EntranceRise.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import MessagePanel from './MessagePanel.svelte';
 
@@ -101,6 +102,7 @@
 	class="dnl"
 	data-layout={layoutType}
 	class:entering={stateShell.entering}
+	data-entrance={game.entrance?.style}
 	style:--u="{rect.unit}px"
 	style:--primary={game.palette.primary}
 	style:--secondary={game.palette.secondary}
@@ -124,7 +126,9 @@
 			<Logo />
 			<Ambient />
 			<Life layer="front" />
-			{#if stateShell.entering}<Entrance portrait={layoutType === 'portrait'} />{/if}
+			{#if stateShell.entering}
+				{#if game.entrance?.style === 'rise'}<EntranceRise portrait={layoutType === 'portrait'} />{:else}<Entrance portrait={layoutType === 'portrait'} />{/if}
+			{/if}
 		{/if}
 	</div>
 
@@ -346,4 +350,32 @@
 		30% { opacity: 1; filter: brightness(2.5) saturate(0.4); }
 	}
 	@keyframes -global-dnl-hud-rise { from { translate: 0 30vh; opacity: 0; } }
+
+	/* ---------- the sea entrance (game.entrance 'rise'; EntranceRise.svelte draws the spray and the cannon) ---------- */
+	/* the board comes up out of the water and bobs to rest; the logo swings down on its ropes; he slides in */
+	.entering[data-entrance='rise'] .canvas { animation: dnl-board-rise 1150ms 350ms cubic-bezier(0.25, 0.9, 0.35, 1) both; }
+	.entering[data-entrance='rise'] .stage { animation: dnl-cannon-kick 380ms 1350ms ease-out; }
+	.entering[data-entrance='rise'] :global(.logo) {
+		transform-origin: 50% 0;
+		animation: dnl-logo-swing 1100ms 1650ms cubic-bezier(0.3, 1.2, 0.5, 1) both;
+	}
+	.entering[data-entrance='rise'] :global(.character) { animation: dnl-hero-slide 650ms 2150ms cubic-bezier(0.2, 1.1, 0.4, 1) both; }
+	.entering[data-entrance='rise'] :global(.hud) { animation: dnl-hud-rise 600ms 2600ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+	@keyframes -global-dnl-board-rise {
+		0% { translate: 0 110vh; rotate: 1.5deg; }
+		62% { translate: 0 -2.2vh; rotate: -0.8deg; }
+		80% { translate: 0 0.9vh; rotate: 0.4deg; }
+		100% { translate: 0 0; rotate: 0deg; }
+	}
+	@keyframes -global-dnl-cannon-kick { 20% { translate: 0.8vh 0.5vh; } 50% { translate: -0.4vh -0.2vh; } }
+	@keyframes -global-dnl-logo-swing {
+		0% { translate: 0 -50vh; rotate: -14deg; opacity: 0; }
+		35% { translate: 0 1vh; rotate: 9deg; opacity: 1; }
+		60% { rotate: -5deg; }
+		80% { rotate: 2.5deg; }
+		100% { translate: 0 0; rotate: 0deg; }
+	}
+	@keyframes -global-dnl-hero-slide { from { translate: var(--from, 45vw) 0; opacity: 0; } 60% { opacity: 1; } }
+	/* he slides in from his own side of the screen */
+	[data-entrance='rise'] :global(.character[data-side='left']) { --from: -45vw; }
 </style>

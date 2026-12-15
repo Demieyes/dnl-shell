@@ -66,7 +66,8 @@ const get = (id: SoundId) => {
 	if (howls.has(id)) return howls.get(id);
 	const src = assetUrl(id);
 	if (!src) return undefined;
-	const howl = new Howl({ src: [src], loop: LOOPS.includes(id), volume: VOLUME[id] ?? 1 });
+	// a game can turn one of the shell's own sounds down or up (game.audio.volumes, keyed by slot id, e.g. 'sfx.reelstop')
+	const howl = new Howl({ src: [src], loop: LOOPS.includes(id), volume: cfg?.volumes?.[id] ?? VOLUME[id] ?? 1 });
 	howls.set(id, howl);
 	return howl;
 };

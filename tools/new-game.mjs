@@ -43,7 +43,11 @@ definition = definition
 	.replace(/^\/\/ Vampire Husband on the DNL shell\.[\s\S]*?(?=\n\/\*\* @type)/, `// ${title} on the DNL shell.\n//\n// STAND-IN: started by tools/new-game.mjs from Vampire Husband. The id, title and version are this\n// game's; every feature name, rule, bonus name and tier line below still describes Vampire Husband\n// and its maths. Rewrite them as BRIEF.md is answered and the maths in maths/${id} is built.\n`)
 	.replace(`id: '${SOURCE}'`, `id: '${id}'`)
 	.replace("title: 'Vampire Husband'", `title: ${JSON.stringify(title).replaceAll('"', "'")}`)
-	.replace(/version: '[^']*'/, "version: '0.1.0'");
+	.replace(/version: '[^']*'/, "version: '0.1.0'")
+	// every new game opens the way Goat of Valhalla does (studio standard since 15 Dec 2026): one full-scene title
+	// screen, then an animated entrance. Pick the entrance that fits the theme: 'storm' (the board drops out of a
+	// lightning sky) or 'rise' (it comes up out of the sea with a cannon shot). The skip button sits aside.
+	.replace("\tcharacter: { side: 'right' },", "\tcharacter: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true },\n\t// the Goat intro: a full-scene title screen, then the entrance (storm: from the sky; rise: from the sea)\n\ttitleScreen: {},\n\tentrance: { style: 'storm' },\n\thud: { skipAside: true },");
 fs.writeFileSync(path.join(to, 'game.js'), definition);
 fs.copyFileSync(path.join(root, 'docs', 'NEW-GAME-BRIEF.md'), path.join(to, 'BRIEF.md'));
 

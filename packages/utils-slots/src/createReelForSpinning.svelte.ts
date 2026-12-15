@@ -79,6 +79,8 @@ export function createReelForSpinning<TRawSymbol extends object, TSymbolState ex
 
 	// internal states
 	let isPreSpinning = false;
+	// DNL: from prepareToSpin until the spin is down, so a stop asked for as the spin starts still counts
+	let spinPending = false;
 	let targetPaddingPosition = reelLength - 1;
 	let prevSymbols: ReelSymbol[] = createReelSymbols(reelOptions.initialSymbols);
 	let targetSymbols: ReelSymbol[] = createReelSymbols(reelOptions.initialSymbols);
@@ -315,6 +317,7 @@ export function createReelForSpinning<TRawSymbol extends object, TSymbolState ex
 		previousPaddingSize: number;
 	}) => {
 		reelState.spinType = prepareToSpinOptions.spinType;
+		spinPending = true;
 
 		noStop = prepareToSpinOptions.noStop;
 		prevSymbols = targetSymbols;
@@ -341,6 +344,7 @@ export function createReelForSpinning<TRawSymbol extends object, TSymbolState ex
 
 		interruptible.clear();
 		stopRequested = false;
+		spinPending = false;
 	};
 
 	const setSymbolsWithReelSymbols = (reelSymbols?: ReelSymbol[]) => {
@@ -359,7 +363,10 @@ export function createReelForSpinning<TRawSymbol extends object, TSymbolState ex
 		setSymbolsWithReelSymbols(newSymbols);
 	};
 
+	// DNL: a stop counts only while this reel is moving (pre-spinning or spinning). A press that lands after the reel
+	// is down (during the win or the coin grab) used to be remembered and stopped the next spin the moment it began.
 	const stop = () => {
+		if (reelState.motion === 'stopped' && !isPreSpinning && !spinPending) return;
 		stopRequested = true;
 		interruptible.interrupt();
 	};

@@ -81,6 +81,14 @@ Layer's own estimate before asking for his yes.
 Lessons: paint cards from the character picture, not from a written description, or the
 character drifts. Lettering is easiest on a green background, then cut out.
 
+### 3b. The opening (every game, as Goat of Valhalla)
+
+New games start with `titleScreen: {}` and an `entrance` (tools/new-game.mjs writes both): one full-scene title
+screen (animated logo, the character, loading bar, tap to continue), then the entrance. Pick it by theme:
+`storm` (the board drops out of a lightning sky, the logo slams, the character is struck in) or `rise` (the board
+comes up out of the sea with spray, a cannon fires, the logo swings down on its ropes, the character slides in;
+Captain Squawk). The logo itself needs real art (Layer) to look right; the shell animates it.
+
 ### 4a. Media, straight after the character and the main scene (before the rest of the game)
 
 As soon as the character picture (with headroom, see-through) and the main scene exist, make the

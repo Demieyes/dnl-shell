@@ -38,6 +38,10 @@ export default {
 
 	// the skip button stands under the first reels, clear of the Squawk's Grab sign under the board
 	hud: { skipAside: true },
+	// the Goat intro, pirate style: one full-scene title screen (logo, Squawk, loading bar, tap to continue), then the
+	// board rises out of the sea, a cannon fires, the logo swings down on its ropes and Squawk slides in
+	titleScreen: {},
+	entrance: { style: 'rise' },
 
 	// LLMdB sound (source/llmdb, imported by source/tools/import_llmdb.py): thumps, stomps and a jig; no chimes or
 	// twang (Dylan, 15 Dec 2026)
@@ -48,6 +52,8 @@ export default {
 			winlow: 'audio/winlow', winover: 'audio/winover', countup: 'audio/countup', countupEnd: 'audio/countup-end',
 		},
 		musicVolume: 0.6,
+		// the reel landing sits back (Dylan, 15 Dec 2026: a bit softer)
+		volumes: { 'sfx.reelstop': 0.45 },
 	},
 
 	// the slow spin waits for 3 bonus symbols where fewer can never start a bonus

@@ -58,8 +58,9 @@ export type GameDefinition = {
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: { maxWin?: boolean };
 	/** the entrance after the title screen: 'storm' darkens the sky, drops the board in, slams the logo, strikes
-	 *  the character in with lightning and raises the controls */
-	entrance?: { style?: 'storm' };
+	 *  the character in with lightning and raises the controls; 'rise' (a sea game) brings the board up out of the
+	 *  water with spray, fires a cannon, swings the logo down on its ropes and slides the character in */
+	entrance?: { style?: 'storm' | 'rise' };
 	/** every symbol drawn at this share of its cell (1 = the whole cell); below 1 leaves room for frame corners */
 	symbolScale?: number;
 	/** draw the frame art over the spinning symbols (for frames whose bars reach into the window) */
