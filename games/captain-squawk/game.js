@@ -42,6 +42,9 @@ export default {
 			L1: { frames: 30, ms: 1800 }, L2: { frames: 30, ms: 1800 }, L3: { frames: 30, ms: 1800 }, L4: { frames: 30, ms: 1800 }, L5: { frames: 30, ms: 1800 },
 		},
 	},
+	// the sign sways on its ropes and gold glints catch the coins and letters (the shell also breathes and shines it)
+	logoLife: { sway: true, glints: [[0.25, 0.87], [0.31, 0.24], [0.7, 0.87], [0.22, 0.52], [0.63, 0.44], [0.79, 0.56], [0.5, 0.28]] },
+
 	// each symbol's own small movement while it rests on the reels
 	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', C: 'bob', P: 'beat', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 
@@ -49,7 +52,7 @@ export default {
 	grab: { levels: [1, 2, 3, 5, 10], perLevel: 3, startLevel: { 3: 0, 4: 1, 5: 2 } },
 
 	// the skip button stands under the first reels, clear of the Squawk's Grab sign under the board
-	hud: { skipAside: true },
+	hud: { skin: 'pirate', buyCoin: true, skipAside: true },
 	// scene life (Goat has snow and lanterns): sunbeams on the deck, the ship's lanterns flicker, gulls cross the sky
 	ambient: {
 		rays: 3,
@@ -66,7 +69,7 @@ export default {
 	bonusStart: { style: 'broadside' },
 	// the Goat intro, pirate style: one full-scene title screen (logo, Squawk, loading bar, tap to continue), then the
 	// board rises out of the sea, a cannon fires, the logo swings down on its ropes and Squawk slides in
-	titleScreen: { exit: { style: 'sail', mastAt: 0.52 } },
+	titleScreen: { films: true, exit: { style: 'sail', mastAt: 0.52 } },
 	entrance: { style: 'rise' },
 
 	// LLMdB sound (source/llmdb, imported by source/tools/import_llmdb.py): thumps, stomps and a jig; no chimes or

@@ -49,6 +49,13 @@
 
 	// The way out (game.titleScreen.exit 'sail'): a ship crosses the screen left to right and the title screen is
 	// cut away along its main mast, so the board is already there behind it; nothing snaps.
+	// the two feature films, looping in small framed cards (game.titleScreen.films)
+	const films = game.titleScreen?.films
+		? (game.intro?.callouts ?? []).flatMap((callout) => {
+				const src = callout.video ? fileUrl(callout.video) : undefined;
+				return src ? [{ src, title: callout.title }] : [];
+			})
+		: [];
 	const exit = game.titleScreen?.exit;
 	const ship = exit?.style === 'sail' ? fileUrl('decor/ship.png') : undefined;
 	let root: HTMLElement | undefined = $state();
@@ -121,6 +128,17 @@
 		</div>
 	{/if}
 
+	{#if films.length}
+		<div class="films">
+			{#each films as film}
+				<figure class="film">
+					<video src={film.src} autoplay muted loop playsinline disablepictureinpicture></video>
+					<figcaption>{film.title}</figcaption>
+				</figure>
+			{/each}
+		</div>
+	{/if}
+
 	<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}>
 		<span class="cap left"></span>
 		<div class="track">
@@ -144,6 +162,41 @@
 
 <style>
 	.leaving { pointer-events: none; }
+	.films {
+		position: absolute;
+		left: 2.5vw;
+		top: 30vh;
+		width: 20vw;
+		display: grid;
+		gap: 7vh;
+		animation: rise 800ms 450ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+	}
+	.portrait .films { left: 4vw; right: 4vw; top: 22.5vh; width: auto; grid-template-columns: 1fr 1fr; gap: 4vw; }
+	.film { position: relative; margin: 0; }
+	.film video {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		object-fit: cover;
+		border-radius: 0.8vmin;
+		box-shadow: 0 0 0 0.35vmin #f2b53a, 0 0 0 0.8vmin #4a2810, 0 0 0 1vmin #1a0c04, 0 1vmin 2.4vmin rgba(0, 0, 0, 0.5);
+	}
+	.film figcaption {
+		position: absolute;
+		left: 50%;
+		top: calc(100% + 1.4vmin);
+		transform: translateX(-50%);
+		padding: 0.25em 0.9em;
+		border-radius: 1em;
+		background: #2a1608;
+		border: 0.3vmin solid #f2b53a;
+		color: #ffe9a8;
+		font-family: 'Titan One', sans-serif;
+		font-size: max(10px, 1.9vmin);
+		letter-spacing: 0.05em;
+		white-space: nowrap;
+		text-transform: uppercase;
+	}
 	.sea { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 60; }
 	.ship { position: absolute; left: 0; bottom: -3%; height: 105%; will-change: transform; }
 	.ship img { width: 100%; height: 100%; display: block; transform-origin: 50% 88%; animation: dnl-ship-roll 1.1s ease-in-out infinite alternate; filter: drop-shadow(0 0.6vh 1.2vh rgba(0, 0, 0, 0.35)); }

@@ -252,7 +252,7 @@
 		<button type="button" class="scrim-clear" aria-label="Close menu" onclick={() => (pop = null)}></button>
 	{/if}
 
-	<footer class="bar" class:viking={game.hud?.skin === 'viking'}>
+	<footer class="bar" class:viking={game.hud?.skin === 'viking'} class:pirate={game.hud?.skin === 'pirate'}>
 		<div class="rowbg r1"></div>
 		<div class="rowbg r2"></div>
 		<div class="spinbar"></div>
@@ -759,6 +759,52 @@
 	}
 	.bar.viking .spin { box-shadow: 0 0 0 calc(var(--spinD) * 0.035) #f2b53a, 0 0 0 calc(var(--spinD) * 0.07) #2a1608, 0 10px 26px rgba(0, 0, 0, 0.45); }
 	.port .bar.viking .ibtn, .port .bar.viking .betm, .port .bar.viking .betp { background: #3b200d; box-shadow: inset 0 0 0 1px #f2b53a88; }
+	/* a ship's deck: oak planks with nail heads, a rope edge, and the spin button set in a ship's wheel that turns
+	   while the reels spin (game.hud.skin 'pirate'; drawn here, no art needed) */
+	.bar.pirate {
+		--soft: linear-gradient(180deg, rgba(132, 80, 38, 0.97), rgba(92, 52, 22, 0.97) 55%, rgba(58, 30, 11, 0.97));
+		--dim: #f6d896;
+	}
+	.land .bar.pirate::before {
+		background:
+			radial-gradient(circle at 12px 50%, #2a1608 0 2.5px, transparent 3px) 0 0 / 180px 25% repeat,
+			repeating-linear-gradient(180deg, transparent 0 calc(25% - 2px), rgba(30, 14, 4, 0.55) calc(25% - 2px) 25%),
+			repeating-linear-gradient(90deg, transparent 0 178px, rgba(30, 14, 4, 0.45) 178px 180px),
+			linear-gradient(180deg, rgba(140, 86, 40, 0.97), rgba(96, 54, 22, 0.97) 55%, rgba(60, 31, 11, 0.97));
+		box-shadow:
+			inset 0 0 0 calc(var(--k) * 2) #2a1608,
+			inset 0 0 0 calc(var(--k) * 6) #c9964f,
+			inset 0 0 0 calc(var(--k) * 8) #2a1608;
+	}
+	.bar.pirate .spin {
+		overflow: visible;
+		background: radial-gradient(circle at 50% 38%, #fff6dc, #f3e2b8 55%, #d9b97a);
+		box-shadow: 0 0 0 calc(var(--spinD) * 0.04) #f2b53a, 0 0 0 calc(var(--spinD) * 0.08) #5a2f10, 0 0 0 calc(var(--spinD) * 0.1) #2a1608, 0 10px 26px rgba(0, 0, 0, 0.45);
+	}
+	/* the wheel round the button: eight spokes out from its rim, each ending in a gold handle */
+	.bar.pirate .spin::before,
+	.bar.pirate .spin:not(.is-replay)::after {
+		content: '';
+		position: absolute;
+		border-radius: 50%;
+		pointer-events: none;
+		filter: drop-shadow(0 0 1px #1a0c04) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+	}
+	.bar.pirate .spin::before {
+		inset: -11%;
+		background: repeating-conic-gradient(from 17.5deg, #8a4c1c 0 10deg, transparent 10deg 45deg);
+		-webkit-mask: radial-gradient(circle closest-side, transparent 78%, #000 79%, #000 92%, transparent 93%);
+		mask: radial-gradient(circle closest-side, transparent 78%, #000 79%, #000 92%, transparent 93%);
+	}
+	.bar.pirate .spin:not(.is-replay)::after {
+		inset: -16%;
+		background: repeating-conic-gradient(from 16.5deg, #f2b53a 0 12deg, transparent 12deg 45deg);
+		-webkit-mask: radial-gradient(circle closest-side, transparent 82%, #000 83%, #000 98%, transparent 99%);
+		mask: radial-gradient(circle closest-side, transparent 82%, #000 83%, #000 98%, transparent 99%);
+	}
+	.bar.pirate .spin.is-stop::before, .bar.pirate .spin.is-stop::after { animation: wheel-turn 1.1s linear infinite; }
+	@keyframes wheel-turn { to { transform: rotate(360deg); } }
+	.port .bar.pirate .ibtn, .port .bar.pirate .betm, .port .bar.pirate .betp { background: #4a2810; box-shadow: inset 0 0 0 1px #c9964f; }
 	/* replay: the spin button replays the round, and says so */
 	.spin.is-replay::after {
 		content: 'REPLAY';

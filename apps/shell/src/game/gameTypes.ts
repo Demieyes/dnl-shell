@@ -51,7 +51,7 @@ export type GameDefinition = {
 	/** symbols that sit on a rimmed plate so they read as the prizes (the high symbols) */
 	plates?: { symbols: string[]; fill: number; rim: number; glow: number };
 	/** the control bar's own look: 'viking' carved wood and gold trim; buyCoin puts the buy bonus on its own big coin */
-	hud?: { skin?: 'viking'; buyCoin?: boolean; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean };
+	hud?: { skin?: 'viking' | 'pirate'; buyCoin?: boolean; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean };
 	/** how the bonus opens: 'storm' strikes lightning across the screen and lands a bigger, rimmed start card */
 	/** 'broadside' (a sea game): three cannons fire across the screen, then the card lands in an oak-and-gold panel */
 	bonusStart?: { style?: 'storm' | 'broadside' };
@@ -59,6 +59,8 @@ export type GameDefinition = {
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: {
 		maxWin?: boolean;
+		/** show the intro films (intro.callouts[].video) as two small framed cards on the title screen */
+		films?: boolean;
 		/** how the title screen gives way to the board: 'sail', a ship (decor/ship.png, bow to the right, main mast
 		 *  at mastAt of its width) crosses the screen and the board shows behind it. Without it the screen cuts. */
 		exit?: { style: 'sail'; mastAt?: number; ms?: number };
@@ -162,7 +164,7 @@ export type GameDefinition = {
 	/** Live lightning over painted art: the bolts cut out of each image (asset key: title.logo, banner.nice, ...)
 	 *  by tools/make-bolts.py; they rest dim and a band of light travels round them once every `period` seconds. */
 	bolts?: { period?: number; files: Record<string, string> };
-	logoLife?: { flames?: Strip & { box: [number, number, number, number] }; sparks?: [number, number][]; /** flame crowns cut from the logo, each [x0, y0, x1, y1] in fractions of it, flickering up from their base */ tips?: { src: string; box: [number, number, number, number] }[] };
+	logoLife?: { /** the sign swings gently from its top edge, as if hung on ropes */ sway?: boolean; /** four-point star glints that twinkle in turn at these spots, [x, y] in fractions of the logo */ glints?: [number, number][]; flames?: Strip & { box: [number, number, number, number] }; sparks?: [number, number][]; /** flame crowns cut from the logo, each [x0, y0, x1, y1] in fractions of it, flickering up from their base */ tips?: { src: string; box: [number, number, number, number] }[] };
 	/** The cuts of ui/digits.png: sheet size, and [x, y, width, height] for each character. */
 	/** The game's win-number font: the money counting up on the board. A face bundled in shell/theme.css,
 	 *  drawn in gold with a dark bronze edge. Picked by Dylan for each game. */

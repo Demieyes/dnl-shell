@@ -21,6 +21,7 @@
 		time: [1.15, 0.95, 1.3, 1.05][index % 4],
 		delay: -[0, 0.41, 0.83, 0.27][index % 4],
 	}));
+	const glints = (lifeOf?.glints ?? []).map(([x, y], index, all) => ({ x, y, delay: (index / all.length) * 3.2, size: [1, 0.75, 0.9][index % 3] }));
 	const sparks = (lifeOf?.sparks ?? []).flatMap(([x, y], index) =>
 		[0, 1].map((k) => ({ x, y, delay: -(index * 0.7 + k * 1.3), drift: (index % 2 ? 1 : -1) * (150 + k * 130), time: 1.9 + ((index + k) % 3) * 0.35 })),
 	);
@@ -35,7 +36,7 @@
 </script>
 
 {#if logo}
-	<span class="art" role="img" aria-label={game.title}>
+	<span class="art" class:sway={lifeOf?.sway} role="img" aria-label={game.title}>
 		{#if flameBox && flameSrc}
 			<span class="flames" style:left="{flameBox.left}%" style:width="{flameBox.width}%" style:bottom="{flameBox.bottom}%" style:aspect-ratio={flameBox.aspect}>
 				<img src={flameSrc} alt="" draggable="false" style:width="{flames!.frames * 100}%" style:--frames={flames!.frames} style:animation-duration="{flameBox.time}s" />
@@ -51,6 +52,9 @@
 			{/each}
 			<span class="shine" style:-webkit-mask-image="url({logo})" style:mask-image="url({logo})"><i></i></span>
 		</span>
+		{#each glints as glint}
+			<i class="glint" style:left="{glint.x * 100}%" style:top="{glint.y * 100}%" style:--s={glint.size} style:animation-delay="{glint.delay}s"></i>
+		{/each}
 		{#each sparks as spark}
 			<i class="spark" style:left="{spark.x * 100}%" style:top="{spark.y * 100}%" style:--drift="{spark.drift}%" style:animation-duration="{spark.time}s" style:animation-delay="{spark.delay}s"></i>
 		{/each}
@@ -160,6 +164,32 @@
 		0% { transform: translate(0, 0) scale(1); opacity: 0; }
 		10% { opacity: 1; }
 		100% { transform: translate(var(--drift), -1100%) scale(0.3); opacity: 0; }
+	}
+
+	.sway { transform-origin: 50% 4%; animation: logo-sway 4.6s ease-in-out infinite alternate; }
+	@keyframes logo-sway {
+		from { transform: rotate(-1.4deg); }
+		to { transform: rotate(1.4deg); }
+	}
+	.glint {
+		position: absolute;
+		width: calc(11% * var(--s));
+		aspect-ratio: 1;
+		margin: calc(-5.5% * var(--s)) 0 0 calc(-5.5% * var(--s));
+		background: radial-gradient(circle, #fff 0 8%, rgba(255, 244, 200, 0.9) 14%, rgba(255, 214, 110, 0) 34%),
+			linear-gradient(90deg, transparent 47%, #fffbe8 49% 51%, transparent 53%),
+			linear-gradient(0deg, transparent 47%, #fffbe8 49% 51%, transparent 53%);
+		-webkit-mask: radial-gradient(circle, #000 0 30%, transparent 50%);
+		mask: radial-gradient(circle, #000 0 30%, transparent 50%);
+		opacity: 0;
+		animation: glint 3.2s ease-in-out infinite;
+		pointer-events: none;
+		mix-blend-mode: screen;
+	}
+	@keyframes glint {
+		0%, 70%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+		80% { opacity: 1; transform: scale(1) rotate(45deg); }
+		90% { opacity: 0.6; transform: scale(0.7) rotate(80deg); }
 	}
 
 	.display {
