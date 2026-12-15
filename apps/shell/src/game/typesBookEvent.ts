@@ -94,10 +94,18 @@ type TumbleBoard = { index: number; type: 'tumbleBoard'; newSymbols: RawSymbol[]
 type UpdateTumbleWin = { index: number; type: 'updateTumbleWin'; amount: number };
 type UpdateGlobalMult = { index: number; type: 'updateGlobalMult'; globalMult: number };
 type FireBoost = { index: number; type: 'fireBoost'; cans: (Position & { value: number })[]; from: number; globalMult: number };
+// Scatter template: bombs on the board when a winning tumble sequence ends multiply its win (in free spins they add
+// to the bomb total, which multiplies); a bonus that starts with super bonus symbols pays their prize at once.
+type BombBlast = { index: number; type: 'bombBlast'; bombs: (Position & { value: number })[]; add: number; total: number; from: number; to: number };
+type BombTotal = { index: number; type: 'bombTotal'; total: number };
+type SuperScatter = { index: number; type: 'superScatter'; positions: Position[]; count: number; amount: number };
 // Made by the shell when a round is resumed part-way through a bonus.
 type CreateBonusSnapshot = { index: number; type: 'createBonusSnapshot'; bookEvents: BookEvent[] };
 
 export type BookEvent =
+	| BombBlast
+	| BombTotal
+	| SuperScatter
 	| Reveal
 	| WinInfo
 	| SetWin

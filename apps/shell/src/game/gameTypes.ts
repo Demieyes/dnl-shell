@@ -121,7 +121,11 @@ export type GameDefinition = {
 	/** 'tumble': a pay-anywhere board whose symbols drop in and tumble (no spinning reels). symbolScale draws a symbol smaller or larger than its cell. */
 	/** frame/reels.png drawn at any size: its pixel size and the board window inside it [x, y, width, height] */
 	frameArt?: { size: [number, number]; window: [number, number, number, number] };
-	board?: { kind: 'reels' | 'tumble'; symbolScale?: Record<string, number>; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>;
+	board?: { kind: 'reels' | 'tumble'; symbolScale?: Record<string, number>;
+		/** the scatter template's multiplier bombs: M symbols show `x<value>`, light up when a winning sequence ends and fly
+		 *  into the win, which multiplies; the sign over the board shows the bomb total in free spins only. `label` names it
+		 *  (default 'TOTAL MULTI'). `superSymbol`: the super bonus symbol (pays a prize when a bonus starts). */
+		bombs?: { label?: string; superSymbol?: string }; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>;
 		/** a smooth fire strip over the bonus symbol's own fire: `at` its bottom centre and `w` its width, in parts of the symbol */
 		scatterFire?: Strip & { at: [number, number]; w: number; /** follow a bone of the symbol's skeleton, so the fire grows and moves with it: bone-space bottom centre [x, y up] and width, in skeleton units */ bone?: { name: string; at: [number, number]; w: number } } };
 	idle?: Record<string, 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe'>;

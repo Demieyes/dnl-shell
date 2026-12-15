@@ -1,6 +1,8 @@
 // Starts a new DNL game from the studio's standing choices, so it runs on day one.
 //
-//   node tools/new-game.mjs <game-id> "<Game Title>"
+//   node tools/new-game.mjs <game-id> "<Game Title>"                     5x4, 1,024 ways (from Vampire Husband)
+//   node tools/new-game.mjs <game-id> "<Game Title>" --template scatter  6x5, 8+ anywhere pays, tumbles, multiplier
+//                                                                        bombs, super bonus symbols (from Sample Scatter)
 //   e.g. node tools/new-game.mjs voodoo-king "Voodoo King"
 //
 // What it makes:
@@ -19,12 +21,20 @@ import { spawnSync } from 'node:child_process';
 
 import { root } from './lib.mjs';
 
-const [id, title] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const template = args.includes('--template') ? args[args.indexOf('--template') + 1] : 'ways';
+const [id, title] = args.filter((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--template');
+const TEMPLATES = { ways: { source: 'vampire-husband', title: 'Vampire Husband' }, scatter: { source: 'sample-scatter', title: 'Sample Scatter' } };
+if (!TEMPLATES[template]) {
+	console.error(`unknown template "${template}": use ${Object.keys(TEMPLATES).join(' or ')}`);
+	process.exit(1);
+}
 if (!id || !title || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(id)) {
 	console.error('usage: node tools/new-game.mjs <game-id in-lower-case-with-dashes> "<Game Title>"');
 	process.exit(1);
 }
-const SOURCE = 'vampire-husband';
+const SOURCE = TEMPLATES[template].source;
+const SOURCE_TITLE = TEMPLATES[template].title;
 const from = path.join(root, 'games', SOURCE);
 const to = path.join(root, 'games', id);
 const mathsFrom = path.join(root, 'maths', SOURCE);
@@ -39,7 +49,13 @@ const copy = (a, b) => fs.cpSync(a, b, { recursive: true });
 // 1. the definition
 fs.mkdirSync(path.join(to, 'assets'), { recursive: true });
 let definition = fs.readFileSync(path.join(from, 'game.js'), 'utf8');
-definition = definition
+if (template === 'scatter') definition = definition
+	.replace(/^\/\/ Sample Scatter on the DNL shell:.*\n/, `// ${title} on the DNL shell, started from the scatter template (Sample Scatter) by tools/new-game.mjs.\n`)
+	.replace(`id: '${SOURCE}'`, `id: '${id}'`)
+	.replace(`title: '${SOURCE_TITLE}'`, `title: ${JSON.stringify(title).replaceAll('"', "'")}`)
+	.replace(/version: '[^']*'/, "version: '0.1.0'")
+	.replace(`maths/${SOURCE}`, `maths/${id}`);
+else definition = definition
 	.replace(/^\/\/ Vampire Husband on the DNL shell\.[\s\S]*?(?=\n\/\*\* @type)/, `// ${title} on the DNL shell.\n//\n// STAND-IN: started by tools/new-game.mjs from Vampire Husband. The id, title and version are this\n// game's; every feature name, rule, bonus name and tier line below still describes Vampire Husband\n// and its maths. Rewrite them as BRIEF.md is answered and the maths in maths/${id} is built.\n`)
 	.replace(`id: '${SOURCE}'`, `id: '${id}'`)
 	.replace("title: 'Vampire Husband'", `title: ${JSON.stringify(title).replaceAll('"', "'")}`)
@@ -80,7 +96,7 @@ copy(mathsFrom, mathsTo);
 for (const file of fs.readdirSync(mathsTo)) {
 	const full = path.join(mathsTo, file);
 	if (!fs.statSync(full).isFile() || !/\.(py|sh|md)$/.test(file)) continue;
-	fs.writeFileSync(full, fs.readFileSync(full, 'utf8').replaceAll(sdkId(SOURCE), sdkId(id)).replaceAll('Vampire Husband', title));
+	fs.writeFileSync(full, fs.readFileSync(full, 'utf8').replaceAll(sdkId(SOURCE), sdkId(id)).replaceAll(SOURCE_TITLE, title));
 }
 
 console.log(`Made games/${id} and maths/${id}.

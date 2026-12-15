@@ -48,6 +48,8 @@ const landBats = () => {
 };
 
 const tumbling = game.board?.kind === 'tumble';
+/** the scatter template's multiplier bombs (game.board.bombs) */
+const bombs = Boolean(game.board?.bombs);
 
 // Goat of Valhalla: the wilds the goat zaps onto the board this spin, struck in once its reels stop.
 // reveals played so far in this round (reset by playBet)
@@ -121,7 +123,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (tumbling) {
 			lastWinPositions = [];
 			// the fire starts again at 1x on every main-game spin; in the bonus it carries over
-			if (bookEvent.gameType === 'basegame') tumbleBoard.setMult(1, true);
+			if (bookEvent.gameType === 'basegame') tumbleBoard.setMult(bombs ? 0 : 1, true);
+			// a bomb game's sign holds the bomb total, so it is only up in free spins
+			if (bombs) stateTumble.plaque = bookEvent.gameType === 'freegame';
 			if (stateShell.skipping) return tumbleBoard.settle(bookEvent.board);
 			stateShell.canStop = !stateShellDerived.jurisdiction().disabledSlamstop;
 			await tumbleBoard.drop(bookEvent.board);
@@ -218,6 +222,26 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	updateGlobalMult: async (bookEvent: BookEventOfType<'updateGlobalMult'>) => {
 		await tumbleBoard.setMult(bookEvent.globalMult);
 	},
+	bombBlast: async (bookEvent: BookEventOfType<'bombBlast'>) => {
+		stateShell.spinWin = bookEvent.to;
+		const inBonus = stateGame.gameType === 'freegame';
+		await tumbleBoard.blast(bookEvent.bombs, bookEvent.from, bookEvent.to, inBonus ? bookEvent.total : null);
+	},
+	bombTotal: async (bookEvent: BookEventOfType<'bombTotal'>) => {
+		// the bonus starts with a bomb total already on the sign (the bigger bonuses)
+		stateTumble.plaque = true;
+		await tumbleBoard.setMult(bookEvent.total, stateShell.skipping);
+	},
+	superScatter: async (bookEvent: BookEventOfType<'superScatter'>) => {
+		// the super bonus symbols light up and pay their prize before the free spins are announced
+		stateShell.spinWin = bookEvent.amount;
+		if (stateShell.skipping) return;
+		audio.play('sfx.bonustrigger');
+		stateShellDerived.react('bigwin');
+		await tumbleBoard.superFlash(bookEvent.positions);
+		const tier = stateShellDerived.tierForMultiple(bookAmountToMultiple(bookEvent.amount)) ?? 'nice';
+		await stateShellDerived.present({ type: 'banner', tier, amount: bookEvent.amount, per: 1 });
+	},
 	fireBoost: async (bookEvent: BookEventOfType<'fireBoost'>) => {
 		if (stateShell.skipping) return tumbleBoard.setMult(bookEvent.globalMult, true);
 		await tumbleBoard.boost(bookEvent.cans, bookEvent.globalMult);
@@ -284,7 +308,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await stateShellDerived.wipe(() => {
 			stateGame.gameType = 'freegame';
 			// the free spins start their own multiplier: what the trigger spin built up is not carried in
-			if (tumbling) tumbleBoard.setMult(1, true);
+			if (tumbling) tumbleBoard.setMult(bombs ? 0 : 1, true);
+			if (bombs) stateTumble.plaque = true;
 			stateShellDerived.setScene('bonus');
 			stateShell.freeSpins = { current: 0, total: bookEvent.totalFs };
 			showGrab();
@@ -320,7 +345,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateGame.gameType = 'basegame';
 			stateShell.freeSpins = null;
 			// the main game's fire multiplier starts again at x1: the bonus's never carries over
-			if (tumbling) tumbleBoard.setMult(1, true);
+			if (tumbling) tumbleBoard.setMult(bombs ? 0 : 1, true);
+			if (bombs) stateTumble.plaque = false;
 			stateGame.thunderMult = null;
 			stateGame.heldCoins = [];
 			stateGame.grab = null;

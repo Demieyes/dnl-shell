@@ -34,6 +34,19 @@ const symbol = (id) => {
 			<path d="M256 84 L420 176 V336 L256 428 L92 336 V176 Z" fill="#000" opacity=".28"/>
 			${text(256, 288, label.length > 4 ? 92 : 112, label, 'fill="#fff6d8" stroke="#1a0a05" stroke-width="5" paint-order="stroke"')}`);
 	}
+	if (id === 'Z') {
+		return svg(w, h, `
+			<path d="M256 22 L476 144 V368 L256 490 L36 368 V144 Z" fill="url(#gold)" stroke="${primary}" stroke-width="18"/>
+			<path d="M256 84 L420 176 V336 L256 428 L92 336 V176 Z" fill="${primary}" opacity=".85"/>
+			${text(256, 288, 92, 'SUPER', 'fill="#fff6d8" stroke="#1a0a05" stroke-width="5" paint-order="stroke"')}`);
+	}
+	if (id === 'M') {
+		return svg(w, h, `
+			<circle cx="256" cy="290" r="178" fill="#1c1c24" stroke="url(#gold)" stroke-width="16"/>
+			<path d="M300 120 Q340 60 392 74" fill="none" stroke="#c9a46a" stroke-width="16" stroke-linecap="round"/>
+			<circle cx="398" cy="72" r="22" fill="#ffb21f"/>
+			${text(256, 250, 70, 'BOMB', 'fill="#fff6d8" stroke="#10131c" stroke-width="5" paint-order="stroke"')}`);
+	}
 	const index = Number(id.slice(1));
 	if (id.startsWith('H')) {
 		return svg(w, h, `

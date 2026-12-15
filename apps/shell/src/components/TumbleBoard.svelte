@@ -111,7 +111,7 @@
 				anchor={0.5}
 				y={SYMBOL_SIZE * 0.2}
 				x={-SYMBOL_SIZE * 0.04}
-				text={`+${cell.symbol.multiplier}`}
+				text={game.board?.bombs ? `x${cell.symbol.multiplier}` : `+${cell.symbol.multiplier}`}
 				style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.26 * phoneUp, fill: 0xffffff, stroke: { color: 0x1a0a05, width: 7 } }}
 			/>
 		{/if}
@@ -150,18 +150,22 @@
 		/>
 	{/if}
 	{#each stateTumble.boosts as flying (flying.id)}
+		{@const from = flying.fromSign ? multAt : flying}
+		{@const to = flying.to ?? multAt}
 		<Text
 			anchor={0.5}
-			x={flying.x + (multAt.x - flying.x) * flying.t}
-			y={flying.y + (multAt.y - flying.y) * flying.t - Math.sin(flying.t * Math.PI) * SYMBOL_SIZE * 0.5}
+			x={from.x + (to.x - from.x) * flying.t}
+			y={from.y + (to.y - from.y) * flying.t - Math.sin(flying.t * Math.PI) * SYMBOL_SIZE * 0.5}
 			scale={1 + 0.5 * Math.sin(flying.t * Math.PI)}
-			text={`+${flying.value}`}
+			text={flying.text ?? `+${flying.value}`}
 			style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.36 * phoneUp, fill: 0xff5ad0, stroke: { color: 0x2a0626, width: 9 } }}
 		/>
 	{/each}
 	<!-- the fire multiplier: a sign on the frame's top bar (on the bottom bar when upright); it jumps on every rise -->
 	{@const hot = stateTumble.mult > 1}
-	{#if plaqueArt}
+	{@const multText = game.board?.bombs && stateTumble.mult < 1 ? '—' : `x${stateTumble.mult}`}
+	{#if !stateTumble.plaque}
+	{:else if plaqueArt}
 		{@const signW = SYMBOL_SIZE * 2.25}
 		{@const signH = signW / 2}
 		{@const numberY = signH * 0.12}
@@ -170,13 +174,13 @@
 			<Text
 				anchor={0.5}
 				y={numberY}
-				text={`x${stateTumble.mult}`}
+				text={multText}
 				style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.5, fill: 0x3a0a04, stroke: { color: 0x3a0a04, width: 16, join: 'round' } }}
 			/>
 			<Text
 				anchor={0.5}
 				y={numberY}
-				text={`x${stateTumble.mult}`}
+				text={multText}
 				style={{
 					fontFamily: 'Titan One',
 					fontSize: SYMBOL_SIZE * 0.5,
@@ -204,13 +208,13 @@
 		<Text
 			anchor={0.5}
 			y={-plaqueH * 0.27}
-			text="FIRE MULTI"
+			text={game.board?.bombs?.label ?? (game.board?.bombs ? 'TOTAL MULTI' : 'FIRE MULTI')}
 			style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.15, fill: hot ? 0xffd27a : 0xb8ab9c, letterSpacing: 3 }}
 		/>
 		<Text
 			anchor={0.5}
 			y={plaqueH * 0.12}
-			text={`x${stateTumble.mult}`}
+			text={multText}
 			style={{
 				fontFamily: 'Titan One',
 				fontSize: SYMBOL_SIZE * 0.46,

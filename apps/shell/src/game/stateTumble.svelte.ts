@@ -43,8 +43,11 @@ export const stateTumble = $state({
 	multPulse: 0,
 	/** a short board shake (pixels) as a bonus symbol lands */
 	shake: 0,
-	/** a value flying from a petrol can to the multiplier: 0..1 along the way */
-	boosts: [] as { id: number; x: number; y: number; value: number; t: number }[],
+	/** a value flying from a petrol can (or a bomb) to the multiplier or the win: 0..1 along the way. `to` sends it
+	 *  somewhere other than the multiplier sign; `text` is what it reads (default `+value`). */
+	boosts: [] as { id: number; x: number; y: number; value: number; t: number; to?: { x: number; y: number }; text?: string; /** starts on the sign wherever it is drawn */ fromSign?: boolean }[],
+	/** the multiplier sign is shown (bomb games: in free spins only, where it holds the bomb total) */
+	plaque: !game.board?.bombs,
 	/** true once the animated symbols are loaded: the clips then do the squash, swell and shake */
 	animated: false,
 });
@@ -87,6 +90,8 @@ const hold = async (ms: number) => {
 		last = now;
 	}
 };
+/** a bonus symbol: the trigger symbol or the scatter template's super bonus symbol */
+const isBonus = (cell: Cell) => cell.symbol.name === game.bonus.triggerSymbol || cell.symbol.name === game.board?.bombs?.superSymbol;
 const find = (position: Position) => stateTumble.cells.find((cell) => cell.reel === position.reel && cell.row === position.row);
 
 /** Falls each cell from where it is to its row, column by column, with a squash on landing. */
@@ -96,7 +101,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 	const order = new Map(columns.map((reel, index) => [reel, index]));
 	const longest = Math.max(0, ...cells.map((cell) => cellY(cell.row) - starts.get(cell.id)!));
 	// a bonus symbol needs room to finish its pop after the last one lands
-	const total = 260 + columnDelay * columns.length + longest * 0.12 + (cells.some((cell) => cell.symbol.name === game.bonus.triggerSymbol) ? 380 : 0);
+	const total = 260 + columnDelay * columns.length + longest * 0.12 + (cells.some(isBonus) ? 380 : 0);
 	const landedAt = new Map<number, number>();
 	const landedCols = new Set<number>();
 	await animate(total, (t) => {
@@ -116,7 +121,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 					audio.fx('land', 0.94 + Math.random() * 0.12);
 				}
 				// a bonus symbol that was already on the board and only drops down in a tumble lands quietly
-				if (cell.symbol.name === game.bonus.triggerSymbol && !landedAt.has(cell.id) && !moved.has(cell.id)) {
+				if (isBonus(cell) && !landedAt.has(cell.id) && !moved.has(cell.id)) {
 					// each bonus symbol lands bigger, a step higher in pitch, with a jolt of the board
 					landedAt.set(cell.id, t);
 					if (!stateShell.skipping) {
@@ -324,4 +329,61 @@ const flash = async (positions: Position[]) => {
 	stateTumble.dim = 0;
 };
 
-export const tumbleBoard = { settle, clear, restore, drop, win, burst, tumble, setMult, boost, flash, wait };
+/**
+ * The scatter template's bombs: a winning sequence has ended with bombs on the board. They light up and their values
+ * fly into the win in the middle of the board, which jumps from `from` to `to`. In free spins the values fly to the
+ * bomb total on the sign first, and the total multiplies the win.
+ */
+const blast = async (bombs: (Position & { value: number })[], from: number, to: number, total: number | null) => {
+	const cells = bombs.map((bomb) => ({ bomb, cell: find(bomb) })).filter((entry) => entry.cell);
+	const middle = { x: (SYMBOL_SIZE * numReels) / 2, y: (SYMBOL_SIZE * numRows) / 2 };
+	if (stateShell.skipping) {
+		if (total !== null) stateTumble.mult = total;
+		return;
+	}
+	for (const { cell } of cells) Object.assign(cell!, { lit: true, clip: 'boost' });
+	stateTumble.amount = from;
+	stateTumble.amountAt = middle;
+	audio.fx('petrol');
+	await animate(200, (t) => {
+		stateTumble.dim = easeOut(t);
+		stateTumble.amountPop = easeOut(t);
+	});
+	if (stateTumble.animated) await hold(700);
+	else await animate(420, (t) => {
+		for (const { cell } of cells) {
+			cell!.rotation = 0.14 * Math.sin(t * Math.PI * 6) * (1 - t * 0.3);
+			cell!.scaleX = cell!.scaleY = 1 + 0.32 * Math.sin(t * Math.PI);
+		}
+	});
+	stateTumble.boosts = cells.map(({ bomb, cell }) => ({
+		id: nextId++, x: cellX(cell!.reel), y: cell!.y, value: bomb.value, t: 0, text: `x${bomb.value}`, to: total === null ? middle : undefined,
+	}));
+	await animate(420, (t) => {
+		for (const flying of stateTumble.boosts) flying.t = easeOut(t);
+	});
+	stateTumble.boosts = [];
+	for (const { cell } of cells) Object.assign(cell!, { rotation: 0, scaleX: 1, scaleY: 1, lit: false, clip: 'idle' });
+	if (total !== null) {
+		await setMult(total);
+		// the total leaves the sign for the win
+		stateTumble.boosts = [{ id: nextId++, x: MULT_AT.x, y: MULT_AT.y, value: total, t: 0, text: `x${total}`, to: middle, fromSign: true }];
+		await animate(360, (t) => (stateTumble.boosts[0].t = easeOut(t)));
+		stateTumble.boosts = [];
+	}
+	audio.fx('multup', 1.1);
+	stateTumble.amount = to;
+	await animate(260, (t) => (stateTumble.amountPop = 1 + 0.35 * Math.sin(t * Math.PI)));
+	stateTumble.amountPop = 1;
+	await wait(650);
+	await animate(200, (t) => {
+		stateTumble.dim = 1 - t;
+		stateTumble.amountPop = 1 - t;
+	});
+	Object.assign(stateTumble, { dim: 0, amount: null });
+};
+
+/** The super bonus symbols light up on their own before their prize is shown. */
+const superFlash = (positions: Position[]) => flash(positions);
+
+export const tumbleBoard = { settle, clear, restore, drop, win, burst, tumble, setMult, boost, flash, wait, blast, superFlash };

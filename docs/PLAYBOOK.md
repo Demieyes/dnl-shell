@@ -181,3 +181,13 @@ Engine test to find things. Each fix ends with a new front end zip from step 7.
 - English only.
 - No replay-mode check, and autoplay has no loss or single-win limits.
 - The volatility selector in the bonus menu is not built.
+
+## Templates (15 Dec 2026)
+
+`node tools/new-game.mjs <id> "<Title>"` starts a 5x4, 1,024-ways game (from Vampire Husband).
+`node tools/new-game.mjs <id> "<Title>" --template scatter` starts a 6x5 pay-anywhere tumbling game from Sample Scatter
+(games/sample-scatter, maths/sample-scatter): multiplier bombs that add up at the end of a tumble sequence, a total
+multiplier in free spins, super bonus symbols that pay 100x / 500x / 5,000x / 50,000x when a bonus starts, the full
+ladder, title screen and entrance. The shell turns it on with `board: { kind: 'tumble', bombs: { superSymbol: 'Z' } }`.
+Its maths passes as it stands (96.70% every mode); a new game rewrites names, art and sound, and re-runs the maths only
+if it changes pays, reels or bombs.
