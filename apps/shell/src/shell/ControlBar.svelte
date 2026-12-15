@@ -16,6 +16,7 @@
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { formatMoney, bookAmountToMoney } from './format';
 	import { audio } from './audio';
+	import { stateGame } from '../game/stateGame.svelte';
 
 	const context = getContext();
 	const mark = assetUrl('ui.mark');
@@ -37,6 +38,8 @@
 	const autoRunning = $derived(stateBet.autoSpinsCounter > 0);
 	const inBonus = $derived(stateShell.freeSpins !== null);
 	const busy = $derived(!idle || stateShell.overlay !== null);
+	// the reels are moving (not the round's win show): the pirate wheel turns only then, so a hurried spin stops it
+	const reelsMoving = $derived(stateGame.board.some((reel) => reel.reelState.motion !== 'stopped'));
 	const lock = $derived(busy || autoRunning || stateShell.panel !== null);
 	const armed = $derived(stateShellDerived.armedMode());
 	const armedFeature = $derived(features.find((feature) => feature.mode === armed.key));
@@ -340,6 +343,7 @@
 			type="button"
 			class="spin"
 			class:is-stop={!idle && !autoRunning}
+			class:turning={reelsMoving}
 			class:is-auto={autoRunning}
 			class:is-armed={handStarted && idle && !autoRunning && !replay}
 			class:is-replay={replay && idle}
@@ -802,7 +806,7 @@
 		-webkit-mask: radial-gradient(circle closest-side, transparent 82%, #000 83%, #000 98%, transparent 99%);
 		mask: radial-gradient(circle closest-side, transparent 82%, #000 83%, #000 98%, transparent 99%);
 	}
-	.bar.pirate .spin.is-stop::before, .bar.pirate .spin.is-stop::after { animation: wheel-turn 1.1s linear infinite; }
+	.bar.pirate .spin.turning::before, .bar.pirate .spin.turning:not(.is-replay)::after { animation: wheel-turn 1.1s linear infinite; }
 	@keyframes wheel-turn { to { transform: rotate(360deg); } }
 	.port .bar.pirate .ibtn, .port .bar.pirate .betm, .port .bar.pirate .betp { background: #4a2810; box-shadow: inset 0 0 0 1px #c9964f; }
 	/* replay: the spin button replays the round, and says so */

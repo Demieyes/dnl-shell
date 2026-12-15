@@ -13,6 +13,8 @@
 	const intro = assetUrl('title.intro');
 	let introDone = $state(!intro);
 	let playing = $state(false);
+	// shown only once frames are really moving: before that iOS draws a grey frame with its play button
+	let showing = $state(false);
 	let failed = $state(false);
 	const endIntro = () => (introDone = true);
 	// a browser that cannot play the film gets the still logo instead
@@ -67,7 +69,9 @@
 		     upright one a lot, so the mark stays large. The bar sits under the mark. -->
 		<div class="stage">
 			<video
-				class:on={playing}
+				class:on={showing}
+				onplaying={() => (showing = true)}
+				disablepictureinpicture
 				src={intro}
 				muted
 				playsinline
@@ -148,6 +152,12 @@
 	}
 	video.on {
 		visibility: visible;
+	}
+	video::-webkit-media-controls,
+	video::-webkit-media-controls-start-playback-button,
+	video::-webkit-media-controls-overlay-play-button {
+		display: none !important;
+		-webkit-appearance: none;
 	}
 	.film .track {
 		position: absolute;

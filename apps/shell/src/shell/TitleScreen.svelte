@@ -51,9 +51,10 @@
 	// cut away along its main mast, so the board is already there behind it; nothing snaps.
 	// the two feature films, looping in small framed cards (game.titleScreen.films)
 	const films = game.titleScreen?.films
-		? (game.intro?.callouts ?? []).flatMap((callout) => {
+		? (game.intro?.callouts ?? []).flatMap((callout, index) => {
 				const src = callout.video ? fileUrl(callout.video) : undefined;
-				return src ? [{ src, title: callout.title }] : [];
+				// the card's still stands in until the film plays (and stays, where a phone will not play it)
+				return src ? [{ src, title: callout.title, poster: fileUrl(`cards/callout-${index + 1}.jpg`) }] : [];
 			})
 		: [];
 	const exit = game.titleScreen?.exit;
@@ -132,7 +133,7 @@
 		<div class="films">
 			{#each films as film}
 				<figure class="film">
-					<video src={film.src} autoplay muted loop playsinline disablepictureinpicture></video>
+					<video src={film.src} poster={film.poster} autoplay muted loop playsinline disablepictureinpicture preload="auto"></video>
 					<figcaption>{film.title}</figcaption>
 				</figure>
 			{/each}
@@ -177,12 +178,16 @@
 	@media (max-height: 360px) { .films { display: none; } }
 	.film video {
 		display: block;
+		background: #1a0c04;
 		width: 100%;
 		aspect-ratio: 16 / 10;
 		object-fit: cover;
 		border-radius: 0.8vmin;
 		box-shadow: 0 0 0 0.35vmin #f2b53a, 0 0 0 0.8vmin #4a2810, 0 0 0 1vmin #1a0c04, 0 1vmin 2.4vmin rgba(0, 0, 0, 0.5);
 	}
+	.film video::-webkit-media-controls,
+	.film video::-webkit-media-controls-start-playback-button,
+	.film video::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
 	.film figcaption {
 		position: absolute;
 		left: 50%;
