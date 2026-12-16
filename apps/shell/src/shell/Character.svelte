@@ -146,6 +146,29 @@
 		if (clipSrc === src || (inOutfit && clipSrc === outfitSrc)) backToIdle();
 	};
 
+	// A quick move of the whole of him on top of whatever clip plays (stateShell.nudge): he leans into a throw at the
+	// board, hops as a tumble pays, wobbles when tapped. Played with the Web Animations API on his box, so the clip
+	// underneath is never restarted.
+	let box: HTMLDivElement | undefined = $state();
+	const lean = game.character.side === 'left' ? 1 : -1;
+	const MOVES: Record<string, { frames: Keyframe[]; ms: number }> = {
+		throw: { frames: [{ rotate: '0deg' }, { rotate: `${-4 * lean}deg`, offset: 0.3 }, { rotate: `${7 * lean}deg`, offset: 0.55 }, { rotate: '0deg' }], ms: 620 },
+		hop: { frames: [{ translate: '0 0' }, { translate: '0 -2.2%', offset: 0.4 }, { translate: '0 0.4%', offset: 0.75 }, { translate: '0 0' }], ms: 420 },
+		wobble: { frames: [{ rotate: '0deg' }, { rotate: '3deg' }, { rotate: '-3deg' }, { rotate: '2deg' }, { rotate: '-1deg' }, { rotate: '0deg' }], ms: 560 },
+	};
+	$effect(() => {
+		const { kind, n } = stateShell.nudge;
+		if (!n || !kind || !box) return;
+		const move = MOVES[kind];
+		box.animate(move.frames, { duration: move.ms, easing: 'ease-out', composite: 'add' });
+	});
+	// a tap on him (game.character.tap): he wobbles, and if he is standing idle between spins he reacts
+	const tap = (event: MouseEvent) => {
+		event.stopPropagation();
+		stateShell.nudge = { kind: 'wobble', n: stateShell.nudge.n + 1 };
+		if (stateShell.characterClip === 'idle' && !stateShell.canStop && !stateShell.overlay) stateShell.characterClip = 'win';
+	};
+
 	// Without a reaction clip the poster gives a short bounce instead.
 	$effect(() => {
 		if (llm2d) return;
@@ -169,7 +192,8 @@
 {#if seat?.fire && stateShell.scene === 'bonus'}
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
-<div class="character" class:port={portrait} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat)} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1};--port-h:{portH}px;--port-top:{portTop}px">
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div bind:this={box} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat)} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1};--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -208,6 +232,16 @@
 		/* his feet stay the same distance below the screen edge whatever his size */
 		top: calc(115vh - var(--h));
 		pointer-events: none;
+	}
+
+	/* tappable (game.character.tap): his clip takes the tap, the empty box around it does not */
+	.character.tappable {
+		transform-origin: 50% 100%;
+	}
+	.character.tappable video,
+	.character.tappable img {
+		pointer-events: auto;
+		cursor: pointer;
 	}
 
 	/* turned to face the board: mirrored about his own centre (the scale property sits on top of any

@@ -32,6 +32,8 @@
 	import TitleScreen from './TitleScreen.svelte';
 	import Entrance from './Entrance.svelte';
 	import EntranceRise from './EntranceRise.svelte';
+	import EntranceSnow from './EntranceSnow.svelte';
+	import Throws from './Throws.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import MessagePanel from './MessagePanel.svelte';
 
@@ -124,11 +126,12 @@
 			{:else if layoutType === 'portrait' && game.character?.portrait}
 				<Character portrait />
 			{/if}
+			{#if game.character?.throw}<Throws />{/if}
 			<Logo />
 			<Ambient />
 			<Life layer="front" />
 			{#if stateShell.entering}
-				{#if game.entrance?.style === 'rise'}<EntranceRise portrait={layoutType === 'portrait'} />{:else}<Entrance portrait={layoutType === 'portrait'} />{/if}
+				{#if game.entrance?.style === 'rise'}<EntranceRise portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'snowball'}<EntranceSnow portrait={layoutType === 'portrait'} />{:else}<Entrance portrait={layoutType === 'portrait'} />{/if}
 			{/if}
 		{/if}
 	</div>
@@ -377,6 +380,18 @@
 		100% { translate: 0 0; rotate: 0deg; }
 	}
 	@keyframes -global-dnl-hero-slide { from { translate: var(--from, 45vw) 0; opacity: 0; } 60% { opacity: 1; } }
+	/* ---------- the snow entrance (game.entrance 'snowball'; EntranceSnow.svelte draws the snowballs and the burst) ---------- */
+	/* the board drops and thuds as in the storm; he pops up out of a burst of snow instead of a lightning flash */
+	.entering[data-entrance='snowball'] :global(.character) {
+		transform-origin: 50% 100%;
+		animation: dnl-hero-pop 620ms 2400ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+	}
+	@keyframes -global-dnl-hero-pop {
+		0% { opacity: 0; scale: 0.55 0.3; filter: brightness(1.8); }
+		45% { opacity: 1; scale: 1.06 1.08; }
+		70% { scale: 0.97 0.96; filter: brightness(1); }
+		100% { scale: 1 1; }
+	}
 	/* he slides in from his own side of the screen */
 	[data-entrance='rise'] :global(.character[data-side='left']) { --from: -45vw; }
 </style>

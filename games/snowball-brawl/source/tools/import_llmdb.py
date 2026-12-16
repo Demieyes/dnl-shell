@@ -15,20 +15,15 @@ LLMDB = sys.argv[1]
 PACK = os.path.join(LLMDB, 'out', 'packs', 'snowball_brawl')
 SCORES = os.path.join(LLMDB, 'scores', 'snowball_brawl_pack')
 OUT = 'assets/audio'
-FILES = {  # pack file -> game file (without extension)
-    # the shell's own slots
+FILES = {  # pack file -> game file (without extension): the shell's twelve sounds, as Goat has, and nothing more
     'music_base_base': 'music-base', 'music_base_bonus': 'music-bonus',
-    'reel_stop_3': 'sfx-reelstop', 'win_highlight_1': 'sfx-win', 'scatter_land_1': 'sfx-bonusland',
-    'wild_land_1': 'sfx-wildland', 'bonus_trigger_1': 'sfx-bonustrigger', 'transition_1': 'sfx-transition',
-    'button_1': 'sfx-click', 'toggle_1': 'sfx-confirm', 'stinger_bigwin': 'stinger-bigwin', 'stinger_maxwin': 'stinger-maxwin',
-    # the tumble board's effects (game.audio.fx)
-    'symbol_land_1': 'land-1', 'symbol_land_2': 'land-2', 'symbol_land_3': 'land-3',
-    'tumble_1': 'pop-1', 'tumble_2': 'pop-2', 'tumble_3': 'pop-3',
-    'quick_stop_1': 'smash-1', 'quick_stop_2': 'smash-2',  # a snowball bomb bursts: a solid thud
-    'multiplier_up_1': 'multup-1', 'multiplier_up_2': 'multup-2', 'multiplier_up_3': 'multup-3',
-    'scatter_land_2': 'scatter-2', 'scatter_land_3': 'scatter-3', 'scatter_land_4': 'scatter-4', 'scatter_land_5': 'scatter-5',
-    'anticipation_1': 'anticipation', 'transition_2': 'transition-out',
-    'win_tier_1_1': 'winlow', 'win_tier_2_1': 'winover', 'countup_loop_1': 'countup', 'countup_end_1': 'countup-end',
+    'stinger_bigwin': 'stinger-bigwin', 'stinger_maxwin': 'stinger-maxwin',
+    'reel_stop_3': 'sfx-reelstop',       # each column of the board lands
+    'win_highlight_1': 'sfx-win',        # symbols connect
+    'scatter_land_1': 'sfx-bonusland',   # a present or snow globe lands
+    'quick_stop_1': 'sfx-wildland',      # a snowball smash: a bomb bursts, the entrance's snowballs hit
+    'bonus_trigger_1': 'sfx-bonustrigger', 'transition_1': 'sfx-transition',
+    'button_1': 'sfx-click', 'toggle_1': 'sfx-confirm',
 }
 os.makedirs(OUT, exist_ok=True)
 for src, name in FILES.items():

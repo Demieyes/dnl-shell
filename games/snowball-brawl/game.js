@@ -29,13 +29,15 @@ export default {
 	// bomb total in free spins. Z is the super bonus symbol.
 	// the snowy plank frame (Layer); its window is the 6 x 5 board, the straight candy-cane sides stretched to fit
 	frameArt: { size: [1524, 1470], window: [104, 191, 1316, 1097] },
-	board: { kind: 'tumble', bombs: { label: 'SNOWBALL MULTI', superSymbol: 'Z' }, symbolScale: { L1: 0.85, L2: 0.85, L3: 0.85, L4: 0.85, L5: 0.85, M: 0.9 } },
+	board: { kind: 'tumble', bombs: { label: 'SNOWBALL MULTI', superSymbol: 'Z' }, winFx: 'snow', symbolScale: { L1: 0.85, L2: 0.85, L3: 0.85, L4: 0.85, L5: 0.85, M: 0.9 } },
 
 	// the studio standard (every game since Goat of Valhalla): one full-scene title screen, then an animated entrance
-	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 5000, crossMs: 450 },
+	// he throws a real snowball (from the one in his raised hand) at each snowball bomb, hops as tumbles pay and reacts to
+	// a tap (reviewers marked Captain Squawk down: "the character could be more interactive")
+	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 5000, crossMs: 450, throw: { from: [0.2, 0.47] }, tap: true },
 	// the title screen plays the two intro films in framed cards (cards/intro-N.mp4, posters cards/callout-N.jpg)
 	titleScreen: { films: true },
-	entrance: { style: 'storm' },
+	entrance: { style: 'snowball' },
 	hud: { skipAside: true },
 
 	intro: {
@@ -54,21 +56,9 @@ export default {
 	// snow falls over the village (decor/petals.png: six snowflakes drawn by source/make_snowflakes in the art notes)
 	ambient: { petals: 46 },
 	// sound: an LLMdB pack (source/tools/import_llmdb.py). Dylan, 15 Dec 2026: no twang and no chimes, ever; solid
-	// sounds like Goat and Captain Squawk (a stomping brass band, bass drum, stomps)
-	audio: {
-		fx: {
-			land: ['audio/land-1', 'audio/land-2', 'audio/land-3'],
-			pop: ['audio/pop-1', 'audio/pop-2', 'audio/pop-3'],
-			petrol: ['audio/smash-1', 'audio/smash-2'],
-			multup: ['audio/multup-1', 'audio/multup-2', 'audio/multup-3'],
-			scatter: ['audio/sfx-bonusland', 'audio/scatter-2', 'audio/scatter-3', 'audio/scatter-4', 'audio/scatter-5'],
-			anticipation: 'audio/anticipation', transitionOut: 'audio/transition-out',
-			winlow: 'audio/winlow', winover: 'audio/winover', countup: 'audio/countup', countupEnd: 'audio/countup-end',
-		},
-		musicVolume: 0.6,
-		// the landings sit back, as on Dumpster Fire and Captain Squawk
-		volumes: { land: 0.3, pop: 0.5, 'sfx.reelstop': 0.45 },
-	},
+	// sounds like Goat and Captain Squawk, and as few as Goat: the shell's twelve sounds only, one per action. The
+	// board's columns land on the reel thud and a snowball bomb bursts on the snowball smash (sfx.wildland).
+	audio: { musicVolume: 0.6, volumes: { 'sfx.reelstop': 0.45 } },
 
 	// the logo sways a little and its icy letters glint
 	logoLife: { sway: true, glints: [[0.18, 0.3], [0.46, 0.2], [0.8, 0.3], [0.3, 0.72], [0.62, 0.7], [0.86, 0.66]] },

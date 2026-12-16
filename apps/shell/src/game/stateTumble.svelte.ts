@@ -48,6 +48,8 @@ export const stateTumble = $state({
 	boosts: [] as { id: number; x: number; y: number; value: number; t: number; to?: { x: number; y: number }; text?: string; /** starts on the sign wherever it is drawn */ fromSign?: boolean }[],
 	/** the multiplier sign is shown (bomb games: in free spins only, where it holds the bomb total) */
 	plaque: !game.board?.bombs,
+	/** board.winFx: frost rings and lumps of snow, board pixels; `t` and `life` in ms */
+	puffs: [] as { id: number; x: number; y: number; vx: number; vy: number; size: number; t: number; life: number; ring?: boolean; spin: number }[],
 	/** true once the animated symbols are loaded: the clips then do the squash, swell and shake */
 	animated: false,
 });
@@ -74,6 +76,30 @@ const animate = async (ms: number, step: (t: number) => void) => {
 const wait = (ms: number) => animate(ms, () => {});
 const easeIn = (t: number) => t * t;
 const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
+const easeBack = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
+
+// board.winFx 'snow': frost rings off the winners and lumps of snow as they burst, moved by one loop while any are left
+const snowFx = game.board?.winFx === 'snow';
+let puffing = false;
+const runPuffs = async () => {
+	if (puffing) return;
+	puffing = true;
+	let last = performance.now();
+	while (stateTumble.puffs.length) {
+		const now = await frame();
+		const dt = Math.min(50, now - last);
+		last = now;
+		stateTumble.puffs = stateTumble.puffs
+			.map((p) => ({ ...p, t: p.t + dt, x: p.x + (p.vx * dt) / 1000, y: p.y + (p.vy * dt) / 1000, vy: p.ring ? p.vy : p.vy + (1400 * dt) / 1000 }))
+			.filter((p) => p.t < p.life);
+	}
+	puffing = false;
+};
+const addPuffs = (list: Omit<(typeof stateTumble.puffs)[number], 'id' | 't'>[]) => {
+	if (!snowFx || stateShell.skipping) return;
+	stateTumble.puffs = [...stateTumble.puffs, ...list.map((p) => ({ ...p, id: nextId++, t: 0 }))];
+	runPuffs();
+};
 
 const make = (symbol: RawSymbol, reel: number, row: number, y: number, clip = 'static'): Cell => ({
 	id: nextId++, symbol, reel, row, y, scaleX: 1, scaleY: 1, alpha: 1, lit: false, rotation: 0, clip,
@@ -118,7 +144,8 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 				// one themed hit per column as it lands, a random variant each time
 				if (!landedCols.has(cell.reel) && !stateShell.skipping) {
 					landedCols.add(cell.reel);
-					audio.fx('land', 0.94 + Math.random() * 0.12);
+					// a game without its own landing sounds lands each column on the reel thud, as Goat's reels do
+					if (!audio.fx('land', 0.94 + Math.random() * 0.12)) audio.play('sfx.reelstop', 0.94 + Math.random() * 0.12);
 				}
 				// a bonus symbol that was already on the board and only drops down in a tumble lands quietly
 				if (isBonus(cell) && !landedAt.has(cell.id) && !moved.has(cell.id)) {
@@ -219,9 +246,14 @@ const win = async (positions: Position[], amount: number) => {
 		// never lower than the middle of the bottom row, so the amount stays clear of the multiplier sign under the board
 		y: Math.min(cellY(numRows) - SYMBOL_SIZE * 0.25, winners.reduce((sum, cell) => sum + cell.y, 0) / Math.max(1, winners.length)),
 	};
-	await animate(180, (t) => {
+	// frost rings off every winner, a little apart, and the amount pops in with an overshoot
+	addPuffs(winners.map((cell, i) => ({ x: cellX(cell.reel), y: cell.y, vx: 0, vy: 0, size: SYMBOL_SIZE, life: 650 + i * 25, ring: true, spin: 0 })));
+	const homes = new Map(winners.map((cell) => [cell.id, cell.y]));
+	await animate(snowFx ? 260 : 180, (t) => {
 		stateTumble.dim = easeOut(t);
-		stateTumble.amountPop = easeOut(t);
+		stateTumble.amountPop = snowFx ? easeBack(t) : easeOut(t);
+		// the winners hop up and land (board.winFx)
+		if (snowFx) for (const cell of winners) cell.y = homes.get(cell.id)! - Math.sin(t * Math.PI) * SYMBOL_SIZE * 0.14;
 		if (!stateTumble.animated) for (const cell of winners) cell.scaleX = cell.scaleY = 1 + 0.2 * easeOut(t);
 	});
 	await animate(520, (t) => {
@@ -238,6 +270,16 @@ const win = async (positions: Position[], amount: number) => {
 /** The winners burst and are gone; the board lights up again. */
 const burst = async (positions: Position[]) => {
 	const winners = positions.map(find).filter((cell): cell is Cell => Boolean(cell));
+	// each winner bursts into lumps of snow thrown up and out, falling as they fade (board.winFx)
+	addPuffs(
+		winners.flatMap((cell) =>
+			Array.from({ length: 9 }, () => {
+				const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.6;
+				const v = 260 + Math.random() * 380;
+				return { x: cellX(cell.reel), y: cell.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, size: SYMBOL_SIZE * (0.08 + Math.random() * 0.12), life: 600 + Math.random() * 250, spin: 0 };
+			}),
+		),
+	);
 	await animate(200, (t) => {
 		stateTumble.dim = 1 - t;
 		stateTumble.amountPop = 1 - t;
@@ -334,6 +376,40 @@ const flash = async (positions: Position[]) => {
  * fly into the win in the middle of the board, which jumps from `from` to `to`. In free spins the values fly to the
  * bomb total on the sign first, and the total multiplies the win.
  */
+/**
+ * He throws at the board before the bombs go off (game.character.throw): he leans into it and a snowball arcs from his
+ * hand to each bomb, a beat apart. Board places come from the board's box on the screen (--board-* on the shell).
+ */
+const throwAt = async (cells: Cell[]) => {
+	const aim = game.character.throw;
+	if (!aim || !cells.length || stateShell.skipping) return;
+	const clip = document.querySelector<HTMLElement>('.character video, .character img');
+	const root = document.querySelector<HTMLElement>('.stage');
+	const shell = document.querySelector<HTMLElement>('.dnl');
+	if (!clip || !root || !shell) return;
+	const hand = clip.getBoundingClientRect();
+	const origin = root.getBoundingClientRect();
+	if (!hand.width) return;
+	const css = getComputedStyle(shell);
+	const px = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
+	const [left, top, width, height] = [px('--board-left'), px('--board-top'), px('--board-width'), px('--board-height')];
+	const x0 = hand.left - origin.left + aim.from[0] * hand.width;
+	const y0 = hand.top - origin.top + aim.from[1] * hand.height;
+	const ms = Math.round(430 * stateShellDerived.pace());
+	const gap = Math.round(110 * stateShellDerived.pace());
+	stateShell.nudge = { kind: 'throw', n: stateShell.nudge.n + 1 };
+	cells.forEach((cell, i) =>
+		setTimeout(() => {
+			stateShell.throws = [
+				...stateShell.throws,
+				{ id: nextId++, x0, y0, x1: left + ((cell.reel + 0.5) / numReels) * width, y1: top + ((cell.row - 0.5) / numRows) * height, ms },
+			];
+			if (i) stateShell.nudge = { kind: 'throw', n: stateShell.nudge.n + 1 };
+		}, i * gap),
+	);
+	await new Promise((resolve) => setTimeout(resolve, ms + (cells.length - 1) * gap));
+};
+
 const blast = async (bombs: (Position & { value: number })[], from: number, to: number, total: number | null) => {
 	const cells = bombs.map((bomb) => ({ bomb, cell: find(bomb) })).filter((entry) => entry.cell);
 	const middle = { x: (SYMBOL_SIZE * numReels) / 2, y: (SYMBOL_SIZE * numRows) / 2 };
@@ -341,10 +417,12 @@ const blast = async (bombs: (Position & { value: number })[], from: number, to: 
 		if (total !== null) stateTumble.mult = total;
 		return;
 	}
+	await throwAt(cells.map(({ cell }) => cell!));
 	for (const { cell } of cells) Object.assign(cell!, { lit: true, clip: 'boost' });
 	stateTumble.amount = from;
 	stateTumble.amountAt = middle;
-	audio.fx('petrol');
+	// a game without its own bomb sound bursts them on the wild slot (Snowball Brawl: a snowball smash)
+	if (!audio.fx('petrol')) audio.play('sfx.wildland');
 	await animate(200, (t) => {
 		stateTumble.dim = easeOut(t);
 		stateTumble.amountPop = easeOut(t);

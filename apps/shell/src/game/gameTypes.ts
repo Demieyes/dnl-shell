@@ -67,8 +67,9 @@ export type GameDefinition = {
 	};
 	/** the entrance after the title screen: 'storm' darkens the sky, drops the board in, slams the logo, strikes
 	 *  the character in with lightning and raises the controls; 'rise' (a sea game) brings the board up out of the
-	 *  water with spray, fires a cannon, swings the logo down on its ropes and slides the character in */
-	entrance?: { style?: 'storm' | 'rise' };
+	 *  water with spray, fires a cannon, swings the logo down on its ropes and slides the character in; 'snowball' (a snow game) throws snowballs that
+	 *  splat on the screen, drops the board in and pops the character up out of a burst of snow */
+	entrance?: { style?: 'storm' | 'rise' | 'snowball' };
 	/** every symbol drawn at this share of its cell (1 = the whole cell); below 1 leaves room for frame corners */
 	symbolScale?: number;
 	/** draw the frame art over the spinning symbols (for frames whose bars reach into the window) */
@@ -86,6 +87,11 @@ export type GameDefinition = {
 		scale?: number;
 		/** how long one play of a reaction clip lasts, in ms (default 5150, Goat's); the iPhone pictures go back to idle after it */
 		clipMs?: number;
+		/** he throws at the board (Snowball Brawl): a snowball leaves `from` (his hand, as fractions of the clip canvas)
+		 *  and flies to each bomb before it bursts; he leans into the throw */
+		throw?: { from: [number, number] };
+		/** a tap on him makes him wobble and react (reviewers: the character should be more interactive) */
+		tap?: boolean;
 		/** how long one clip takes to fade in over the last (ms, default 220) */
 		crossMs?: number;
 		/** the clips' canvas in pixels (the poster has the same size) */
@@ -125,7 +131,10 @@ export type GameDefinition = {
 		/** the scatter template's multiplier bombs: M symbols show `x<value>`, light up when a winning sequence ends and fly
 		 *  into the win, which multiplies; the sign over the board shows the bomb total in free spins only. `label` names it
 		 *  (default 'TOTAL MULTI'). `superSymbol`: the super bonus symbol (pays a prize when a bonus starts). */
-		bombs?: { label?: string; superSymbol?: string }; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>;
+		bombs?: { label?: string; superSymbol?: string };
+		/** 'snow': a win throws a frost ring off each winner and the winners hop; as they clear they burst into lumps of
+		 *  snow (Snowball Brawl: reviewers marked plain win animations down) */
+		winFx?: 'snow'; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>;
 		/** a smooth fire strip over the bonus symbol's own fire: `at` its bottom centre and `w` its width, in parts of the symbol */
 		scatterFire?: Strip & { at: [number, number]; w: number; /** follow a bone of the symbol's skeleton, so the fire grows and moves with it: bone-space bottom centre [x, y up] and width, in skeleton units */ bone?: { name: string; at: [number, number]; w: number } } };
 	idle?: Record<string, 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe'>;

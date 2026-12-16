@@ -43,6 +43,10 @@ export const stateShell = $state({
 	/** True while the board may be slam-stopped. */
 	canStop: false,
 	characterClip: 'idle' as CharacterClip,
+	/** a quick move of the whole character on top of his clip (game.character.throw / tap): `n` counts them */
+	nudge: { kind: '' as '' | 'throw' | 'hop' | 'wobble', n: 0 },
+	/** snowballs (or whatever he throws) in flight from his hand to a spot on the screen, screen pixels */
+	throws: [] as { id: number; x0: number; y0: number; x1: number; y1: number; ms: number }[],
 	/** Main-game spins in a row that paid nothing. */
 	deadSpins: 0,
 	/** The player pressed Skip: the rest of the bonus is settled without being played out. */
