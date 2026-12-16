@@ -14,3 +14,4 @@ games/*/assets/character/llm2d/*.bin
 node-compile-cache/
 apps/shell/l2d-assets/
 tools/review/shots/
+out/

@@ -65,3 +65,8 @@ Materials come from the theme (Dumpster Fire: metal, wood, glass).
 | big win | brass + fire roar sting | |
 | intro / total win | short stings | |
 | UI | click, confirm | |
+
+## 7. Production pipeline (v2, December 2026)
+Sounds now come from the DNL Audio Workstation and `tools/audio-lab` (see docs/AUDIO-PIPELINE.md): the event
+catalogue and loudness roles live in `tools/audio-lab/events.json`; every file is measured with
+`lab.py check` before it ships. LLMdB stays a source alongside licensed libraries (Soundza first) and AI takes.

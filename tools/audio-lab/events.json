@@ -1,0 +1,725 @@
+{
+ "version": 1,
+ "about": "Every slot game event that can carry sound, with DNL's spec for each. Used by tools/audio-lab (requirements sheets, checks, export) and by the DNL Audio Workstation. role sets the loudness target and checks (see roles). shell: where the sound plugs into our shell: the 12 fixed slots (sfx.*, music.*, stinger.*) and the game.audio keys the shell already plays (fx.drop, fx.land, fx.pop, fx.tick, fx.countup, fx.countupEnd, fx.winlow, fx.winover, fx.scatter, fx.anticipation, fx.transitionOut, fx.multup, fx.petrol, levels, ambience). wired=false: no shell code plays it yet.",
+ "roles": {
+  "music": {
+   "measure": "integrated",
+   "target": -16,
+   "tolerance": 1.5,
+   "peak": -1.0,
+   "loop": true,
+   "maxStartSilence": 0.02
+  },
+  "ambience": {
+   "measure": "integrated",
+   "target": -40,
+   "tolerance": 4,
+   "peak": -6.0,
+   "loop": true,
+   "maxStartSilence": 0.05
+  },
+  "stinger": {
+   "measure": "integrated",
+   "target": -15,
+   "tolerance": 1.5,
+   "peak": -1.0,
+   "loop": false,
+   "maxStartSilence": 0.03
+  },
+  "impact": {
+   "measure": "momentary",
+   "target": -12,
+   "tolerance": 2.5,
+   "peak": -1.0,
+   "loop": false,
+   "maxStartSilence": 0.01
+  },
+  "land": {
+   "measure": "momentary",
+   "target": -14.5,
+   "tolerance": 2,
+   "peak": -1.0,
+   "loop": false,
+   "maxStartSilence": 0.01
+  },
+  "win": {
+   "measure": "momentary",
+   "target": -14,
+   "tolerance": 3,
+   "peak": -1.0,
+   "loop": false,
+   "maxStartSilence": 0.01
+  },
+  "tick": {
+   "measure": "momentary",
+   "target": -14,
+   "tolerance": 3,
+   "peak": -1.0,
+   "loop": false,
+   "maxStartSilence": 0.005
+  },
+  "build": {
+   "measure": "momentary",
+   "target": -13,
+   "tolerance": 2.5,
+   "peak": -1.0,
+   "loop": false,
+   "maxStartSilence": 0.05
+  },
+  "whoosh": {
+   "measure": "momentary",
+   "target": -14,
+   "tolerance": 3,
+   "peak": -1.0,
+   "loop": false,
+   "maxStartSilence": 0.05
+  },
+  "ui": {
+   "measure": "momentary",
+   "target": -19,
+   "tolerance": 4,
+   "peak": -1.0,
+   "loop": false,
+   "maxStartSilence": 0.005
+  },
+  "bonus": {
+   "measure": "momentary",
+   "target": -12,
+   "tolerance": 2,
+   "peak": -1.0,
+   "loop": false,
+   "maxStartSilence": 0.01
+  }
+ },
+ "groups": [
+  "Core gameplay",
+  "Wins",
+  "Bonus features",
+  "Atmosphere",
+  "Interface"
+ ],
+ "events": [
+  {
+   "id": "spin.start",
+   "group": "Core gameplay",
+   "name": "Normal spin",
+   "role": "whoosh",
+   "dur": [
+    0.2,
+    0.8
+   ],
+   "variants": 1,
+   "need": "optional",
+   "applies": "reels",
+   "shell": [],
+   "when": "Spin pressed. DNL keeps this silent (the reel stops carry it), like Vampire Bride.",
+   "wired": false
+  },
+  {
+   "id": "spin.turbo",
+   "group": "Core gameplay",
+   "name": "Fast / turbo spin",
+   "role": "whoosh",
+   "dur": [
+    0.1,
+    0.4
+   ],
+   "variants": 1,
+   "need": "optional",
+   "applies": "reels",
+   "shell": [],
+   "when": "Turbo on. Shorter, or none.",
+   "wired": false
+  },
+  {
+   "id": "board.drop",
+   "group": "Core gameplay",
+   "name": "Board drops in",
+   "role": "whoosh",
+   "dur": [
+    0.2,
+    0.8
+   ],
+   "variants": 2,
+   "need": "recommended",
+   "applies": "tumble",
+   "shell": [
+    "game.audio.fx.drop"
+   ],
+   "when": "A tumble board falls in. Soft, -44 to -51 dB in the mix.",
+   "wired": true
+  },
+  {
+   "id": "reel.stop",
+   "group": "Core gameplay",
+   "name": "Reel stop / column lands",
+   "role": "land",
+   "dur": [
+    0.14,
+    0.4
+   ],
+   "variants": 4,
+   "need": "required",
+   "applies": "all",
+   "shell": [
+    "sfx.reelstop",
+    "game.audio.fx.land"
+   ],
+   "progressive": false,
+   "when": "Each reel or column lands. Short, very quiet in the game, themed material, 3-5 variants so a board never repeats one sample.",
+   "wired": true
+  },
+  {
+   "id": "reel.quickstop",
+   "group": "Core gameplay",
+   "name": "Quick stop (slam)",
+   "role": "land",
+   "dur": [
+    0.15,
+    0.4
+   ],
+   "variants": 1,
+   "need": "optional",
+   "applies": "reels",
+   "shell": [],
+   "when": "Player slams the reels. Can reuse reel.stop.",
+   "wired": false
+  },
+  {
+   "id": "spin.lose",
+   "group": "Core gameplay",
+   "name": "Losing spin",
+   "role": "ui",
+   "dur": [
+    0,
+    0
+   ],
+   "variants": 0,
+   "need": "optional",
+   "applies": "all",
+   "shell": [],
+   "when": "Nothing. A losing spin stays silent; a sound here gets irritating fast.",
+   "wired": true
+  },
+  {
+   "id": "spin.nearmiss",
+   "group": "Core gameplay",
+   "name": "Near miss",
+   "role": "build",
+   "dur": [
+    0.4,
+    1.5
+   ],
+   "variants": 1,
+   "need": "optional",
+   "applies": "all",
+   "shell": [],
+   "when": "One bonus symbol short. Usually the anticipation build simply stops; a soft fall-off at most.",
+   "wired": false
+  },
+  {
+   "id": "win.connect",
+   "group": "Wins",
+   "name": "Winning combination",
+   "role": "win",
+   "dur": [
+    0.2,
+    1.0
+   ],
+   "variants": 2,
+   "need": "required",
+   "applies": "all",
+   "shell": [
+    "sfx.win"
+   ],
+   "when": "Symbols connect / cluster wins. Solid, short; scales with win size through the count-up, not by getting longer.",
+   "wired": true
+  },
+  {
+   "id": "win.clear",
+   "group": "Wins",
+   "name": "Symbols clear (tumble)",
+   "role": "impact",
+   "dur": [
+    0.1,
+    1.2
+   ],
+   "variants": 3,
+   "need": "recommended",
+   "applies": "tumble",
+   "shell": [
+    "game.audio.fx.pop"
+   ],
+   "when": "Winning symbols burst. Themed (shatter, splat, pop).",
+   "wired": true
+  },
+  {
+   "id": "win.tick",
+   "group": "Wins",
+   "name": "Count-up tick",
+   "role": "tick",
+   "dur": [
+    0.03,
+    0.12
+   ],
+   "variants": 2,
+   "need": "recommended",
+   "applies": "all",
+   "shell": [
+    "game.audio.fx.tick",
+    "game.audio.fx.countup",
+    "game.audio.fx.countupEnd"
+   ],
+   "progressive": true,
+   "when": "The win amount counts up. Tiny, repeated, rising.",
+   "wired": true
+  },
+  {
+   "id": "win.small",
+   "group": "Wins",
+   "name": "Small win end (under bet)",
+   "role": "win",
+   "dur": [
+    0.3,
+    0.8
+   ],
+   "variants": 1,
+   "need": "recommended",
+   "applies": "all",
+   "shell": [
+    "game.audio.fx.winlow"
+   ],
+   "when": "Count-up ends below the bet.",
+   "wired": true
+  },
+  {
+   "id": "win.medium",
+   "group": "Wins",
+   "name": "Medium win end (over bet)",
+   "role": "win",
+   "dur": [
+    0.6,
+    1.5
+   ],
+   "variants": 1,
+   "need": "recommended",
+   "applies": "all",
+   "shell": [
+    "game.audio.fx.winover"
+   ],
+   "when": "Count-up ends over the bet.",
+   "wired": true
+  },
+  {
+   "id": "win.big",
+   "group": "Wins",
+   "name": "Big / Mega win",
+   "role": "stinger",
+   "dur": [
+    2,
+    8
+   ],
+   "variants": 1,
+   "need": "required",
+   "applies": "all",
+   "shell": [
+    "stinger.bigwin"
+   ],
+   "progressive": true,
+   "when": "Nice to Mega banners. Layered (hit + band + tail), escalating with the tier.",
+   "wired": true
+  },
+  {
+   "id": "win.epic",
+   "group": "Wins",
+   "name": "Epic / Insane / Max win",
+   "role": "stinger",
+   "dur": [
+    4,
+    16
+   ],
+   "variants": 1,
+   "need": "required",
+   "applies": "all",
+   "shell": [
+    "stinger.maxwin"
+   ],
+   "progressive": true,
+   "when": "Insane and Max banners. Bigger than win.big: more layers, longer tail.",
+   "wired": true
+  },
+  {
+   "id": "win.jackpot",
+   "group": "Wins",
+   "name": "Jackpot celebration",
+   "role": "stinger",
+   "dur": [
+    4,
+    16
+   ],
+   "variants": 1,
+   "need": "optional",
+   "applies": "all",
+   "shell": [
+    "stinger.maxwin"
+   ],
+   "when": "Only for games with a jackpot; reuses win.epic.",
+   "wired": true
+  },
+  {
+   "id": "scatter.land",
+   "group": "Bonus features",
+   "name": "Scatter / bonus symbol lands",
+   "role": "bonus",
+   "dur": [
+    0.3,
+    2.8
+   ],
+   "variants": 5,
+   "need": "required",
+   "applies": "all",
+   "shell": [
+    "sfx.bonusland",
+    "game.audio.fx.scatter"
+   ],
+   "progressive": true,
+   "when": "Each bonus symbol landing; rises as more land (2, 3, 4, 5). Short, quieter each repeat; one cuts the last.",
+   "wired": true
+  },
+  {
+   "id": "scatter.tease",
+   "group": "Bonus features",
+   "name": "Scatter anticipation",
+   "role": "build",
+   "dur": [
+    1.0,
+    3.0
+   ],
+   "variants": 1,
+   "need": "recommended",
+   "applies": "all",
+   "shell": [
+    "game.audio.fx.anticipation"
+   ],
+   "progressive": true,
+   "when": "One symbol short with reels to go: slow spin + zoom. A rising build that stops if it misses.",
+   "wired": true
+  },
+  {
+   "id": "bonus.trigger",
+   "group": "Bonus features",
+   "name": "Bonus activation",
+   "role": "impact",
+   "dur": [
+    1.0,
+    5.5
+   ],
+   "variants": 1,
+   "need": "required",
+   "applies": "all",
+   "shell": [
+    "sfx.bonustrigger"
+   ],
+   "when": "Bonus won. The biggest one-shot in the base game; must feel significant.",
+   "wired": true
+  },
+  {
+   "id": "bonus.transition",
+   "group": "Bonus features",
+   "name": "Into / out of the bonus",
+   "role": "whoosh",
+   "dur": [
+    1.5,
+    3.5
+   ],
+   "variants": 1,
+   "need": "required",
+   "applies": "all",
+   "shell": [
+    "sfx.transition",
+    "game.audio.fx.transitionOut"
+   ],
+   "when": "Scene change into and out of the bonus.",
+   "wired": true
+  },
+  {
+   "id": "bonus.intro",
+   "group": "Bonus features",
+   "name": "Free spins introduction",
+   "role": "stinger",
+   "dur": [
+    3,
+    8
+   ],
+   "variants": 1,
+   "need": "recommended",
+   "applies": "all",
+   "shell": [],
+   "when": "Under the bonus intro card.",
+   "wired": false
+  },
+  {
+   "id": "bonus.retrigger",
+   "group": "Bonus features",
+   "name": "Free spins retrigger",
+   "role": "impact",
+   "dur": [
+    1.0,
+    3.0
+   ],
+   "variants": 1,
+   "need": "recommended",
+   "applies": "all",
+   "shell": [],
+   "when": "More spins won inside the bonus. Can reuse bonus.trigger, shorter.",
+   "wired": false
+  },
+  {
+   "id": "bonus.end",
+   "group": "Bonus features",
+   "name": "Bonus ending / total win",
+   "role": "stinger",
+   "dur": [
+    4,
+    11
+   ],
+   "variants": 1,
+   "need": "recommended",
+   "applies": "all",
+   "shell": [],
+   "when": "Total-win card at the end of the bonus.",
+   "wired": false
+  },
+  {
+   "id": "feature.multiplier",
+   "group": "Bonus features",
+   "name": "Multiplier activation",
+   "role": "impact",
+   "dur": [
+    0.3,
+    1.5
+   ],
+   "variants": 2,
+   "need": "required",
+   "applies": "all",
+   "shell": [
+    "sfx.wildland",
+    "game.audio.fx.multup"
+   ],
+   "progressive": true,
+   "when": "A multiplier lands or hits (snowball splat, hammer strike). Pitch up each step.",
+   "wired": true
+  },
+  {
+   "id": "feature.wild",
+   "group": "Bonus features",
+   "name": "Wild activation",
+   "role": "impact",
+   "dur": [
+    0.3,
+    1.5
+   ],
+   "variants": 2,
+   "need": "recommended",
+   "applies": "reels",
+   "shell": [
+    "sfx.wildland"
+   ],
+   "when": "A wild lands or is struck onto the reels.",
+   "wired": true
+  },
+  {
+   "id": "feature.expand",
+   "group": "Bonus features",
+   "name": "Expanding wild",
+   "role": "impact",
+   "dur": [
+    0.5,
+    2.0
+   ],
+   "variants": 1,
+   "need": "optional",
+   "applies": "reels",
+   "shell": [],
+   "when": "Only for games with expanding wilds.",
+   "wired": false
+  },
+  {
+   "id": "feature.sticky",
+   "group": "Bonus features",
+   "name": "Sticky wild locks",
+   "role": "impact",
+   "dur": [
+    0.2,
+    0.8
+   ],
+   "variants": 1,
+   "need": "optional",
+   "applies": "reels",
+   "shell": [],
+   "when": "Only for games with sticky wilds.",
+   "wired": false
+  },
+  {
+   "id": "feature.mystery",
+   "group": "Bonus features",
+   "name": "Mystery symbol reveal",
+   "role": "impact",
+   "dur": [
+    0.4,
+    1.5
+   ],
+   "variants": 1,
+   "need": "optional",
+   "applies": "all",
+   "shell": [],
+   "when": "Only for games with mystery symbols.",
+   "wired": false
+  },
+  {
+   "id": "feature.collect",
+   "group": "Bonus features",
+   "name": "Collect feature",
+   "role": "impact",
+   "dur": [
+    0.3,
+    1.2
+   ],
+   "variants": 2,
+   "need": "optional",
+   "applies": "all",
+   "shell": [
+    "game.audio.fx.petrol"
+   ],
+   "progressive": true,
+   "when": "Values fly to a collector (Squawk's coins). Game sounds, not money sounds.",
+   "wired": true
+  },
+  {
+   "id": "music.base",
+   "group": "Atmosphere",
+   "name": "Background music",
+   "role": "music",
+   "dur": [
+    20,
+    90
+   ],
+   "variants": 1,
+   "need": "required",
+   "applies": "all",
+   "shell": [
+    "music.base"
+   ],
+   "when": "Main game loop. Instrumental, must loop cleanly, must sit under the effects.",
+   "wired": true
+  },
+  {
+   "id": "music.bonus",
+   "group": "Atmosphere",
+   "name": "Bonus background music",
+   "role": "music",
+   "dur": [
+    20,
+    90
+   ],
+   "variants": 1,
+   "need": "required",
+   "applies": "all",
+   "shell": [
+    "music.bonus"
+   ],
+   "when": "Bonus loop: its own piece, faster or in a new key, never the base track again.",
+   "wired": true
+  },
+  {
+   "id": "music.levels",
+   "group": "Atmosphere",
+   "name": "Music intensity levels",
+   "role": "music",
+   "dur": [
+    20,
+    50
+   ],
+   "variants": 4,
+   "need": "optional",
+   "applies": "all",
+   "shell": [
+    "game.audio.levels"
+   ],
+   "progressive": true,
+   "when": "4 levels of the same piece that cross-fade as the round heats up.",
+   "wired": true
+  },
+  {
+   "id": "ambience",
+   "group": "Atmosphere",
+   "name": "Ambient loop",
+   "role": "ambience",
+   "dur": [
+    20,
+    100
+   ],
+   "variants": 1,
+   "need": "recommended",
+   "applies": "all",
+   "shell": [
+    "game.audio.ambience"
+   ],
+   "when": "A quiet place sound under the music (snowy village, tavern, harbour).",
+   "wired": true
+  },
+  {
+   "id": "character.react",
+   "group": "Atmosphere",
+   "name": "Character sounds",
+   "role": "impact",
+   "dur": [
+    0.3,
+    2.0
+   ],
+   "variants": 3,
+   "need": "optional",
+   "applies": "all",
+   "shell": [],
+   "when": "Non-voice character sounds (throw grunt-free whoosh, stomp). No voices unless Dylan asks.",
+   "wired": false
+  },
+  {
+   "id": "ui.click",
+   "group": "Interface",
+   "name": "Button click",
+   "role": "ui",
+   "dur": [
+    0.03,
+    0.3
+   ],
+   "variants": 1,
+   "need": "required",
+   "applies": "all",
+   "shell": [
+    "sfx.click"
+   ],
+   "when": "Any button. Short and dry.",
+   "wired": true
+  },
+  {
+   "id": "ui.confirm",
+   "group": "Interface",
+   "name": "Confirm / toggle",
+   "role": "ui",
+   "dur": [
+    0.05,
+    0.6
+   ],
+   "variants": 1,
+   "need": "required",
+   "applies": "all",
+   "shell": [
+    "sfx.confirm"
+   ],
+   "when": "Confirm on a feature card, toggles.",
+   "wired": true
+  }
+ ],
+ "calibration": "Targets are file levels (before the game's own volume settings), set from the approved Goat of Valhalla and Captain Squawk files: music -16 LUFS integrated; one-shots by their loudest 400 ms (momentary max). The game then turns slots down with game.audio.volumes (landings very quiet)."
+}
