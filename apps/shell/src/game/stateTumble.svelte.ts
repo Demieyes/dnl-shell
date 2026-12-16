@@ -143,8 +143,18 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 	}
 	const extra = (reel: number) => (teaseFrom < 0 ? 0 : Math.max(0, order.get(reel)! - teaseFrom) * teaseGap);
 	// what he throws becomes its symbol (game.character.throw): a bomb that falls in is hidden until his snowball hits
+	// Nothing gives it away: until the snowball hits, the cell shows an ordinary low symbol (the one least seen on the
+	// board, so it never looks like part of a win), and the hit splats it away into the bomb (Dylan, Dec 2026).
 	const thrown = game.character.throw && !stateShell.skipping ? cells.filter((cell) => cell.symbol.multiplier && !moved.has(cell.id)) : [];
-	for (const cell of thrown) cell.alpha = 0;
+	const real = new Map(thrown.map((cell) => [cell.id, cell.symbol]));
+	if (thrown.length) {
+		const lows = ['L1', 'L2', 'L3', 'L4', 'L5'];
+		const seen = (name: string) => stateTumble.cells.filter((cell) => cell.symbol.name === name).length;
+		for (const cell of thrown) {
+			const decoy = [...lows].sort((a, b) => seen(a) - seen(b))[0];
+			cell.symbol = { name: decoy };
+		}
+	}
 	// a bonus symbol needs room to finish its pop after the last one lands
 	const total =
 		260 + columnDelay * columns.length + longest * 0.12 + (cells.some(isBonus) ? 380 : 0) + (teaseFrom < 0 ? 0 : (columns.length - 1 - teaseFrom) * teaseGap);
@@ -214,7 +224,12 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 	// he throws a snowball at each hidden bomb; it splats in as the bomb
 	if (thrown.length)
 		await throwAt(thrown, (cell) => {
-			Object.assign(cell, { alpha: 1, clip: 'land' });
+			Object.assign(cell, { symbol: real.get(cell.id)!, alpha: 1, clip: 'land', scaleX: 1.25, scaleY: 0.8 });
+			// a squash as the splat lands, then back
+			animate(260, (t) => {
+				cell.scaleX = 1.25 - 0.25 * easeOut(t);
+				cell.scaleY = 0.8 + 0.2 * easeOut(t);
+			});
 			addPuffs([
 				{ x: cellX(cell.reel), y: cell.y, vx: 0, vy: 0, size: SYMBOL_SIZE, life: 420, ring: true, spin: 0 },
 				...Array.from({ length: 8 }, () => {
@@ -225,7 +240,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 			]);
 			audio.play('sfx.wildland');
 		});
-	for (const cell of thrown) cell.alpha = 1;
+	for (const cell of thrown) Object.assign(cell, { symbol: real.get(cell.id)!, alpha: 1 });
 };
 
 /** Puts a board on show at once (a skipped spin, a resumed round, the first screen). */

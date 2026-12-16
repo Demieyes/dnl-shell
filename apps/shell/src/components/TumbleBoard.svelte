@@ -172,16 +172,16 @@
 	{#if stateTumble.amount}
 		<Text
 			anchor={0.5}
-			x={Math.min(layout.width - SYMBOL_SIZE, Math.max(SYMBOL_SIZE, stateTumble.amountAt.x))}
+			x={Math.min(layout.width - SYMBOL_SIZE * 1.4, Math.max(SYMBOL_SIZE * 1.4, stateTumble.amountAt.x))}
 			y={stateTumble.amountAt.y}
 			scale={0.6 + 0.4 * stateTumble.amountPop}
 			alpha={stateTumble.amountPop}
 			text={formatMoney(bookAmountToMoney(stateTumble.amount))}
 			style={{
 				fontFamily: 'Titan One',
-				fontSize: SYMBOL_SIZE * 0.5,
+				fontSize: SYMBOL_SIZE * 0.78 * phoneUp,
 				fill: 0xffd23c,
-				stroke: { color: 0x3a1206, width: 11 },
+				stroke: { color: 0x3a1206, width: 15 },
 				dropShadow: { color: 0x000000, alpha: 0.6, blur: 6, distance: 4, angle: Math.PI / 2 },
 			}}
 		/>
@@ -195,7 +195,7 @@
 			y={from.y + (to.y - from.y) * flying.t - Math.sin(flying.t * Math.PI) * SYMBOL_SIZE * 0.5}
 			scale={1 + 0.5 * Math.sin(flying.t * Math.PI)}
 			text={flying.text ?? `+${flying.value}`}
-			style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.36 * phoneUp, fill: 0xff5ad0, stroke: { color: 0x2a0626, width: 9 } }}
+			style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.46 * phoneUp, fill: 0xff5ad0, stroke: { color: 0x2a0626, width: 9 } }}
 		/>
 	{/each}
 	<!-- the fire multiplier: a sign on the frame's top bar (on the bottom bar when upright); it jumps on every rise -->
