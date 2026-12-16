@@ -48,6 +48,14 @@
 	// lands in an oak-and-gold panel
 	const broadside = game.bonusStart?.style === 'broadside';
 	const shots = broadside ? [16, 50, 84].map((x, i) => ({ x: x + (Math.random() - 0.5) * 6, y: 38 + Math.random() * 24, delay: i * 170 })) : [];
+	// game.bonusStart 'blizzard' (a snow game): a gust of snow sweeps the screen and three snowballs splat, then the
+	// card lands in an icy panel; snow keeps falling, the presents keep hopping and the title keeps swaying while it waits
+	const blizzard = game.bonusStart?.style === 'blizzard';
+	const flakes = blizzard
+		? Array.from({ length: 46 }, () => ({ x: Math.random() * 100, size: 0.5 + Math.random() * 1.3, dur: 3 + Math.random() * 4, delay: -Math.random() * 7, drift: (Math.random() - 0.3) * 12 }))
+		: [];
+	const streaks = blizzard ? Array.from({ length: 14 }, () => ({ y: Math.random() * 100, w: 20 + Math.random() * 40, delay: Math.random() * 380 })) : [];
+	const splats = blizzard ? [{ x: 14 + Math.random() * 10, y: 22 + Math.random() * 14 }, { x: 76 + Math.random() * 10, y: 18 + Math.random() * 14 }, { x: 20 + Math.random() * 60, y: 72 + Math.random() * 10 }] : [];
 	const bolts = storm ? [jag(18 + Math.random() * 10, 30 + Math.random() * 14), jag(46 + Math.random() * 8, 50 + Math.random() * 8), jag(70 + Math.random() * 10, 62 + Math.random() * 12)] : [];
 
 	const proceed = () => {
@@ -59,7 +67,7 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="start" class:storm class:broadside onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} free spins. Press to continue">
+<button class="start" class:storm class:broadside class:blizzard onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} free spins. Press to continue">
 	<Backdrop />
 	{#if storm}
 		<svg class="strikes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -85,6 +93,21 @@
 				></i>
 			{/each}
 		{/each}
+	{/if}
+	{#if blizzard}
+		<div class="gust" aria-hidden="true">
+			{#each streaks as streak}
+				<i style:top="{streak.y}%" style:width="{streak.w}vw" style:animation-delay="{streak.delay}ms"></i>
+			{/each}
+		</div>
+		{#each splats as splat, index}
+			<i class="splat" aria-hidden="true" style:left="{splat.x}%" style:top="{splat.y}%" style:animation-delay="{120 + index * 140}ms"></i>
+		{/each}
+		<div class="snow" aria-hidden="true">
+			{#each flakes as flake}
+				<i style:left="{flake.x}%" style:width="{flake.size}vmin" style:height="{flake.size}vmin" style:--drift="{flake.drift}vw" style:animation-duration="{flake.dur}s" style:animation-delay="{flake.delay}s"></i>
+			{/each}
+		</div>
 	{/if}
 	<div class="box">
 		{#if useLogo}
@@ -311,6 +334,104 @@
 		0% { opacity: 0; scale: 0.4; }
 		15% { opacity: 0.9; }
 		100% { opacity: 0; scale: 2.4; translate: calc(-50% + var(--dx)) calc(-50% + var(--dy)); }
+	}
+	/* ---------- the blizzard opening (game.bonusStart 'blizzard') ---------- */
+	.blizzard { --c: calc(min(78vw, 64vh, 640px) / 100); }
+	.blizzard .box {
+		padding: calc(6 * var(--c)) calc(8 * var(--c)) calc(7 * var(--c));
+		border-radius: calc(5 * var(--c));
+		background: radial-gradient(ellipse at 50% 30%, rgba(120, 190, 255, 0.55), rgba(12, 34, 78, 0.9) 70%);
+		box-shadow: 0 0 0 calc(0.8 * var(--c)) #f4fbff, 0 0 0 calc(1.8 * var(--c)) #c8202e, 0 0 0 calc(2.4 * var(--c)) #f3c64a,
+			0 0 calc(12 * var(--c)) rgba(170, 220, 255, 0.6), inset 0 0 calc(9 * var(--c)) rgba(200, 235, 255, 0.4);
+		animation: land 520ms 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	}
+	/* frost along the panel's top edge */
+	.blizzard .box::before {
+		content: '';
+		position: absolute;
+		left: 4%;
+		right: 4%;
+		top: calc(-1.6 * var(--c));
+		height: calc(4 * var(--c));
+		border-radius: calc(3 * var(--c));
+		background: radial-gradient(circle at 10% 60%, #fff 30%, transparent 32%) 0 0 / calc(7 * var(--c)) 100%,
+			linear-gradient(#ffffff, #dff0ff);
+		filter: drop-shadow(0 calc(0.4 * var(--c)) calc(0.6 * var(--c)) rgba(40, 80, 140, 0.5));
+	}
+	.blizzard .count { font-size: calc(11 * var(--c)); }
+	.blizzard .line { font-size: calc(4.8 * var(--c)); max-width: calc(84 * var(--c)); }
+	.blizzard .tap { color: #e6f4ff; bottom: 4vh; }
+	/* while the card waits: the title sways, the presents hop in turn, the count breathes */
+	.blizzard .lettering,
+	.blizzard .logo,
+	.blizzard .name { animation: pop 420ms 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both, sway 3.2s 1s ease-in-out infinite; transform-origin: 50% 80%; }
+	.blizzard .row img { animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both, hop 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+	.blizzard .row img:nth-child(2) { animation-delay: 110ms, 1.3s; }
+	.blizzard .row img:nth-child(3) { animation-delay: 220ms, 1.6s; }
+	.blizzard .row img:nth-child(4) { animation-delay: 330ms, 1.9s; }
+	.blizzard .row img:nth-child(5) { animation-delay: 440ms, 2.2s; }
+	.blizzard .row img:nth-child(1) { animation-delay: 0ms, 1s; }
+	.blizzard .spins { display: inline-block; animation: breathe 1.4s ease-in-out infinite; }
+	@keyframes sway {
+		0%, 100% { rotate: -2deg; }
+		50% { rotate: 2deg; }
+	}
+	@keyframes hop {
+		0%, 70%, 100% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+		76% { scale: 1.08 0.9; }
+		84% { translate: 0 calc(-6 * var(--c)); rotate: -6deg; scale: 0.95 1.06; }
+		92% { translate: 0 0; rotate: 4deg; scale: 1.06 0.94; }
+	}
+	@keyframes breathe {
+		0%, 100% { scale: 1; }
+		50% { scale: 1.12; }
+	}
+	/* the gust that sweeps the screen as the card opens */
+	.gust { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+	.gust i {
+		position: absolute;
+		left: -60vw;
+		height: 0.9vh;
+		border-radius: 1vh;
+		background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+		animation: gust 900ms ease-out both;
+	}
+	@keyframes gust {
+		from { translate: 0 0; opacity: 0; }
+		20% { opacity: 1; }
+		to { translate: 180vw -6vh; opacity: 0; }
+	}
+	/* snowballs splat on the glass, slide and fade */
+	.splat {
+		position: absolute;
+		width: 16vmin;
+		height: 16vmin;
+		translate: -50% -50%;
+		border-radius: 46% 54% 50% 50%;
+		background: radial-gradient(circle at 42% 40%, #ffffff 40%, #eef6ff 60%, rgba(220, 236, 255, 0) 72%);
+		filter: drop-shadow(0 0.5vh 0.8vh rgba(30, 60, 110, 0.4));
+		pointer-events: none;
+		opacity: 0;
+		animation: splat 2.4s ease-out both;
+	}
+	@keyframes splat {
+		0% { opacity: 1; scale: 0.3; }
+		8% { opacity: 1; scale: 1.15 0.9; }
+		16% { scale: 1; }
+		70% { opacity: 1; translate: -50% -46%; }
+		100% { opacity: 0; translate: -50% -38%; }
+	}
+	/* snow that keeps falling over the card */
+	.snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+	.snow i {
+		position: absolute;
+		top: -4vh;
+		border-radius: 50%;
+		background: radial-gradient(circle, #ffffff 40%, rgba(255, 255, 255, 0) 72%);
+		animation: fall linear infinite;
+	}
+	@keyframes fall {
+		to { translate: var(--drift) 110vh; }
 	}
 	@keyframes land {
 		from { transform: scale(0.5) translateY(4vh); opacity: 0; }

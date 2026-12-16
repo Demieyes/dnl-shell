@@ -205,7 +205,9 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 	});
 	stateTumble.shake = 0;
 	for (const cell of cells) Object.assign(cell, { y: cellY(cell.row), scaleX: 1, scaleY: 1 });
-	if (teasing) {
+	// a tease that ended in the bonus hands straight on to the trigger (it keeps the zoom and gives his clip to the
+	// bonus reaction); dropping back to idle first made him switch clips twice and showed two of him mid-fade
+	if (teasing && stateTumble.cells.filter(isBonus).length < game.bonus.triggerCount) {
 		stateShell.zoom = false;
 		stateShellDerived.endTeaseClip();
 	}

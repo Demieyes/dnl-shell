@@ -15,6 +15,7 @@
 	import { Assets, Texture, Rectangle as PixiRect } from 'pixi.js';
 	import { hasAsset, fileUrl } from '../game/assets';
 	import { liveFrames, liveMs, liveScale, preloadLiveSymbols } from '../game/liveSymbols';
+	import { idleClock, idlePose } from '../game/idle.svelte';
 
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
@@ -72,7 +73,15 @@
 </script>
 
 {#snippet cellView(cell: Cell)}
-	<Container x={cellX(cell.reel)} y={cell.y} scale={{ x: cell.scaleX, y: cell.scaleY }} rotation={cell.rotation} alpha={cell.alpha}>
+	<!-- at rest each symbol makes its own small movement (game.idle), out of step with its neighbours, as on Goat's reels -->
+	{@const pose = idlePose(!cell.lit && (cell.clip === 'idle' || cell.clip === 'land') ? game.idle?.[cell.symbol.name] : undefined, idleClock.now + cell.id * 1.37)}
+	<Container
+		x={cellX(cell.reel)}
+		y={cell.y + pose.y * SYMBOL_SIZE}
+		scale={{ x: cell.scaleX * pose.scaleX, y: cell.scaleY * pose.scaleY }}
+		rotation={cell.rotation + pose.rotation}
+		alpha={cell.alpha}
+	>
 		{@const data = skeletonOf(cell)}
 		{#if data}
 			{@const fit = game.board?.l2dFit?.[cell.symbol.name] ?? [1, 0.5, 0.5]}

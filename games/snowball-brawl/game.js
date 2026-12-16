@@ -34,10 +34,13 @@ export default {
 	// the studio standard (every game since Goat of Valhalla): one full-scene title screen, then an animated entrance
 	// he throws a real snowball (from the one in his raised hand) and it becomes the snowball bomb where it hits, as Goat's
 	// zap becomes the wild; he reacts to a tap (reviewers marked Captain Squawk down: "the character could be more interactive")
-	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 5000, crossMs: 450, throw: { from: [0.2, 0.47] }, tap: true },
+	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 5000, crossMs: 220, throw: { from: [0.2, 0.47] }, tap: true },
 	// the title screen plays the two intro films in framed cards (cards/intro-N.mp4, posters cards/callout-N.jpg)
 	titleScreen: { films: true },
 	entrance: { style: 'snowball' },
+	// the bonus opens in a blizzard: a gust and snowballs splatting, the card in an icy panel; snow keeps falling on it and
+	// the presents keep hopping (Dylan, Dec 2026: the plain card was flat)
+	bonusStart: { style: 'blizzard' },
 	hud: { skipAside: true },
 
 	intro: {

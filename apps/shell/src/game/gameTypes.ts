@@ -54,7 +54,7 @@ export type GameDefinition = {
 	hud?: { skin?: 'viking' | 'pirate'; buyCoin?: boolean; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean };
 	/** how the bonus opens: 'storm' strikes lightning across the screen and lands a bigger, rimmed start card */
 	/** 'broadside' (a sea game): three cannons fire across the screen, then the card lands in an oak-and-gold panel */
-	bonusStart?: { style?: 'storm' | 'broadside' };
+	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' };
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: {
