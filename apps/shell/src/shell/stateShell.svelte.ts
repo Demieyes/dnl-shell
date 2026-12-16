@@ -63,6 +63,10 @@ export const stateShell = $state({
 	roundWin: 0,
 });
 
+/** the character's throw clip, kept loaded and played on the spot (Character.svelte): resolves the moment the ball
+ *  leaves his hand in the clip (`releaseMs` in), so the thrown ball takes over from the clip's own on the same frame */
+export const characterThrow: { run?: (releaseMs: number) => Promise<void> } = {};
+
 /** what runs when a thrown snowball lands, by throw id: the throw's own animation calls it as it ends (Throws.svelte) */
 export const throwHits = new Map<number, () => void>();
 

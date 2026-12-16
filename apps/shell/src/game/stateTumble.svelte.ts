@@ -6,7 +6,7 @@ import { numReels, numRows, game } from './gameConfig';
 import { audio } from '../shell/audio';
 import { SYMBOL_SIZE } from './constants';
 import type { RawSymbol, Position } from './types';
-import { stateShell, stateShellDerived, throwHits } from '../shell/stateShell.svelte';
+import { stateShell, stateShellDerived, throwHits, characterThrow } from '../shell/stateShell.svelte';
 
 export type Cell = {
 	id: number;
@@ -464,8 +464,12 @@ const throwAt = async (cells: Cell[], onHit: (cell: Cell) => void) => {
 	// with a throw clip he winds up and throws overhand: the first ball leaves his hand on the clip's release moment,
 	// any others follow in a quick flurry
 	if (aim.clip && aim.releaseMs && !stateShell.skipping) {
-		stateShellDerived.react('throw');
-		await new Promise((resolve) => setTimeout(resolve, aim.releaseMs! * stateShellDerived.pace()));
+		if (characterThrow.run) await characterThrow.run(aim.releaseMs);
+		else {
+			// the iPhone pictures: his throw picture, the release on a timer
+			stateShellDerived.react('throw');
+			await new Promise((resolve) => setTimeout(resolve, aim.releaseMs));
+		}
 	}
 	await Promise.all(
 		cells.map(

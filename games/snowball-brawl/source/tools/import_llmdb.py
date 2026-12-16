@@ -25,9 +25,23 @@ FILES = {  # pack file -> game file (without extension): the shell's twelve soun
     'bonus_trigger_1': 'sfx-bonustrigger', 'transition_1': 'sfx-transition',
     'button_1': 'sfx-click', 'toggle_1': 'sfx-confirm',
 }
+# Dylan, 15 Dec 2026: the bonus sounds were too twangy and rang on into the next sound. These go in lower (pitched
+# down by `rate`) and cut short with a fade (`seconds`), so a landing, the trigger and the scene change never pile up.
+SHAPE = {'sfx-bonusland': (0.8, 0.9), 'sfx-bonustrigger': (0.84, 2.4), 'sfx-transition': (0.9, 1.8), 'sfx-win': (0.9, 0.8)}
 os.makedirs(OUT, exist_ok=True)
+os.makedirs('/tmp/snowball_shaped', exist_ok=True)
 for src, name in FILES.items():
     wav = os.path.join(PACK, 'audio', src + '.wav')
+    if name in SHAPE:
+        rate, seconds = SHAPE[name]
+        sr = int(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=sample_rate', '-of',
+                                 'csv=p=0', wav], capture_output=True, text=True, check=True).stdout.strip())
+        shaped = f'/tmp/snowball_shaped/{name}.wav'
+        fade = min(0.35, seconds / 3)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af',
+                        f'asetrate={int(sr * rate)},aresample={sr},atrim=0:{seconds},afade=t=out:st={seconds - fade}:d={fade}',
+                        shaped], check=True)
+        wav = shaped
     # Opus in WebM (gapless, so loops close cleanly) and an MP3 for anything without Opus
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-c:a', 'libopus', '-b:a', '112k', os.path.join(OUT, name + '.webm')], check=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-c:a', 'libmp3lame', '-q:a', '3', os.path.join(OUT, name + '.mp3')], check=True)

@@ -76,6 +76,18 @@ export const audio = {
 	/** `rate` above 1 plays the sound higher and a little shorter (1.12 is about two notes up). */
 	play: (id: SoundId, rate = 1) => {
 		if (cfg?.silence?.includes(id)) return;
+		// a sound that takes over from others (game.audio.cuts): what still rings of them fades out quickly first, so a
+		// bonus landing, the trigger and the scene change follow one another instead of piling up
+		for (const other of cfg?.cuts?.[id] ?? []) {
+			const ringing = howls.get(other as SoundId);
+			if (!ringing?.playing()) continue;
+			const level = ringing.volume();
+			ringing.fade(level, 0, 160);
+			setTimeout(() => {
+				ringing.stop();
+				ringing.volume(level);
+			}, 180);
+		}
 		const howl = get(id);
 		if (!howl) return;
 		const playing = howl.play();

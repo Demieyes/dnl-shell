@@ -62,7 +62,12 @@ export default {
 	// sounds like Goat and Captain Squawk, and as few as Goat: the shell's twelve sounds only, one per action. The
 	// board's columns land on the reel thud and a snowball bomb bursts on the snowball smash (sfx.wildland).
 	// the board's landing thud sits far back (Dylan, Dec 2026: much quieter)
-	audio: { musicVolume: 0.6, volumes: { 'sfx.reelstop': 0.15 } },
+	// and each bonus sound takes over cleanly from the one before (Dylan, Dec 2026: they overlapped)
+	audio: {
+		musicVolume: 0.6,
+		volumes: { 'sfx.reelstop': 0.15 },
+		cuts: { 'sfx.bonustrigger': ['sfx.bonusland', 'sfx.win'], 'sfx.transition': ['sfx.bonustrigger', 'sfx.bonusland', 'sfx.win'], 'stinger.bigwin': ['sfx.win'], 'stinger.maxwin': ['sfx.win'] },
+	},
 
 	// the logo sways a little and its icy letters glint
 	logoLife: { sway: true, glints: [[0.18, 0.3], [0.46, 0.2], [0.8, 0.3], [0.3, 0.72], [0.62, 0.7], [0.86, 0.66]] },

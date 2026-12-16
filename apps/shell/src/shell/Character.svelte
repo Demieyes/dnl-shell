@@ -4,7 +4,7 @@
 	// stands in so the layout can be judged before the character is animated.
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
-	import { stateShell } from './stateShell.svelte';
+	import { stateShell, characterThrow } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
 
 	// on a phone held upright (game.character.portrait) he stands smaller, bottom-left, between the board and the bar
@@ -25,8 +25,8 @@
 		letdown: assetUrl('character.letdown'),
 		// leaning in while a reel spins on for the last bonus symbol (looped until it lands)
 		tease: assetUrl('character.tease'),
-		// he throws at the board (game.character.throw.clip): its own clip, timed so the ball leaves his hand on the board
-		throw: game.character.throw?.clip ? fileUrl(`character/${game.character.throw.clip}.webm`) : undefined,
+		// his throw plays from its own video below (it is kept loaded, never swapped in)
+		throw: undefined as string | undefined,
 	};
 
 	// A bonus outfit (game.character.bonusOutfit): its own clips, shown from the scene change into free spins
@@ -149,6 +149,41 @@
 		if (clipSrc === src || (inOutfit && clipSrc === outfitSrc)) backToIdle();
 	};
 
+	// His throw (game.character.throw.clip) is its own video, loaded with the game and kept in place, so a throw starts on
+	// the spot: no new video to fetch and decode mid-spin (that made the throw stutter). It plays over his clip, which
+	// is hidden while he throws, and the release is read off the video's own clock, not a timer.
+	const throwSrc = game.character.throw?.clip ? fileUrl(`character/${game.character.throw.clip}.webm`) : undefined;
+	let throwVideo: HTMLVideoElement | undefined = $state();
+	let throwing = $state(false);
+	$effect(() => {
+		if (!throwSrc || usePictures || llm2d) return;
+		characterThrow.run = (releaseMs) =>
+			new Promise<void>((resolve) => {
+				const video = throwVideo;
+				if (!video) {
+					setTimeout(resolve, releaseMs);
+					return;
+				}
+				let done = false;
+				const release = () => {
+					if (done) return;
+					done = true;
+					resolve();
+				};
+				video.currentTime = 0;
+				throwing = true;
+				video.play().catch(release);
+				const watch = () => {
+					if (done) return;
+					if (video.currentTime * 1000 >= releaseMs) return release();
+					requestAnimationFrame(watch);
+				};
+				requestAnimationFrame(watch);
+				setTimeout(release, releaseMs + 900);
+			});
+		return () => (characterThrow.run = undefined);
+	});
+
 	// a tap on him (game.character.tap): if he is standing idle between spins he plays a reaction
 	const tap = (event: MouseEvent) => {
 		event.stopPropagation();
@@ -196,10 +231,13 @@
 		{/key}
 	{:else if src}
 		{#key src}
-			<video {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
+			<video class:away={throwing} {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
 		{/key}
 	{:else if poster}
 		<img src={poster} alt="" draggable="false" />
+	{/if}
+	{#if throwSrc && !usePictures && !llm2d && !inOutfit}
+		<video class="throwclip" class:on={throwing} bind:this={throwVideo} src={throwSrc} muted playsinline preload="auto" onended={() => (throwing = false)}></video>
 	{/if}
 </div>
 {#if seat}<img class="seat front" class:hot={stateShell.scene === 'bonus'} data-side={game.character.side} style={seatVars} src={fileUrl(seat.front)} alt="" draggable="false" />{/if}
@@ -228,6 +266,20 @@
 	.character.tappable img {
 		pointer-events: auto;
 		cursor: pointer;
+	}
+
+	/* the throw clip waits loaded and hidden; while he throws it shows and his clip steps aside */
+	video.throwclip {
+		opacity: 0;
+		transition: opacity 90ms linear;
+		z-index: 3;
+	}
+	video.throwclip.on {
+		opacity: 1;
+	}
+	video.away {
+		visibility: hidden;
+		transition: visibility 0s 90ms;
 	}
 
 	/* turned to face the board: mirrored about his own centre (the scale property sits on top of any

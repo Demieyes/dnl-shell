@@ -154,5 +154,5 @@
    "fast"
   ]
  },
- "palette_note": "Dylan, 15 Dec 2026: no twang and no chimes, ever; solid sounds like Goat and Captain Squawk (thumps, stomps, brass). No glockenspiel, vibes, xylophone, chimes, harp, triangle, sleigh bells, woodblock, mandolin or guitar."
+ "palette_note": "Dylan, 15 Dec 2026: no twang and no chimes, ever; solid sounds like Goat and Captain Squawk (thumps, stomps, brass). No glockenspiel, vibes, xylophone, chimes, harp, triangle, sleigh bells, woodblock, mandolin or guitar. Dylan, 15 Dec 2026 (again): the bonus sounds were too twangy and should sit lower; the game takes them pitched down and cut short (games/snowball-brawl/source/tools/import_llmdb.py)."
 }
