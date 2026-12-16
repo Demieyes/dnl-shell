@@ -1,0 +1,69 @@
+{
+ "name": "snowball-multi-hit",
+ "duration_ms": 900,
+ "phases": [
+  {
+   "id": "travel",
+   "start_ms": 0,
+   "end_ms": 420
+  },
+  {
+   "id": "splat",
+   "start_ms": 420,
+   "end_ms": 560
+  },
+  {
+   "id": "reveal",
+   "start_ms": 560,
+   "end_ms": 900
+  }
+ ],
+ "layers": [
+  {
+   "id": "ball",
+   "type": "sprite",
+   "max_particles": 1,
+   "draw_calls": 1
+  },
+  {
+   "id": "trail",
+   "type": "pooled-particles",
+   "max_particles": 16,
+   "draw_calls": 1
+  },
+  {
+   "id": "splat-decal",
+   "type": "sprite",
+   "max_particles": 1,
+   "draw_calls": 1
+  },
+  {
+   "id": "splat-chunks",
+   "type": "pooled-particles",
+   "max_particles": 24,
+   "draw_calls": 1
+  },
+  {
+   "id": "multi-stamp",
+   "type": "sprite",
+   "max_particles": 1,
+   "draw_calls": 1
+  },
+  {
+   "id": "frost-ring",
+   "type": "sprite",
+   "max_particles": 1,
+   "draw_calls": 1
+  }
+ ],
+ "budgets": {
+  "max_particles": 48,
+  "max_draw_calls": 6,
+  "max_overdraw": 3,
+  "max_blur_radius": 12
+ },
+ "reduced_motion": {
+  "enabled": true,
+  "behavior": "no shake or flying chunks; keep a short frost flash and the win amount"
+ }
+}

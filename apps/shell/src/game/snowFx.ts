@@ -1,0 +1,240 @@
+// board.winFx 'snow': the snow on the tumbling board, drawn by one pool of sprites made once and reused.
+// Nothing is made or thrown away while it plays: each effect takes free sprites from the pool, one loop on the
+// app's ticker moves them, and a finished sprite goes back to the pool. (The old way rebuilt a list of puffs
+// every frame, which the snowball throw stuttered on.)
+// Effects are planned in phases (games/snowball-brawl/source/vfx/*.json): one strong beat on the gameplay moment,
+// lighter layers around it. With "reduce motion" on, only the frost, rings, flashes and splats are kept.
+import { Container, Graphics, Sprite, type Renderer, type Texture, type Ticker } from 'pixi.js';
+
+export type FxKind = 'lump' | 'glitter' | 'ring' | 'flash' | 'glaze' | 'crack' | 'splat' | 'ribbon' | 'halo';
+const KINDS: FxKind[] = ['lump', 'glitter', 'ring', 'flash', 'glaze', 'crack', 'splat', 'ribbon', 'halo'];
+/** the moving bits a player can switch off; the rest is a still flash or frost */
+const MOTION: FxKind[] = ['lump', 'glitter', 'ribbon'];
+const MAX = 360;
+const BASE = 64;
+
+type Particle = {
+	on: boolean;
+	kind: FxKind;
+	sprite: Sprite;
+	x: number; y: number; vx: number; vy: number;
+	/** pixels per second per second, and the share of speed kept each second */
+	g: number; drag: number;
+	t: number; life: number; delay: number;
+	s0: number; s1: number;
+	alpha: number;
+	/** 0: fades out over its life; 1: holds, then fades over the last quarter */
+	hold: boolean;
+	fadeIn: number;
+	rot: number; vr: number;
+};
+
+const pool: Particle[] = [];
+let layer: Container | null = null;
+let live = 0;
+const textures = {} as Record<FxKind, Texture>;
+const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** the board's state says when a spin is being skipped (nothing is drawn then) */
+let skipping = () => false;
+
+const draw = (kind: FxKind) => {
+	const g = new Graphics();
+	const c = BASE / 2;
+	switch (kind) {
+		case 'lump':
+			g.circle(c, c, 28).fill(0xffffff).stroke({ color: 0xb9d6f0, width: 4 });
+			g.circle(c - 8, c - 9, 9).fill({ color: 0xffffff, alpha: 0.9 });
+			break;
+		case 'glitter':
+			g.poly([c, 2, c + 6, c - 6, BASE - 2, c, c + 6, c + 6, c, BASE - 2, c - 6, c + 6, 2, c, c - 6, c - 6]).fill(0xffffff);
+			break;
+		case 'ring':
+			g.circle(c, c, 28).fill({ color: 0xe6f4ff, alpha: 0.12 }).stroke({ color: 0xffffff, width: 5 });
+			break;
+		case 'flash':
+		case 'halo':
+			for (let i = 10; i >= 1; i -= 1) g.circle(c, c, (i / 10) * 31).fill({ color: 0xffffff, alpha: 0.11 });
+			break;
+		case 'glaze':
+			g.roundRect(3, 3, BASE - 6, BASE - 6, 14).fill({ color: 0xdff2ff, alpha: 0.5 }).stroke({ color: 0xffffff, width: 3 });
+			g.moveTo(10, 18).lineTo(24, 10).stroke({ color: 0xffffff, width: 3, alpha: 0.9 });
+			break;
+		case 'crack': {
+			// a star of jagged cracks, the same every time
+			const arms = [0.2, 1.3, 2.3, 3.5, 4.6, 5.6];
+			for (const a of arms) {
+				let x = c;
+				let y = c;
+				g.moveTo(x, y);
+				for (let s = 1; s <= 3; s += 1) {
+					const r = s * 9;
+					const wob = (s % 2 ? 0.28 : -0.22) * (a % 1 > 0.5 ? 1 : -1);
+					x = c + Math.cos(a + wob) * r;
+					y = c + Math.sin(a + wob) * r;
+					g.lineTo(x, y);
+				}
+				g.stroke({ color: 0xffffff, width: 3, alpha: 0.95 });
+			}
+			break;
+		}
+		case 'splat': {
+			const blobs: [number, number, number][] = [[0, 0, 17], [16, -6, 9], [-15, 8, 8], [6, 17, 7], [-9, -16, 7], [22, 12, 5], [-24, -6, 5], [12, -20, 4]];
+			for (const [x, y, r] of blobs) g.circle(c + x, c + y, r + 2).fill(0xb9d6f0);
+			for (const [x, y, r] of blobs) g.circle(c + x, c + y, r).fill(0xffffff);
+			break;
+		}
+		case 'ribbon':
+			g.roundRect(c - 5, c - 12, 10, 24, 3).fill(0xffffff);
+			break;
+	}
+	return g;
+};
+
+/** Called once by the board's SnowFx layer: makes the pictures and the pool and starts the loop. */
+export const mountSnowFx = (renderer: Renderer, ticker: Ticker, isSkipping: () => boolean) => {
+	skipping = isSkipping;
+	for (const kind of KINDS) {
+		const g = draw(kind);
+		textures[kind] = renderer.generateTexture({ target: g, resolution: 2 });
+		g.destroy();
+	}
+	layer = new Container();
+	pool.length = 0;
+	live = 0;
+	for (let i = 0; i < MAX; i += 1) {
+		const sprite = new Sprite(textures.lump);
+		sprite.anchor.set(0.5);
+		sprite.visible = false;
+		layer.addChild(sprite);
+		pool.push({ on: false, kind: 'lump', sprite, x: 0, y: 0, vx: 0, vy: 0, g: 0, drag: 1, t: 0, life: 1, delay: 0, s0: 1, s1: 1, alpha: 1, hold: false, fadeIn: 0, rot: 0, vr: 0 });
+	}
+	ticker.add(update);
+	return {
+		layer,
+		destroy: () => {
+			ticker.remove(update);
+			pool.length = 0;
+			live = 0;
+			layer = null;
+			for (const kind of KINDS) textures[kind]?.destroy(true);
+		},
+	};
+};
+
+const update = (ticker: Ticker) => {
+	if (!live) return;
+	// a slow frame moves them on by the real time (up to a quarter second), so they never outlive the moment
+	// (elapsedMS: deltaMS stops at 100 ms, the ticker's slowest frame, which would leave them behind the game)
+	const dt = Math.min(250, ticker.elapsedMS);
+	const sec = dt / 1000;
+	for (const p of pool) {
+		if (!p.on) continue;
+		p.t += dt;
+		if (p.t < p.delay) continue;
+		const age = p.t - p.delay;
+		if (age >= p.life) {
+			p.on = false;
+			p.sprite.visible = false;
+			live -= 1;
+			continue;
+		}
+		const k = age / p.life;
+		const keep = p.drag === 1 ? 1 : Math.pow(p.drag, sec);
+		p.vx *= keep;
+		p.vy = p.vy * keep + p.g * sec;
+		p.x += p.vx * sec;
+		p.y += p.vy * sec;
+		p.rot += p.vr * sec;
+		const fadeIn = p.fadeIn ? Math.min(1, k / p.fadeIn) : 1;
+		const fade = p.hold ? (k < 0.75 ? 1 : (1 - k) / 0.25) : 1 - k * k;
+		const grow = 1 - (1 - k) ** 3;
+		const s = p.s0 + (p.s1 - p.s0) * grow;
+		const sp = p.sprite;
+		sp.visible = true;
+		sp.position.set(p.x, p.y);
+		sp.scale.set(s);
+		sp.rotation = p.rot;
+		sp.alpha = p.alpha * fadeIn * fade;
+	}
+};
+
+type Spawn = Partial<Omit<Particle, 'on' | 'kind' | 'sprite' | 't'>> & { size: number; tint?: number; add?: boolean };
+
+const spawn = (kind: FxKind, o: Spawn) => {
+	if (!layer || skipping() || (calm && MOTION.includes(kind))) return;
+	const p = pool.find((each) => !each.on);
+	if (!p) return;
+	const scale = o.size / BASE;
+	Object.assign(p, {
+		on: true, kind, t: 0,
+		x: o.x ?? 0, y: o.y ?? 0, vx: o.vx ?? 0, vy: o.vy ?? 0, g: o.g ?? 0, drag: o.drag ?? 1,
+		life: o.life ?? 600, delay: o.delay ?? 0,
+		s0: (o.s0 ?? 1) * scale, s1: (o.s1 ?? o.s0 ?? 1) * scale,
+		alpha: o.alpha ?? 1, hold: o.hold ?? false, fadeIn: o.fadeIn ?? 0,
+		rot: o.rot ?? 0, vr: o.vr ?? 0,
+	});
+	const sp = p.sprite;
+	sp.texture = textures[kind];
+	sp.tint = o.tint ?? 0xffffff;
+	sp.blendMode = o.add ? 'add' : 'normal';
+	sp.visible = false;
+	// newest on top
+	layer.setChildIndex(sp, layer.children.length - 1);
+	live += 1;
+};
+
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+const RIBBONS = [0xd8262c, 0x1f9a4a, 0xf3c64a, 0xffffff];
+
+export const snowFx = {
+	/** a frost ring that spreads off a spot */
+	ring: (x: number, y: number, size: number, delay = 0, life = 650) =>
+		spawn('ring', { x, y, size, delay, life, s0: 0.45, s1: 1.2, alpha: 0.95 }),
+	/** a short white burst of light: the strongest beat of an effect */
+	flash: (x: number, y: number, size: number, life = 240, delay = 0) =>
+		spawn('flash', { x, y, size, delay, life, s0: 0.5, s1: 1.3, alpha: 0.8, add: true }),
+	/** frost glazing over a winning symbol, held until it bursts */
+	glaze: (x: number, y: number, size: number, delay = 0, life = 1500) =>
+		spawn('glaze', { x, y, size, delay, life, s0: 0.92, s1: 1, alpha: 0.55, hold: true, fadeIn: 160 / life }),
+	/** the ice cracking just before it shatters */
+	crack: (x: number, y: number, size: number, delay = 0, life = 1400) =>
+		spawn('crack', { x, y, size, delay, life, s0: 0.85, s1: 1, alpha: 0.95, hold: true, fadeIn: 60 / life, rot: Math.random() * Math.PI }),
+	/** lumps of snow thrown up and out, falling as they fade */
+	lumps: (x: number, y: number, n: number, size: number, speed = 1, delay = 0) => {
+		for (let i = 0; i < n; i += 1) {
+			const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.7;
+			const v = rand(260, 640) * speed;
+			spawn('lump', { x, y, size: size * rand(0.08, 0.2), vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1400, drag: 0.6, life: rand(600, 900), delay, s0: 1, s1: 0.6, rot: rand(0, 6), vr: rand(-6, 6) });
+		}
+	},
+	/** glitter that twinkles and drifts down slowly after the burst */
+	glitter: (x: number, y: number, n: number, size: number, delay = 0) => {
+		for (let i = 0; i < n; i += 1) {
+			const a = Math.random() * Math.PI * 2;
+			const v = rand(60, 220);
+			spawn('glitter', { x, y, size: size * rand(0.12, 0.22), vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, g: 140, drag: 0.15, life: rand(700, 1100), delay: delay + rand(0, 160), s0: 0.3, s1: 1, rot: rand(0, 1), vr: rand(-3, 3), add: true, tint: Math.random() < 0.35 ? 0xbfe4ff : 0xffffff });
+		}
+	},
+	/** a flat splat of snow where a snowball hits; it clears quickly so the multiplier it leaves is seen */
+	splat: (x: number, y: number, size: number, life = 420) =>
+		spawn('splat', { x, y, size, life, s0: 0.7, s1: 1.05, alpha: 0.9, rot: Math.random() * Math.PI * 2 }),
+	/** ribbons and bits of wrapping thrown out of a present */
+	ribbons: (x: number, y: number, n: number, size: number, delay = 0) => {
+		for (let i = 0; i < n; i += 1) {
+			const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.5;
+			const v = rand(320, 760);
+			spawn('ribbon', { x, y, size: size * rand(0.5, 0.8), vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900, drag: 0.35, life: rand(900, 1300), delay, rot: rand(0, 6), vr: rand(-10, 10), tint: RIBBONS[i % RIBBONS.length] });
+		}
+	},
+	/** a warm glow behind a present that is about to open */
+	halo: (x: number, y: number, size: number, life = 1300) =>
+		spawn('halo', { x, y, size, life, s0: 0.8, s1: 1.25, alpha: 0.75, hold: true, fadeIn: 0.25, tint: 0xffd56a, add: true }),
+	/** a puff left behind by a flying multiplier */
+	trail: (x: number, y: number, size: number) =>
+		spawn('lump', { x: x + rand(-6, 6), y: y + rand(-6, 6), size: size * rand(0.08, 0.14), vy: rand(-30, 30), vx: rand(-30, 30), drag: 0.2, life: rand(300, 450), s0: 1, s1: 0.2 }),
+	/** fades out every effect of these kinds within `ms` (the frost as its symbol bursts) */
+	fadeOut: (kinds: FxKind[], ms = 140) => {
+		for (const p of pool) if (p.on && kinds.includes(p.kind)) p.life = Math.min(p.life, Math.max(0, p.t - p.delay) + ms);
+	},
+	calm,
+};

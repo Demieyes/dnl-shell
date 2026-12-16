@@ -16,6 +16,8 @@
 	import { hasAsset, fileUrl } from '../game/assets';
 	import { liveFrames, liveMs, liveScale, preloadLiveSymbols } from '../game/liveSymbols';
 	import { idleClock, idlePose } from '../game/idle.svelte';
+	import SnowFx from './SnowFx.svelte';
+	import { boardMarks } from '../game/stateTumble.svelte';
 
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
@@ -40,6 +42,10 @@
 	// upright screens have the logo over the frame's top bar, so there the plaque sits on the bottom bar
 	const upright = $derived(['portrait', 'tablet'].includes(context.stateLayoutDerived.layoutType()));
 	const multAt = $derived(upright ? { x: MULT_AT.x, y: SYMBOL_SIZE * (numRows + 0.62) } : MULT_AT);
+	// where the sign is drawn now, for the snow a flying multiplier trails on its way there
+	$effect(() => {
+		boardMarks.multAt = multAt;
+	});
 	// on an upright phone the whole board is drawn small: the multiplier sign and the can numbers are drawn bigger to stay readable
 	const phoneUp = $derived(upright ? 1.3 : 1);
 	// the bonus symbol's fire, played smoothly over its own (board.scatterFire: a strip from tools/fx/flames.py)
@@ -157,18 +163,14 @@
 <Container x={stateTumble.shake * Math.sin(performance.now() / 18)} y={stateTumble.shake * 0.5 * Math.cos(performance.now() / 23)}>
 	<!-- always mounted, so it sits under the lit symbols that are added after it -->
 	<Rectangle width={layout.width} height={layout.height} backgroundColor={0x05030c} backgroundAlpha={0.66 * stateTumble.dim} />
-	{#each stateTumble.cells as cell (cell.id)}
-		{#if cell.lit}{@render cellView(cell)}{/if}
-	{/each}
-	<!-- board.winFx: frost rings off the winners, lumps of snow as they burst -->
-	{#each stateTumble.puffs as puff (puff.id)}
-		{@const k = puff.t / puff.life}
-		{#if puff.ring}
-			<Circle x={puff.x} y={puff.y} anchor={0.5} diameter={SYMBOL_SIZE} scale={0.45 + 0.75 * (1 - (1 - k) ** 3)} alpha={(1 - k) * 0.95} backgroundColor={0xe6f4ff} backgroundAlpha={0.12} borderColor={0xffffff} borderWidth={9} />
-		{:else}
-			<Circle x={puff.x} y={puff.y} anchor={0.5} diameter={puff.size} scale={1 - 0.4 * k} alpha={1 - k * k} backgroundColor={0xffffff} borderColor={0xb9d6f0} borderWidth={3} />
-		{/if}
-	{/each}
+	<!-- in their own layer, so the snow below always draws over the lit symbols whenever they light up -->
+	<Container>
+		{#each stateTumble.cells as cell (cell.id)}
+			{#if cell.lit}{@render cellView(cell)}{/if}
+		{/each}
+	</Container>
+	<!-- board.winFx: frost, cracks, lumps of snow, glitter, splats and ribbons, from one pool of sprites -->
+	{#if game.board?.winFx === 'snow'}<SnowFx />{/if}
 	{#if stateTumble.amount}
 		<Text
 			anchor={0.5}

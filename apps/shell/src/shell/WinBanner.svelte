@@ -13,6 +13,7 @@
 	import { audio } from './audio';
 	import PaintedNumber from './PaintedNumber.svelte';
 	import { ready } from './preload';
+	import { game } from '../game/gameConfig';
 
 	type Props = { overlay: Extract<Overlay, { type: 'banner' }> };
 
@@ -81,6 +82,17 @@
 	}));
 	const rich = $derived(['epic', 'mega', 'insane', 'max'].includes(tier));
 
+	// board.winFx 'snow' (vfx/big-win): a blizzard blows across behind the lettering, heavier from Epic up, and
+	// presents and snowballs are thrown up in place of the gold coins, from the first tier
+	const snowy = game.board?.winFx === 'snow';
+	const flakes = Array.from({ length: 44 }, (_, index) => ({
+		top: -20 + ((index * 41) % 110),
+		delay: -((index * 157) % 3000),
+		life: 1500 + ((index * 233) % 1500),
+		size: 10 + ((index * 17) % 26),
+		heavy: index >= 22,
+	}));
+
 	// the count-up: a loop in the music's key and tempo while the amount climbs, and a landing when it is done
 	let stopCount: (() => void) | undefined;
 	const finish = () => {
@@ -147,8 +159,21 @@
 	</div>
 
 	<div class="rays" aria-hidden="true"></div>
-	{#if rich}
-		<div class="coins" aria-hidden="true">
+	{#if snowy}
+		<div class="blizzard" class:rich aria-hidden="true">
+			{#each flakes as flake}
+				<i
+					class:heavy={flake.heavy}
+					style:top="{flake.top}%"
+					style:width="calc({flake.size} * var(--u))"
+					style:animation-delay="{flake.delay}ms"
+					style:animation-duration="{flake.life}ms"
+				></i>
+			{/each}
+		</div>
+	{/if}
+	{#if rich || snowy}
+		<div class="coins" class:snow={snowy} aria-hidden="true">
 			{#each coins as coin}
 				<i
 					style:--x="{coin.x}vw"
@@ -215,6 +240,57 @@
 		box-shadow: inset 0 0 0 calc(3 * var(--u)) rgba(255, 226, 120, 0.9);
 		opacity: 0;
 		animation: toss cubic-bezier(0.2, 0.7, 0.4, 1) infinite both;
+	}
+
+	/* the blizzard: flakes blown across from the left, faster and thicker from Epic up; it builds in over the slam */
+	.blizzard {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+		animation: build 800ms ease-out both;
+	}
+	.blizzard i {
+		position: absolute;
+		left: 0;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: radial-gradient(circle, #fff 0 35%, rgba(230, 244, 255, 0.85) 55%, rgba(230, 244, 255, 0) 72%);
+		animation: blow linear infinite both;
+	}
+	.blizzard i.heavy {
+		display: none;
+	}
+	.blizzard.rich i.heavy {
+		display: block;
+	}
+	@keyframes build {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+	@keyframes blow {
+		from { transform: translate3d(-10vw, 0, 0) rotate(0deg); }
+		to { transform: translate3d(110vw, 34vh, 0) rotate(360deg); }
+	}
+	/* presents (a red box with a gold ribbon) and snowballs in place of the coins */
+	.coins.snow i {
+		border-radius: 50%;
+		background: radial-gradient(circle at 35% 30%, #ffffff, #e9f3fc 50%, #a7c4e0);
+		box-shadow: inset calc(-3 * var(--u)) calc(-4 * var(--u)) calc(6 * var(--u)) rgba(70, 110, 160, 0.35);
+	}
+	.coins.snow i:nth-child(even) {
+		border-radius: 12%;
+		background:
+			linear-gradient(90deg, transparent 42%, #f3c64a 42% 58%, transparent 58%),
+			linear-gradient(0deg, transparent 42%, #f3c64a 42% 58%, transparent 58%),
+			linear-gradient(160deg, #e8383d, #a8141b);
+		box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(255, 255, 255, 0.25);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.blizzard,
+		.coins {
+			display: none;
+		}
 	}
 
 	@keyframes turn {

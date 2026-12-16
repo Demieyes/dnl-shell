@@ -4,7 +4,10 @@
 	// them; each is taken off when it lands (the board then plays the hit).
 	import { stateShell, throwHits } from './stateShell.svelte';
 
-	const fly = (node: HTMLElement, t: (typeof stateShell.throws)[number]) => {
+	// a short trail of smaller, fainter snowballs follows each one along the same path, a few frames behind
+	// (vfx/snowball-multi-hit); they only follow: the ball itself lands and plays the hit
+	const TRAIL = [1, 2, 3];
+	const fly = (node: HTMLElement, t: (typeof stateShell.throws)[number] & { lag?: number }) => {
 		const steps = 14;
 		const lift = Math.max(60, Math.abs(t.x1 - t.x0) * 0.35);
 		const frames: Keyframe[] = Array.from({ length: steps + 1 }, (_, i) => {
@@ -16,7 +19,9 @@
 		});
 		// the moment it lands it is gone and the hit plays (no timer of its own that could run late and leave it
 		// sitting on the board)
-		const anim = node.animate(frames, { duration: t.ms, easing: 'cubic-bezier(0.3, 0.1, 0.7, 1)', fill: 'forwards' });
+		const lag = t.lag ?? 0;
+		const anim = node.animate(frames, { duration: t.ms, delay: lag * 34, easing: 'cubic-bezier(0.3, 0.1, 0.7, 1)', fill: 'both' });
+		if (lag) return { destroy: () => anim.cancel() };
 		anim.onfinish = () => {
 			stateShell.throws = stateShell.throws.filter((other) => other.id !== t.id);
 			const hit = throwHits.get(t.id);
@@ -29,6 +34,9 @@
 
 <div class="throws" aria-hidden="true">
 	{#each stateShell.throws as t (t.id)}
+		{#each TRAIL as lag (lag)}
+			<i class="ball ghost" style:--lag={lag} use:fly={{ ...t, lag }}></i>
+		{/each}
 		<i class="ball" use:fly={t}></i>
 	{/each}
 </div>
@@ -40,6 +48,14 @@
 		pointer-events: none;
 		z-index: 6;
 		overflow: hidden;
+	}
+	/* the trail: smaller and fainter the further behind (sized, not scaled, so its place on the path is the same;
+	   faded with a filter, so the path's own fade-out still applies) */
+	.ball.ghost {
+		width: calc(6vh * (1 - var(--lag) * 0.18));
+		height: calc(6vh * (1 - var(--lag) * 0.18));
+		filter: opacity(calc(0.55 - var(--lag) * 0.13));
+		box-shadow: none;
 	}
 	.ball {
 		position: absolute;

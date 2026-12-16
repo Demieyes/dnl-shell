@@ -1,0 +1,68 @@
+{
+ "name": "bonus-trigger",
+ "duration_ms": 1800,
+ "phases": [
+  {
+   "id": "shake",
+   "start_ms": 0,
+   "end_ms": 600
+  },
+  {
+   "id": "glow",
+   "start_ms": 600,
+   "end_ms": 1100
+  },
+  {
+   "id": "burst",
+   "start_ms": 1100,
+   "end_ms": 1500
+  },
+  {
+   "id": "handoff",
+   "start_ms": 1500,
+   "end_ms": 1800
+  }
+ ],
+ "layers": [
+  {
+   "id": "present-wobble",
+   "type": "sprite-anim",
+   "max_particles": 0,
+   "draw_calls": 1
+  },
+  {
+   "id": "present-glow",
+   "type": "sprite",
+   "max_particles": 3,
+   "draw_calls": 1
+  },
+  {
+   "id": "ribbon-confetti",
+   "type": "pooled-particles",
+   "max_particles": 60,
+   "draw_calls": 1
+  },
+  {
+   "id": "snow-gust",
+   "type": "pooled-particles",
+   "max_particles": 80,
+   "draw_calls": 1
+  },
+  {
+   "id": "frosty-react",
+   "type": "video",
+   "max_particles": 0,
+   "draw_calls": 1
+  }
+ ],
+ "budgets": {
+  "max_particles": 160,
+  "max_draw_calls": 6,
+  "max_overdraw": 3,
+  "max_blur_radius": 12
+ },
+ "reduced_motion": {
+  "enabled": true,
+  "behavior": "no shake or flying chunks; keep a short frost flash and the win amount"
+ }
+}
