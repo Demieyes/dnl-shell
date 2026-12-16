@@ -23,6 +23,8 @@ const LOOPS: SoundId[] = ['music.base', 'music.bonus'];
 const VOLUME: Partial<Record<SoundId, number>> = { 'music.base': 0.5, 'music.bonus': 0.5 };
 
 const howls = new Map<SoundId, Howl>();
+/** the last play of each sound, so a sound can cut its own last play (game.audio.cuts) */
+const lastPlay = new Map<SoundId, number>();
 let music: SoundId | undefined;
 
 // A game can add more (game.audio): named effects with variants, music in 4 intensity levels that play
@@ -79,6 +81,16 @@ export const audio = {
 		// a sound that takes over from others (game.audio.cuts): what still rings of them fades out quickly first, so a
 		// bonus landing, the trigger and the scene change follow one another instead of piling up
 		for (const other of cfg?.cuts?.[id] ?? []) {
+			// cutting itself (several bonus symbols landing): only the last play fades, the new one starts clean
+			if (other === id) {
+				const self = howls.get(id);
+				const previous = lastPlay.get(id);
+				if (self && previous !== undefined && self.playing(previous)) {
+					self.fade(self.volume(previous) as number, 0, 120, previous);
+					setTimeout(() => self.stop(previous), 140);
+				}
+				continue;
+			}
 			const ringing = howls.get(other as SoundId);
 			if (!ringing?.playing()) continue;
 			const level = ringing.volume();
@@ -91,6 +103,7 @@ export const audio = {
 		const howl = get(id);
 		if (!howl) return;
 		const playing = howl.play();
+		lastPlay.set(id, playing);
 		howl.rate(rate, playing);
 	},
 	/** A short tap of a sound: its first fifth of a second, faded out. Used for the rising count-up notes. */

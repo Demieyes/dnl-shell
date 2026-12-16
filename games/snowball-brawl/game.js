@@ -65,8 +65,9 @@ export default {
 	// and each bonus sound takes over cleanly from the one before (Dylan, Dec 2026: they overlapped)
 	audio: {
 		musicVolume: 0.6,
-		volumes: { 'sfx.reelstop': 0.15 },
-		cuts: { 'sfx.bonustrigger': ['sfx.bonusland', 'sfx.win'], 'sfx.transition': ['sfx.bonustrigger', 'sfx.bonusland', 'sfx.win'], 'stinger.bigwin': ['sfx.win'], 'stinger.maxwin': ['sfx.win'] },
+		// the bonus symbol sits back too, and each new one cuts the last so several never stack (Dylan, Dec 2026)
+		volumes: { 'sfx.reelstop': 0.15, 'sfx.bonusland': 0.35 },
+		cuts: { 'sfx.bonusland': ['sfx.bonusland'], 'sfx.bonustrigger': ['sfx.bonusland', 'sfx.win'], 'sfx.transition': ['sfx.bonustrigger', 'sfx.bonusland', 'sfx.win'], 'stinger.bigwin': ['sfx.win'], 'stinger.maxwin': ['sfx.win'] },
 	},
 
 	// the logo sways a little and its icy letters glint
