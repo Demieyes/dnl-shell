@@ -461,6 +461,12 @@ const throwAt = async (cells: Cell[], onHit: (cell: Cell) => void) => {
 	const y0 = hand.top - origin.top + aim.from[1] * hand.height;
 	const ms = Math.round(420 * stateShellDerived.pace());
 	const gap = Math.round(150 * stateShellDerived.pace());
+	// with a throw clip he winds up and throws overhand: the first ball leaves his hand on the clip's release moment,
+	// any others follow in a quick flurry
+	if (aim.clip && aim.releaseMs && !stateShell.skipping) {
+		stateShellDerived.react('throw');
+		await new Promise((resolve) => setTimeout(resolve, aim.releaseMs! * stateShellDerived.pace()));
+	}
 	await Promise.all(
 		cells.map(
 			(cell, i) =>

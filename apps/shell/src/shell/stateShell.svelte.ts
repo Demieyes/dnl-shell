@@ -13,11 +13,11 @@ export type Overlay =
 
 export type TurboLevel = 0 | 1 | 2;
 
-export type CharacterClip = 'idle' | 'win' | 'bonus' | 'bigwin' | 'letdown' | 'tease';
+export type CharacterClip = 'idle' | 'win' | 'bonus' | 'bigwin' | 'letdown' | 'tease' | 'throw';
 
 /** Which reaction wins when one is asked for while another is still playing: a bigger moment takes over
  *  (a big win cuts in on a win), a smaller one waits its turn and is dropped (a win never cuts a bonus short). */
-const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, letdown: 1, win: 2, tease: 3, bonus: 4, bigwin: 4 };
+const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, letdown: 1, win: 2, throw: 2, tease: 3, bonus: 4, bigwin: 4 };
 
 export const stateShell = $state({
 	screen: 'loading' as 'loading' | 'intro' | 'game',

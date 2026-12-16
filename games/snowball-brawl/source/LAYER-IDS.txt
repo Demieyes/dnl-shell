@@ -16,3 +16,4 @@ idle b8f0d0be, win c345e3b8, letdown f63245ca, tease 229a6a28, bigwin 5da846b0 (
 Intro films (minimax-h3-max 1280x800 5 s, 3.49 each) from cards 2 and 6: 68372d18, 29a5b1d8
 keym.py keys the magenta clips to WebM + WebP; cut2.py cuts logo, banners, cards, lettering, backgrounds, frame.
 decor/petals.png: six snowflakes drawn in code (no Layer).
+Frosty throw clip (seedance-v2.5 720x1280 4 s, first+last frame pete2-first e7520630, 31.88 CU, 16 Dec 2026): 289e24e1; release at 0.96 s, ball at (0.07, 0.37) of the canvas

@@ -89,7 +89,7 @@ export type GameDefinition = {
 		clipMs?: number;
 		/** he throws at the board (Snowball Brawl): a bomb that falls in stays hidden until a snowball from `from` (his
 		 *  hand, as fractions of the clip canvas) hits its cell, and the bomb splats in where it lands (like Goat's zap) */
-		throw?: { from: [number, number] };
+		throw?: { from: [number, number]; /** his throw clip (character/<clip>.webm + .webp) and the ms into it the ball leaves his hand */ clip?: string; releaseMs?: number };
 		/** a tap on him makes him react (reviewers: the character should be more interactive) */
 		tap?: boolean;
 		/** how long one clip takes to fade in over the last (ms, default 220) */

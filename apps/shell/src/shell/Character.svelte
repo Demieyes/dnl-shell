@@ -25,6 +25,8 @@
 		letdown: assetUrl('character.letdown'),
 		// leaning in while a reel spins on for the last bonus symbol (looped until it lands)
 		tease: assetUrl('character.tease'),
+		// he throws at the board (game.character.throw.clip): its own clip, timed so the ball leaves his hand on the board
+		throw: game.character.throw?.clip ? fileUrl(`character/${game.character.throw.clip}.webm`) : undefined,
 	};
 
 	// A bonus outfit (game.character.bonusOutfit): its own clips, shown from the scene change into free spins
@@ -67,6 +69,7 @@
 		bigwin: fileUrl('character/bigwin.webp') ?? fileUrl('character/win.webp'),
 		letdown: fileUrl('character/letdown.webp'),
 		tease: fileUrl('character/tease.webp'),
+		throw: game.character.throw?.clip ? fileUrl(`character/${game.character.throw.clip}.webp`) : undefined,
 	};
 	const usePictures = noAlphaVideo && Boolean(pictures.idle);
 	// each showing restarts the picture's animation from its first frame
