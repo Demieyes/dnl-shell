@@ -87,10 +87,10 @@ export type GameDefinition = {
 		scale?: number;
 		/** how long one play of a reaction clip lasts, in ms (default 5150, Goat's); the iPhone pictures go back to idle after it */
 		clipMs?: number;
-		/** he throws at the board (Snowball Brawl): a snowball leaves `from` (his hand, as fractions of the clip canvas)
-		 *  and flies to each bomb before it bursts; he leans into the throw */
+		/** he throws at the board (Snowball Brawl): a bomb that falls in stays hidden until a snowball from `from` (his
+		 *  hand, as fractions of the clip canvas) hits its cell, and the bomb splats in where it lands (like Goat's zap) */
 		throw?: { from: [number, number] };
-		/** a tap on him makes him wobble and react (reviewers: the character should be more interactive) */
+		/** a tap on him makes him react (reviewers: the character should be more interactive) */
 		tap?: boolean;
 		/** how long one clip takes to fade in over the last (ms, default 220) */
 		crossMs?: number;
@@ -134,7 +134,9 @@ export type GameDefinition = {
 		bombs?: { label?: string; superSymbol?: string };
 		/** 'snow': a win throws a frost ring off each winner and the winners hop; as they clear they burst into lumps of
 		 *  snow (Snowball Brawl: reviewers marked plain win animations down) */
-		winFx?: 'snow'; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>;
+		winFx?: 'snow';
+		/** one bonus symbol short of the trigger with columns still to fall: the rest drops slowly with the camera zoom */
+		tease?: boolean; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>;
 		/** a smooth fire strip over the bonus symbol's own fire: `at` its bottom centre and `w` its width, in parts of the symbol */
 		scatterFire?: Strip & { at: [number, number]; w: number; /** follow a bone of the symbol's skeleton, so the fire grows and moves with it: bone-space bottom centre [x, y up] and width, in skeleton units */ bone?: { name: string; at: [number, number]; w: number } } };
 	idle?: Record<string, 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe'>;

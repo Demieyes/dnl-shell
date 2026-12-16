@@ -191,8 +191,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			if (stateShell.skipping) return;
 			audio.play('sfx.win');
 			stateShellDerived.react('win');
-			// a character that throws hops with every connection, not only the first (game.character.throw)
-			if (game.character.throw) stateShell.nudge = { kind: 'hop', n: stateShell.nudge.n + 1 };
 			await tumbleBoard.win(lastWinPositions, bookEvent.totalWin);
 			return;
 		}

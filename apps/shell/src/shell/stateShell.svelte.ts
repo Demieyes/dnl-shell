@@ -43,8 +43,6 @@ export const stateShell = $state({
 	/** True while the board may be slam-stopped. */
 	canStop: false,
 	characterClip: 'idle' as CharacterClip,
-	/** a quick move of the whole character on top of his clip (game.character.throw / tap): `n` counts them */
-	nudge: { kind: '' as '' | 'throw' | 'hop' | 'wobble', n: 0 },
 	/** snowballs (or whatever he throws) in flight from his hand to a spot on the screen, screen pixels */
 	throws: [] as { id: number; x0: number; y0: number; x1: number; y1: number; ms: number }[],
 	/** Main-game spins in a row that paid nothing. */
@@ -64,6 +62,9 @@ export const stateShell = $state({
 	/** What the round in play pays in the end, in book units: lets Skip warn when a big win is still to come. */
 	roundWin: 0,
 });
+
+/** what runs when a thrown snowball lands, by throw id: the throw's own animation calls it as it ends (Throws.svelte) */
+export const throwHits = new Map<number, () => void>();
 
 let resolveOverlay: (() => void) | undefined;
 

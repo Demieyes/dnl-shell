@@ -2,7 +2,7 @@
 	// What the character throws at the board (game.character.throw): a snowball that leaves his hand and arcs to a
 	// spot on the board, spinning and shrinking a little as it goes away from the camera. stateShell.throws holds
 	// them; each is taken off when it lands (the board then plays the hit).
-	import { stateShell } from './stateShell.svelte';
+	import { stateShell, throwHits } from './stateShell.svelte';
 
 	const fly = (node: HTMLElement, t: (typeof stateShell.throws)[number]) => {
 		const steps = 14;
@@ -11,10 +11,18 @@
 			const k = i / steps;
 			const x = t.x0 + (t.x1 - t.x0) * k;
 			const y = t.y0 + (t.y1 - t.y0) * k - Math.sin(k * Math.PI) * lift;
-			return { transform: `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${k * 540}deg) scale(${1.15 - 0.35 * k})` };
+			// it vanishes on the last step by itself (the compositor does it), so even a busy page never leaves it on the board
+			return { transform: `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${k * 540}deg) scale(${1.15 - 0.35 * k})`, opacity: i === steps ? 0 : 1 };
 		});
+		// the moment it lands it is gone and the hit plays (no timer of its own that could run late and leave it
+		// sitting on the board)
 		const anim = node.animate(frames, { duration: t.ms, easing: 'cubic-bezier(0.3, 0.1, 0.7, 1)', fill: 'forwards' });
-		anim.onfinish = () => (stateShell.throws = stateShell.throws.filter((other) => other.id !== t.id));
+		anim.onfinish = () => {
+			stateShell.throws = stateShell.throws.filter((other) => other.id !== t.id);
+			const hit = throwHits.get(t.id);
+			throwHits.delete(t.id);
+			hit?.();
+		};
 		return { destroy: () => anim.cancel() };
 	};
 </script>

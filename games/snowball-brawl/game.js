@@ -29,11 +29,11 @@ export default {
 	// bomb total in free spins. Z is the super bonus symbol.
 	// the snowy plank frame (Layer); its window is the 6 x 5 board, the straight candy-cane sides stretched to fit
 	frameArt: { size: [1524, 1470], window: [104, 191, 1316, 1097] },
-	board: { kind: 'tumble', bombs: { label: 'SNOWBALL MULTI', superSymbol: 'Z' }, winFx: 'snow', symbolScale: { L1: 0.85, L2: 0.85, L3: 0.85, L4: 0.85, L5: 0.85, M: 0.9 } },
+	board: { kind: 'tumble', bombs: { label: 'SNOWBALL MULTI', superSymbol: 'Z' }, winFx: 'snow', tease: true, symbolScale: { L1: 0.85, L2: 0.85, L3: 0.85, L4: 0.85, L5: 0.85, M: 0.9 } },
 
 	// the studio standard (every game since Goat of Valhalla): one full-scene title screen, then an animated entrance
-	// he throws a real snowball (from the one in his raised hand) at each snowball bomb, hops as tumbles pay and reacts to
-	// a tap (reviewers marked Captain Squawk down: "the character could be more interactive")
+	// he throws a real snowball (from the one in his raised hand) and it becomes the snowball bomb where it hits, as Goat's
+	// zap becomes the wild; he reacts to a tap (reviewers marked Captain Squawk down: "the character could be more interactive")
 	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 5000, crossMs: 450, throw: { from: [0.2, 0.47] }, tap: true },
 	// the title screen plays the two intro films in framed cards (cards/intro-N.mp4, posters cards/callout-N.jpg)
 	titleScreen: { films: true },
@@ -58,7 +58,8 @@ export default {
 	// sound: an LLMdB pack (source/tools/import_llmdb.py). Dylan, 15 Dec 2026: no twang and no chimes, ever; solid
 	// sounds like Goat and Captain Squawk, and as few as Goat: the shell's twelve sounds only, one per action. The
 	// board's columns land on the reel thud and a snowball bomb bursts on the snowball smash (sfx.wildland).
-	audio: { musicVolume: 0.6, volumes: { 'sfx.reelstop': 0.45 } },
+	// the board's landing thud sits far back (Dylan, Dec 2026: much quieter)
+	audio: { musicVolume: 0.6, volumes: { 'sfx.reelstop': 0.15 } },
 
 	// the logo sways a little and its icy letters glint
 	logoLife: { sway: true, glints: [[0.18, 0.3], [0.46, 0.2], [0.8, 0.3], [0.3, 0.72], [0.62, 0.7], [0.86, 0.66]] },

@@ -6,7 +6,7 @@ import { numReels, numRows, game } from './gameConfig';
 import { audio } from '../shell/audio';
 import { SYMBOL_SIZE } from './constants';
 import type { RawSymbol, Position } from './types';
-import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
+import { stateShell, stateShellDerived, throwHits } from '../shell/stateShell.svelte';
 
 export type Cell = {
 	id: number;
@@ -126,16 +126,43 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 	const columns = [...new Set(cells.map((cell) => cell.reel))].sort((a, b) => a - b);
 	const order = new Map(columns.map((reel, index) => [reel, index]));
 	const longest = Math.max(0, ...cells.map((cell) => cellY(cell.row) - starts.get(cell.id)!));
+	// One bonus symbol short of the trigger with columns still to come (board.tease): the rest of the board drops slowly,
+	// a column at a time, while the camera pushes in (Dylan, Dec 2026: every game, like Goat's slow spin and zoom).
+	const teaseGap = game.board?.tease && !stateShell.skipping ? 1100 : 0;
+	let teaseFrom = -1;
+	if (teaseGap) {
+		let count = stateTumble.cells.filter((cell) => isBonus(cell) && !cells.includes(cell)).length;
+		for (const [index, reel] of columns.entries()) {
+			count += cells.filter((cell) => cell.reel === reel && isBonus(cell)).length;
+			if (count === game.bonus.triggerCount - 1 && index < columns.length - 1) {
+				teaseFrom = index;
+				break;
+			}
+			if (count >= game.bonus.triggerCount) break;
+		}
+	}
+	const extra = (reel: number) => (teaseFrom < 0 ? 0 : Math.max(0, order.get(reel)! - teaseFrom) * teaseGap);
+	// what he throws becomes its symbol (game.character.throw): a bomb that falls in is hidden until his snowball hits
+	const thrown = game.character.throw && !stateShell.skipping ? cells.filter((cell) => cell.symbol.multiplier && !moved.has(cell.id)) : [];
+	for (const cell of thrown) cell.alpha = 0;
 	// a bonus symbol needs room to finish its pop after the last one lands
-	const total = 260 + columnDelay * columns.length + longest * 0.12 + (cells.some(isBonus) ? 380 : 0);
+	const total =
+		260 + columnDelay * columns.length + longest * 0.12 + (cells.some(isBonus) ? 380 : 0) + (teaseFrom < 0 ? 0 : (columns.length - 1 - teaseFrom) * teaseGap);
+	const teaseAt = teaseFrom < 0 ? 2 : (teaseFrom * columnDelay + 260) / total;
+	let teasing = false;
 	const landedAt = new Map<number, number>();
 	const landedCols = new Set<number>();
 	await animate(total, (t) => {
 		let shake = 0;
+		if (!teasing && t >= teaseAt) {
+			teasing = true;
+			stateShell.zoom = true;
+			stateShellDerived.react('tease');
+		}
 		for (const cell of cells) {
 			const from = starts.get(cell.id)!;
 			const to = cellY(cell.row);
-			const delay = (order.get(cell.reel)! * columnDelay + (numRows - cell.row) * 14) / total;
+			const delay = (order.get(cell.reel)! * columnDelay + extra(cell.reel) + (numRows - cell.row) * 14) / total;
 			const span = Math.max(0.2, (200 + (to - from) * 0.12) / total);
 			const local = Math.min(1, Math.max(0, (t - delay) / span));
 			cell.y = from + (to - from) * easeIn(local);
@@ -178,6 +205,25 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 	});
 	stateTumble.shake = 0;
 	for (const cell of cells) Object.assign(cell, { y: cellY(cell.row), scaleX: 1, scaleY: 1 });
+	if (teasing) {
+		stateShell.zoom = false;
+		stateShellDerived.endTeaseClip();
+	}
+	// he throws a snowball at each hidden bomb; it splats in as the bomb
+	if (thrown.length)
+		await throwAt(thrown, (cell) => {
+			Object.assign(cell, { alpha: 1, clip: 'land' });
+			addPuffs([
+				{ x: cellX(cell.reel), y: cell.y, vx: 0, vy: 0, size: SYMBOL_SIZE, life: 420, ring: true, spin: 0 },
+				...Array.from({ length: 8 }, () => {
+					const a = Math.random() * Math.PI * 2;
+					const v = 180 + Math.random() * 260;
+					return { x: cellX(cell.reel), y: cell.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, size: SYMBOL_SIZE * (0.07 + Math.random() * 0.1), life: 520, spin: 0 };
+				}),
+			]);
+			audio.play('sfx.wildland');
+		});
+	for (const cell of thrown) cell.alpha = 1;
 };
 
 /** Puts a board on show at once (a skipped spin, a resumed round, the first screen). */
@@ -377,37 +423,52 @@ const flash = async (positions: Position[]) => {
  * bomb total on the sign first, and the total multiplies the win.
  */
 /**
- * He throws at the board before the bombs go off (game.character.throw): he leans into it and a snowball arcs from his
- * hand to each bomb, a beat apart. Board places come from the board's box on the screen (--board-* on the shell).
+ * He throws at the board (game.character.throw): a snowball arcs from his hand to each cell, a beat apart, and `onHit`
+ * runs as each one lands. Board places come from the board's box on the screen (--board-* on the shell).
  */
-const throwAt = async (cells: Cell[]) => {
+const throwAt = async (cells: Cell[], onHit: (cell: Cell) => void) => {
 	const aim = game.character.throw;
-	if (!aim || !cells.length || stateShell.skipping) return;
 	const clip = document.querySelector<HTMLElement>('.character video, .character img');
 	const root = document.querySelector<HTMLElement>('.stage');
 	const shell = document.querySelector<HTMLElement>('.dnl');
-	if (!clip || !root || !shell) return;
-	const hand = clip.getBoundingClientRect();
+	const hand = clip?.getBoundingClientRect();
+	if (!aim || !root || !shell || !hand?.width) {
+		cells.forEach(onHit);
+		return;
+	}
 	const origin = root.getBoundingClientRect();
-	if (!hand.width) return;
 	const css = getComputedStyle(shell);
 	const px = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
 	const [left, top, width, height] = [px('--board-left'), px('--board-top'), px('--board-width'), px('--board-height')];
 	const x0 = hand.left - origin.left + aim.from[0] * hand.width;
 	const y0 = hand.top - origin.top + aim.from[1] * hand.height;
-	const ms = Math.round(430 * stateShellDerived.pace());
-	const gap = Math.round(110 * stateShellDerived.pace());
-	stateShell.nudge = { kind: 'throw', n: stateShell.nudge.n + 1 };
-	cells.forEach((cell, i) =>
-		setTimeout(() => {
-			stateShell.throws = [
-				...stateShell.throws,
-				{ id: nextId++, x0, y0, x1: left + ((cell.reel + 0.5) / numReels) * width, y1: top + ((cell.row - 0.5) / numRows) * height, ms },
-			];
-			if (i) stateShell.nudge = { kind: 'throw', n: stateShell.nudge.n + 1 };
-		}, i * gap),
+	const ms = Math.round(420 * stateShellDerived.pace());
+	const gap = Math.round(150 * stateShellDerived.pace());
+	await Promise.all(
+		cells.map(
+			(cell, i) =>
+				new Promise<void>((resolve) =>
+					setTimeout(() => {
+						const id = nextId++;
+						const x1 = left + ((cell.reel + 0.5) / numReels) * width;
+						const y1 = top + ((cell.row - 0.5) / numRows) * height;
+						let done = false;
+						const hit = () => {
+							if (done) return;
+							done = true;
+							throwHits.delete(id);
+							stateShell.throws = stateShell.throws.filter((other) => other.id !== id);
+							onHit(cell);
+							resolve();
+						};
+						// the throw's animation calls it as it lands; a long backstop in case it never runs
+						throwHits.set(id, hit);
+						stateShell.throws = [...stateShell.throws, { id, x0, y0, x1, y1, ms }];
+						setTimeout(hit, ms + 2500);
+					}, i * gap),
+				),
+		),
 	);
-	await new Promise((resolve) => setTimeout(resolve, ms + (cells.length - 1) * gap));
 };
 
 const blast = async (bombs: (Position & { value: number })[], from: number, to: number, total: number | null) => {
@@ -417,7 +478,6 @@ const blast = async (bombs: (Position & { value: number })[], from: number, to: 
 		if (total !== null) stateTumble.mult = total;
 		return;
 	}
-	await throwAt(cells.map(({ cell }) => cell!));
 	for (const { cell } of cells) Object.assign(cell!, { lit: true, clip: 'boost' });
 	stateTumble.amount = from;
 	stateTumble.amountAt = middle;
