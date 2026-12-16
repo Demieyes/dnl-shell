@@ -327,15 +327,23 @@ const win = async (positions: Position[], amount: number) => {
 /** The winners burst and are gone; the board lights up again. */
 const burst = async (positions: Position[]) => {
 	const winners = positions.map(find).filter((cell): cell is Cell => Boolean(cell));
-	// the shatter (vfx/cluster-win): the frost goes, each winner bursts in a flash into lumps of snow thrown up and
-	// out, and glitter drifts down after it. A big cluster throws fewer lumps per symbol so the board stays readable.
+	// the shatter (vfx/cluster-win): the frost goes and each frozen winner breaks into its own pieces of ice, which
+	// spin out and fall (game/iceShatter.ts), with a flash, a few lumps of snow and glitter drifting down after. A big
+	// cluster breaks into fewer, bigger pieces and throws fewer lumps so the board stays readable. A symbol that cannot
+	// break (its picture not ready, "reduce motion") swells and fades the old way.
+	const broken = new Set<number>();
 	if (snowFx) {
 		fx.fadeOut(['glaze', 'crack'], 120);
-		const each = winners.length > 12 ? 6 : 10;
+		const big = winners.length > 8;
 		for (const cell of winners) {
 			const [x, y] = [cellX(cell.reel), cell.y];
-			fx.flash(x, y, SYMBOL_SIZE * 1.2, 220);
-			fx.lumps(x, y, each, SYMBOL_SIZE);
+			const size = SYMBOL_SIZE * (game.board?.symbolScale?.[cell.symbol.name] ?? 1) * cell.scaleX;
+			fx.flash(x, y, SYMBOL_SIZE * (big ? 0.9 : 1.05), 200);
+			if (fx.shatter(cell.symbol.name, x, y, size, big ? 12 : 24)) {
+				broken.add(cell.id);
+				cell.alpha = 0;
+				fx.lumps(x, y, big ? 2 : 4, SYMBOL_SIZE, 0.8);
+			} else fx.lumps(x, y, big ? 6 : 10, SYMBOL_SIZE);
 			fx.glitter(x, y, 3, SYMBOL_SIZE, 120);
 		}
 	}
@@ -343,6 +351,7 @@ const burst = async (positions: Position[]) => {
 		stateTumble.dim = 1 - t;
 		stateTumble.amountPop = 1 - t;
 		for (const cell of winners) {
+			if (broken.has(cell.id)) continue;
 			cell.scaleX = cell.scaleY = 1.2 + 0.5 * easeOut(t);
 			cell.alpha = 1 - easeIn(t);
 		}

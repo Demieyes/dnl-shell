@@ -5,12 +5,14 @@
 // Effects are planned in phases (games/snowball-brawl/source/vfx/*.json): one strong beat on the gameplay moment,
 // lighter layers around it. With "reduce motion" on, only the frost, rings, flashes and splats are kept.
 import { Container, Graphics, Sprite, type Renderer, type Texture, type Ticker } from 'pixi.js';
+import { CUT, mountIceShatter, piecesOf } from './iceShatter';
 
-export type FxKind = 'lump' | 'glitter' | 'ring' | 'flash' | 'glaze' | 'crack' | 'splat' | 'ribbon' | 'halo';
-const KINDS: FxKind[] = ['lump', 'glitter', 'ring', 'flash', 'glaze', 'crack', 'splat', 'ribbon', 'halo'];
+export type FxKind = 'lump' | 'glitter' | 'ring' | 'flash' | 'glaze' | 'crack' | 'splat' | 'ribbon' | 'halo' | 'shard';
+const KINDS: Exclude<FxKind, 'shard'>[] = ['lump', 'glitter', 'ring', 'flash', 'glaze', 'crack', 'splat', 'ribbon', 'halo'];
 /** the moving bits a player can switch off; the rest is a still flash or frost */
-const MOTION: FxKind[] = ['lump', 'glitter', 'ribbon'];
-const MAX = 360;
+const MOTION: FxKind[] = ['lump', 'glitter', 'ribbon', 'shard'];
+// room for a whole board of winners breaking into pieces at once, with the snow around them
+const MAX = 640;
 const BASE = 64;
 
 type Particle = {
@@ -32,12 +34,12 @@ type Particle = {
 const pool: Particle[] = [];
 let layer: Container | null = null;
 let live = 0;
-const textures = {} as Record<FxKind, Texture>;
+const textures = {} as Record<Exclude<FxKind, 'shard'>, Texture>;
 const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** the board's state says when a spin is being skipped (nothing is drawn then) */
 let skipping = () => false;
 
-const draw = (kind: FxKind) => {
+const draw = (kind: Exclude<FxKind, 'shard'>) => {
 	const g = new Graphics();
 	const c = BASE / 2;
 	switch (kind) {
@@ -91,8 +93,14 @@ const draw = (kind: FxKind) => {
 };
 
 /** Called once by the board's SnowFx layer: makes the pictures and the pool and starts the loop. */
-export const mountSnowFx = (renderer: Renderer, ticker: Ticker, isSkipping: () => boolean) => {
+export const mountSnowFx = (
+	renderer: Renderer,
+	ticker: Ticker,
+	isSkipping: () => boolean,
+	symbols?: { find: (name: string) => Texture | undefined; names: () => string[] },
+) => {
 	skipping = isSkipping;
+	const stopShatter = symbols ? mountIceShatter(renderer, symbols.find, symbols.names) : () => {};
 	for (const kind of KINDS) {
 		const g = draw(kind);
 		textures[kind] = renderer.generateTexture({ target: g, resolution: 2 });
@@ -113,6 +121,7 @@ export const mountSnowFx = (renderer: Renderer, ticker: Ticker, isSkipping: () =
 		layer,
 		destroy: () => {
 			ticker.remove(update);
+			stopShatter();
 			pool.length = 0;
 			live = 0;
 			layer = null;
@@ -158,13 +167,14 @@ const update = (ticker: Ticker) => {
 	}
 };
 
-type Spawn = Partial<Omit<Particle, 'on' | 'kind' | 'sprite' | 't'>> & { size: number; tint?: number; add?: boolean };
+type Spawn = Partial<Omit<Particle, 'on' | 'kind' | 'sprite' | 't'>> & { size: number; tint?: number; add?: boolean; texture?: Texture };
 
 const spawn = (kind: FxKind, o: Spawn) => {
-	if (!layer || skipping() || (calm && MOTION.includes(kind))) return;
+	if (!layer || skipping() || (calm && MOTION.includes(kind))) return false;
 	const p = pool.find((each) => !each.on);
-	if (!p) return;
-	const scale = o.size / BASE;
+	if (!p) return false;
+	// a piece of ice is drawn at the size it was cut, scaled to the symbol on screen
+	const scale = o.size / (kind === 'shard' ? CUT : BASE);
 	Object.assign(p, {
 		on: true, kind, t: 0,
 		x: o.x ?? 0, y: o.y ?? 0, vx: o.vx ?? 0, vy: o.vy ?? 0, g: o.g ?? 0, drag: o.drag ?? 1,
@@ -174,13 +184,14 @@ const spawn = (kind: FxKind, o: Spawn) => {
 		rot: o.rot ?? 0, vr: o.vr ?? 0,
 	});
 	const sp = p.sprite;
-	sp.texture = textures[kind];
+	sp.texture = kind === 'shard' ? o.texture! : textures[kind];
 	sp.tint = o.tint ?? 0xffffff;
 	sp.blendMode = o.add ? 'add' : 'normal';
 	sp.visible = false;
 	// newest on top
 	layer.setChildIndex(sp, layer.children.length - 1);
 	live += 1;
+	return true;
 };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -232,6 +243,29 @@ export const snowFx = {
 	/** a puff left behind by a flying multiplier */
 	trail: (x: number, y: number, size: number) =>
 		spawn('lump', { x: x + rand(-6, 6), y: y + rand(-6, 6), size: size * rand(0.08, 0.14), vy: rand(-30, 30), vx: rand(-30, 30), drag: 0.2, life: rand(300, 450), s0: 1, s1: 0.2 }),
+	/**
+	 * A frozen symbol breaks into its own pieces of ice: each piece flies out from the middle, spinning, then falls and
+	 * fades. Returns false when there is nothing to break (picture not loaded, "reduce motion", a skip), so the caller
+	 * can fade the symbol out the old way.
+	 */
+	shatter: (name: string, x: number, y: number, size: number, count: 12 | 24 = 24) => {
+		if (!layer || skipping() || calm) return false;
+		const pieces = piecesOf(name, count);
+		if (!pieces?.length) return false;
+		const k = size / CUT;
+		for (const piece of pieces) {
+			const [ox, oy] = [piece.dx * k, piece.dy * k];
+			const away = Math.hypot(ox, oy) || 1;
+			const v = rand(240, 520);
+			spawn('shard', {
+				texture: piece.texture, size, x: x + ox, y: y + oy,
+				vx: (ox / away) * v + rand(-40, 40), vy: (oy / away) * v - rand(160, 340),
+				g: 1500, drag: 0.5, life: rand(620, 860), s0: 1, s1: 0.82,
+				rot: 0, vr: rand(-7, 7),
+			});
+		}
+		return true;
+	},
 	/** fades out every effect of these kinds within `ms` (the frost as its symbol bursts) */
 	fadeOut: (kinds: FxKind[], ms = 140) => {
 		for (const p of pool) if (p.on && kinds.includes(p.kind)) p.life = Math.min(p.life, Math.max(0, p.t - p.delay) + ms);
