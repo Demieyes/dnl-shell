@@ -69,7 +69,39 @@
 	// a symbol plays its own clip as it wins, as a bonus symbol triggers, and as a bomb or can goes off.
 	let liveReady = $state(false);
 	if (game.liveSymbols) preloadLiveSymbols().then(() => (liveReady = true));
-	const LIVE_CLIPS = ['win', 'trigger', 'boost'];
+	const LIVE_CLIPS = ['win', 'trigger', 'boost', 'glance'];
+
+	// game.polish.livingBoard: between spins the board never sits still. Every couple of seconds one or two symbols
+	// play their own clip (a 'glance'), never two neighbours at once, never the same one twice running, and only while
+	// nothing else is happening (Engine reviewer, Dec 2026: "games feel dead except the mascot").
+	$effect(() => {
+		if (!game.polish?.livingBoard || !game.liveSymbols) return;
+		let last = -1;
+		let timer: ReturnType<typeof setTimeout>;
+		const quiet = () =>
+			liveReady && stateShell.screen === 'game' && !stateShell.canStop && !stateShell.overlay && !stateShell.skipping && !document.hidden;
+		const tick = () => {
+			timer = setTimeout(tick, 1700 + Math.random() * 1500);
+			if (!quiet() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+			const resting = stateTumble.cells.filter((cell) => (cell.clip === 'idle' || cell.clip === 'land') && !cell.lit && cell.id !== last && liveFrames(cell.symbol.name));
+			const picks: Cell[] = [];
+			for (const cell of resting.sort(() => Math.random() - 0.5)) {
+				if (picks.length >= (Math.random() < 0.35 ? 2 : 1)) break;
+				if (picks.some((other) => Math.abs(other.reel - cell.reel) <= 1 && Math.abs(other.row - cell.row) <= 1)) continue;
+				picks.push(cell);
+			}
+			for (const cell of picks) {
+				last = cell.id;
+				const before = cell.clip;
+				cell.clip = 'glance';
+				setTimeout(() => {
+					if (cell.clip === 'glance') cell.clip = before;
+				}, (liveMs(cell.symbol.name) || 1800) + 60);
+			}
+		};
+		timer = setTimeout(tick, 2500);
+		return () => clearTimeout(timer);
+	});
 	/** a win is over in well under a second on a tumbling board, so its clip plays faster to finish before the burst */
 	const liveSpeed = (cell: Cell, frames: number) => {
 		const ms = cell.clip === 'win' ? 900 : liveMs(cell.symbol.name) || 1800;

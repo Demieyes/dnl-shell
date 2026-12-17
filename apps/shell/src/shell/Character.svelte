@@ -23,6 +23,9 @@
 		bigwin: assetUrl('character.bigwin') ?? assetUrl('character.win'),
 		// disappointed: after a run of dead spins, a tease that missed, or a bonus that paid little
 		letdown: assetUrl('character.letdown'),
+		// game.polish: a short reaction to every small win, and a look of surprise as the bonus symbols build up
+		smallwin: fileUrl('character/smallwin.webm') ?? assetUrl('character.win'),
+		anticipate: fileUrl('character/anticipate.webm') ?? assetUrl('character.tease'),
 		// leaning in while a reel spins on for the last bonus symbol (looped until it lands)
 		tease: assetUrl('character.tease'),
 		// his throw plays from its own video below (it is kept loaded, never swapped in)
@@ -36,6 +39,8 @@
 		? {
 				idle: fileUrl(`${outfitFolder}/idle.webm`),
 				win: fileUrl(`${outfitFolder}/win.webm`),
+				smallwin: fileUrl(`${outfitFolder}/smallwin.webm`) ?? fileUrl(`${outfitFolder}/win.webm`),
+				anticipate: fileUrl(`${outfitFolder}/anticipate.webm`) ?? fileUrl(`${outfitFolder}/tease.webm`),
 				bonus: fileUrl(`${outfitFolder}/tease.webm`),
 				bigwin: fileUrl(`${outfitFolder}/bigwin.webm`),
 				letdown: fileUrl(`${outfitFolder}/letdown.webm`),
@@ -68,10 +73,15 @@
 		bonus: fileUrl('character/bonus.webp') ?? fileUrl('character/win.webp'),
 		bigwin: fileUrl('character/bigwin.webp') ?? fileUrl('character/win.webp'),
 		letdown: fileUrl('character/letdown.webp'),
+		smallwin: fileUrl('character/smallwin.webp') ?? fileUrl('character/win.webp'),
+		anticipate: fileUrl('character/anticipate.webp') ?? fileUrl('character/tease.webp'),
 		tease: fileUrl('character/tease.webp'),
 		throw: game.character.throw?.clip ? fileUrl(`character/${game.character.throw.clip}.webp`) : undefined,
 	};
 	const usePictures = noAlphaVideo && Boolean(pictures.idle);
+	// a small win or anticipation without its own picture plays the win or tease picture, at that clip's length
+	const usedPicture = (clip: string) =>
+		(clip === 'smallwin' && !fileUrl('character/smallwin.webp')) ? 'win' : (clip === 'anticipate' && !fileUrl('character/anticipate.webp')) ? 'tease' : clip;
 	// each showing restarts the picture's animation from its first frame
 	let showing = 0;
 	// a clip with no picture (a game without a tease clip) keeps the idle playing on, rather than restarting it
@@ -95,7 +105,7 @@
 		if (clip === 'idle' || clip === 'tease' || !pictures[clip]) return;
 		const timeout = setTimeout(() => {
 			if (stateShell.characterClip === clip) backToIdle();
-		}, game.character.clipMs ?? 5150);
+		}, game.character.clipLengths?.[usedPicture(clip)] ?? game.character.clipMs ?? 5150);
 		return () => clearTimeout(timeout);
 	});
 

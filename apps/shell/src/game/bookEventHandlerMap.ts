@@ -118,6 +118,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 		stateGame.gameType = bookEvent.gameType;
 		stateShell.spinWin = 0;
+		// game.polish.spinZoom: the board pushes in as each spin's symbols arrive (free spins too)
+		if (game.polish?.spinZoom && !stateShell.skipping) stateShell.spinPulse += 1;
 		if (bookEvent.gameType === 'basegame') lastBats = [];
 		if (bookEvent.gameType === 'basegame' && lastThunderIndex !== bookEvent.index - 1) stateGame.thunderMult = null;
 		if (tumbling) {
@@ -190,7 +192,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			lastWinPositions = _.uniqBy(bookEvent.wins.flatMap((win) => win.positions), (position) => `${position.reel}:${position.row}`);
 			if (stateShell.skipping) return;
 			audio.play('sfx.win');
-			stateShellDerived.react('win');
+			// game.polish.smallWin: his short small-win clip on every win; a win big enough for a banner still gets the full one
+			stateShellDerived.react(game.polish?.smallWin ? 'smallwin' : 'win');
 			await tumbleBoard.win(lastWinPositions, bookEvent.totalWin);
 			return;
 		}

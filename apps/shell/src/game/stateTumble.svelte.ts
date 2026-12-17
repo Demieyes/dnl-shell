@@ -169,6 +169,11 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 				if (isBonus(cell) && !landedAt.has(cell.id) && !moved.has(cell.id)) {
 					// each bonus symbol lands bigger, a step higher in pitch, with a jolt of the board
 					landedAt.set(cell.id, t);
+					// game.polish.anticipation: two short of the trigger, he looks round in surprise (one short, the tease takes over)
+					if (game.polish?.anticipation && !teasing && !stateShell.skipping) {
+						const onBoard = stateTumble.cells.filter((each) => isBonus(each) && (!cells.includes(each) || landedAt.has(each.id))).length;
+						if (onBoard === game.bonus.triggerCount - 2) stateShellDerived.react('anticipate');
+					}
 					if (!stateShell.skipping) {
 						// a rising set of bonus landings if the game has one, else the one sound stepped up
 						if (!audio.fxAt('scatter', landedAt.size)) audio.play('sfx.bonusland', 1 + 0.12 * (landedAt.size - 1));

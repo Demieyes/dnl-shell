@@ -98,6 +98,22 @@
 		if (!stateShell.freeSpins) asking = false;
 	});
 	const problems = [...configProblems, ...missingRequired.map((slot) => `Empty required slot: ${slot.path}`)];
+
+	// game.polish.spinZoom: as each spin's symbols arrive the board pushes in a little and eases back, so every spin
+	// has a beat of its own (Engine reviewer, Dec 2026). Only the board moves; the scene behind it stays put.
+	let canvasBox = $state<HTMLDivElement>();
+	let lastPulse = 0;
+	$effect(() => {
+		const pulse = stateShell.spinPulse;
+		if (!pulse || pulse === lastPulse || !canvasBox) return;
+		lastPulse = pulse;
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const push = layoutType === 'portrait' ? 1.025 : 1.04;
+		canvasBox.animate(
+			[{ transform: 'scale(1)' }, { transform: `scale(${push})`, offset: 0.35 }, { transform: 'scale(1)' }],
+			{ duration: 620 * stateShellDerived.pace(), easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
+		);
+	});
 </script>
 
 <div
@@ -118,7 +134,7 @@
 		<Scene />
 		{#if stateShell.screen === 'game' && (game.ambient?.clouds || game.ambient?.glints)}<Ambient back avoid={rect} />{/if}
 
-		<div class="canvas"><Game /></div>
+		<div class="canvas" bind:this={canvasBox}><Game /></div>
 
 		{#if stateShell.screen === 'game'}
 			{#if layoutType === 'desktop' || layoutType === 'landscape'}
@@ -219,6 +235,7 @@
 	.canvas {
 		position: absolute;
 		inset: 0;
+		transform-origin: calc(var(--board-left) + var(--board-width) / 2) calc(var(--board-top) + var(--board-height) / 2);
 	}
 
 	.skip {

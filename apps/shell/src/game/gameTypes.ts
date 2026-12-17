@@ -79,6 +79,8 @@ export type GameDefinition = {
 	 *  the usual start is one short of bonus.triggerCount. */
 	tease?: { style?: 'glow' | 'storm'; color?: number; teaseAt?: Record<string, number> };
 	character: {
+		/** a clip's own length in ms when it is not clipMs long (the iPhone pictures are sent back to idle after it) */
+		clipLengths?: Record<string, number>;
 		/** mirror the clips so the character faces the board (studio rule: the mascot always faces the reels) */
 		flip?: boolean;
 		/** also show him on a phone held upright (smaller, under the board, left) */
@@ -145,6 +147,15 @@ export type GameDefinition = {
 	 * The clip starts and ends on the symbol's own picture. `scale` is the clip frame's size against the
 	 * symbol's cell (the drawing sits smaller in its frame to leave room for flashes); `ms` is each clip's length.
 	 */
+	/**
+	 * Reviewer polish (Engine review, Dec 2026: "games feel dead except the mascot"), for every game made or changed
+	 * from now on. spinZoom: the board pushes in a little as each spin's symbols arrive. backgroundBlur: the scene
+	 * behind the board is softly blurred (in vmin), so the board stands out. livingBoard: between spins the symbols take
+	 * turns playing their own clip, so the board never sits still. smallWin: the character plays his short small-win
+	 * clip (character/smallwin) on every win below the banners. anticipation: he plays his anticipation clip
+	 * (character/anticipate) as the bonus symbols build up, two short of the trigger.
+	 */
+	polish?: { spinZoom?: boolean; backgroundBlur?: number; livingBoard?: boolean; smallWin?: boolean; anticipation?: boolean };
 	liveSymbols?: { frame: number; cols: number; scale: number; clips: Record<string, { frames: number; ms: number }> };
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
 	ambient?: {

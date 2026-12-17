@@ -13,11 +13,11 @@ export type Overlay =
 
 export type TurboLevel = 0 | 1 | 2;
 
-export type CharacterClip = 'idle' | 'win' | 'bonus' | 'bigwin' | 'letdown' | 'tease' | 'throw';
+export type CharacterClip = 'idle' | 'win' | 'smallwin' | 'anticipate' | 'bonus' | 'bigwin' | 'letdown' | 'tease' | 'throw';
 
 /** Which reaction wins when one is asked for while another is still playing: a bigger moment takes over
  *  (a big win cuts in on a win), a smaller one waits its turn and is dropped (a win never cuts a bonus short). */
-const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, letdown: 1, win: 2, throw: 2, tease: 3, bonus: 4, bigwin: 4 };
+const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, letdown: 1, smallwin: 2, anticipate: 2, win: 2, throw: 2, tease: 3, bonus: 4, bigwin: 4 };
 
 export const stateShell = $state({
 	screen: 'loading' as 'loading' | 'intro' | 'game',
@@ -25,6 +25,8 @@ export const stateShell = $state({
 	replayBet: null as unknown,
 	/** Counts the spins pressed: scene life that reacts to a spin starting watches it. */
 	spins: 0,
+	/** counts each spin's symbols arriving (game.polish.spinZoom pushes the board in on each one) */
+	spinPulse: 0,
 	/** Which panel is open over the game. */
 	panel: null as null | 'features' | 'rules',
 	/** Feature picked in the menu and waiting on its confirm card. */

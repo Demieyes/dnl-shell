@@ -34,7 +34,7 @@ export default {
 	// the studio standard (every game since Goat of Valhalla): one full-scene title screen, then an animated entrance
 	// he throws a real snowball (from the one in his raised hand) and it becomes the snowball bomb where it hits, as Goat's
 	// zap becomes the wild; he reacts to a tap (reviewers marked Captain Squawk down: "the character could be more interactive")
-	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 5000, crossMs: 220, throw: { from: [0.07, 0.37], clip: 'throw', releaseMs: 960 }, tap: true },
+	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 5000, clipLengths: { smallwin: 3000, anticipate: 4000 }, crossMs: 220, throw: { from: [0.07, 0.37], clip: 'throw', releaseMs: 960 }, tap: true },
 	// the title screen plays the two intro films in framed cards (cards/intro-N.mp4, posters cards/callout-N.jpg)
 	titleScreen: { films: true },
 	entrance: { style: 'snowball' },
@@ -55,6 +55,9 @@ export default {
 	// as a present or snow globe triggers and as a snowball goes off
 	liveSymbols: { frame: 160, cols: 6, scale: 768 / 560, clips: {H1: {frames: 30, ms: 1800}, H2: {frames: 30, ms: 1800}, H3: {frames: 30, ms: 1800}, H4: {frames: 30, ms: 1800}, L1: {frames: 30, ms: 1800}, L2: {frames: 30, ms: 1800}, L3: {frames: 30, ms: 1800}, L4: {frames: 30, ms: 1800}, L5: {frames: 30, ms: 1800}, M: {frames: 30, ms: 1800}, S: {frames: 30, ms: 1800}, Z: {frames: 30, ms: 1800}} },
 
+	// Engine reviewer (Dec 2026), every game from now on: a push on the board each spin, a softly blurred scene, symbols that
+	// play their clips between spins, and his own small-win and anticipation clips (character/smallwin, character/anticipate)
+	polish: { spinZoom: true, backgroundBlur: 0.35, livingBoard: true, smallWin: true, anticipation: true },
 	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', S: 'rock', Z: 'rock', M: 'beat', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	// snow falls over the village (decor/petals.png: six snowflakes drawn by source/make_snowflakes in the art notes)
 	ambient: { petals: 46 },
