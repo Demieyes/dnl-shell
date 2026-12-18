@@ -24,13 +24,20 @@ export default {
 	// the win banners are taller than the default 1400 x 500: the big ones burst with flames above the plate
 	bannerSize: [1400, 700],
 	frameArt: { size: [1396, 1128], window: [98, 176, 1200, 857] },
-	board: { kind: 'tumble', symbolScale: { L1: 0.8, L2: 0.8, L3: 0.8, L4: 0.8, L5: 0.8, H1: 1.05, M: 0.9 }, l2d: 'dumpster_fire',
+	board: { kind: 'tumble', symbolScale: { L1: 1.0, L2: 1.0, L3: 1.0, L4: 1.0, L5: 1.0, H1: 1.05, M: 0.9 }, l2d: 'dumpster_fire',
+		// the low symbols are themed soda cans now (Dec 2026, replacing the 10-J-Q-K-A caps): drawn from their pictures and
+		// live clips, not the caps' old rigs
+		l2dSkip: ['L1', 'L2', 'L3', 'L4', 'L5'],
 		// each animated symbol drawn at the still picture's size: [scale, art centre x, art centre y] (0..1 of its square)
 		l2dFit: {H1: [1.127, 0.499, 0.5], H2: [1.129, 0.5, 0.499], H3: [1.133, 0.5, 0.499], H4: [0.937, 0.455, 0.509], L1: [1.22, 0.499, 0.501], L2: [1.22, 0.499, 0.501], L3: [1.22, 0.499, 0.501], L4: [1.22, 0.499, 0.501], L5: [1.22, 0.499, 0.501], S: [0.917, 0.496, 0.499], M: [1.169, 0.524, 0.513]},
 		// the bonus symbol's fire was choppy: a 24-frame inked fire plays over it (tools/fx/flames.py --outline)
 		scatterFire: { src: 'decor/fire_scatter.webp', frames: 24, cols: 6, size: [360, 260], fps: 15, at: [0.54, 0.475], w: 0.74,
 			// the same place on the scatter's flames bone (skeleton units, y up), so it grows with the symbol (v10)
 			bone: { name: 'flames', at: [25.4, 10.7], w: 620 } } },
+
+	// the soda cans' own clips (tools/make-live-symbols.py, MiniMax H3 Max, Dec 2026): each hops, fizzes and does its
+	// doodle's trick as it wins and between spins (the picture symbols keep their rigs)
+	liveSymbols: { frame: 160, cols: 6, scale: 768 / 560, clips: {L1: {frames: 30, ms: 1800}, L2: {frames: 30, ms: 1800}, L3: {frames: 30, ms: 1800}, L4: {frames: 30, ms: 1800}, L5: {frames: 30, ms: 1693}} },
 
 	palette: { primary: '#e8641c', secondary: '#ffd23c' },
 

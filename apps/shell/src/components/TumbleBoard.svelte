@@ -41,7 +41,9 @@
 				stateTumble.animated = true;
 			})
 			.catch((error) => console.error('animated symbols failed, using pictures', error));
-	const skeletonOf = (cell: Cell) => skeletons?.[cell.symbol.name.toLowerCase()];
+	// game.board.l2dSkip: symbols whose rig is retired (new art without a rig yet) draw as pictures / live clips
+	const skipRig = new Set(game.board?.l2dSkip ?? []);
+	const skeletonOf = (cell: Cell) => (skipRig.has(cell.symbol.name) ? undefined : skeletons?.[cell.symbol.name.toLowerCase()]);
 	// symbol clips keep their own speed in every turbo; only a press (hurry) fast-forwards them
 	const speed = $derived(stateShell.hurry ? 1 / stateShellDerived.pace() : 1);
 	// upright screens have the logo over the frame's top bar, so there the plaque sits on the bottom bar
@@ -92,13 +94,14 @@
 		const tick = () => {
 			timer = setTimeout(tick, 1700 + Math.random() * 1500);
 			if (!quiet() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-			const resting = stateTumble.cells.filter((cell) => (cell.clip === 'idle' || cell.clip === 'land') && !cell.lit && cell.id !== last && canGlance(cell));
+			const resting = stateTumble.cells.filter((cell) => (cell.clip === 'idle' || cell.clip === 'land' || cell.clip === 'static') && !cell.lit && cell.id !== last && canGlance(cell));
 			const picks: Cell[] = [];
 			for (const cell of resting.sort(() => Math.random() - 0.5)) {
 				if (picks.length >= (Math.random() < 0.35 ? 2 : 1)) break;
 				if (picks.some((other) => Math.abs(other.reel - cell.reel) <= 1 && Math.abs(other.row - cell.row) <= 1)) continue;
 				picks.push(cell);
 			}
+			if (import.meta.env.DEV && picks.length) console.debug('[livingBoard]', picks.map((cell) => cell.symbol.name).join(' '));
 			for (const cell of picks) {
 				last = cell.id;
 				const before = cell.clip;
