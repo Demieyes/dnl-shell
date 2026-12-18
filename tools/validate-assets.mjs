@@ -27,13 +27,16 @@ const files = new Set(walk(assetsDir));
 const rows = [];
 let failures = 0;
 
+const gameDef = await import(`../games/${process.argv[2]}/game.js`).then((m) => m.default).catch(() => null);
 for (const slot of manifest) {
 	const present = files.has(slot.path);
 	const required = slot.required || (ship && (slot.kind === 'audio' || slot.id === 'character.idle' || slot.id === 'character.win'));
 	let status = present ? 'filled' : required ? 'EMPTY (required)' : 'empty';
 	if (present && slot.kind === 'image' && slot.size) {
 		const meta = await sharp(path.join(assetsDir, slot.path)).metadata();
-		if (meta.width !== slot.size[0] || meta.height !== slot.size[1]) {
+		// the painted number sheet may be any size when game.js lists its own cuts for that size (game.digits)
+		const own = slot.id === 'ui.digits' && gameDef?.digits && meta.width === gameDef.digits.width && meta.height === gameDef.digits.height;
+		if (!own && (meta.width !== slot.size[0] || meta.height !== slot.size[1])) {
 			status = `WRONG SIZE ${meta.width}x${meta.height}, wants ${slot.size.join('x')}`;
 		}
 	}

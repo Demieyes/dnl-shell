@@ -224,13 +224,13 @@
 	});
 </script>
 
-{#if seat}<span class="seat-shadow" data-side={game.character.side} style={seatVars}></span>{/if}
-{#if seat}<img class="seat" data-side={game.character.side} style={seatVars} src={fileUrl(seat.back)} alt="" draggable="false" />{/if}
-{#if seat?.fire && stateShell.scene === 'bonus'}
+{#if seat && !portrait}<span class="seat-shadow" data-side={game.character.side} style={seatVars}></span>{/if}
+{#if seat && !portrait}<img class="seat" data-side={game.character.side} style={seatVars} src={fileUrl(seat.back)} alt="" draggable="false" />{/if}
+{#if seat?.fire && !portrait && stateShell.scene === 'bonus'}
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat)} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1};--port-h:{portH}px;--port-top:{portTop}px">
+<div onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1};--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -256,7 +256,7 @@
 		<video class="throwclip" class:on={throwing} bind:this={throwVideo} src={throwSrc} muted playsinline preload="auto" onended={() => (throwing = false)}></video>
 	{/if}
 </div>
-{#if seat}<img class="seat front" class:hot={stateShell.scene === 'bonus'} data-side={game.character.side} style={seatVars} src={fileUrl(seat.front)} alt="" draggable="false" />{/if}
+{#if seat && !portrait}<img class="seat front" class:hot={stateShell.scene === 'bonus'} data-side={game.character.side} style={seatVars} src={fileUrl(seat.front)} alt="" draggable="false" />{/if}
 
 <style>
 	/* He stands on the floor in front of the reels, large enough that his feet are below

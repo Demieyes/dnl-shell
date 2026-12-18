@@ -34,9 +34,19 @@ export default {
 
 	palette: { primary: '#e8641c', secondary: '#ffd23c' },
 
+	// the DNL crest on the Buy Bonus coin, as on Snowball Brawl (rebrand, Dec 2026)
+	hud: { buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
+
+	// Engine reviewer (Dec 2026), every game made or changed: a push on the board each spin, a softly blurred scene,
+	// symbols that play between spins, and the raccoon reacting to small wins and to a near bonus
+	polish: { spinZoom: true, backgroundBlur: 0.35, livingBoard: true, smallWin: true, anticipation: true },
+
 	// He stands on the right, opposite the Bride's side; the logo takes the left.
 	character: {
 		side: 'right',
+		// on a phone held upright he stands between the board and the bar (Dylan, Dec 2026: the mascot well seen on mobile)
+		portrait: true,
+		portraitScale: 1.55,
 		// the clips' canvas (and so the poster's)
 		canvas: [980, 1772],
 		// in free spins he wears the flame shirt and sunglasses
@@ -61,7 +71,7 @@ export default {
 				},
 				holds: {},
 			},
-			cues: { win: 'win', bonus: 'tease', bigwin: 'bigwin', letdown: 'letdown' },
+			cues: { win: 'win', bonus: 'tease', bigwin: 'bigwin', letdown: 'letdown', smallwin: 'win', anticipate: 'tease' },
 		},
 	},
 

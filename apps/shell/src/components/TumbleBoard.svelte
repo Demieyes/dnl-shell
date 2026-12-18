@@ -80,15 +80,19 @@
 	// play their own clip (a 'glance'), never two neighbours at once, never the same one twice running, and only while
 	// nothing else is happening (Engine reviewer, Dec 2026: "games feel dead except the mascot").
 	$effect(() => {
-		if (!game.polish?.livingBoard || !game.liveSymbols) return;
+		// symbols with a rig (game.board.l2d) play their own win move; the rest need a live clip (game.liveSymbols)
+		if (!game.polish?.livingBoard || (!game.liveSymbols && !set)) return;
+		// never the bonus symbol: its move would read as a bonus about to start
+		const canGlance = (cell: Cell) => cell.symbol.name !== game.bonus.triggerSymbol && (Boolean(skeletonOf(cell)) || Boolean(liveFrames(cell.symbol.name)));
+		const glanceMs = (cell: Cell) => (skeletonOf(cell) ? 2000 : liveMs(cell.symbol.name) || 1800);
 		let last = -1;
 		let timer: ReturnType<typeof setTimeout>;
 		const quiet = () =>
-			liveReady && stateShell.screen === 'game' && !stateShell.canStop && !stateShell.overlay && !stateShell.skipping && !document.hidden;
+			(liveReady || Boolean(skeletons)) && stateShell.screen === 'game' && !stateShell.canStop && !stateShell.overlay && !stateShell.skipping && !document.hidden;
 		const tick = () => {
 			timer = setTimeout(tick, 1700 + Math.random() * 1500);
 			if (!quiet() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-			const resting = stateTumble.cells.filter((cell) => (cell.clip === 'idle' || cell.clip === 'land') && !cell.lit && cell.id !== last && liveFrames(cell.symbol.name));
+			const resting = stateTumble.cells.filter((cell) => (cell.clip === 'idle' || cell.clip === 'land') && !cell.lit && cell.id !== last && canGlance(cell));
 			const picks: Cell[] = [];
 			for (const cell of resting.sort(() => Math.random() - 0.5)) {
 				if (picks.length >= (Math.random() < 0.35 ? 2 : 1)) break;
@@ -101,7 +105,7 @@
 				cell.clip = 'glance';
 				setTimeout(() => {
 					if (cell.clip === 'glance') cell.clip = before;
-				}, (liveMs(cell.symbol.name) || 1800) + 60);
+				}, glanceMs(cell) + 60);
 			}
 		};
 		timer = setTimeout(tick, 2500);
@@ -129,7 +133,8 @@
 		{#if data}
 			{@const fit = game.board?.l2dFit?.[cell.symbol.name] ?? [1, 0.5, 0.5]}
 			<L2DProvider {data} width={sizeOf(cell) * fit[0]} anchor={{ x: fit[1], y: fit[2] }} timeScale={speed}>
-				<L2DTrack animationName={cell.clip} loop={cell.clip === 'idle'} />
+				<!-- a 'glance' on a rigged symbol is its win move, played between spins (polish.livingBoard) -->
+				<L2DTrack animationName={cell.clip === 'glance' ? 'win' : cell.clip} loop={cell.clip === 'idle'} />
 				<L2DEvents
 					oncomplete={() => {
 						if (cell.clip === 'land') cell.clip = 'idle';
