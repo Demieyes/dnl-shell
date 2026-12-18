@@ -10,6 +10,7 @@
 	import { game } from '../game/gameConfig';
 	import { fileUrl } from '../game/assets';
 	import { stateShell } from './stateShell.svelte';
+	import { audio } from './audio';
 
 	type Props = { portrait: boolean };
 	const props: Props = $props();
@@ -61,6 +62,8 @@
 	});
 
 	onMount(() => {
+		// the game's entrance sound (game.audio.fx.entrance), timed to the fireball; silent if the game has none
+		audio.fx('entrance');
 		const timer = setTimeout(() => (stateShell.entering = false), 3400);
 		return () => clearTimeout(timer);
 	});

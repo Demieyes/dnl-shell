@@ -150,6 +150,8 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 		if (!teasing && t >= teaseAt) {
 			teasing = true;
 			stateShell.zoom = true;
+			// the game's tease sound (game.audio.fx.tease), if it has one
+			if (!stateShell.skipping) audio.fx('tease');
 			if (game.tease?.style === 'frost' || game.tease?.style === 'blaze') stateTumble.frost = columns.filter((reel) => order.get(reel)! > teaseFrom);
 			stateShellDerived.react('tease');
 		}

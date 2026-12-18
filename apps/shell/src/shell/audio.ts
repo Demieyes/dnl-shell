@@ -74,6 +74,25 @@ const get = (id: SoundId) => {
 	return howl;
 };
 
+// game.audio.duck: dips the playing music (and the ambience) to a share of its level for a while, then brings it back.
+// A later dip replaces an earlier one, so overlapping effects never leave the music stuck low.
+let duckToken = 0;
+const duckFor = (share: number, ms: number) => {
+	const token = ++duckToken;
+	const mode: Mode = music === 'music.bonus' ? 'bonus' : 'base';
+	const layer = levelsFor(mode)[level];
+	const single = music ? howls.get(music) : undefined;
+	const targets: [Howl, number][] = [];
+	if (layer?.playing()) targets.push([layer, MUSIC_VOLUME]);
+	else if (single?.playing()) targets.push([single, VOLUME[music!] ?? 1]);
+	if (ambience?.playing()) targets.push([ambience, cfg?.ambienceVolume ?? 0.6]);
+	for (const [howl, full] of targets) howl.fade(howl.volume() as number, full * share, 180);
+	setTimeout(() => {
+		if (token !== duckToken) return;
+		for (const [howl, full] of targets) if (howl.playing()) howl.fade(howl.volume() as number, full, 700);
+	}, Math.max(300, ms - 500));
+};
+
 export const audio = {
 	/** `rate` above 1 plays the sound higher and a little shorter (1.12 is about two notes up). */
 	play: (id: SoundId, rate = 1) => {
@@ -122,6 +141,9 @@ export const audio = {
 		if (!list.length) return false;
 		const howl = list[Math.floor(Math.random() * list.length)];
 		const playing = howl.play();
+		// game.audio.duck: the music and the street dip under this effect while it plays, so the two never fight
+		const dip = cfg?.duck?.[name];
+		if (dip !== undefined) duckFor(dip, (howl.duration() || 3) * 1000 / rate);
 		howl.rate(rate, playing);
 		howl.volume(volume * (cfg?.volumes?.[name] ?? 1), playing);
 		return true;

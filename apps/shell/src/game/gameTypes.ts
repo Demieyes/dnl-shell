@@ -179,7 +179,7 @@ export type GameDefinition = {
 	};
 	/** Scene life (shell/Life.svelte): positions are [x, y] fractions of the background picture, per crop. */
 	// extra sound (files without extension; .webm and .mp3 of each): effects with variants, music in levels, ambience
-	audio?: { fx?: Record<string, string | string[]>; levels?: { base?: string[]; bonus?: string[] }; ambience?: string; ambienceVolume?: number; musicVolume?: number; volumes?: Record<string, number>; silence?: string[]; /** a sound that, as it starts, fades out what still rings of others (e.g. the trigger cuts the bonus landing) */ cuts?: Record<string, string[]>; /** the lowest music level each piece plays at (0 = muffled) */ levelFloor?: { base?: number; bonus?: number } };
+	audio?: { fx?: Record<string, string | string[]>; levels?: { base?: string[]; bonus?: string[] }; ambience?: string; ambienceVolume?: number; musicVolume?: number; volumes?: Record<string, number>; silence?: string[]; /** a sound that, as it starts, fades out what still rings of others (e.g. the trigger cuts the bonus landing) */ cuts?: Record<string, string[]>; /** the lowest music level each piece plays at (0 = muffled) */ levelFloor?: { base?: number; bonus?: number }; /** effects that dip the music and ambience while they play: effect name -> share of full level kept (e.g. 0.3) */ duck?: Record<string, number> };
 	// the bonus wipe as a fire wave: a 6-frame flame strip and the symbols tossed up in it
 	wipe?: { flame?: string; debris?: string[]; /** false: no swarm of decor/flyer.png in the wipe (the fade alone) */ flyers?: boolean };
 	life?: {

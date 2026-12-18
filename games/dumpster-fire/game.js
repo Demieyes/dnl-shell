@@ -129,7 +129,12 @@ export default {
 			pop: 'audio/pop', petrol: 'audio/petrol',
 			// no anticipation (the fire roar after a bonus symbol) and no winover (the coin shimmer): Dylan, v10
 			tick: 'audio/tick', winlow: 'audio/winlow',
+			// Dec 2026, chosen by Claude at Dylan's ask (LLMdB, source in /home/claude/df/sfx): the fire roar and fireball of the
+			// entrance, and the rising fire roar of the slow tease
+			entrance: 'audio/fire-entrance', tease: 'audio/fire-tease',
 		},
+		// the music and the street dip while those two play, so they never fight it
+		duck: { entrance: 0.3, tease: 0.35 },
 		levels: {
 			base: ['audio/music-base-0', 'audio/music-base-1', 'audio/music-base-2', 'audio/music-base-3'],
 			bonus: ['audio/music-bonus-0', 'audio/music-bonus-1', 'audio/music-bonus-2', 'audio/music-bonus-3'],
