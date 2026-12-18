@@ -132,7 +132,10 @@
 			// onto the reels (Engine reviewer, Dec 2026: the mascot read too small on a phone)
 			const grow = game.character.portraitScale ?? 1;
 			portH = Math.min(Math.max((barTop - frameBottom) * 1.15 * grow, 160 * grow), window.innerHeight * (grow > 1 ? 0.4 : 0.31));
-			portTop = Math.max(barTop - portH * (grow > 1 ? 0.8 : 0.97), frameBottom - 4);
+			// on short phones a bigger mascot shrinks to the room there is rather than hiding behind the buttons
+			if (grow > 1) portH = Math.max(Math.min(portH, (barTop - frameBottom) * 2.5), 160);
+			// a bigger mascot may rise into the board's bottom edge by his headroom, so more of him clears the bar (Dylan Dec 2026)
+			portTop = grow > 1 ? Math.max(barTop - portH * 0.92, frameBottom - portH * 0.3) : Math.max(barTop - portH * 0.97, frameBottom - 4);
 		};
 		const frame = requestAnimationFrame(fit);
 		const later = setTimeout(fit, 400);

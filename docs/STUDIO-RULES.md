@@ -157,3 +157,5 @@ DNL game unless he says otherwise for one game. The shell already does everythin
   Never rebuild, repackage, re-upload or republish it, and never edit `games/goat-of-valhalla/`, unless
   Dylan asks for a change to Goat itself. Shell changes after `f3e514a` are for the games after it.
   See `docs/GOAT-OF-VALHALLA-FINAL.md`.
+
+- Layout and loops (Dylan, Dec 2026): nothing over the spin button; the mascot well seen on every phone size; every looping film loops with no cut. Checked by `tools/check-layout.mjs` and `tools/check-loops.py` (docs/FINAL-REVIEW.md).

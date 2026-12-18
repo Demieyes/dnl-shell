@@ -827,6 +827,9 @@
 			radial-gradient(ellipse calc(var(--k) * 22) calc(var(--k) * 11) at 50% 100%, #eaf6ff 90%, transparent 100%) calc(var(--k) * 26) calc(var(--k) * 4) / calc(var(--k) * 52) 100% repeat-x,
 			linear-gradient(#ffffff, #dcefff) 0 100% / 100% 40% no-repeat;
 		filter: drop-shadow(0 calc(var(--k) * 2) calc(var(--k) * 2) rgba(10, 24, 50, 0.45));
+		/* the cap stops short of the spin button instead of lying over it (Dylan Dec 2026) */
+		-webkit-mask: radial-gradient(circle at calc(var(--k) * 883.5) calc(var(--k) * 64), transparent calc(var(--k) * 74), #000 calc(var(--k) * 76));
+		mask: radial-gradient(circle at calc(var(--k) * 883.5) calc(var(--k) * 64), transparent calc(var(--k) * 74), #000 calc(var(--k) * 76));
 	}
 	/* the spin button keeps a plain icy rim (the candy-cane stripes were taken off, Dylan Dec 2026) */
 	.bar.snow .spin {

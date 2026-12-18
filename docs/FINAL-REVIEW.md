@@ -15,3 +15,17 @@ next to the benchmark notes, bluntly. Any category under 7 is a fail; the game p
 no fail and an average of 8 or more. A fail lists the fixes in order of impact.
 
 Re-capture the benchmark every month or so (the top 10 changes), and grow it to 50 games.
+
+## Hard checks (Dylan's notes, Dec 2026)
+
+Run on every game we make or change, before the harsh review. Any FAIL is fixed first.
+
+```
+node tools/check-layout.mjs <id>      spin button clear of bar decoration (snow caps, trims) at 6 sizes;
+                                      mascot at least 70% above the bar's buttons on phones (390x844, 375x667)
+python3 tools/check-loops.py <id>     every looping film (intro cards, idle, backgrounds) wraps with no visible cut
+```
+
+- Nothing may lie over the spin button (Snowball's snow cap did).
+- The mascot must be well seen on phones, small phones included; he may shrink or tip onto the frame's edge, never onto the reels.
+- A looping film whose last frame doesn't meet its first gets a 1-second crossfade at the wrap.
