@@ -85,6 +85,11 @@ export default {
 		},
 	},
 
+	// the studio standard (every game since Goat of Valhalla): one full-scene title screen (it also carries the replay's
+	// start details), then a themed entrance: flare-ups and embers, the board drops in, he pops out of a fireball
+	titleScreen: {},
+	entrance: { style: 'blaze' },
+
 	intro: {
 		volatility: 4,
 		callouts: [
