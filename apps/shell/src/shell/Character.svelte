@@ -8,10 +8,14 @@
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
 
 	// on a phone held upright (game.character.portrait) he stands smaller, bottom-left, between the board and the bar
-	const { portrait = false }: { portrait?: boolean } = $props();
+	// room: the free width beside the board on his side (px), so a seat can shrink to it instead of covering symbols
+	const { portrait = false, room = Infinity }: { portrait?: boolean; room?: number } = $props();
 
 	// A game can give its character on LLM2D's player; the video clips below stay as the fallback.
-	let llm2d = $state(Boolean(game.character.llm2d));
+	// game.character.llm2dDesktopOnly: on a phone held upright he plays his plain video clips (proven on phones, as Goat's)
+	// instead of the frame player, except where video loses its see-through edge (WebKit), which keeps the player
+	const webkitOnly = typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|FxiOS|Edg|Android/.test(navigator.userAgent)));
+	let llm2d = $state(Boolean(game.character.llm2d) && !(portrait && game.character.llm2dDesktopOnly && !webkitOnly));
 	// until the player has its first frame, the poster (the rest clip's first frame) stands in
 	let llm2dReady = $state(false);
 
@@ -55,9 +59,23 @@
 	// A seat (game.character.seat): he sits in something, so he stands higher on the screen.
 	// The back of it is drawn behind him and its front panel over his lower body.
 	const seat = game.character.seat;
-	const seatVars = seat
-		? `--seat-w:${seat.width}vh;--seat-h:${seat.width / seat.aspect}vh;--seat-bottom:${seat.bottom}vh;--lift:${seat.lift}vh;--sit-scale:${seat.scale ?? 1};--shift:${seat.shift ?? 0}vh`
-		: '';
+	// On squarer screens the gap beside the board is narrower than the seat: the seat and he shrink together (about the
+	// seat's bottom) to fit it, so he never stands over the symbols (Dec 2026: he covered the last column at 1024x676)
+	let vh = $state(typeof window === 'undefined' ? 8 : window.innerHeight / 100);
+	$effect(() => {
+		const onResize = () => (vh = window.innerHeight / 100);
+		window.addEventListener('resize', onResize);
+		return () => window.removeEventListener('resize', onResize);
+	});
+	const fit = $derived(seat ? Math.max(0.5, Math.min(1, (room * 0.95) / (seat.width * vh))) : 1);
+	const seatVars = $derived.by(() => {
+		if (!seat) return '';
+		const h = seat.width / seat.aspect;
+		// his feet keep the same place in the shrunken seat: their depth below the seat's top shrinks with it
+		const feetBelowTop = 115 - seat.lift - (100 - seat.bottom - h);
+		const lift = 115 - (100 - seat.bottom - h * fit + feetBelowTop * fit);
+		return `--seat-w:${seat.width * fit}vh;--seat-h:${h * fit}vh;--seat-bottom:${seat.bottom}vh;--lift:${lift}vh;--sit-scale:${(seat.scale ?? 1) * fit};--shift:${(seat.shift ?? 0) * fit}vh`;
+	});
 
 	// Safari and every iPhone browser (all WebKit) play the clips but drop their see-through background, so
 	// they would show him in a solid box. There he plays the same moves as animated WebP pictures instead
@@ -311,6 +329,15 @@
 	/* never past the screen edge: what he holds (a hammer behind his head) stays whole */
 	.character[data-side='right'] {
 		left: min(calc((var(--board-left) + var(--board-width) + var(--frame) + 100vw) / 2 - var(--w) / 2), calc(100vw - var(--w)));
+	}
+
+	/* seated: centred on his seat (the screen-edge rule above is for what a standing character holds; a seat shrinks
+	   to the gap beside the board instead, and he must stay in it) */
+	.character.seated[data-side='right'] {
+		left: calc((var(--board-left) + var(--board-width) + var(--frame) + 100vw) / 2 - var(--w) / 2);
+	}
+	.character.seated[data-side='left'] {
+		left: calc((var(--board-left) - var(--frame)) / 2 - var(--w) / 2);
 	}
 
 	/* seated: lifted by the seat's height and scaled about his feet */

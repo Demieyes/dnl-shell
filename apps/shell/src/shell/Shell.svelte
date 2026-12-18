@@ -81,12 +81,26 @@
 	// bottom rail (the riveted edge), never the symbols' window, so it can stay big enough to find at a glance
 	const windowBottom = $derived(rect.top + rect.height);
 	const skipRoom = $derived(Math.max(skipGap - 2, barTop - 1 - (windowBottom + (frameBottom - windowBottom) * 0.5)));
-	const skipHeight = $derived(wide ? Math.max(size.height < 300 ? 16 : 26, Math.min(skipRoom, 46)) : Math.min(44, Math.max(36, skipGap * 0.5)));
+	// game.hud.skipGutter (Dylan, Dec 2026): on wide screens the button stands in the empty gutter left of the board,
+	// level with its middle, instead of on the frame's bottom rail; upright it is smaller and lighter
+	const boardLeft = $derived(rect.left);
+	const gutterSkip = $derived(Boolean(game.hud?.skipGutter) && wide && boardLeft >= 170);
+	const skipHeight = $derived(
+		gutterSkip
+			? Math.max(30, Math.min(44, size.height * 0.058))
+			: wide
+				? Math.max(size.height < 300 ? 16 : 26, Math.min(skipRoom, 46))
+				: game.hud?.skipGutter
+					? Math.min(34, Math.max(28, skipGap * 0.38))
+					: Math.min(44, Math.max(36, skipGap * 0.5)),
+	);
 	// centred in the gap on wide screens, and never over the bar; just under the frame on upright ones
 	// (upright, a tumbling board's fire plaque hangs under the frame: the button goes under the plaque)
 	const plaqueBottom = $derived(game.board?.kind === 'tumble' ? rect.top + rect.height + (rect.height / numRows) * 0.95 : 0);
 	const skipTop = $derived(
-		wide
+		gutterSkip
+			? rect.top + rect.height * 0.5 - skipHeight / 2
+			: wide
 			? Math.min(Math.max(windowBottom + 2, Math.min(frameBottom + (skipGap - skipHeight) / 2, barTop - skipHeight - 1)), barTop - skipHeight - 1)
 			: Math.max(frameBottom + Math.min(14, (skipGap - skipHeight) / 2), plaqueBottom + 10),
 	);
@@ -139,7 +153,7 @@
 
 		{#if stateShell.screen === 'game'}
 			{#if layoutType === 'desktop' || layoutType === 'landscape'}
-				<Character />
+				<Character room={game.character?.side === 'left' ? rect.left - rect.width / 12 : size.width - (rect.left + rect.width + rect.width / 12)} />
 			{:else if layoutType === 'portrait' && game.character?.portrait}
 				<Character portrait />
 			{/if}
@@ -160,7 +174,7 @@
 		{/if}
 
 		{#if stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
-			<button type="button" class="skip" class:aside={Boolean(game.hud?.skipAside)} style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (asking = true)}>Skip bonus</button>
+			<button type="button" class="skip" class:aside={Boolean(game.hud?.skipAside)} class:gutter={gutterSkip} class:compact={Boolean(game.hud?.skipGutter) && !wide} style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (asking = true)}>Skip bonus</button>
 		{/if}
 		{#if asking && stateShell.freeSpins}
 			<div class="ask" role="dialog" aria-modal="true" aria-label="Skip bonus">
@@ -318,11 +332,22 @@
 	.skip.aside {
 		left: calc(var(--board-left) + var(--board-width) * 0.17);
 	}
+	/* game.hud.skipGutter: in the gutter left of the board on wide screens, never wider than it */
+	.skip.gutter {
+		left: calc(var(--board-left) / 2);
+		max-width: calc(var(--board-left) - 16px);
+		padding: 0 1.1em;
+	}
 	.skip:hover {
 		filter: brightness(1.12);
 	}
 	:global(.dnl[data-layout='portrait']) .skip {
 		font-size: calc(var(--u) * 40);
+	}
+	:global(.dnl[data-layout='portrait']) .skip.compact {
+		font-size: calc(var(--u) * 30);
+		padding: 0 1.1em;
+		border-width: 1.5px;
 	}
 	:global(.dnl[data-layout='portrait']) .skip.aside {
 		left: calc(var(--board-left) + 4px);

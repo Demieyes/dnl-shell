@@ -42,7 +42,7 @@ export default {
 	palette: { primary: '#e8641c', secondary: '#ffd23c' },
 
 	// the DNL crest on the Buy Bonus coin, as on Snowball Brawl (rebrand, Dec 2026)
-	hud: { buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
+	hud: { buyCoin: true, buyFace: 'ui/dnl-emblem.png', skipGutter: true },
 
 	// Engine reviewer (Dec 2026), every game made or changed: a push on the board each spin, a softly blurred scene,
 	// symbols that play between spins, and the raccoon reacting to small wins and to a near bonus
@@ -54,6 +54,9 @@ export default {
 		// on a phone held upright he stands between the board and the bar (Dylan, Dec 2026: the mascot well seen on mobile)
 		portrait: true,
 		portraitScale: 1.55,
+		// on phones he plays his plain video clips (character/*.webm), as Goat does; the frame player stays on desktop
+		// (Dylan, Dec 2026: on his phone the entrance burst came and then no raccoon)
+		llm2dDesktopOnly: true,
 		// the clips' canvas (and so the poster's)
 		canvas: [980, 1772],
 		// in free spins he wears the flame shirt and sunglasses
