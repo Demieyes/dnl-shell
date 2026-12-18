@@ -5,6 +5,10 @@
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE, INITIAL_BOARD } from '../game/constants';
 	import { stateTumble, tumbleBoard, cellX, MULT_AT, type Cell } from '../game/stateTumble.svelte';
+	// the canvas only letters in a face the page has already loaded, so fetch the game's win face up front
+	// (otherwise the first totals come out in a plain fallback serif)
+	let winFaceReady = $state(!game.winFont);
+	if (game.winFont && typeof document !== 'undefined') document.fonts.load(`700 64px "${game.winFont}"`).finally(() => (winFaceReady = true));
 	import { formatMoney, bookAmountToMoney } from '../shell/format';
 	import { game, numRows } from '../game/gameConfig';
 	import BoardContainer from './BoardContainer.svelte';
@@ -223,7 +227,16 @@
 			scale={0.6 + 0.4 * stateTumble.amountPop}
 			alpha={stateTumble.amountPop}
 			text={formatMoney(bookAmountToMoney(stateTumble.amount))}
-			style={{
+			style={game.winFont && winFaceReady ? {
+				// the game's own win face, lettered like the Total Win card (PaintedNumber), so the total after a multiplier matches it
+				fontFamily: game.winFont,
+				fontSize: SYMBOL_SIZE * 1.0 * phoneUp,
+				fontWeight: '700',
+				fill: 0xffcf3a,
+				stroke: { color: 0x7a1206, width: 16, join: 'round' },
+				letterSpacing: 2,
+				dropShadow: { color: 0x000000, alpha: 0.65, blur: 8, distance: 5, angle: Math.PI / 2 },
+			} : {
 				fontFamily: 'Titan One',
 				fontSize: SYMBOL_SIZE * 0.78 * phoneUp,
 				fill: 0xffd23c,
