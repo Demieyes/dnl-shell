@@ -13,6 +13,7 @@
 	import { game, numRows } from '../game/gameConfig';
 	import BoardContainer from './BoardContainer.svelte';
 	import TeaseFrost from './TeaseFrost.svelte';
+	import TeaseFire from './TeaseFire.svelte';
 	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 	import * as l2d from '../l2d';
 	import type { SkeletonData, ExportedSet } from '../l2d';
@@ -207,9 +208,10 @@
 <Container x={stateTumble.shake * Math.sin(performance.now() / 18)} y={stateTumble.shake * 0.5 * Math.cos(performance.now() / 23)}>
 	<!-- always mounted, so it sits under the lit symbols that are added after it -->
 	<Rectangle width={layout.width} height={layout.height} backgroundColor={0x05030c} backgroundAlpha={0.66 * stateTumble.dim} />
-	<!-- game.tease.style 'frost': the slow tease freezes the waiting columns (TeaseFrost) -->
+	<!-- game.tease.style 'frost' / 'blaze': the slow tease freezes (TeaseFrost) or sets fire to (TeaseFire) the waiting columns -->
 	{#if stateTumble.frost?.length}
-		<TeaseFrost
+		{@const Tease = game.tease?.style === 'blaze' ? TeaseFire : TeaseFrost}
+		<Tease
 			reels={stateTumble.frost}
 			height={layout.height}
 			color={game.tease?.color}

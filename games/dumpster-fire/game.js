@@ -24,7 +24,7 @@ export default {
 	// the win banners are taller than the default 1400 x 500: the big ones burst with flames above the plate
 	bannerSize: [1400, 700],
 	frameArt: { size: [1396, 1128], window: [98, 176, 1200, 857] },
-	board: { kind: 'tumble', symbolScale: { L1: 1.0, L2: 1.0, L3: 1.0, L4: 1.0, L5: 1.0, H1: 1.05, M: 0.9 }, l2d: 'dumpster_fire',
+	board: { kind: 'tumble', tease: true, symbolScale: { L1: 1.0, L2: 1.0, L3: 1.0, L4: 1.0, L5: 1.0, H1: 1.05, M: 0.9 }, l2d: 'dumpster_fire',
 		// the low symbols are themed soda cans now (Dec 2026, replacing the 10-J-Q-K-A caps): drawn from their pictures and
 		// live clips, not the caps' old rigs
 		l2dSkip: ['L1', 'L2', 'L3', 'L4', 'L5'],
@@ -93,6 +93,8 @@ export default {
 	// the title screen plays the two intro films in framed cards (cards/intro-N.mp4, drawn by source/tools/make_intro_films.py)
 	titleScreen: { films: true },
 	// realistic fire drawn in code (tools/fx/realfire.py): a wall of flame along the bottom, and the fireball he pops out of
+	// the slow tease (one bonus symbol short): the waiting columns catch fire and drop slowly
+	tease: { style: 'blaze', fire: { src: 'decor/fire_real.webp', frames: 32, size: [192, 384], fps: 24 } },
 	entrance: {
 		style: 'blaze',
 		fire: { src: 'decor/fire_real.webp', frames: 32, size: [192, 384], fps: 24 },

@@ -77,7 +77,7 @@ export type GameDefinition = {
 	/** style: the look of the tease. teaseAt: for a bought mode where fewer bonus symbols can never give a bonus,
 	 *  how many bonus symbols must be down before the slow spin and the lean-in start (by mode key, lower case);
 	 *  the usual start is one short of bonus.triggerCount. */
-	tease?: { style?: 'glow' | 'storm' | 'frost'; color?: number; teaseAt?: Record<string, number> };
+	tease?: { style?: 'glow' | 'storm' | 'frost' | 'blaze'; color?: number; /** 'blaze': realistic fire strip climbing the waiting columns */ fire?: Strip; teaseAt?: Record<string, number> };
 	character: {
 		/** a clip's own length in ms when it is not clipMs long (the iPhone pictures are sent back to idle after it) */
 		clipLengths?: Record<string, number>;
