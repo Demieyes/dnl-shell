@@ -24,7 +24,12 @@ export default {
 	// the win banners are taller than the default 1400 x 500: the big ones burst with flames above the plate
 	bannerSize: [1400, 700],
 	frameArt: { size: [1396, 1128], window: [98, 176, 1200, 857] },
-	board: { kind: 'tumble', tease: true, symbolScale: { L1: 1.0, L2: 1.0, L3: 1.0, L4: 1.0, L5: 1.0, H1: 1.05, M: 0.9 }, l2d: 'dumpster_fire',
+	board: { kind: 'tumble', tease: true, symbolScale: { L1: 1.1, L2: 1.1, L3: 1.1, L4: 1.1, L5: 1.1, H1: 1.12, H2: 1.08, H3: 1.08, H4: 1.08, M: 0.9 }, l2d: 'dumpster_fire',
+		// a metal plate behind each low symbol and a hot gold-rimmed plate behind each high one (source/tools/make_tiles.py):
+		// the board reads as a grid and the highs stand out, as on Goat
+		tiles: { L1: 'ui/tile-low.png', L2: 'ui/tile-low.png', L3: 'ui/tile-low.png', L4: 'ui/tile-low.png', L5: 'ui/tile-low.png', H1: 'ui/tile-high.png', H2: 'ui/tile-high.png', H3: 'ui/tile-high.png', H4: 'ui/tile-high.png' },
+		// winners light up on a white-hot plate
+		tileLit: 'ui/tile-lit.png',
 		// the low symbols are themed soda cans now (Dec 2026, replacing the 10-J-Q-K-A caps): drawn from their pictures and
 		// live clips, not the caps' old rigs
 		l2dSkip: ['L1', 'L2', 'L3', 'L4', 'L5'],

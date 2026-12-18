@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The tumbling board: every symbol is a cell with its own position, size and light.
-	import { Container, Sprite, Text, Rectangle, AnimatedSprite, Circle } from 'pixi-svelte';
+	import { Container, Sprite, BaseSprite, Text, Rectangle, AnimatedSprite, Circle } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE, INITIAL_BOARD } from '../game/constants';
@@ -56,6 +56,24 @@
 	});
 	// on an upright phone the whole board is drawn small: the multiplier sign and the can numbers are drawn bigger to stay readable
 	const phoneUp = $derived(upright ? 1.3 : 1);
+	// board.tiles: a plate drawn behind each symbol (symbol name -> image), so the board reads as a grid of tiles and
+	// the high symbols can sit on a richer plate than the low ones (Goat's symbols carry their tiles in the art)
+	const tileSpec = game.board?.tiles;
+	let tileTex = $state<Record<string, Texture>>({});
+	if (tileSpec)
+		for (const src of new Set(Object.values(tileSpec))) {
+			const url = fileUrl(src);
+			if (url) Assets.load<Texture>(url).then((t) => (tileTex = { ...tileTex, [src]: t })).catch(() => {});
+		}
+	const tileLit = game.board?.tileLit;
+	if (tileLit) {
+		const url = fileUrl(tileLit);
+		if (url) Assets.load<Texture>(url).then((t) => (tileTex = { ...tileTex, [tileLit]: t })).catch(() => {});
+	}
+	const tileOf = (cell: Cell) => {
+		const src = tileSpec?.[cell.symbol.name] ? (cell.lit && tileLit && tileTex[tileLit] ? tileLit : tileSpec[cell.symbol.name]) : undefined;
+		return src ? tileTex[src] : undefined;
+	};
 	// the bonus symbol's fire, played smoothly over its own (board.scatterFire: a strip from tools/fx/flames.py)
 	const scatterFire = game.board?.scatterFire;
 	let fireFrames = $state<Texture[] | null>(null);
@@ -121,6 +139,16 @@
 	};
 
 </script>
+
+{#snippet tileView(cell: Cell)}
+	<!-- board.tiles: the cell's plate, in its own layer under the symbols (it moves, scales and fades with its symbol) -->
+	{@const tile = tileOf(cell)}
+	{#if tile}
+		<Container x={cellX(cell.reel)} y={cell.y} scale={{ x: cell.scaleX, y: cell.scaleY }} rotation={cell.rotation} alpha={cell.alpha}>
+			<BaseSprite texture={tile} anchor={0.5} width={SYMBOL_SIZE * (game.board?.tileSize ?? 0.96)} height={SYMBOL_SIZE * (game.board?.tileSize ?? 0.96)} />
+		</Container>
+	{/if}
+{/snippet}
 
 {#snippet cellView(cell: Cell)}
 	<!-- at rest each symbol makes its own small movement (game.idle), out of step with its neighbours, as on Goat's reels -->
@@ -199,6 +227,13 @@
 
 <BoardContainer>
 	<Rectangle isMask width={layout.width} height={layout.height} />
+	{#if tileSpec}
+		<Container>
+			{#each stateTumble.cells as cell (cell.id)}
+				{#if !cell.lit}{@render tileView(cell)}{/if}
+			{/each}
+		</Container>
+	{/if}
 	{#each stateTumble.cells as cell (cell.id)}
 		{#if !cell.lit}{@render cellView(cell)}{/if}
 	{/each}
@@ -222,6 +257,13 @@
 	{/if}
 	<!-- in their own layer, so the snow below always draws over the lit symbols whenever they light up -->
 	<Container>
+		{#if tileSpec}
+			<Container>
+				{#each stateTumble.cells as cell (cell.id)}
+					{#if cell.lit}{@render tileView(cell)}{/if}
+				{/each}
+			</Container>
+		{/if}
 		{#each stateTumble.cells as cell (cell.id)}
 			{#if cell.lit}{@render cellView(cell)}{/if}
 		{/each}
