@@ -157,6 +157,9 @@ export default {
 		// fire strips drawn by tools/fx/flames.py (see source/tools/README for the commands)
 		strips: {
 			pile: { src: 'decor/fire_pile.webp', frames: 24, size: [320, 480], fps: 15 },
+			// the bonus dumpsters' fire (Dec 2026, Dylan: better animated): realistic fire from tools/fx/realfire.py, 24 fps,
+			// three tongues a pile, out of step, so it never repeats visibly
+			blaze: { src: 'decor/fire_pile_real.webp', frames: 32, size: [192, 288], fps: 24 },
 			// the vent's smoke, drawn by tools/fx/smoke.py: puffs rise, slow, drift, swell and thin out
 			smoke: { src: 'decor/smoke.webp', frames: 36, size: [240, 300], fps: 12 },
 		},
@@ -169,8 +172,12 @@ export default {
 			// the picture by source/tools/make_smoke.py)
 			burns: [
 				{ strip: 'smoke', at: [0.11, 0.424], w: 22, light: false, scene: 'base' },
-				{ strip: 'pile', at: [0.068, 0.66], w: 34, scene: 'bonus' },
-				{ strip: 'pile', at: [0.945, 0.685], w: 27, flip: true, scene: 'bonus' },
+				{ strip: 'blaze', at: [0.068, 0.66], w: 44, screen: true, scene: 'bonus' },
+				{ strip: 'blaze', at: [0.044, 0.665], w: 32, light: false, flip: true, screen: true, scene: 'bonus' },
+				{ strip: 'blaze', at: [0.093, 0.665], w: 32, light: false, screen: true, scene: 'bonus' },
+				{ strip: 'blaze', at: [0.945, 0.685], w: 35, flip: true, screen: true, scene: 'bonus' },
+				{ strip: 'blaze', at: [0.926, 0.69], w: 26, light: false, screen: true, scene: 'bonus' },
+				{ strip: 'blaze', at: [0.965, 0.69], w: 26, light: false, flip: true, screen: true, scene: 'bonus' },
 			],
 		},
 		tall: {
@@ -179,8 +186,12 @@ export default {
 			jiggle: [{ img: 'decor/trash_tall.png', box: [0, 0.8047, 0.1521, 0.8441], scene: 'base' }],
 			burns: [
 				{ strip: 'smoke', at: [0.118, 0.636], w: 12, light: false, scene: 'base' },
-				{ strip: 'pile', at: [0.085, 0.85], w: 13, scene: 'bonus' },
-				{ strip: 'pile', at: [0.925, 0.862], w: 12, flip: true, scene: 'bonus' },
+				{ strip: 'blaze', at: [0.085, 0.85], w: 17, screen: true, scene: 'bonus' },
+				{ strip: 'blaze', at: [0.058, 0.853], w: 13, light: false, flip: true, screen: true, scene: 'bonus' },
+				{ strip: 'blaze', at: [0.112, 0.853], w: 13, light: false, screen: true, scene: 'bonus' },
+				{ strip: 'blaze', at: [0.925, 0.862], w: 16, flip: true, screen: true, scene: 'bonus' },
+				{ strip: 'blaze', at: [0.902, 0.865], w: 12, light: false, screen: true, scene: 'bonus' },
+				{ strip: 'blaze', at: [0.95, 0.865], w: 12, light: false, flip: true, screen: true, scene: 'bonus' },
 			],
 		},
 	},

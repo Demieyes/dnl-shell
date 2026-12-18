@@ -246,7 +246,7 @@ export type LifeSet = {
 	fires?: { x: number; y: number; w: number; scene?: 'base' | 'bonus' | 'both' }[];
 	/** fires drawn as looping sprite strips (tools/fx/flames.py), over the background's own painted fires:
 	 *  `at` is the fire's bottom centre, `w` its width in hundredths of the picture's height */
-	burns?: { strip: string; at: [number, number]; w: number; flip?: boolean; /** firelight round it (default true) */ light?: boolean; scene?: 'base' | 'bonus' | 'both' }[];
+	burns?: { strip: string; at: [number, number]; w: number; flip?: boolean; /** firelight round it (default true) */ light?: boolean; /** drawn with a screen blend, so a realistic fire's dark edges vanish into the scene */ screen?: boolean; scene?: 'base' | 'bonus' | 'both' }[];
 	/** a piece of the painting lifted out as its own layer (rubbish in a bin) that hops when a spin starts: its box in the picture */
 	jiggle?: { img: string; box: [number, number, number, number]; scene?: 'base' | 'bonus' | 'both' }[];
 	/** painted smoke lifted out of the background (and filled in behind), set drifting: its box in the picture */

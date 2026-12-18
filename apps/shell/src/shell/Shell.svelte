@@ -85,6 +85,9 @@
 	// level with its middle, instead of on the frame's bottom rail; upright it is smaller and lighter
 	const boardLeft = $derived(rect.left);
 	const gutterSkip = $derived(Boolean(game.hud?.skipGutter) && wide && boardLeft >= 170);
+	// upright with skipGutter: a small button under the fire plaque, at the board's left edge, so it clears both the
+	// plaque above it and the character standing to the right (Dylan, Dec 2026: it covered the multi and the raccoon)
+	const compactSkip = $derived(Boolean(game.hud?.skipGutter) && !wide);
 	const skipHeight = $derived(
 		gutterSkip
 			? Math.max(30, Math.min(44, size.height * 0.058))
@@ -96,7 +99,7 @@
 	);
 	// centred in the gap on wide screens, and never over the bar; just under the frame on upright ones
 	// (upright, a tumbling board's fire plaque hangs under the frame: the button goes under the plaque)
-	const plaqueBottom = $derived(game.board?.kind === 'tumble' ? rect.top + rect.height + (rect.height / numRows) * 0.95 : 0);
+	const plaqueBottom = $derived(game.board?.kind === 'tumble' ? rect.top + rect.height + (rect.height / numRows) * (compactSkip ? 1.32 : 0.95) : 0);
 	const skipTop = $derived(
 		gutterSkip
 			? rect.top + rect.height * 0.5 - skipHeight / 2
@@ -174,7 +177,7 @@
 		{/if}
 
 		{#if stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
-			<button type="button" class="skip" class:aside={Boolean(game.hud?.skipAside)} class:gutter={gutterSkip} class:compact={Boolean(game.hud?.skipGutter) && !wide} style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (asking = true)}>Skip bonus</button>
+			<button type="button" class="skip" class:aside={Boolean(game.hud?.skipAside)} class:gutter={gutterSkip} class:compact={compactSkip} style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (asking = true)}>Skip bonus</button>
 		{/if}
 		{#if asking && stateShell.freeSpins}
 			<div class="ask" role="dialog" aria-modal="true" aria-label="Skip bonus">
@@ -348,6 +351,8 @@
 		font-size: calc(var(--u) * 30);
 		padding: 0 1.1em;
 		border-width: 1.5px;
+		left: calc(var(--board-left) + 4px);
+		transform: none;
 	}
 	:global(.dnl[data-layout='portrait']) .skip.aside {
 		left: calc(var(--board-left) + 4px);

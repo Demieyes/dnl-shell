@@ -63,7 +63,7 @@
 			const p = at(burn.at[0], burn.at[1]);
 			const w = burn.w * p.unit;
 			const fps = strip.fps ?? 14;
-			return [{ src, left: p.left, top: p.top, w, h: (w * strip.size[1]) / strip.size[0], frames: strip.frames, time: strip.frames / fps, delay: -seeded(index + 60) * (strip.frames / fps), flip: burn.flip, light: burn.light ?? true }];
+			return [{ src, left: p.left, top: p.top, w, h: (w * strip.size[1]) / strip.size[0], frames: strip.frames, time: strip.frames / fps, delay: -seeded(index + 60) * (strip.frames / fps), flip: burn.flip, light: burn.light ?? true, screen: Boolean(burn.screen) }];
 		}),
 	);
 
@@ -150,7 +150,7 @@
 				{/if}
 			{/each}
 			{#each burns as burn}
-				<span class="burn" class:flip={burn.flip} style:left="{burn.left}px" style:top="{burn.top}px" style:width="{burn.w}px" style:height="{burn.h}px">
+				<span class="burn" class:flip={burn.flip} class:screen={burn.screen} style:left="{burn.left}px" style:top="{burn.top}px" style:width="{burn.w}px" style:height="{burn.h}px">
 					{#if burn.light}<span class="glow"></span>{/if}
 					<img src={burn.src} alt="" draggable="false" style:width="{burn.frames * 100}%" style:--frames={burn.frames} style:animation-duration="{burn.time}s" style:animation-delay="{burn.delay}s" />
 				</span>
@@ -332,6 +332,12 @@
 		transform: translate(-50%, -100%);
 		overflow: hidden;
 		pointer-events: none;
+	}
+	.burn.screen {
+		mix-blend-mode: screen;
+		/* the fire's base melts into the pile instead of ending on a straight line */
+		-webkit-mask-image: linear-gradient(to top, transparent 0%, #000 14%);
+		mask-image: linear-gradient(to top, transparent 0%, #000 14%);
 	}
 	.burn.flip {
 		transform: translate(-50%, -100%) scaleX(-1);
