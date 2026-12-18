@@ -9,7 +9,11 @@
   "tease_05.bin": "bs_tease_05.bin",
   "bigwin_1.bin": "bs_bigwin_1.bin",
   "bigwin_05.bin": "bs_bigwin_05.bin",
-  "letdown_1.bin": "bs_letdown_1.bin"
+  "letdown_1.bin": "bs_letdown_1.bin",
+  "smallwin_1.bin": "bs_smallwin_1.bin",
+  "smallwin_05.bin": "bs_smallwin_05.bin",
+  "anticipate_1.bin": "bs_anticipate_1.bin",
+  "anticipate_05.bin": "bs_anticipate_05.bin"
  },
  "bc7": {
   "idle_1.bin": "bs7_idle_1.bin",
@@ -21,7 +25,11 @@
   "tease_05.bin": "bs7_tease_05.bin",
   "bigwin_1.bin": "bs7_bigwin_1.bin",
   "bigwin_05.bin": "bs7_bigwin_05.bin",
-  "letdown_1.bin": "bs7_letdown_1.bin"
+  "letdown_1.bin": "bs7_letdown_1.bin",
+  "smallwin_1.bin": "bs7_smallwin_1.bin",
+  "smallwin_05.bin": "bs7_smallwin_05.bin",
+  "anticipate_1.bin": "bs7_anticipate_1.bin",
+  "anticipate_05.bin": "bs7_anticipate_05.bin"
  },
  "bytes": {
   "bs_idle_1.bin": 8932171,
@@ -53,6 +61,18 @@
   "bigwin_05.bin": 10384849,
   "bs_letdown_1.bin": 9586771,
   "bs7_letdown_1.bin": 9554057,
-  "letdown_1.bin": 18674380
+  "letdown_1.bin": 18674380,
+  "bs_smallwin_1.bin": 12019906,
+  "bs7_smallwin_1.bin": 12299621,
+  "smallwin_1.bin": 21096871,
+  "bs_smallwin_05.bin": 2367317,
+  "bs7_smallwin_05.bin": 2353953,
+  "smallwin_05.bin": 4954746,
+  "bs_anticipate_1.bin": 13008441,
+  "bs7_anticipate_1.bin": 13310060,
+  "anticipate_1.bin": 24372645,
+  "bs_anticipate_05.bin": 2474646,
+  "bs7_anticipate_05.bin": 2511910,
+  "anticipate_05.bin": 5975358
  }
 }

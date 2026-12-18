@@ -72,13 +72,16 @@ export default {
 				accents: [],
 				reactions: {
 					win: { clip: 'win', lagMs: 300 },
-					tease: { clip: 'tease', over: ['win'], lagMs: 300 },
+					// his own small-win grin and fist pump, and the near-bonus paw rub (Dec 2026, Engine reviewer: react more)
+					smallwin: { clip: 'smallwin', lagMs: 250 },
+					anticipate: { clip: 'anticipate', over: ['win', 'smallwin'], lagMs: 150 },
+					tease: { clip: 'tease', over: ['win', 'smallwin', 'anticipate'], lagMs: 300 },
 					letdown: { clip: 'letdown', lagMs: 500 },
-					bigwin: { clip: 'bigwin', over: ['win', 'tease', 'letdown'], lagMs: 300 },
+					bigwin: { clip: 'bigwin', over: ['win', 'smallwin', 'anticipate', 'tease', 'letdown'], lagMs: 300 },
 				},
 				holds: {},
 			},
-			cues: { win: 'win', bonus: 'tease', bigwin: 'bigwin', letdown: 'letdown', smallwin: 'win', anticipate: 'tease' },
+			cues: { win: 'win', bonus: 'tease', bigwin: 'bigwin', letdown: 'letdown', smallwin: 'smallwin', anticipate: 'anticipate' },
 		},
 	},
 

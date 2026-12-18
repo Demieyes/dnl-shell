@@ -101,7 +101,6 @@
 				if (picks.some((other) => Math.abs(other.reel - cell.reel) <= 1 && Math.abs(other.row - cell.row) <= 1)) continue;
 				picks.push(cell);
 			}
-			if (import.meta.env.DEV && picks.length) console.debug('[livingBoard]', picks.map((cell) => cell.symbol.name).join(' '));
 			for (const cell of picks) {
 				last = cell.id;
 				const before = cell.clip;
