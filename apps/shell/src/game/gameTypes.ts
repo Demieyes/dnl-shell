@@ -69,7 +69,7 @@ export type GameDefinition = {
 	 *  the character in with lightning and raises the controls; 'rise' (a sea game) brings the board up out of the
 	 *  water with spray, fires a cannon, swings the logo down on its ropes and slides the character in; 'snowball' (a snow game) throws snowballs that
 	 *  splat on the screen, drops the board in and pops the character up out of a burst of snow */
-	entrance?: { style?: 'storm' | 'rise' | 'snowball' | 'blaze' }; /* 'blaze' (a fire game): flare-ups and embers, the character pops out of a fireball */
+	entrance?: { style?: 'storm' | 'rise' | 'snowball' | 'blaze'; /** 'blaze': realistic fire strip for the flare-ups */ fire?: Strip; /** 'blaze': fireball strip played once where the character appears */ burst?: Strip & { ms?: number } }; /* 'blaze' (a fire game): flare-ups and embers, the character pops out of a fireball */
 	/** every symbol drawn at this share of its cell (1 = the whole cell); below 1 leaves room for frame corners */
 	symbolScale?: number;
 	/** draw the frame art over the spinning symbols (for frames whose bars reach into the window) */

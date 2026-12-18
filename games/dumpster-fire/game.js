@@ -90,15 +90,21 @@ export default {
 
 	// the studio standard (every game since Goat of Valhalla): one full-scene title screen (it also carries the replay's
 	// start details), then a themed entrance: flare-ups and embers, the board drops in, he pops out of a fireball
-	titleScreen: {},
-	entrance: { style: 'blaze' },
+	// the title screen plays the two intro films in framed cards (cards/intro-N.mp4, drawn by source/tools/make_intro_films.py)
+	titleScreen: { films: true },
+	// realistic fire drawn in code (tools/fx/realfire.py): a wall of flame along the bottom, and the fireball he pops out of
+	entrance: {
+		style: 'blaze',
+		fire: { src: 'decor/fire_real.webp', frames: 32, size: [192, 384], fps: 24 },
+		burst: { src: 'decor/burst_real.webp', frames: 24, size: [256, 256], ms: 900 },
+	},
 
 	intro: {
 		volatility: 4,
 		callouts: [
 			// live cards: the multiplier ticks up over real flames; the petrol can hops out of the fire
-			{ title: 'Fire Multiplier', line: 'Up by one with every tumble. In free spins it never resets', live: { strip: 'pile', label: 'FIRE MULTI', count: [1, 2, 3, 4, 5, 8, 12, 25] } },
-			{ title: 'Max Burn', line: 'One spin starting on a x2,650 fire, up to 50,000x', live: { strip: 'pile', symbol: 'M', tag: 'x2,650' } },
+			{ title: 'Fire Multiplier', line: 'Up by one with every tumble. In free spins it never resets', live: { strip: 'pile', label: 'FIRE MULTI', count: [1, 2, 3, 4, 5, 8, 12, 25] }, video: 'cards/intro-1.mp4' },
+			{ title: 'Max Burn', line: 'One spin starting on a x2,650 fire, up to 50,000x', live: { strip: 'pile', symbol: 'M', tag: 'x2,650' }, video: 'cards/intro-2.mp4' },
 		],
 	},
 

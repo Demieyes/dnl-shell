@@ -15,19 +15,34 @@
 	const props: Props = $props();
 
 	// the character's spot: centred in his gutter on wide screens, bottom-left on a phone
-	const heroX = $derived(props.portrait ? 82 : game.character.side === 'left' ? 14 : 84);
+	const heroX = $derived(props.portrait ? 77 : game.character.side === 'left' ? 14 : 84);
+	// where he stands on a wide screen: centred in the gap beside the board, exactly as the character (and his seat) are
+	const heroLeft = $derived(
+		props.portrait
+			? `${heroX}%`
+			: game.character.side === 'left'
+				? 'calc((var(--board-left) - var(--board-width) / 12) / 2)'
+				: 'calc((var(--board-left) + var(--board-width) + var(--board-width) / 12 + 100vw) / 2)',
+	);
 	const rand = (a: number, b: number) => a + Math.random() * (b - a);
-	// the game's own drawn fire (its burning-bin strip, game.life.strips.pile), played as a sheet; else a painted tongue
-	const pile = game.life?.strips?.pile;
+	// game.entrance.fire: a realistic fire strip (tools/fx/realfire.py flame) for the flare-ups; without it the game's
+	// own drawn fire (its burning-bin strip, game.life.strips.pile); without either a painted tongue
+	const pile = game.entrance?.fire ?? game.life?.strips?.pile;
+	// game.entrance.burst: the fireball he pops out of (tools/fx/realfire.py burst), played once
+	const burstStrip = game.entrance?.burst;
+	const burstSheet = burstStrip ? fileUrl(burstStrip.src) : undefined;
 	const sheet = pile ? fileUrl(pile.src) : undefined;
 	// a strip: all its frames in one row
 	const cols = pile?.frames ?? 1;
 	// three flare-ups along the bottom edge, one after another
-	const flares = [
-		{ x: rand(16, 28), at: 150, h: rand(46, 58) },
-		{ x: rand(70, 82), at: 420, h: rand(50, 62) },
-		{ x: rand(42, 56), at: 690, h: rand(56, 68) },
-	];
+	// a wall of fire along the bottom edge, flaring up from the sides in towards the middle
+	const flares = game.entrance?.fire
+		? [4, 96, 16, 84, 28, 72, 40, 60, 50].map((x, i) => ({ x: x + rand(-3, 3), at: 60 + i * 70 + rand(0, 40), h: rand(78, 96) + (i > 6 ? 10 : 0) }))
+		: [
+				{ x: rand(16, 28), at: 150, h: rand(46, 58) },
+				{ x: rand(70, 82), at: 420, h: rand(50, 62) },
+				{ x: rand(42, 56), at: 690, h: rand(56, 68) },
+			];
 	// embers thrown up by each flare-up
 	const embers = flares.flatMap((f) =>
 		Array.from({ length: 14 }, () => ({
@@ -79,7 +94,17 @@
 			style:animation-duration="{e.ms}ms"
 		></i>
 	{/each}
-	{#each puffs as p}
+	{#if burstSheet && burstStrip}
+		<i class="flash" style:left={heroLeft}></i>
+		<b
+			class="burst"
+			style:left={heroLeft}
+			style:background-image="url({burstSheet})"
+			style:background-size="{burstStrip.frames * 100}% 100%"
+			style:--cols={burstStrip.frames}
+			style:--ms="{burstStrip.ms ?? 950}ms"
+		></b>
+	{:else}{#each puffs as p}
 		<i
 			class="puff"
 			style:left="{heroX}%"
@@ -89,7 +114,7 @@
 			style:height="{p.size}vh"
 			style:animation-delay="{p.delay}ms"
 		></i>
-	{/each}
+	{/each}{/if}
 </div>
 
 <style>
@@ -124,8 +149,8 @@
 		translate: -50% 0;
 		transform-origin: 50% 100%;
 		opacity: 0;
-		animation: flare 1100ms cubic-bezier(0.2, 0.8, 0.4, 1) both;
-		filter: drop-shadow(0 0 2vh rgba(255, 140, 30, 0.8));
+		animation: flare 1500ms cubic-bezier(0.2, 0.8, 0.4, 1) both;
+		mix-blend-mode: screen;
 	}
 	/* the strip played frame by frame */
 	.fire {
@@ -145,10 +170,10 @@
 	}
 	@keyframes flare {
 		0% { opacity: 0; transform: scale(0.4, 0.1); }
-		18% { opacity: 1; transform: scale(1.05, 1.15); }
-		40% { transform: scale(0.95, 1); }
-		60% { opacity: 1; transform: scale(1.02, 1.05); }
-		100% { opacity: 0; transform: scale(0.7, 0.4); }
+		15% { opacity: 1; transform: scale(1.05, 1.12); }
+		35% { transform: scale(0.97, 1); }
+		70% { opacity: 1; transform: scale(1, 1.04); }
+		100% { opacity: 0; transform: scale(0.8, 0.35); }
 	}
 	/* the light each flare-up throws on the scene */
 	.glow {
@@ -181,6 +206,32 @@
 		10% { opacity: 1; }
 		100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
 	}
+	/* the fireball he pops out of: the burst strip played once, over a white-hot flash */
+	.burst {
+		position: absolute;
+		bottom: 8%;
+		width: 52vh;
+		height: 52vh;
+		translate: -50% 0;
+		background-repeat: no-repeat;
+		mix-blend-mode: screen;
+		opacity: 0;
+		animation: burst-show var(--ms) 2280ms linear both, fire-x var(--ms) 2280ms steps(var(--cols)) both;
+	}
+	@keyframes burst-show { 0% { opacity: 0; } 1% { opacity: 1; } 96% { opacity: 1; } 100% { opacity: 0; } }
+	.flash {
+		position: absolute;
+		bottom: 14%;
+		width: 70vh;
+		height: 70vh;
+		translate: -50% 25%;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(255, 248, 220, 0.95), rgba(255, 170, 60, 0.5) 30%, rgba(255, 90, 10, 0) 65%);
+		mix-blend-mode: screen;
+		opacity: 0;
+		animation: flash 520ms 2260ms ease-out both;
+	}
+	@keyframes flash { 0% { opacity: 0; transform: scale(0.3); } 18% { opacity: 1; } 100% { opacity: 0; transform: scale(1.2); } }
 	/* the fireball he pops up out of */
 	.puff {
 		position: absolute;
