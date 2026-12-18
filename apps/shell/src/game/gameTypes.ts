@@ -51,7 +51,7 @@ export type GameDefinition = {
 	/** symbols that sit on a rimmed plate so they read as the prizes (the high symbols) */
 	plates?: { symbols: string[]; fill: number; rim: number; glow: number };
 	/** the control bar's own look: 'viking' carved wood and gold trim; buyCoin puts the buy bonus on its own big coin */
-	hud?: { skin?: 'viking' | 'pirate'; buyCoin?: boolean; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean };
+	hud?: { skin?: 'viking' | 'pirate' | 'snow'; buyCoin?: boolean; /** a white-on-clear mark (e.g. 'ui/dnl-mark.png') struck in gold into the buy coin */ buyMark?: string; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean };
 	/** how the bonus opens: 'storm' strikes lightning across the screen and lands a bigger, rimmed start card */
 	/** 'broadside' (a sea game): three cannons fire across the screen, then the card lands in an oak-and-gold panel */
 	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' };
@@ -77,7 +77,7 @@ export type GameDefinition = {
 	/** style: the look of the tease. teaseAt: for a bought mode where fewer bonus symbols can never give a bonus,
 	 *  how many bonus symbols must be down before the slow spin and the lean-in start (by mode key, lower case);
 	 *  the usual start is one short of bonus.triggerCount. */
-	tease?: { style?: 'glow' | 'storm'; color?: number; teaseAt?: Record<string, number> };
+	tease?: { style?: 'glow' | 'storm' | 'frost'; color?: number; teaseAt?: Record<string, number> };
 	character: {
 		/** a clip's own length in ms when it is not clipMs long (the iPhone pictures are sent back to idle after it) */
 		clipLengths?: Record<string, number>;
@@ -85,6 +85,8 @@ export type GameDefinition = {
 		flip?: boolean;
 		/** also show him on a phone held upright (smaller, under the board, left) */
 		portrait?: boolean;
+		/** on a phone held upright: grow him by this much (1.5 = half as big again); the extra goes down behind the bar */
+		portraitScale?: number;
 		/** his height against the screen's (1 = full height); smaller so what he holds fits beside the board */
 		scale?: number;
 		/** how long one play of a reaction clip lasts, in ms (default 5150, Goat's); the iPhone pictures go back to idle after it */

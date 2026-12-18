@@ -128,8 +128,11 @@
 			for (let el = bar as HTMLElement | null; el; el = el.offsetParent as HTMLElement | null) barTop += el.offsetTop;
 			// at least 160 px tall: where the gap is smaller he starts just under the frame and his legs go
 			// behind the control bar (it is drawn over him), so he is always on screen and never on the reels
-			portH = Math.min(Math.max((barTop - frameBottom) * 1.15, 160), window.innerHeight * 0.31);
-			portTop = Math.max(barTop - portH * 0.97, frameBottom - 4);
+			// game.character.portraitScale: a bigger mascot on a phone; the extra height goes down behind the bar, never up
+			// onto the reels (Engine reviewer, Dec 2026: the mascot read too small on a phone)
+			const grow = game.character.portraitScale ?? 1;
+			portH = Math.min(Math.max((barTop - frameBottom) * 1.15 * grow, 160 * grow), window.innerHeight * (grow > 1 ? 0.4 : 0.31));
+			portTop = Math.max(barTop - portH * (grow > 1 ? 0.8 : 0.97), frameBottom - 4);
 		};
 		const frame = requestAnimationFrame(fit);
 		const later = setTimeout(fit, 400);

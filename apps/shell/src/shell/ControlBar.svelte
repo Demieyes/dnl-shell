@@ -12,7 +12,7 @@
 
 	import { getContext } from '../game/context';
 	import { game, features, BASE_MODE } from '../game/gameConfig';
-	import { assetUrl } from '../game/assets';
+	import { assetUrl, fileUrl } from '../game/assets';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { formatMoney, bookAmountToMoney } from './format';
 	import { audio } from './audio';
@@ -219,6 +219,10 @@
 		close: ['M6 6l12 12', 'M18 6 6 18'],
 		info: ['#M13.7 6.2a1.7 1.7 0 1 1-3.4 0a1.7 1.7 0 1 1 3.4 0z', 'M10.2 10.4h1.9v8', 'M9.6 18.4h5'],
 	};
+
+	// game.hud.buyMark: the studio's mark struck into the buy coin (a white-on-clear picture, drawn struck in bronze), so every
+	// DNL game's buy button reads as ours, the way the top games' coins carry their brand
+	const coinMark = game.hud?.buyMark ? fileUrl(game.hud.buyMark) : undefined;
 </script>
 
 {#snippet icon(name: string, width: number = 2)}
@@ -255,7 +259,7 @@
 		<button type="button" class="scrim-clear" aria-label="Close menu" onclick={() => (pop = null)}></button>
 	{/if}
 
-	<footer class="bar" class:viking={game.hud?.skin === 'viking'} class:pirate={game.hud?.skin === 'pirate'}>
+	<footer class="bar" class:viking={game.hud?.skin === 'viking'} class:pirate={game.hud?.skin === 'pirate'} class:snow={game.hud?.skin === 'snow'}>
 		<div class="rowbg r1"></div>
 		<div class="rowbg r2"></div>
 		<div class="spinbar"></div>
@@ -274,7 +278,7 @@
 				disabled={busy || autoRunning || inBonus}
 				onclick={bonus}
 			>
-				{#if special}<span class="x">{@render icon('close', 2.2)}</span>{:else if game.hud?.buyCoin}<span class="coinlabel">{social ? 'GET' : 'BUY'}<br />BONUS</span>{:else}<i></i>{/if}
+				{#if special}<span class="x">{@render icon('close', 2.2)}</span>{:else if game.hud?.buyCoin}{#if coinMark}<span class="coinmark" style:--mark={`url("${coinMark}")`}></span>{/if}<span class="coinlabel" class:small={coinMark}>{social ? 'GET' : 'BUY'}<br />BONUS</span>{:else}<i></i>{/if}
 			</button>
 		{/if}
 
@@ -749,6 +753,88 @@
 	.port .bar:has(.coin) .menu { left: calc(var(--pu) * 334); }
 	.port .bar:has(.coin) .turbo { left: calc(var(--pu) * 334); }
 	.port .bar:has(.coin) .auto { left: calc(var(--pu) * 296); }
+
+	/* the studio mark struck into the coin, dark bronze with a light rim, the label tucked under it */
+	.bonus-btn.coin:has(.coinmark) { flex-direction: column; gap: 0; }
+	.bonus-btn.coin .coinmark {
+		display: block;
+		width: calc(var(--u) * 78);
+		height: calc(var(--u) * 64);
+		margin-top: calc(var(--u) * -6);
+		/* struck in: a deep bronze fill with a light rim below it, so it reads on the gold coin */
+		background: linear-gradient(180deg, #4a2306, #6e3a0c 55%, #3a1604);
+		-webkit-mask: var(--mark) center / contain no-repeat;
+		mask: var(--mark) center / contain no-repeat;
+		filter: drop-shadow(0 calc(var(--u) * 1.5) 0 rgba(255, 244, 200, 0.85));
+	}
+	.bonus-btn.coin .coinlabel.small { font-size: calc(var(--u) * 21); }
+
+	/* a snowy game (game.hud.skin 'snow'): a frosted night-blue bar with a snow cap along its top edge, the spin
+	   button ringed in candy-cane stripes like the board's frame, and an icy rim with a snow cap on the buy coin */
+	.bar.snow {
+		--soft: linear-gradient(180deg, rgba(40, 74, 128, 0.96), rgba(22, 44, 86, 0.97) 55%, rgba(12, 24, 52, 0.98));
+		--dim: #d8ecff;
+	}
+	.land .bar.snow::before {
+		background:
+			radial-gradient(circle at 50% 0, rgba(255, 255, 255, 0.16), transparent 60%),
+			linear-gradient(180deg, rgba(44, 80, 136, 0.96), rgba(24, 46, 90, 0.97) 55%, rgba(12, 24, 52, 0.98));
+		box-shadow: inset 0 0 0 calc(var(--k) * 2) #0a1630, inset 0 0 0 calc(var(--k) * 5) #bfe4ff, inset 0 0 0 calc(var(--k) * 7) #0a1630;
+	}
+	/* the snow cap: soft white bumps sitting on the bar's top edge */
+	.land .bar.snow::after {
+		content: '';
+		position: absolute;
+		left: calc(var(--k) * 6);
+		right: calc(var(--k) * 6);
+		top: calc(var(--k) * -15);
+		height: calc(var(--k) * 26);
+		pointer-events: none;
+		background:
+			radial-gradient(ellipse calc(var(--k) * 30) calc(var(--k) * 15) at 50% 100%, #ffffff 90%, transparent 100%) 0 0 / calc(var(--k) * 52) 100% repeat-x,
+			radial-gradient(ellipse calc(var(--k) * 22) calc(var(--k) * 11) at 50% 100%, #eaf6ff 90%, transparent 100%) calc(var(--k) * 26) calc(var(--k) * 4) / calc(var(--k) * 52) 100% repeat-x,
+			linear-gradient(#ffffff, #dcefff) 0 100% / 100% 40% no-repeat;
+		filter: drop-shadow(0 calc(var(--k) * 2) calc(var(--k) * 2) rgba(10, 24, 50, 0.45));
+	}
+	.bar.snow .spin {
+		overflow: visible;
+		box-shadow:
+			0 0 0 calc(var(--spinD) * 0.04) #ffffff,
+			0 0 0 calc(var(--spinD) * 0.1) #d6242f,
+			0 0 0 calc(var(--spinD) * 0.12) #0a1630,
+			0 10px 26px rgba(0, 0, 0, 0.45);
+	}
+	.bar.snow .spin:not(.is-replay)::after {
+		content: '';
+		position: absolute;
+		inset: -10%;
+		border-radius: 50%;
+		pointer-events: none;
+		background: repeating-conic-gradient(from 0deg, #ffffff 0 15deg, #d6242f 15deg 30deg);
+		-webkit-mask: radial-gradient(circle closest-side, transparent 82%, #000 83%, #000 99%, transparent 100%);
+		mask: radial-gradient(circle closest-side, transparent 82%, #000 83%, #000 99%, transparent 100%);
+	}
+	.bar.snow .bonus-btn.coin {
+		box-shadow: 0 0 0 calc(var(--u) * 3) #0a1630, 0 0 0 calc(var(--u) * 7) #bfe4ff, 0 0 0 calc(var(--u) * 9) #0a1630, 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(0, 0, 0, 0.55);
+		animation-name: coin-glow-ice;
+	}
+	.bar.snow .bonus-btn.coin::after {
+		content: '';
+		position: absolute;
+		left: 12%;
+		right: 12%;
+		top: -9%;
+		height: 22%;
+		pointer-events: none;
+		border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%;
+		background: radial-gradient(ellipse at 50% 30%, #ffffff, #e6f4ff 70%, #bcdcf5);
+		box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 3) rgba(10, 24, 50, 0.4);
+	}
+	.bar.snow .bonus-btn.coin.is-on::after { display: none; }
+	@keyframes coin-glow-ice {
+		50% { box-shadow: 0 0 0 calc(var(--u) * 3) #0a1630, 0 0 0 calc(var(--u) * 7) #ffffff, 0 0 0 calc(var(--u) * 9) #0a1630, 0 0 calc(var(--u) * 30) #9fdcff, 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(0, 0, 0, 0.55); }
+	}
+	.port .bar.snow .ibtn, .port .bar.snow .betm, .port .bar.snow .betp { background: #1c3566; box-shadow: inset 0 0 0 1px #bfe4ff88; }
 
 	/* carved wood with a gold trim instead of the plain dark panel */
 	.bar.viking {

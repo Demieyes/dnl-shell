@@ -44,6 +44,8 @@ export const stateTumble = $state({
 	multPulse: 0,
 	/** a short board shake (pixels) as a bonus symbol lands */
 	shake: 0,
+	/** game.tease.style 'frost': the columns still to drop during the slow tease (TeaseFrost), else null */
+	frost: null as number[] | null,
 	/** a value flying from a petrol can (or a bomb) to the multiplier or the win: 0..1 along the way. `to` sends it
 	 *  somewhere other than the multiplier sign; `text` is what it reads (default `+value`). */
 	boosts: [] as { id: number; x: number; y: number; value: number; t: number; to?: { x: number; y: number }; text?: string; /** starts on the sign wherever it is drawn */ fromSign?: boolean }[],
@@ -148,6 +150,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 		if (!teasing && t >= teaseAt) {
 			teasing = true;
 			stateShell.zoom = true;
+			if (game.tease?.style === 'frost') stateTumble.frost = columns.filter((reel) => order.get(reel)! > teaseFrom);
 			stateShellDerived.react('tease');
 		}
 		for (const cell of cells) {
@@ -200,6 +203,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 		stateTumble.shake = shake;
 	});
 	stateTumble.shake = 0;
+	stateTumble.frost = null;
 	for (const cell of cells) Object.assign(cell, { y: cellY(cell.row), scaleX: 1, scaleY: 1 });
 	// a tease that ended in the bonus hands straight on to the trigger (it keeps the zoom and gives his clip to the
 	// bonus reaction); dropping back to idle first made him switch clips twice and showed two of him mid-fade

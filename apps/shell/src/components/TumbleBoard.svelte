@@ -8,6 +8,7 @@
 	import { formatMoney, bookAmountToMoney } from '../shell/format';
 	import { game, numRows } from '../game/gameConfig';
 	import BoardContainer from './BoardContainer.svelte';
+	import TeaseFrost from './TeaseFrost.svelte';
 	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 	import * as l2d from '../l2d';
 	import type { SkeletonData, ExportedSet } from '../l2d';
@@ -195,6 +196,17 @@
 <Container x={stateTumble.shake * Math.sin(performance.now() / 18)} y={stateTumble.shake * 0.5 * Math.cos(performance.now() / 23)}>
 	<!-- always mounted, so it sits under the lit symbols that are added after it -->
 	<Rectangle width={layout.width} height={layout.height} backgroundColor={0x05030c} backgroundAlpha={0.66 * stateTumble.dim} />
+	<!-- game.tease.style 'frost': the slow tease freezes the waiting columns (TeaseFrost) -->
+	{#if stateTumble.frost?.length}
+		<TeaseFrost
+			reels={stateTumble.frost}
+			height={layout.height}
+			color={game.tease?.color}
+			bonus={stateTumble.cells
+				.filter((cell) => cell.clip !== 'static' && (cell.symbol.name === game.bonus.triggerSymbol || cell.symbol.name === game.board?.bombs?.superSymbol))
+				.map((cell) => ({ x: cellX(cell.reel), y: cell.y }))}
+		/>
+	{/if}
 	<!-- in their own layer, so the snow below always draws over the lit symbols whenever they light up -->
 	<Container>
 		{#each stateTumble.cells as cell (cell.id)}
