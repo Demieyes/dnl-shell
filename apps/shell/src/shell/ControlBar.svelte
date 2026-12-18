@@ -770,7 +770,7 @@
 	.bonus-btn.coin .coinlabel.small { font-size: calc(var(--u) * 21); }
 
 	/* a snowy game (game.hud.skin 'snow'): a frosted night-blue bar with a snow cap along its top edge, the spin
-	   button ringed in candy-cane stripes like the board's frame, and an icy rim with a snow cap on the buy coin */
+	   button and the buy coin in icy rims */
 	.bar.snow {
 		--soft: linear-gradient(180deg, rgba(40, 74, 128, 0.96), rgba(22, 44, 86, 0.97) 55%, rgba(12, 24, 52, 0.98));
 		--dim: #d8ecff;
@@ -796,41 +796,14 @@
 			linear-gradient(#ffffff, #dcefff) 0 100% / 100% 40% no-repeat;
 		filter: drop-shadow(0 calc(var(--k) * 2) calc(var(--k) * 2) rgba(10, 24, 50, 0.45));
 	}
+	/* the spin button keeps a plain icy rim (the candy-cane stripes were taken off, Dylan Dec 2026) */
 	.bar.snow .spin {
-		overflow: visible;
-		box-shadow:
-			0 0 0 calc(var(--spinD) * 0.04) #ffffff,
-			0 0 0 calc(var(--spinD) * 0.1) #d6242f,
-			0 0 0 calc(var(--spinD) * 0.12) #0a1630,
-			0 10px 26px rgba(0, 0, 0, 0.45);
-	}
-	.bar.snow .spin:not(.is-replay)::after {
-		content: '';
-		position: absolute;
-		inset: -10%;
-		border-radius: 50%;
-		pointer-events: none;
-		background: repeating-conic-gradient(from 0deg, #ffffff 0 15deg, #d6242f 15deg 30deg);
-		-webkit-mask: radial-gradient(circle closest-side, transparent 82%, #000 83%, #000 99%, transparent 100%);
-		mask: radial-gradient(circle closest-side, transparent 82%, #000 83%, #000 99%, transparent 100%);
+		box-shadow: 0 0 0 calc(var(--spinD) * 0.04) #bfe4ff, 0 0 0 calc(var(--spinD) * 0.075) #0a1630, 0 10px 26px rgba(0, 0, 0, 0.45);
 	}
 	.bar.snow .bonus-btn.coin {
 		box-shadow: 0 0 0 calc(var(--u) * 3) #0a1630, 0 0 0 calc(var(--u) * 7) #bfe4ff, 0 0 0 calc(var(--u) * 9) #0a1630, 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(0, 0, 0, 0.55);
 		animation-name: coin-glow-ice;
 	}
-	.bar.snow .bonus-btn.coin::after {
-		content: '';
-		position: absolute;
-		left: 12%;
-		right: 12%;
-		top: -9%;
-		height: 22%;
-		pointer-events: none;
-		border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%;
-		background: radial-gradient(ellipse at 50% 30%, #ffffff, #e6f4ff 70%, #bcdcf5);
-		box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 3) rgba(10, 24, 50, 0.4);
-	}
-	.bar.snow .bonus-btn.coin.is-on::after { display: none; }
 	@keyframes coin-glow-ice {
 		50% { box-shadow: 0 0 0 calc(var(--u) * 3) #0a1630, 0 0 0 calc(var(--u) * 7) #ffffff, 0 0 0 calc(var(--u) * 9) #0a1630, 0 0 calc(var(--u) * 30) #9fdcff, 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(0, 0, 0, 0.55); }
 	}

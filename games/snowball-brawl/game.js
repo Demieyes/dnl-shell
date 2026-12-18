@@ -41,7 +41,7 @@ export default {
 	// the bonus opens in a blizzard: a gust and snowballs splatting, the card in an icy panel; snow keeps falling on it and
 	// the presents keep hopping (Dylan, Dec 2026: the plain card was flat)
 	bonusStart: { style: 'blizzard' },
-	// the frosted bar with a snow cap, the spin button in candy-cane stripes, and the DNL mark struck into an icy buy coin
+	// the frosted bar with a snow cap, icy rims on the spin button and buy coin, the DNL mark struck into the coin
 	hud: { skin: 'snow', buyCoin: true, buyMark: 'ui/dnl-mark.png', skipAside: true },
 	// the slow tease freezes the columns still to drop
 	tease: { style: 'frost' },
