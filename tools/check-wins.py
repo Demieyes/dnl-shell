@@ -33,12 +33,19 @@ for file in sorted(os.listdir(os.path.join(root, "dev-books"))):
                 continue
             for win in event["wins"]:
                 meta = win.get("meta", {})
-                expected = pays.get((win["symbol"], win["kind"]))
+                # a scatter-pays win ("8 or more anywhere") has no kind: it is the number of symbols it counts
+                scatter = "kind" not in win
+                kind = len(win.get("positions", [])) if scatter else win["kind"]
+                expected = pays.get((win["symbol"], kind))
                 if expected is None:
                     continue
-                want = round(expected * meta.get("ways", 1) * max(meta.get("globalMult", 1), 1) * 100)  # ways already counts wild multipliers
+                if scatter:
+                    # the paytable value times the cluster's own multiplier and the round's multiplier
+                    want = round(expected * max(meta.get("clusterMult", 1), 1) * max(meta.get("globalMult", 1), 1) * 100)
+                else:
+                    want = round(expected * meta.get("ways", 1) * max(meta.get("globalMult", 1), 1) * 100)  # ways already counts wild multipliers
                 if abs(want - win["win"]) > 1:
-                    fails.append(f"{mode} book {book['id']}: {win['symbol']} x{win['kind']} paid {win['win']/100}x, rules say {want/100}x")
+                    fails.append(f"{mode} book {book['id']}: {win['symbol']} x{kind} paid {win['win']/100}x, rules say {want/100}x")
             checked += 1
     print(f"{mode:8} {checked} rounds with wins checked against the rules' paytable")
 
@@ -59,15 +66,18 @@ else:
     parts = sorted(f for f in os.listdir(pub) if f.startswith("books_mystery.jsonl.zst.part"))
     raw = open(whole, "rb").read() if os.path.exists(whole) else b"".join(open(os.path.join(pub, f), "rb").read() for f in parts)
     lines = io.TextIOWrapper(zstandard.ZstdDecompressor().stream_reader(io.BytesIO(raw)), encoding="utf-8")
-    share, total = {3: 0, 4: 0, 5: 0}, 0
+    # the bonus sizes by how many bonus symbols trigger them: game.js bonus.tiers (scatter games: 4/5/6), else 3/4/5
+    tiers = re.search(r"tiers:\s*\{([^}]*)\}", text)
+    sizes = sorted(int(k) for k in re.findall(r"(\d+)\s*:", tiers.group(1))) if tiers else [3, 4, 5]
+    share, total = {k: 0 for k in sizes}, 0
     for line in lines:
         book = json.loads(line)
         weight = weights.get(book["id"], 0)
         total += weight
         trigger = next((e for e in book["events"] if e["type"] == "freeSpinTrigger"), None)
         count = len(trigger["positions"]) if trigger else 0
-        share[min(max(count, 3), 5)] += weight
-    actual = [round(100 * share[k] / total, 1) for k in (3, 4, 5)]
+        share[min(max(count, sizes[0]), sizes[-1])] += weight
+    actual = [round(100 * share[k] / total, 1) for k in sizes]
     print(f"mystery: shown {shown}, maths {actual}")
     if [round(v, 1) for v in shown] != actual:
         fails.append(f"mystery chances shown {shown} but the maths gives {actual}")

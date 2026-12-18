@@ -88,7 +88,15 @@ export default {
 		{ slot: 6, mode: 'maxh', name: 'Max Brawl', line: 'One spin of top symbols with 9 to 11 giant snowballs.', rating: 5 },
 		{ slot: 7, mode: 'swarm', name: 'Snowball Fight', line: '15 free spins. Every snowball adds to the snowball multiplier.', rating: 3 },
 		{ slot: 8, mode: 'super', name: 'Blizzard Brawl', line: '15 free spins with the snowball multiplier starting on x35.', rating: 4 },
-		{ slot: 9, mode: 'mystery', name: 'Mystery Present', line: 'Always a bonus: Snowball Fight, Blizzard Brawl or Avalanche.', rating: 5 },
+		{
+			slot: 9,
+			mode: 'mystery',
+			name: 'Mystery Present',
+			line: 'Always a bonus: Snowball Fight, Blizzard Brawl or Avalanche.',
+			rating: 5,
+			// measured from the published maths v1 (books_mystery weighted by lookUpTable_mystery_0): 42.99 / 33.00 / 24.01 %
+			chances: [['Snowball Fight', 43.0], ['Blizzard Brawl', 33.0], ['Avalanche', 24.0]],
+		},
 	],
 
 	strictLadder: true,
