@@ -51,7 +51,7 @@ export type GameDefinition = {
 	/** symbols that sit on a rimmed plate so they read as the prizes (the high symbols) */
 	plates?: { symbols: string[]; fill: number; rim: number; glow: number };
 	/** the control bar's own look: 'viking' carved wood and gold trim; buyCoin puts the buy bonus on its own big coin */
-	hud?: { skin?: 'viking' | 'pirate' | 'snow'; buyCoin?: boolean; /** a white-on-clear mark (e.g. 'ui/dnl-mark.png') struck in gold into the buy coin */ buyMark?: string; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean };
+	hud?: { skin?: 'viking' | 'pirate' | 'snow'; buyCoin?: boolean; /** a white-on-clear mark (e.g. 'ui/dnl-mark.png') struck in gold into the buy coin */ buyMark?: string; /** a round picture (e.g. 'ui/dnl-emblem.png', the DNL crest) used as the whole coin face */ buyFace?: string; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean };
 	/** how the bonus opens: 'storm' strikes lightning across the screen and lands a bigger, rimmed start card */
 	/** 'broadside' (a sea game): three cannons fire across the screen, then the card lands in an oak-and-gold panel */
 	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' };

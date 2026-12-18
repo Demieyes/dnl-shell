@@ -222,7 +222,10 @@
 
 	// game.hud.buyMark: the studio's mark struck into the buy coin (a white-on-clear picture, drawn struck in bronze), so every
 	// DNL game's buy button reads as ours, the way the top games' coins carry their brand
-	const coinMark = game.hud?.buyMark ? fileUrl(game.hud.buyMark) : undefined;
+	const coinMark = game.hud?.buyMark && !game.hud?.buyFace ? fileUrl(game.hud.buyMark) : undefined;
+	// game.hud.buyFace: the whole coin face is the studio crest (a round picture with its own rim); the label sits on a
+	// dark ribbon across its lower part and the game's skin draws the outer rim
+	const coinFace = game.hud?.buyFace ? fileUrl(game.hud.buyFace) : undefined;
 </script>
 
 {#snippet icon(name: string, width: number = 2)}
@@ -273,12 +276,14 @@
 				type="button"
 				class="bonus-btn buy"
 				class:coin={game.hud?.buyCoin}
+				class:face={Boolean(coinFace)}
+				style:--face={coinFace ? `url("${coinFace}")` : undefined}
 				class:is-on={special}
 				aria-label={special ? 'Switch the feature off' : 'Bonus menu'}
 				disabled={busy || autoRunning || inBonus}
 				onclick={bonus}
 			>
-				{#if special}<span class="x">{@render icon('close', 2.2)}</span>{:else if game.hud?.buyCoin}{#if coinMark}<span class="coinmark" style:--mark={`url("${coinMark}")`}></span>{/if}<span class="coinlabel" class:small={coinMark}>{social ? 'GET' : 'BUY'}<br />BONUS</span>{:else}<i></i>{/if}
+				{#if special}<span class="x">{@render icon('close', 2.2)}</span>{:else if game.hud?.buyCoin}{#if coinMark}<span class="coinmark" style:--mark={`url("${coinMark}")`}></span>{/if}{#if coinFace}<span class="coinlabel ribbon">{social ? 'GET' : 'BUY'} BONUS</span>{:else}<span class="coinlabel" class:small={coinMark}>{social ? 'GET' : 'BUY'}<br />BONUS</span>{/if}{:else}<i></i>{/if}
 			</button>
 		{/if}
 
@@ -768,6 +773,33 @@
 		filter: drop-shadow(0 calc(var(--u) * 1.5) 0 rgba(255, 244, 200, 0.85));
 	}
 	.bonus-btn.coin .coinlabel.small { font-size: calc(var(--u) * 21); }
+	/* the crest as the coin face: the picture fills the coin, a soft shine sweeps across it now and then, and the
+	   label rides a dark ribbon over its lower edge */
+	.bonus-btn.coin.face { background: var(--face) center / 100% 100% no-repeat; overflow: visible; }
+	.bonus-btn.coin.face::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		pointer-events: none;
+		background: linear-gradient(115deg, transparent 35%, rgba(255, 250, 225, 0.55) 48%, transparent 60%) -150% 0 / 250% 100% no-repeat;
+		animation: coin-shine 4.2s ease-in-out infinite;
+	}
+	@keyframes coin-shine { 0%, 55% { background-position: -150% 0; } 85%, 100% { background-position: 150% 0; } }
+	.bonus-btn.coin .coinlabel.ribbon {
+		position: absolute;
+		left: -8%;
+		right: -8%;
+		bottom: 2%;
+		padding: calc(var(--u) * 5) 0 calc(var(--u) * 4);
+		font-size: calc(var(--u) * 19);
+		line-height: 1;
+		border-radius: calc(var(--u) * 8);
+		background: linear-gradient(180deg, #2a1608, #130904);
+		box-shadow: inset 0 0 0 calc(var(--u) * 2) #f2b53a, 0 calc(var(--u) * 3) calc(var(--u) * 6) rgba(0, 0, 0, 0.5);
+	}
+	.bonus-btn.coin.face.is-on { background: var(--panel); }
+	.bonus-btn.coin.face.is-on::before { display: none; }
 
 	/* a snowy game (game.hud.skin 'snow'): a frosted night-blue bar with a snow cap along its top edge, the spin
 	   button and the buy coin in icy rims */
