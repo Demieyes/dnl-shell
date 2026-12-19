@@ -24,7 +24,9 @@ export default {
 	frameArt: { size: [1400, 1333], window: [124, 232, 1153, 952] },
 
 	// He stands on the right, opposite the Bride's side; the logo takes the left.
-	character: { side: 'right' },
+	// Dec 2026 remake: cartoon husband, eight see-through clips (source/keys/rest_magenta.png -> Layer MiniMax H3 Max,
+	// keyed by games/snowball-brawl/source/keym.py), 6.6 s each; on a phone held upright he stands beside the bar
+	character: { side: 'right', scale: 0.86, canvas: [900, 1600], portrait: true, portraitScale: 1.6, clipMs: 6560, tap: true },
 
 	intro: {
 		volatility: 4,
@@ -36,6 +38,16 @@ export default {
 
 	// Rose petals drift down the scene.
 	// each symbol's own small movement while it rests on the reels
+	// living symbols: each symbol's own win clip, made from its picture (tools/make-live-symbols.py, Dec 2026)
+	liveSymbols: { frame: 160, cols: 6, scale: 768 / 560, clips: { H1: { frames: 30, ms: 1800 }, H2: { frames: 30, ms: 1800 }, H3: { frames: 30, ms: 1800 }, H4: { frames: 30, ms: 1800 }, L1: { frames: 30, ms: 1800 }, L2: { frames: 30, ms: 1800 }, L3: { frames: 30, ms: 1800 }, L4: { frames: 30, ms: 1800 }, L5: { frames: 30, ms: 1800 }, S: { frames: 30, ms: 1800 }, W: { frames: 30, ms: 1800 } } },
+	// the studio polish every game gets (Engine reviewer, Dec 2026): a push-in on every spin, a soft blurred scene,
+	// the husband's own small-win reaction
+	polish: { spinZoom: true, backgroundBlur: 0.35, smallWin: true },
+	// gold-rimmed plates behind the four high symbols, as on Goat
+	plates: { symbols: ['H1', 'H2', 'H3', 'H4'], fill: 0x2a0f1e, rim: 0xf2b53a, glow: 0x8a1030 },
+	// the DNL crest as the Buy Bonus coin, the studio's title screen
+	hud: { buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
+	titleScreen: {},
 	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	ambient: { petals: 26, petalColor: '#d3243e',
 		rays: 5,
