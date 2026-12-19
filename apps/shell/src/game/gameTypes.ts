@@ -147,7 +147,7 @@ export type GameDefinition = {
 		bombs?: { label?: string; superSymbol?: string };
 		/** 'snow': a win throws a frost ring off each winner and the winners hop; as they clear they burst into lumps of
 		 *  snow (Snowball Brawl: reviewers marked plain win animations down) */
-		winFx?: 'snow' | 'potion';
+		winFx?: 'snow' | 'potion' | 'straw';
 		/** one bonus symbol short of the trigger with columns still to fall: the rest drops slowly with the camera zoom */
 		tease?: boolean; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>; /** symbols drawn without their rig (new art, no rig yet) */ l2dSkip?: string[]; /** a plate behind each symbol: symbol name -> image (opt-in) */ tiles?: Record<string, string>; /** tile size as a share of a cell (default 0.96) */ tileSize?: number; /** the plate a winning (lit) symbol shows instead */ tileLit?: string;
 		/** a smooth fire strip over the bonus symbol's own fire: `at` its bottom centre and `w` its width, in parts of the symbol */

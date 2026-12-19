@@ -274,8 +274,13 @@ export const snowFx = {
 };
 
 // board.winFx 'potion' (Cauldron Queen): the same pool, tinted for a witch's shop
-const BREW = 0x7cf0a4;
-const VIOLET = 0xc49bff;
+let BREW = 0x7cf0a4;
+let VIOLET = 0xc49bff;
+/** a game's own two effect colours (Wicker Husband: straw and burnt orange) in place of the brew green and violet */
+export const fxPalette = (main: number, accent: number) => {
+	BREW = main;
+	VIOLET = accent;
+};
 const GOLD = 0xffd56a;
 export const potionFx = {
 	/** a potion lands: a flash, a green ring, droplets thrown up and a few sparkles */

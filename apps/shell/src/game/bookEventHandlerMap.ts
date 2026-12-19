@@ -24,20 +24,23 @@ import { waitForTimeout } from 'utils-shared/wait';
 import { eventEmitter } from './eventEmitter';
 import { playBookEvent } from './utils';
 import { stateGame, stateGameDerived, planLandingSounds, endTease } from './stateGame.svelte';
-import { game, features, paddingReels } from './gameConfig';
+import { game, features, paddingReels, symbols } from './gameConfig';
 import { tumbleBoard, stateTumble } from './stateTumble.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
 import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 import { bookAmountToMultiple } from '../shell/format';
 import { audio } from '../shell/audio';
-import { potionFx } from './snowFx';
+import { potionFx, fxPalette } from './snowFx';
 import { getSymbolX } from './utils';
 import { SYMBOL_SIZE } from './constants';
 /** Cauldron Queen: where a cell's middle is on the board, its row counting the padding row as the reels do */
 const cellAt = (cell: { reel: number; row: number }): [number, number] => [getSymbolX(cell.reel), (cell.row - 0.5) * SYMBOL_SIZE];
-const potionsOn = () => game.board?.winFx === 'potion';
+const potionsOn = () => game.board?.winFx === 'potion' || game.board?.winFx === 'straw';
+if (game.board?.winFx === 'straw') fxPalette(0xf2c25a, 0xd9762e);
 const numRowsShown = 4;
+/** what spins in under a held wild: Cauldron Queen's empty cell, or a plain low symbol in a game without one */
+const UNDER_HELD = symbols.some((symbol) => symbol.name === 'X') ? 'X' : (symbols.filter((symbol) => symbol.group === 'low').at(-1)?.name ?? 'L5');
 
 const animateSymbols = (positions: Position[], amount?: number) =>
 	game.board?.kind === 'tumble'
@@ -190,7 +193,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// the cells under them spin in empty, so no second potion slides past the still one
 		const kept = stateGame.heldPotions.map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
 		const spinBoard = kept.length ? bookEvent.board.map((reel) => reel.map((symbol) => ({ ...symbol }))) : bookEvent.board;
-		for (const potion of kept) if (spinBoard[potion.reel]?.[potion.row]) spinBoard[potion.reel][potion.row] = { name: 'X' };
+		for (const potion of kept) if (spinBoard[potion.reel]?.[potion.row]) spinBoard[potion.reel][potion.row] = { name: UNDER_HELD };
 		const spinning = stateGameDerived.enhancedBoard.spin({
 			revealEvent: kept.length ? { ...bookEvent, board: spinBoard } : bookEvent,
 			// Cauldron Queen's Brewing shelf spins in empty
@@ -543,6 +546,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const multiple = bookAmountToMultiple(stateBet.winBookEventAmount ?? 0);
 		if (!stateShell.skipping && multiple > 0 && multiple < 10) audio.fx(multiple < 1 ? 'winlow' : 'winover');
 	},
+	stickyWilds: async (bookEvent: BookEventOfType<'stickyWilds'>) => {
+		// Wicker Husband: the wilds already stuck stand still over the next spin's reels; new ones land with it
+		pourPotions = bookEvent.wilds.filter((wild) => !wild.isNew).map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
+	},
 	cauldronSync: async (bookEvent: BookEventOfType<'cauldronSync'>) => {
 		// Cauldron Queen: the Cauldron bubbles and every potion on the board takes the highest multiplier
 		const set = () => {
@@ -635,6 +642,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateShell.freeSpins = { current: 0, total: trigger.totalFs };
 		}
 		// Cauldron Queen: left during Pouring, so the kept potions and the POURING counter come back
+		// Wicker Husband: the sticky wilds already on the board when the player left are held there again
+		const stuck = findLast('stickyWilds');
+		if (stuck && trigger) pourPotions = stuck.wilds.map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
 		const brewed = findLast('brewEnd');
 		if (brewed) {
 			pourPotions = brewed.potions.map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
