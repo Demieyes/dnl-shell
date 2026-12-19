@@ -8,8 +8,9 @@
 
 	import { getSymbolX } from '../game/utils';
 	import { SYMBOL_SIZE } from '../game/constants';
+	import { game } from '../game/gameConfig';
 	import { stateGame, type FlyingBat } from '../game/stateGame.svelte';
-	import { stateShellDerived } from '../shell/stateShell.svelte';
+	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 
 	type Props = { bat: FlyingBat };
 	const props: Props = $props();
@@ -18,6 +19,10 @@
 	const progress = new Tween(0);
 	onMount(() => {
 		progress.set(1, { duration: 480 * stateShellDerived.pace(), easing: cubicInOut });
+	});
+	// a tap finishes the flight at once
+	$effect(() => {
+		if (stateShell.hurry && progress.current < 1) progress.set(1, { duration: 60 });
 	});
 
 	const p = $derived(progress.current);
@@ -53,7 +58,8 @@
 	rotation={props.bat.still ? 0 : Math.sin(p * Math.PI * 4) * 0.1 * (1 - p)}
 	alpha={leaving ? 1 - p * p : 1}
 >
-	<Sprite key="symbol.W" anchor={0.5} width={SYMBOL_SIZE} height={SYMBOL_SIZE} />
+	<!-- the same size as the wilds on the board (game.symbolScale) -->
+	<Sprite key="symbol.W" anchor={0.5} width={SYMBOL_SIZE * (game.symbolScale ?? 1)} height={SYMBOL_SIZE * (game.symbolScale ?? 1)} />
 	{#if props.bat.multiplier > 1}
 		<Text
 			anchor={0.5}

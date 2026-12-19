@@ -39,6 +39,8 @@ const animateSymbols = (positions: Position[], amount?: number) =>
 
 // Where the walking wilds stood on the last spin of this bonus.
 let lastBats: { reel: number; row: number; multiplier: number }[] = [];
+/** A tap made while the walking bats flew, kept for the spin that follows. */
+let hurryFromBats = false;
 // the index of the last thunder event, so a main-game reveal without one clears the Thunder multiplier
 let lastThunderIndex = -2;
 
@@ -150,7 +152,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// A press belongs to the spin it was made in. Only the first reveal of a round may be hurried by a press
 		// that came before it (the spin button pressed twice); every later one (free spins, the next spin of a
 		// round) starts at its own pace.
-		if (revealsThisRound++ > 0) stateShell.hurry = false;
+		// (a tap made while the walking bats flew belongs to this spin: it was made after the last one ended)
+		if (revealsThisRound++ > 0 && !hurryFromBats) stateShell.hurry = false;
+		hurryFromBats = false;
 		stateShell.canStop = !stateShellDerived.jurisdiction().disabledSlamstop;
 		// a zapped cell lands with an ordinary symbol; the goat burns it away into the wild afterwards
 		const zap = pendingZap.flatMap((wild) => {
@@ -418,7 +422,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			multiplier: bat.reel > 1 ? bat.multiplier + 1 : bat.multiplier,
 		}));
 		audio.play('sfx.transition');
-		await waitForTimeout(520 * stateShellDerived.pace());
+		// a tap while they fly finishes the flight at once and stops the spin that follows (Dylan, Dec 2026: the
+		// tap was lost here, so a bonus spin took a second tap to stop)
+		const flight = 520 * stateShellDerived.pace();
+		for (let waited = 0; waited < flight && !stateShell.hurry; waited += 40) await waitForTimeout(40);
+		hurryFromBats = stateShell.hurry;
 		// Bats that left are done; the rest stay up until the reels stop.
 		stateGame.flyingBats = stateGame.flyingBats.filter((bat) => bat.to);
 	},

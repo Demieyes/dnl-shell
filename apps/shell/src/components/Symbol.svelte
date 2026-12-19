@@ -22,6 +22,8 @@
 	const props: Props = $props();
 
 	const key = $derived(`symbol.${props.rawSymbol.name}`);
+	// the plate under a high symbol, as a share of its cell (game.plates.size); a gap is left so it never meets the frame
+	const plate = game.plates?.size ?? 0.95;
 	const pop = new Tween(0);
 
 	// At rest the symbol makes its own small movement, out of step with its neighbours.
@@ -129,6 +131,7 @@
 	});
 </script>
 
+<!-- (game.plates.size: the plate's share of the cell, 0.95 unless set) -->
 <!-- A soft halo behind a winning symbol, in place of a box around it. -->
 <!-- a living symbol carries its own glow in its clip -->
 {#if pop.current > 0 && !frames}
@@ -148,19 +151,19 @@
 {#if game.plates?.symbols.includes(props.rawSymbol.name) && !(props.rawSymbol.name === 'W' && stateGame.thunderMult)}
 	<Rectangle
 		anchor={0.5}
-		width={SYMBOL_SIZE * 0.95}
-		height={SYMBOL_SIZE * 0.95}
-		borderRadius={SYMBOL_SIZE * 0.17}
+		width={SYMBOL_SIZE * plate}
+		height={SYMBOL_SIZE * plate}
+		borderRadius={SYMBOL_SIZE * 0.17 * (plate / 0.95)}
 		backgroundColor={game.plates.fill}
 		backgroundAlpha={0.92}
 		borderColor={game.plates.rim}
-		borderWidth={SYMBOL_SIZE * 0.045}
+		borderWidth={SYMBOL_SIZE * 0.045 * (plate / 0.95)}
 	/>
 	<Rectangle
 		anchor={0.5}
-		width={SYMBOL_SIZE * 0.82}
-		height={SYMBOL_SIZE * 0.82}
-		borderRadius={SYMBOL_SIZE * 0.12}
+		width={SYMBOL_SIZE * (plate - 0.13)}
+		height={SYMBOL_SIZE * (plate - 0.13)}
+		borderRadius={SYMBOL_SIZE * 0.12 * (plate / 0.95)}
 		backgroundColor={game.plates.glow}
 		backgroundAlpha={0.22 + 0.25 * pop.current}
 		borderColor={game.plates.rim}

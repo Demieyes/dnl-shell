@@ -60,7 +60,8 @@
 	};
 	const baseStats = statRows(BASE_MODE);
 	// a mystery buy's odds, rounded to whole percent for the cards
-	const chanceRows = (feature: Feature) => (feature.chances ?? []).map(([name, value]) => [name, `${Math.round(value)}%`] as [string, string]);
+	// one decimal, as the maths gives them, so the three add up to 100%
+	const chanceRows = (feature: Feature) => (feature.chances ?? []).map(([name, value]) => [name, `${value.toFixed(1)}%`] as [string, string]);
 
 	const price = (feature: Feature) => stateBet.betAmount * feature.cost;
 	const buttonLabel = (feature: Feature) => {

@@ -159,3 +159,4 @@ DNL game unless he says otherwise for one game. The shell already does everythin
   See `docs/GOAT-OF-VALHALLA-FINAL.md`.
 
 - Layout and loops (Dylan, Dec 2026): nothing over the spin button; the mascot well seen on every phone size; every looping film loops with no cut. Checked by `tools/check-layout.mjs` and `tools/check-loops.py` (docs/FINAL-REVIEW.md).
+- Vampire Husband fixes (Dylan, Dec 2026), checked on every game: the title-screen films never cover the character's face on a phone; no character clip is cut off by its own picture's edge (generate with the whole cape and arms inside the frame); high-symbol plates leave a gap inside their cells so they never meet the frame; one tap stops a bonus spin at once, walking wilds included; a mystery buy always shows each bonus's chance in %. Checked by `tools/check-layout.mjs`, `tools/check-loops.py`, `tools/check-skip.mjs` and `tools/check-wins.py` (docs/FINAL-REVIEW.md).

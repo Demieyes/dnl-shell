@@ -23,9 +23,18 @@ Run on every game we make or change, before the harsh review. Any FAIL is fixed 
 ```
 node tools/check-layout.mjs <id>      spin button clear of bar decoration (snow caps, trims) at 6 sizes;
                                       mascot at least 70% above the bar's buttons on phones (390x844, 375x667)
-python3 tools/check-loops.py <id>     every looping film (intro cards, idle, backgrounds) wraps with no visible cut
+                                      title films never over the character's face on phones (390x844, 375x667, 390x664);
+                                      gold plates fill at most 86% of a cell, so they stay off the frame
+python3 tools/check-loops.py <id>     every looping film (intro cards, idle, backgrounds) wraps with no visible cut;
+                                      no character clip cut off by its picture's edge (cape, arm or prop sliced)
+node tools/check-skip.mjs <id>        one tap stops a bonus spin at once (walking wilds included)
+python3 tools/check-wins.py <id> <maths folder>
+                                      wins match the paytable; the mystery buy shows its odds in % and they match the maths
 ```
 
 - Nothing may lie over the spin button (Snowball's snow cap did).
 - The mascot must be well seen on phones, small phones included; he may shrink or tip onto the frame's edge, never onto the reels.
 - A looping film whose last frame doesn't meet its first gets a 1-second crossfade at the wrap.
+- Vampire Husband (Dec 2026): the title films sat over his face on phones; three clips had his cape sliced by the
+  picture's edge; the gold plates met the frame; a tap during the bats' walk was lost; the mystery buy had no %.
+  Each is now a hard check above.

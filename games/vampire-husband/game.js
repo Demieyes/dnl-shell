@@ -45,9 +45,11 @@ export default {
 	polish: { spinZoom: true, backgroundBlur: 0.35, smallWin: true },
 	// gold-rimmed plates behind the four high symbols, as on Goat
 	plates: { symbols: ['H1', 'H2', 'H3', 'H4'], fill: 0x2a0f1e, rim: 0xf2b53a, glow: 0x8a1030 },
+	// Dylan, Dec 2026: the gold plates met the frame's inner rim; every symbol (and its plate) a little inside its cell
+	symbolScale: 0.88,
 	// the DNL crest as the Buy Bonus coin, the studio's title screen
 	hud: { buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
-	titleScreen: { films: true },
+	titleScreen: { films: true, filmsColumn: true },
 	// the entrance: a swarm of bats sweeps the moonlit scene, the board drops in, he appears in a burst of bats
 	entrance: { style: 'bats', bat: { src: 'decor/bat-strip.png', frames: 4, size: [160, 120] } },
 	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
@@ -78,7 +80,15 @@ export default {
 		{ slot: 6, mode: 'maxh', name: 'Max Husband', line: 'One spin of high symbols only, with a wild bat on reels 2 to 5.', rating: 5 },
 		{ slot: 7, mode: 'swarm', name: 'Bat Swarm', line: '10 free spins. Two bats start on reel 5.', rating: 3 },
 		{ slot: 8, mode: 'super', name: 'Super Bat Swarm', line: '12 free spins. Three bats start on reel 5 and more bats land.', rating: 4 },
-		{ slot: 9, mode: 'mystery', name: 'Mystery Coffin', line: 'Always a bonus: Bat Swarm, Super or Royal Bat Swarm.', rating: 5 },
+		{
+			slot: 9,
+			mode: 'mystery',
+			name: 'Mystery Coffin',
+			line: 'Always a bonus: Bat Swarm, Super or Royal Bat Swarm.',
+			rating: 5,
+			// measured from the published maths (books_mystery weighted by lookUpTable_mystery_0), checked by tools/check-wins.py
+			chances: [['Bat Swarm', 47.5], ['Super Bat Swarm', 41.0], ['Royal Bat Swarm', 11.5]],
+		},
 	],
 
 	strictLadder: true,

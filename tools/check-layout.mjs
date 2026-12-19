@@ -1,6 +1,8 @@
 // Layout checks from Dylan's notes (Dec 2026), run on every game before review:
 //   1. nothing on the control bar (snow caps, trims, plates) lies over the spin button;
-//   2. on phones the mascot stands mostly clear of the control bar, so he is seen.
+//   2. on phones the mascot stands mostly clear of the control bar, so he is seen;
+//   3. on the title screen the intro films never cover the character's face (Vampire Husband, Dec 2026);
+//   4. the gold plates under high symbols leave a gap inside their cells, so they never meet the frame's rim.
 //
 //   DNL_GAME=<id> pnpm dev          (running)
 //   node tools/check-layout.mjs <id>
@@ -9,13 +11,28 @@ import sharp from 'sharp';
 
 const gameId = process.argv[2] || process.env.DNL_GAME;
 const base = process.env.DNL_URL || 'http://localhost:3001/';
-const SIZES = [['desktop', 1920, 1080], ['laptop', 1280, 720], ['small', 1024, 576], ['phone', 390, 844], ['phone-s', 375, 667], ['tablet', 1024, 1024]];
+const SIZES = [['desktop', 1920, 1080], ['laptop', 1280, 720], ['small', 1024, 576], ['phone', 390, 844], ['phone-s', 375, 667], ['phone-b', 390, 664], ['tablet', 1024, 1024]];
 const MIN_SEEN = 0.7; // share of the mascot's picture above the bar's highest button
 
 const { default: game } = await import(`../games/${gameId}/game.js`);
+// where the face is in the character's picture: the top fifth of what is drawn in his poster (0..1 of the canvas)
+let face = null;
+try {
+	const { data, info } = await sharp(new URL(`../games/${gameId}/assets/character/poster.png`, import.meta.url).pathname).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+	let l = info.width, r = 0, t = info.height, b = 0;
+	for (let y = 0; y < info.height; y += 2) for (let x = 0; x < info.width; x += 2) if (data[(y * info.width + x) * 4 + 3] > 128) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
+	if (r > l) face = { l: l / info.width, r: r / info.width, t: t / info.height, b: (t + (b - t) * 0.2) / info.height };
+} catch {}
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const rows = [];
 let fails = 0;
+// 4. plates: their share of the cell, after the board's symbol scale (game.plates.size, game.symbolScale)
+if (game.plates) {
+	const share = (game.plates.size ?? 0.95) * (typeof game.symbolScale === 'number' ? game.symbolScale : 1);
+	const ok = share <= 0.86;
+	rows.push(`${ok ? 'PASS' : 'FAIL'}  plates    gold plates fill ${(share * 100).toFixed(0)}% of a cell (at most 86%, so they stay off the frame)`);
+	fails += !ok;
+}
 
 /** Pixels inside the spin button's circle, as raw RGB. */
 const insideSpin = async (page, box) => {
@@ -41,6 +58,29 @@ for (const [name, width, height] of SIZES) {
 	await page.goto(`${base}?rgs_url=local&sessionID=dev`);
 	await page.waitForSelector('.intro', { timeout: 60000 });
 	if (await page.locator('.title.intro').count()) await page.waitForSelector('.title .tap.on', { timeout: 60000 });
+
+	// 3. the title screen's films against the character's face: the top fifth of the character's own picture
+	if (face && await page.locator('.title .films').count()) {
+		const hit = await page.evaluate((face) => {
+			const hero = document.querySelector('.title .hero video, .title .hero img');
+			if (!hero) return null;
+			const h = hero.getBoundingClientRect();
+			const box = { l: h.left + face.l * h.width, r: h.left + face.r * h.width, t: h.top + face.t * h.height, b: h.top + face.b * h.height };
+			const area = (box.r - box.l) * (box.b - box.t);
+			let covered = 0;
+			for (const film of document.querySelectorAll('.title .film')) {
+				const f = film.getBoundingClientRect();
+				const w = Math.min(f.right, box.r) - Math.max(f.left, box.l), hh = Math.min(f.bottom, box.b) - Math.max(f.top, box.t);
+				if (w > 0 && hh > 0) covered += w * hh;
+			}
+			return area > 0 ? covered / area : 0;
+		}, face);
+		if (hit !== null) {
+			const ok = hit < 0.02;
+			rows.push(`${ok ? 'PASS' : 'FAIL'}  ${name.padEnd(8)} title films clear of the face: ${(hit * 100).toFixed(0)}% of it covered`);
+			fails += !ok;
+		}
+	}
 	await page.locator('.intro').click();
 	await page.waitForSelector('.hud .bar');
 	// wait until the bar has settled on screen (entrances and the mascot's arrival can move it for a few seconds)

@@ -49,7 +49,7 @@ export type GameDefinition = {
 	/** the look of the slow-spin tease (a reel spinning on with the bonus one symbol away): 'glow' (the default,
 	 *  a tinted column) or 'storm' (lightning crawls down the waiting reel and arcs to the bonus symbols already down) */
 	/** symbols that sit on a rimmed plate so they read as the prizes (the high symbols) */
-	plates?: { symbols: string[]; fill: number; rim: number; glow: number };
+	plates?: { symbols: string[]; fill: number; rim: number; glow: number; size?: number };
 	/** the control bar's own look: 'viking' carved wood and gold trim; buyCoin puts the buy bonus on its own big coin */
 	hud?: { skin?: 'viking' | 'pirate' | 'snow'; buyCoin?: boolean; /** a white-on-clear mark (e.g. 'ui/dnl-mark.png') struck in gold into the buy coin */ buyMark?: string; /** a round picture (e.g. 'ui/dnl-emblem.png', the DNL crest) used as the whole coin face */ buyFace?: string; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean; /** skip button in the gutter left of the board on wide screens, and smaller on phones */ skipGutter?: boolean };
 	/** how the bonus opens: 'storm' strikes lightning across the screen and lands a bigger, rimmed start card */
@@ -61,6 +61,8 @@ export type GameDefinition = {
 		maxWin?: boolean;
 		/** show the intro films (intro.callouts[].video) as two small framed cards on the title screen */
 		films?: boolean;
+		/** on a phone, stand the two films in a column at the left so they never cover the character's face */
+		filmsColumn?: boolean;
 		/** how the title screen gives way to the board: 'sail', a ship (decor/ship.png, bow to the right, main mast
 		 *  at mastAt of its width) crosses the screen and the board shows behind it. Without it the screen cuts. */
 		exit?: { style: 'sail'; mastAt?: number; ms?: number };

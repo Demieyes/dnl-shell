@@ -130,7 +130,7 @@
 	{/if}
 
 	{#if films.length}
-		<div class="films">
+		<div class="films" class:column={game.titleScreen?.filmsColumn}>
 			{#each films as film}
 				<figure class="film">
 					<video src={film.src} poster={film.poster} autoplay muted loop playsinline disablepictureinpicture preload="auto"></video>
@@ -173,6 +173,10 @@
 		animation: rise 800ms 450ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
 	}
 	.portrait .films { left: 4vw; right: 4vw; top: 22.5vh; width: auto; grid-template-columns: 1fr 1fr; gap: 4vw; }
+	/* game.titleScreen.filmsColumn: on a phone the two films stand in a column at the left, below the win line, so
+	   they never cover the character's face (Dylan, Vampire Husband, Dec 2026) */
+	.portrait .films.column { left: 3vw; right: auto; top: 31vh; width: min(31vw, 20vh); grid-template-columns: 1fr; gap: 3vh; }
+	.portrait:has(.films.column) .hero { right: -13vw; }
 	.film { position: relative; margin: 0; }
 	/* too short a window for them (a small pop-out): the title screen keeps to logo, hero and bar */
 	@media (max-height: 360px) { .films { display: none; } }

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Checks that every looping film in a game has no visible cut where it wraps round.
+"""Checks that every looping film in a game has no visible cut where it wraps round, and that no character clip
+is cut off by its own picture's edge (a cape or arm sliced by a straight line; Vampire Husband, Dec 2026).
 
 Compares the jump from the last frame back to the first with the ordinary frame-to-frame motion.
 Usage: python3 tools/check-loops.py <game>    (films in cards/, titles/ backgrounds and character/idle)
@@ -32,5 +33,19 @@ for p in films:
     ok, wrap, typical, worst = check(p)
     bad += not ok
     print(f"{'PASS' if ok else 'FAIL'}  {os.path.relpath(p, root):28s} wrap jump {wrap:5.1f}  normal step {typical:4.1f} (busy {worst:4.1f})")
+# the character clips (their WebP copies carry the cut-out): nothing drawn may touch the left, right or top edge
+from PIL import Image, ImageSequence
+clipped = 0
+for p in sorted(glob.glob(f'{root}/character/*.webp')):
+    im = Image.open(p); worst = 0.0; side = ''
+    for frame in ImageSequence.Iterator(im):
+        a = np.asarray(frame.convert('RGBA'))[:, :, 3] > 128
+        for name, edge in (('left', a[:, 0]), ('right', a[:, -1]), ('top', a[0, :])):
+            share = float(edge.mean())
+            if share > worst: worst, side = share, name
+    ok = worst <= 0.01
+    clipped += not ok
+    print(f"{'PASS' if ok else 'FAIL'}  {os.path.relpath(p, root):28s} " + ('clear of its edges' if ok else f'cut off at the {side} edge ({worst * 100:.0f}% of it)'))
 print('LOOPS', 'PASS' if not bad else f'FAIL ({bad} with a cut)')
-sys.exit(1 if bad else 0)
+print('CLIPS', 'PASS' if not clipped else f'FAIL ({clipped} cut off at an edge)')
+sys.exit(1 if bad or clipped else 0)
