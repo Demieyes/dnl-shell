@@ -48,6 +48,8 @@ export default {
 	// the DNL crest as the Buy Bonus coin, the studio's title screen
 	hud: { buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
 	titleScreen: { films: true },
+	// the entrance: a swarm of bats sweeps the moonlit scene, the board drops in, he appears in a burst of bats
+	entrance: { style: 'bats', bat: { src: 'decor/bat-strip.png', frames: 4, size: [160, 120] } },
 	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	ambient: { petals: 26, petalColor: '#d3243e',
 		rays: 5,

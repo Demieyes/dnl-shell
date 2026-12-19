@@ -34,6 +34,7 @@
 	import EntranceRise from './EntranceRise.svelte';
 	import EntranceSnow from './EntranceSnow.svelte';
 	import EntranceFire from './EntranceFire.svelte';
+	import EntranceBats from './EntranceBats.svelte';
 	import Throws from './Throws.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import MessagePanel from './MessagePanel.svelte';
@@ -165,7 +166,7 @@
 			<Ambient />
 			<Life layer="front" />
 			{#if stateShell.entering}
-				{#if game.entrance?.style === 'rise'}<EntranceRise portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'snowball'}<EntranceSnow portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'blaze'}<EntranceFire portrait={layoutType === 'portrait'} />{:else}<Entrance portrait={layoutType === 'portrait'} />{/if}
+				{#if game.entrance?.style === 'rise'}<EntranceRise portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'snowball'}<EntranceSnow portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'blaze'}<EntranceFire portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'bats'}<EntranceBats portrait={layoutType === 'portrait'} />{:else}<Entrance portrait={layoutType === 'portrait'} />{/if}
 			{/if}
 		{/if}
 	</div>
@@ -431,7 +432,8 @@
 	/* ---------- the snow entrance (game.entrance 'snowball'; EntranceSnow.svelte draws the snowballs and the burst) ---------- */
 	/* the board drops and thuds as in the storm; he pops up out of a burst of snow instead of a lightning flash */
 	.entering[data-entrance='snowball'] :global(.character),
-	.entering[data-entrance='blaze'] :global(.character) {
+	.entering[data-entrance='blaze'] :global(.character),
+	.entering[data-entrance='bats'] :global(.character) {
 		transform-origin: 50% 100%;
 		animation: dnl-hero-pop 620ms 2400ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
 	}
