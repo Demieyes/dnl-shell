@@ -21,14 +21,15 @@ export default {
 
 	// he stands on the right, like the goat; the logo takes the left
 	// his clips are 6.6 s (158 frames at 24 a second; the iPhone pictures 79 at 12): clipMs keeps them whole
-	// Dec 2026: bigger on phones (seen above the bar) and he reacts when tapped, like Vampire Husband
-	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, portraitScale: 1.6, clipMs: 6550, crossMs: 450, tap: true },
+	// Dec 2026: bigger on phones (seen above the bar) and he reacts when tapped, like Vampire Husband; clips shrunk to
+	// 0.88 inside their picture (source/tools/shrink_clips.py) so his wings never meet its edge, scale 1.0 makes up for it
+	character: { side: 'right', scale: 1.0, canvas: [900, 1600], portrait: true, portraitScale: 1.6, clipMs: 6550, crossMs: 450, tap: true, inset: 0.06 },
 
 	intro: {
 		volatility: 4,
 		callouts: [
 			{ title: 'Broadside', line: 'One spin with Squawk on reel 5 and rich gold coins', featureSlot: 4, video: 'cards/intro-1.mp4' },
-			{ title: 'Max Squawk', line: 'Two parrots and the biggest coins, up to 50,000x', featureSlot: 6, video: 'cards/intro-2.mp4' },
+			{ title: 'Max Squawk', line: 'A 3% chance at the 50,000x max win', featureSlot: 6, video: 'cards/intro-2.mp4' },
 		],
 	},
 
@@ -66,6 +67,8 @@ export default {
 	// the gull only crosses the sky: the bonus wipe stays a plain fade, not a swarm of gulls
 	wipe: { flyers: false },
 	// the high symbols (map, spyglass, barrel, cutlass) on oak-and-gold plates, so they out-rank the gems
+	// his short small-win reaction on every win (Dec 2026, more interactive after Engine review)
+	polish: { spinZoom: true, backgroundBlur: 0.35, smallWin: true },
 	plates: {
 		symbols: ['H1', 'H2', 'H3', 'H4'],
 		fill: 0x2a1408,
@@ -116,7 +119,15 @@ export default {
 		{ slot: 3, mode: 'crown', name: "Squawk's Call", line: "Every bonus that lands is Squawk's Fortune.", rating: 4 },
 		{ slot: 4, mode: 'attack', name: 'Broadside', line: 'One spin with Squawk on reel 5 and 5 to 8 rich gold coins.', rating: 4 },
 		{ slot: 5, mode: 'spins', name: 'Full Broadside', line: 'One spin with Squawk on reels 1 and 5, both grabbing 5 to 8 big coins.', rating: 5 },
-		{ slot: 6, mode: 'maxh', name: 'Max Squawk', line: 'One spin of high symbols only, two parrots and the biggest coins.', rating: 5 },
+		{
+			slot: 6,
+			mode: 'maxh',
+			name: 'Max Squawk',
+			// Dec 2026, like Max Husband: a chance at max win; every other spin still pays (maths: 1 in 33)
+			line: 'A chance at the 50,000x max win. Every other spin still pays: high symbols, Squawk and gold coins.',
+			rating: 5,
+			chances: [['50,000x max win', 3.0], ['High-symbol spin with Squawk and coins', 97.0]],
+		},
 		{ slot: 7, mode: 'swarm', name: 'Treasure Spins', line: '10 free spins. Coins stay; every parrot grabs them all.', rating: 3 },
 		{ slot: 8, mode: 'super', name: 'Golden Haul', line: '12 free spins. The grab starts at x2 with 6 coins down.', rating: 4 },
 		{
@@ -159,6 +170,7 @@ export default {
 		'In the free spins Squawk can land on any reel. Gold coins that land stay where they are until the free spins end, and every Squawk that lands grabs all of them again.',
 		"Squawk's Grab multiplies what he grabs: x1, x2, x3, x5 and x10. Every 3 Squawks that land lift it one step. Treasure Spins starts at x1, Golden Haul at x2 and Squawk's Fortune at x3.",
 		'Broadside, Full Broadside and Max Squawk are single spins with Squawk and gold coins guaranteed. They do not start free spins.',
+		'Max Squawk pays the 50,000x max win on about 1 in 33 rounds (3.0%). Every other round is a spin of high symbols with Squawk on reel 5 and gold coins.',
 		'The most a round can pay is 50,000x the bet. The round ends if that is reached.',
 	],
 

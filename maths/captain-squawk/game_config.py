@@ -33,7 +33,8 @@ BONUS_TIERS = {
 FEATURE_SPINS = {
     "attack": {"parrots": [4], "coins": (5, 8), "strip": "FR0"},
     "spins": {"parrots": [0, 4], "coins": (5, 8), "strip": "FR0"},
-    "maxh": {"parrots": [0, 4], "coins": (5, 9), "strip": "HR0"},
+    # Max Squawk (Dec 2026, like Max Husband): a chance at max win; the other spins pay a high-symbol spin with one parrot
+    "maxh": {"parrots": [4], "coins": (4, 7), "strip": "HR0"},
 }
 
 
@@ -134,7 +135,7 @@ class GameConfig(Config):
         call_zero = Distribution(criteria="0", quota=0.3, win_criteria=0.0, conditions=call)
         call_basegame = Distribution(criteria="basegame", quota=0.5, conditions=call)
 
-        def spin_mode(name, cost, coins):
+        def spin_mode(name, cost, coins, cap_quota=0.002):
             strip = FEATURE_SPINS[name]["strip"]
             reels = {self.basegame_type: {strip: 1}, self.freegame_type: {"FR0": 1}}
             return BetMode(
@@ -148,7 +149,7 @@ class GameConfig(Config):
                 distributions=[
                     Distribution(
                         criteria="wincap",
-                        quota=0.002,
+                        quota=cap_quota,
                         win_criteria=self.wincap,
                         conditions={
                             "reel_weights": {self.basegame_type: {"HR0": 1}, self.freegame_type: {"FR0": 1}},
@@ -160,7 +161,7 @@ class GameConfig(Config):
                     ),
                     Distribution(
                         criteria="basegame",
-                        quota=0.998,
+                        quota=1 - cap_quota,
                         conditions={
                             "reel_weights": reels,
                             "force_wincap": False,
@@ -192,7 +193,7 @@ class GameConfig(Config):
             # ladder slots 4-6: feature spins
             spin_mode("attack", 250.0, COINS_RICH),
             spin_mode("spins", 1000.0, {25: 100, 50: 150, 100: 150, 250: 60, 500: 10}),
-            spin_mode("maxh", 2000.0, {50: 100, 100: 200, 250: 150, 500: 40, 1000: 5}),
+            spin_mode("maxh", 2000.0, {20: 100, 50: 200, 100: 150, 250: 40, 500: 5}, cap_quota=0.05),
             # ladder slots 7-8: bonus buys
             mode("swarm", 100.0, [wincap(0.002), bonus("freegame", 0.998, 3)], feature=False, buy=True),
             mode("super", 300.0, [wincap(0.002), bonus("super", 0.998, 4)], feature=False, buy=True),

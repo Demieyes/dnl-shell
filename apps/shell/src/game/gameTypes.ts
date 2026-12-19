@@ -89,6 +89,8 @@ export type GameDefinition = {
 		portrait?: boolean;
 		/** on a phone held upright: grow him by this much (1.5 = half as big again); the extra goes down behind the bar */
 		portraitScale?: number;
+		/** the empty share of his picture on each side (clips shrunk inside it): that much may pass the screen edge */
+		inset?: number;
 		/** his height against the screen's (1 = full height); smaller so what he holds fits beside the board */
 		scale?: number;
 		/** how long one play of a reaction clip lasts, in ms (default 5150, Goat's); the iPhone pictures go back to idle after it */

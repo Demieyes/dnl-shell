@@ -75,6 +75,8 @@ const onReelLand = (reelIndex: number) => {
 		// one bonus-land sound is pitched up a step each time
 		if (!audio.fxAt('scatter', landing.step + 1)) audio.play('sfx.bonusland', 2 ** (semitones / 12));
 		landing.step += 1;
+		// one bonus symbol short and no tease to come: he perks up (his anticipate clip, else his tease clip)
+		if (landing.step === game.bonus.triggerCount - 1 && stateGame.teaseFrom === null) stateShellDerived.react('anticipate');
 	}
 	// the tease ends once its reel is down (counted after this reel's bonus symbols, so a hit is a hit)
 	if ((landing.anticipation[reelIndex + 1] ?? 0) <= 0 && stateGame.teaseFrom !== null) endTease();

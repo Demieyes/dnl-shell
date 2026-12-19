@@ -36,9 +36,9 @@
   "rounds": 50000
  },
  "maxh": {
-  "profitChance": 0.3119063521096492,
+  "profitChance": 0.03030304000017082,
   "anyBonusOneIn": null,
-  "maxWinOneIn": 2500.0,
+  "maxWinOneIn": 33.0,
   "rounds": 50000
  },
  "swarm": {

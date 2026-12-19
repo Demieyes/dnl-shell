@@ -44,7 +44,9 @@ MODES = {
     "crown": {"wincap": wincap(0.007), "0": ZERO, "royal": cond(0.885, 104.6, tier(5)), "basegame": cond(0.075, 2.34)},
     "attack": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
     "spins": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
-    "maxh": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
+    # Max Squawk (Dec 2026), like Max Husband: max win about 1 in 33 at its 2,000x ladder price
+    # (50,000x / 33 / 2,000 = 75.76% of the return); every other round pays. Fails Stake's big-win frequency check.
+    "maxh": {"wincap": wincap(0.757576), "basegame": cond(0.209424, "x")},
     "swarm": {"wincap": wincap(0.01), "freegame": cond(0.957, "x")},
     "super": {"wincap": wincap(0.01), "super": cond(0.957, "x")},
     # Mystery Chest: Squawk's Fortune about 1 in 5.4, Golden Haul 1 in 3.3, Treasure Spins the rest
@@ -53,11 +55,11 @@ MODES = {
 
 # Stake's risk checks cap how often a mode may pay 5,000x or more (5%) and 10,000x or more (1%).
 # The dearest modes sit close to those caps, so their biggest wins are leaned down.
-TRIM_BIG_WINS = ("spins", "maxh", "mystery")
+TRIM_BIG_WINS = ("spins", "mystery")
 
 # How far the average win may sit above the middle win (mean / median). The optimiser's usual
 # 4 to 8 suits the main game; the bonuses and feature spins come off the reels much flatter.
-M2M = {"swarm": (1.2, 4), "super": (1.2, 4), "mystery": (1.5, 4.5), "attack": (1.05, 2.5), "spins": (1.02, 2), "maxh": (1.02, 2)}
+M2M = {"swarm": (1.2, 4), "super": (1.2, 4), "mystery": (1.5, 4.5), "attack": (1.05, 2.5), "spins": (1.02, 2), "maxh": (1.0, 3.0)}
 
 
 class OptimizationSetup:
@@ -82,7 +84,8 @@ class OptimizationSetup:
                             else [{"criteria": last, "scale_factor": 1.5, "win_range": (COSTS[name] * 3, COSTS[name] * 10), "probability": 1.0}]
                         )
                     )
-                    if COSTS[name] >= 50
+                    if COSTS[name] >= 50 and name != "maxh"
+                    else [] if name == "maxh"
                     else [
                         {"criteria": "basegame", "scale_factor": 1.5, "win_range": (0.5, COSTS[name]), "probability": 1.0},
                     ]

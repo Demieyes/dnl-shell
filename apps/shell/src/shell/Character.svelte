@@ -248,7 +248,7 @@
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1};--port-h:{portH}px;--port-top:{portTop}px">
+<div onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1};--inset:{game.character.inset ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -326,12 +326,12 @@
 	}
 
 	.character[data-side='left'] {
-		left: max(calc((var(--board-left) - var(--frame)) / 2 - var(--w) / 2), 0px);
+		left: max(calc((var(--board-left) - var(--frame)) / 2 - var(--w) / 2), calc(var(--w) * var(--inset) * -1));
 	}
 
 	/* never past the screen edge: what he holds (a hammer behind his head) stays whole */
 	.character[data-side='right'] {
-		left: min(calc((var(--board-left) + var(--board-width) + var(--frame) + 100vw) / 2 - var(--w) / 2), calc(100vw - var(--w)));
+		left: min(calc((var(--board-left) + var(--board-width) + var(--frame) + 100vw) / 2 - var(--w) / 2), calc(100vw - var(--w) * (1 - var(--inset))));
 	}
 
 	/* seated: centred on his seat (the screen-edge rule above is for what a standing character holds; a seat shrinks
