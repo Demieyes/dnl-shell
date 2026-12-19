@@ -31,8 +31,8 @@ export default {
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: 'Bat Attack', line: 'One spin with wild bats on reels 2 and 3', featureSlot: 4 },
-			{ title: 'Max Husband', line: 'One spin of high symbols and wild bats, up to 50,000x', featureSlot: 6 },
+			{ title: 'Bat Attack', line: 'One spin with wild bats on reels 2 and 3', featureSlot: 4, video: 'cards/intro-1.mp4' },
+			{ title: 'Max Husband', line: 'One spin of high symbols and wild bats, up to 50,000x', featureSlot: 6, video: 'cards/intro-2.mp4' },
 		],
 	},
 
@@ -47,7 +47,7 @@ export default {
 	plates: { symbols: ['H1', 'H2', 'H3', 'H4'], fill: 0x2a0f1e, rim: 0xf2b53a, glow: 0x8a1030 },
 	// the DNL crest as the Buy Bonus coin, the studio's title screen
 	hud: { buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
-	titleScreen: {},
+	titleScreen: { films: true },
 	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	ambient: { petals: 26, petalColor: '#d3243e',
 		rays: 5,
