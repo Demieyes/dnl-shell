@@ -68,7 +68,7 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="start" class:storm class:broadside class:blizzard onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} free spins. Press to continue">
+<button class="start" class:storm class:broadside class:blizzard onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
 	<Backdrop />
 	{#if storm}
 		<svg class="strikes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -130,7 +130,7 @@
 				{/each}
 			</div>
 		{/if}
-		<p class="count"><b class="spins">{props.overlay.retrigger ? '+' : ''}{props.overlay.spins}</b> free spins</p>
+		<p class="count"><b class="spins">{props.overlay.retrigger ? '+' : ''}{props.overlay.spins}</b> {props.overlay.spinsLabel ?? 'free spins'}</p>
 		{#if props.overlay.line && !props.overlay.retrigger}<p class="line">{props.overlay.line}</p>{/if}
 	</div>
 	<span class="tap" class:ready>Press to continue</span>

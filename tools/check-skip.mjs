@@ -17,7 +17,7 @@ const feature = (game.features ?? []).find((f) => {
 	const file = new URL(`../games/${gameId}/dev-books/${f.mode}.json`, import.meta.url);
 	if (!fs.existsSync(file)) return false;
 	const books = JSON.parse(fs.readFileSync(file, 'utf8'));
-	return books[0]?.events.some((e) => e.type === 'freeSpinTrigger') && books[0].events[0]?.gameType !== 'freegame' && f.line && /free spins/i.test(f.line);
+	return books[0]?.events.some((e) => e.type === 'freeSpinTrigger') && books[0].events[0]?.gameType !== 'freegame' && f.line && /free spins|brewing spins/i.test(f.line); // Cauldron Queen: Brewing, then Pouring
 });
 if (!feature) { console.log('SKIP no bought free-spins bonus to check'); process.exit(0); }
 const books = JSON.parse(fs.readFileSync(new URL(`../games/${gameId}/dev-books/${feature.mode}.json`, import.meta.url), 'utf8'));
@@ -55,7 +55,7 @@ let fails = 0;
 while (Date.now() - t0 < 120000) {
 	const text = await counter();
 	if (process.env.DEBUG_SKIP && text !== last) console.log(((Date.now() - t0) / 1000).toFixed(1), JSON.stringify(text));
-	const m = text.match(/FREE SPINS (\d+) \/ (\d+)/);
+	const m = text.match(/(?:FREE SPINS|POURING) (\d+) \/ (\d+)/); // Cauldron Queen's paying spins are its Pouring spins
 	if (text !== last) {
 		const now = (Date.now() - t0) / 1000;
 		if (m) {
@@ -76,7 +76,7 @@ while (Date.now() - t0 < 120000) {
 	// the bonus is over once the bar has shown something else for 6 s (a big-win banner can hide the count for a moment)
 	if (seen && !m) { goneSince ||= Date.now(); if (Date.now() - goneSince > 6000) break; } else goneSince = 0;
 	// the bonus's start and end cards wait for a tap
-	if (!m || /FREE SPINS 0 /.test(text)) await page.mouse.click(640, 300);
+	if (!m || /(FREE SPINS|POURING) 0 /.test(text)) await page.mouse.click(640, 300);
 	await page.waitForTimeout(100);
 }
 await browser.close();

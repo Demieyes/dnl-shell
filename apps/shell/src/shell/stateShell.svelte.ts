@@ -7,7 +7,7 @@ import type { WinTier } from '../game/gameTypes';
 import { audio } from './audio';
 
 export type Overlay =
-	| { type: 'title'; name: string; spins: number; retrigger: boolean; featureSlot?: number; line?: string; symbols?: number; lettering?: string }
+	| { type: 'title'; name: string; spins: number; retrigger: boolean; featureSlot?: number; line?: string; symbols?: number; lettering?: string; /** what the count counts: 'Brewing spins' (default 'free spins') */ spinsLabel?: string }
 	| { type: 'banner'; tier: WinTier; amount: number; quick?: boolean; /** what one spin cost, in bets: the tiers count from it */ per?: number }
 	| { type: 'summary'; amount: number };
 
@@ -39,7 +39,7 @@ export const stateShell = $state({
 	/** Master volume, 0 to 100. */
 	volume: 100,
 	scene: 'base' as 'base' | 'bonus',
-	freeSpins: null as null | { current: number; total: number },
+	freeSpins: null as null | { current: number; total: number; label?: string },
 	/** Win of the current spin, in book units, for the win field. */
 	spinWin: 0,
 	/** True while the board may be slam-stopped. */

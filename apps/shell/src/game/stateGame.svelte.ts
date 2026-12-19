@@ -125,6 +125,8 @@ export const stateGame = $state({
 	/** Goat of Valhalla: the Thunder multiplier on this spin (all hammer charges added), or null. */
 	thunderMult: null as number | null,
 	/** Captain Squawk: gold coins held on the board through the free spins (rows count the padding row). */
+	/** Cauldron Queen: kept potions drawn over the reels while they spin */
+	heldPotions: [] as { id: string; reel: number; row: number; multiplier: number }[],
 	heldCoins: [] as { id: string; reel: number; row: number; prize: number; isNew: boolean; hidden?: boolean }[],
 	/** Captain Squawk: coins on their way into a parrot. */
 	coinFlights: [] as { id: string; from: { reel: number; row: number }; to: { reel: number; row: number }; delay: number }[],

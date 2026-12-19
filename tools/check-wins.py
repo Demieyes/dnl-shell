@@ -44,6 +44,8 @@ for file in sorted(os.listdir(os.path.join(root, "dev-books"))):
                     want = round(expected * max(meta.get("clusterMult", 1), 1) * max(meta.get("globalMult", 1), 1) * 100)
                 else:
                     want = round(expected * meta.get("ways", 1) * max(meta.get("globalMult", 1), 1) * 100)  # ways already counts wild multipliers
+                    if "lineIndex" in meta:  # a line win: the line's added-up wild multipliers
+                        want = round(want * max(meta.get("multiplier", 1), 1))
                 if abs(want - win["win"]) > 1:
                     fails.append(f"{mode} book {book['id']}: {win['symbol']} x{kind} paid {win['win']/100}x, rules say {want/100}x")
             checked += 1

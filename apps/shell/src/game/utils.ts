@@ -28,7 +28,8 @@ export const playBet = async (bet: Bet) => {
 // the RGS last recorded. Events before it that carry state are replayed silently.
 // batSwarm: the bats standing on the board when the player left, so they fly on from there (Vampire Husband, Dec 2026)
 // coinsHeld and reveal: Captain Squawk's held coins and the parrots seen so far, which set his grab level
-const EVENTS_KEPT_FOR_SNAPSHOT = ['freeSpinTrigger', 'updateFreeSpin', 'setTotalWin', 'batSwarm', 'coinsHeld', 'reveal'];
+// brewEnd: Cauldron Queen's potions kept for Pouring (a Brewing spin carries its whole shelf, so it needs nothing)
+const EVENTS_KEPT_FOR_SNAPSHOT = ['freeSpinTrigger', 'updateFreeSpin', 'setTotalWin', 'batSwarm', 'coinsHeld', 'reveal', 'brewEnd'];
 
 export const convertToResumableBet = (betToResume: Bet): Bet => {
 	const resumingIndex = Number(betToResume.event);

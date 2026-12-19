@@ -16,6 +16,7 @@
 	import FlyingBat from './FlyingBat.svelte';
 	import ZapBolt from './ZapBolt.svelte';
 	import HeldCoin from './HeldCoin.svelte';
+	import HeldPotion from './HeldPotion.svelte';
 	import CoinFlight from './CoinFlight.svelte';
 	import GrabPop from './GrabPop.svelte';
 	import TeaseStorm from './TeaseStorm.svelte';
@@ -213,6 +214,9 @@
 				{/each}
 			</Container>
 		{/if}
+		{#each context.stateGame.heldPotions as potion (potion.id)}
+			<HeldPotion {potion} />
+		{/each}
 		{#each context.stateGame.heldCoins.filter((coin) => !coin.hidden) as coin (coin.id)}
 			<HeldCoin {coin} />
 		{/each}

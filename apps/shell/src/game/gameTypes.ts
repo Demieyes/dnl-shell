@@ -238,6 +238,9 @@ export type GameDefinition = {
 		tierLines?: Record<number, string>;
 		/** The retrigger rule as the rules page states it. Left out: free spins cannot be retriggered. */
 		retrigger?: string;
+		/** A bonus in parts (Cauldron Queen): the first part's spins per tier, and what its start card calls them */
+		tierSpins?: Record<number, number>;
+		spinsLabel?: string;
 	};
 	rules: string[];
 	winTiers: Record<Exclude<WinTier, 'max'>, number>;

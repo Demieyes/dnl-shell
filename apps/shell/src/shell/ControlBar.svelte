@@ -54,7 +54,8 @@
 	const betIndex = $derived(Math.max(0, betOptions.findIndex((value) => value >= stateBet.betAmount)));
 	const betLevel = $derived(betOptions.length > 1 ? betIndex / (betOptions.length - 1) : 0);
 	const betLabel = $derived.by(() => {
-		if (inBonus) return 'FREE SPINS';
+		// a bonus in parts names the part it is in (Cauldron Queen: BREWING, then POURING)
+		if (inBonus) return stateShell.freeSpins?.label ?? 'FREE SPINS';
 		if (armedFeature) return armedFeature.name.toUpperCase();
 		return social ? 'PLAY' : 'BET';
 	});

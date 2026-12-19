@@ -113,6 +113,13 @@ const armedPurchase = () =>
 	features.find((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance');
 const armedFeatureSlot = () => armedPurchase()?.slot;
 
+/** Cauldron Queen: true while a Brewing spin is revealed */
+let brewing = false;
+/** Cauldron Queen: the potions kept for the Pouring spins */
+let pourPotions: { reel: number; row: number; multiplier: number }[] = [];
+const holdPotions = (potions: { reel: number; row: number; multiplier: number }[]) =>
+	(stateGame.heldPotions = potions.map((potion) => ({ id: `potion:${potion.reel}:${potion.row}`, ...potion })));
+
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
 		// In a bonus the RGS is told which spin the player has reached, so a reload resumes there.
@@ -140,6 +147,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 		if (stateShell.skipping) {
 			pendingZap = [];
+			stateGame.heldPotions = [];
 			stateGameDerived.enhancedBoard.settle(bookEvent.board);
 			landBats();
 			if (game.grab && bookEvent.gameType === 'freegame') {
@@ -170,13 +178,25 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const teaseAt = game.tease?.teaseAt?.[stateBet.activeBetModeKey.toLowerCase()];
 		if (teaseAt && bookEvent.gameType === 'basegame') bookEvent.anticipation = slowSpinFrom(bookEvent.board, teaseAt);
 		planLandingSounds(bookEvent.board, bookEvent.anticipation);
+		// Cauldron Queen: kept potions stand still over the spinning reels during Pouring
+		if (!brewing && pourPotions.length && bookEvent.gameType === 'freegame') holdPotions(pourPotions);
+		// the cells under them spin in empty, so no second potion slides past the still one
+		const kept = stateGame.heldPotions.map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
+		const spinBoard = kept.length ? bookEvent.board.map((reel) => reel.map((symbol) => ({ ...symbol }))) : bookEvent.board;
+		for (const potion of kept) if (spinBoard[potion.reel]?.[potion.row]) spinBoard[potion.reel][potion.row] = { name: 'X' };
 		const spinning = stateGameDerived.enhancedBoard.spin({
-			revealEvent: bookEvent,
-			paddingBoard: paddingReels[bookEvent.gameType],
+			revealEvent: kept.length ? { ...bookEvent, board: spinBoard } : bookEvent,
+			// Cauldron Queen's Brewing shelf spins in empty
+			paddingBoard: brewing ? paddingReels[bookEvent.gameType].map((reel) => reel.map(() => ({ name: 'X' }))) : paddingReels[bookEvent.gameType],
 		});
 		// a press that came before the result did stops these reels as soon as they can stop
 		if (stateShell.hurry) stateGameDerived.enhancedBoard.stop();
 		await spinning;
+		for (const potion of kept) {
+			const reelSymbol = stateGame.board[potion.reel]?.reelState.symbols[potion.row];
+			if (reelSymbol) reelSymbol.rawSymbol = { name: 'W', wild: true, multiplier: potion.multiplier };
+		}
+		stateGame.heldPotions = [];
 		stateShell.canStop = false;
 		endTease();
 		landBats();
@@ -303,7 +323,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await stateShellDerived.present({
 			type: 'title',
 			name: game.bonus.tiers?.[bookEvent.positions.length] ?? game.bonus.name,
-			spins: bookEvent.totalFs,
+			spins: game.bonus.tierSpins?.[bookEvent.positions.length] ?? bookEvent.totalFs,
+			spinsLabel: game.bonus.spinsLabel,
 			retrigger: false,
 			// The card shows the bonus that was won, which for a mystery buy is the reveal.
 			featureSlot: game.bonus.tierSlots?.[bookEvent.positions.length] ?? armedFeatureSlot(),
@@ -338,9 +359,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	updateFreeSpin: async (bookEvent: BookEventOfType<'updateFreeSpin'>) => {
 		// each free spin plays at its own pace until the player presses again
 		stateShell.hurry = false;
-		stateShell.freeSpins = { current: bookEvent.amount + 1, total: bookEvent.total };
+		stateShell.freeSpins = { current: bookEvent.amount + 1, total: bookEvent.total, label: stateShell.freeSpins?.label };
 	},
 	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {
+		pourPotions = [];
+		stateGame.heldPotions = [];
 		stateShell.skipping = false;
 		lastBats = [];
 		landBats();
@@ -503,6 +526,74 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const multiple = bookAmountToMultiple(stateBet.winBookEventAmount ?? 0);
 		if (!stateShell.skipping && multiple > 0 && multiple < 10) audio.fx(multiple < 1 ? 'winlow' : 'winover');
 	},
+	cauldronSync: async (bookEvent: BookEventOfType<'cauldronSync'>) => {
+		// Cauldron Queen: the Cauldron bubbles and every potion on the board takes the highest multiplier
+		const set = () => {
+			for (const potion of bookEvent.potions) {
+				const reelSymbol = stateGame.board[potion.reel]?.reelState.symbols[potion.row];
+				if (reelSymbol) reelSymbol.rawSymbol = { ...reelSymbol.rawSymbol, multiplier: bookEvent.multiplier };
+			}
+		};
+		if (stateShell.skipping) return set();
+		const pace = stateShellDerived.pace();
+		const cauldron = stateGame.board[bookEvent.cauldron.reel]?.reelState.symbols[bookEvent.cauldron.row];
+		if (cauldron) cauldron.symbolState = 'land';
+		audio.play('sfx.wildland');
+		await waitForTimeout(420 * pace);
+		set();
+		for (const potion of bookEvent.potions) {
+			const reelSymbol = stateGame.board[potion.reel]?.reelState.symbols[potion.row];
+			if (reelSymbol) reelSymbol.symbolState = 'land';
+		}
+		audio.play('sfx.win');
+		await waitForTimeout(520 * pace);
+	},
+	brewSpin: async (bookEvent: BookEventOfType<'brewSpin'>, context: BookEventContext) => {
+		// Cauldron Queen, Brewing: the shelf spins in empty but for the potions kept so far, the new ones, any
+		// ingredients and the Cauldron; the counter reads BREWING
+		stateShell.freeSpins = { current: bookEvent.spin, total: bookEvent.total, label: 'BREWING' };
+		const reels = stateGame.board.length;
+		const rows = stateGame.board[0]?.reelState.symbols.length ?? 6;
+		const board: RawSymbol[][] = Array.from({ length: reels }, () => Array.from({ length: rows }, () => ({ name: 'X' })));
+		for (const potion of bookEvent.potions) board[potion.reel][potion.row] = { name: 'W', wild: true, multiplier: potion.multiplier };
+		for (const ingredient of bookEvent.ingredients) board[ingredient.reel][ingredient.row] = { name: 'I' };
+		if (bookEvent.cauldron) board[bookEvent.cauldron.reel][bookEvent.cauldron.row] = { name: 'C' };
+		const reveal = bookEventHandlerMap.reveal as unknown as (event: BookEventOfType<'reveal'>, context: BookEventContext) => Promise<void>;
+		brewing = true;
+		holdPotions(bookEvent.potions.filter((potion) => !potion.isNew));
+		await reveal(
+			{ index: bookEvent.index, type: 'reveal', board, paddingPositions: board.map(() => 0), anticipation: board.map(() => 0), gameType: 'freegame' },
+			context,
+		).finally(() => (brewing = false));
+		if (stateShell.skipping) return;
+		const pace = stateShellDerived.pace();
+		// ingredients: the potions beside each one bump up (or the Pouring spins go up by one)
+		for (const ingredient of bookEvent.ingredients) {
+			const cell = stateGame.board[ingredient.reel]?.reelState.symbols[ingredient.row];
+			if (cell) cell.symbolState = 'land';
+			for (const target of ingredient.boosted) {
+				const reelSymbol = stateGame.board[target.reel]?.reelState.symbols[target.row];
+				if (reelSymbol) reelSymbol.symbolState = 'land';
+			}
+			audio.play('sfx.bonusland');
+			await waitForTimeout(380 * pace);
+		}
+		if (bookEvent.cauldron) {
+			const cell = stateGame.board[bookEvent.cauldron.reel]?.reelState.symbols[bookEvent.cauldron.row];
+			if (cell) cell.symbolState = 'land';
+			audio.play('sfx.wildland');
+			await waitForTimeout(500 * pace);
+		}
+	},
+	brewEnd: async (bookEvent: BookEventOfType<'brewEnd'>) => {
+		// Cauldron Queen: Brewing is over; the potions stay put for every Pouring spin
+		if (!stateShell.skipping) {
+			audio.play('sfx.bonustrigger');
+			await stateShellDerived.present({ type: 'title', name: 'Pouring', spins: bookEvent.totalFs, retrigger: false, spinsLabel: 'Pouring spins', line: 'The potions stay put while the reels spin under them' });
+		}
+		stateShell.freeSpins = { current: 0, total: bookEvent.totalFs, label: 'POURING' };
+		pourPotions = bookEvent.potions.map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
+	},
 	createBonusSnapshot: async (bookEvent: BookEventOfType<'createBonusSnapshot'>) => {
 		const { bookEvents } = bookEvent;
 		const findLast = <T extends BookEvent['type']>(type: T) =>
@@ -516,6 +607,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateGame.gameType = 'freegame';
 			stateShellDerived.setScene('bonus');
 			stateShell.freeSpins = { current: 0, total: trigger.totalFs };
+		}
+		// Cauldron Queen: left during Pouring, so the kept potions and the POURING counter come back
+		const brewed = findLast('brewEnd');
+		if (brewed) {
+			pourPotions = brewed.potions.map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
+			stateShell.freeSpins = { current: 0, total: brewed.totalFs, label: 'POURING' };
 		}
 		if (update) await playBookEvent(update, { bookEvents });
 		if (total) await playBookEvent(total, { bookEvents });

@@ -23,8 +23,8 @@ import { FEATURE_SLOTS } from './ladder.js';
 
 export const SYMBOL_SIZE = [512, 512];
 
-/** Symbol ids the maths may use. H = high, L = low, W = wild, S = bonus (scatter), M = multiplier (a bomb in the scatter template), Z = super bonus (scatter template), C = coin with a value, P = collector (Captain Squawk's parrot). */
-export const SYMBOL_IDS = ['H1', 'H2', 'H3', 'H4', 'H5', 'L1', 'L2', 'L3', 'L4', 'L5', 'W', 'S', 'Z', 'M', 'C', 'P'];
+/** Symbol ids the maths may use. H = high, L = low, W = wild, S = bonus (scatter), M = multiplier (a bomb in the scatter template), Z = super bonus (scatter template), C = coin with a value (Cauldron Queen: the Cauldron), P = collector (Captain Squawk's parrot), I = ingredient (Cauldron Queen), X = an empty cell (Cauldron Queen's Brewing shelf). */
+export const SYMBOL_IDS = ['H1', 'H2', 'H3', 'H4', 'H5', 'L1', 'L2', 'L3', 'L4', 'L5', 'W', 'S', 'Z', 'M', 'C', 'P', 'I', 'X'];
 
 /**
  * @param {string[]} symbolIds symbols this game's maths uses

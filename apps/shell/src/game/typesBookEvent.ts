@@ -100,9 +100,27 @@ type BombBlast = { index: number; type: 'bombBlast'; bombs: (Position & { value:
 type BombTotal = { index: number; type: 'bombTotal'; total: number };
 type SuperScatter = { index: number; type: 'superScatter'; positions: Position[]; count: number; amount: number };
 // Made by the shell when a round is resumed part-way through a bonus.
+// Cauldron Queen: the Cauldron brings every potion on the board up to the highest multiplier
+type CauldronSync = { index: number; type: 'cauldronSync'; cauldron: Position; multiplier: number; potions: Position[] };
+// one Brewing spin: the shelf after it, the ingredients that landed (who they boosted) and the Cauldron if one landed
+type BrewSpin = {
+	index: number;
+	type: 'brewSpin';
+	spin: number;
+	total: number;
+	potions: (Position & { multiplier: number; isNew: boolean })[];
+	ingredients: (Position & { boost: number; boosted: Position[]; extraSpin: boolean })[];
+	cauldron: Position | null;
+	pourSpins: number;
+};
+// Brewing is over: the potions stay as wilds for every Pouring spin
+type BrewEnd = { index: number; type: 'brewEnd'; totalFs: number; potions: (Position & { multiplier: number })[] };
 type CreateBonusSnapshot = { index: number; type: 'createBonusSnapshot'; bookEvents: BookEvent[] };
 
 export type BookEvent =
+	| CauldronSync
+	| BrewSpin
+	| BrewEnd
 	| BombBlast
 	| BombTotal
 	| SuperScatter
