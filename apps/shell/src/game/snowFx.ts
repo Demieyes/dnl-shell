@@ -272,3 +272,47 @@ export const snowFx = {
 	},
 	calm,
 };
+
+// board.winFx 'potion' (Cauldron Queen): the same pool, tinted for a witch's shop
+const BREW = 0x7cf0a4;
+const VIOLET = 0xc49bff;
+const GOLD = 0xffd56a;
+export const potionFx = {
+	/** a potion lands: a flash, a green ring, droplets thrown up and a few sparkles */
+	splash: (x: number, y: number, size: number, delay = 0) => {
+		spawn('flash', { x, y, size: size * 1.1, life: 260, delay, s0: 0.6, s1: 1.2, alpha: 0.8, tint: BREW, add: true });
+		spawn('ring', { x, y, size, life: 560, delay, s0: 0.4, s1: 1.35, alpha: 0.9, tint: BREW, add: true });
+		for (let i = 0; i < 10; i += 1) {
+			const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.4;
+			const v = rand(260, 620);
+			spawn('lump', { x, y, size: size * rand(0.07, 0.13), vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1300, drag: 0.4, life: rand(520, 800), delay, tint: i % 3 ? BREW : VIOLET, s0: 1, s1: 0.5 });
+		}
+		for (let i = 0; i < 4; i += 1) spawn('glitter', { x: x + rand(-size * 0.3, size * 0.3), y: y + rand(-size * 0.3, size * 0.3), size: size * rand(0.12, 0.2), life: rand(500, 800), delay: delay + rand(60, 220), s0: 0.3, s1: 1, rot: rand(0, 1), vr: rand(-3, 3), tint: 0xffffff, add: true });
+	},
+	/** an ingredient boosts a potion: sparkles stream from one to the other, then the potion flares gold */
+	boost: (from: [number, number], to: [number, number], size: number, delay = 0) => {
+		const travel = 380;
+		const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+		for (let i = 0; i < 9; i += 1) {
+			const lag = i * 26;
+			spawn('glitter', { x: from[0], y: from[1], vx: (dx / travel) * 1000, vy: (dy / travel) * 1000, size: size * rand(0.12, 0.2), life: travel, delay: delay + lag, s0: 1, s1: 0.5, rot: rand(0, 1), vr: rand(-6, 6), tint: i % 2 ? GOLD : BREW, add: true });
+		}
+		spawn('halo', { x: to[0], y: to[1], size: size * 1.2, life: 520, delay: delay + travel, s0: 0.7, s1: 1.2, alpha: 0.85, hold: true, fadeIn: 0.15, tint: GOLD, add: true });
+		spawn('ring', { x: to[0], y: to[1], size, life: 480, delay: delay + travel, s0: 0.5, s1: 1.3, alpha: 0.9, tint: GOLD, add: true });
+	},
+	/** the Cauldron boils over: green waves roll out from it and every potion it reaches flares */
+	sync: (from: [number, number], targets: [number, number][], size: number) => {
+		for (let i = 0; i < 3; i += 1) spawn('ring', { x: from[0], y: from[1], size, life: 900, delay: i * 140, s0: 0.5, s1: 6, alpha: 0.7, tint: i % 2 ? VIOLET : BREW, add: true });
+		spawn('flash', { x: from[0], y: from[1], size: size * 1.4, life: 420, s0: 0.6, s1: 1.4, alpha: 0.9, tint: BREW, add: true });
+		for (const [x, y] of targets) {
+			const reach = (Math.hypot(x - from[0], y - from[1]) / (size * 5.5)) * 900;
+			spawn('halo', { x, y, size: size * 1.15, life: 560, delay: reach, s0: 0.7, s1: 1.25, alpha: 0.85, hold: true, fadeIn: 0.2, tint: BREW, add: true });
+			for (let i = 0; i < 3; i += 1) spawn('glitter', { x: x + rand(-size * 0.3, size * 0.3), y: y + rand(-size * 0.3, size * 0.3), size: size * rand(0.12, 0.18), life: rand(400, 650), delay: reach + rand(0, 160), s0: 0.3, s1: 1, tint: 0xffffff, add: true });
+		}
+	},
+	/** bubbles rising off a potion while it waits on the shelf */
+	bubbles: (x: number, y: number, size: number, count = 4) => {
+		for (let i = 0; i < count; i += 1) spawn('ring', { x: x + rand(-size * 0.25, size * 0.25), y: y - size * 0.2, size: size * rand(0.08, 0.14), vy: rand(-140, -80), vx: rand(-15, 15), life: rand(700, 1100), delay: rand(0, 400), s0: 0.6, s1: 1, alpha: 0.8, tint: i % 2 ? BREW : VIOLET });
+	},
+};
+

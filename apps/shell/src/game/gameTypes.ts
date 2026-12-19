@@ -51,7 +51,7 @@ export type GameDefinition = {
 	/** symbols that sit on a rimmed plate so they read as the prizes (the high symbols) */
 	plates?: { symbols: string[]; fill: number; rim: number; glow: number; size?: number; sets?: { symbols: string[]; fill: number; rim: number; glow: number }[] };
 	/** the control bar's own look: 'viking' carved wood and gold trim; buyCoin puts the buy bonus on its own big coin */
-	hud?: { skin?: 'viking' | 'pirate' | 'snow'; buyCoin?: boolean; /** a white-on-clear mark (e.g. 'ui/dnl-mark.png') struck in gold into the buy coin */ buyMark?: string; /** a round picture (e.g. 'ui/dnl-emblem.png', the DNL crest) used as the whole coin face */ buyFace?: string; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean; /** skip button in the gutter left of the board on wide screens, and smaller on phones */ skipGutter?: boolean; /** a picture of a ship's wheel (e.g. 'fx/wheel.png', hub open in the middle) set round the spin button in place of the drawn one */ wheel?: string };
+	hud?: { skin?: 'viking' | 'pirate' | 'snow' | 'witch'; buyCoin?: boolean; /** a white-on-clear mark (e.g. 'ui/dnl-mark.png') struck in gold into the buy coin */ buyMark?: string; /** a round picture (e.g. 'ui/dnl-emblem.png', the DNL crest) used as the whole coin face */ buyFace?: string; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean; /** skip button in the gutter left of the board on wide screens, and smaller on phones */ skipGutter?: boolean; /** a picture of a ship's wheel (e.g. 'fx/wheel.png', hub open in the middle) set round the spin button in place of the drawn one */ wheel?: string };
 	/** how the bonus opens: 'storm' strikes lightning across the screen and lands a bigger, rimmed start card */
 	/** 'broadside' (a sea game): three cannons fire across the screen, then the card lands in an oak-and-gold panel */
 	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' };
@@ -147,7 +147,7 @@ export type GameDefinition = {
 		bombs?: { label?: string; superSymbol?: string };
 		/** 'snow': a win throws a frost ring off each winner and the winners hop; as they clear they burst into lumps of
 		 *  snow (Snowball Brawl: reviewers marked plain win animations down) */
-		winFx?: 'snow';
+		winFx?: 'snow' | 'potion';
 		/** one bonus symbol short of the trigger with columns still to fall: the rest drops slowly with the camera zoom */
 		tease?: boolean; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>; /** symbols drawn without their rig (new art, no rig yet) */ l2dSkip?: string[]; /** a plate behind each symbol: symbol name -> image (opt-in) */ tiles?: Record<string, string>; /** tile size as a share of a cell (default 0.96) */ tileSize?: number; /** the plate a winning (lit) symbol shows instead */ tileLit?: string;
 		/** a smooth fire strip over the bonus symbol's own fire: `at` its bottom centre and `w` its width, in parts of the symbol */

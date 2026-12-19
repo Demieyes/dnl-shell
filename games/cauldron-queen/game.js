@@ -35,7 +35,7 @@ export default {
 
 	// the studio polish every game gets (Engine reviewer, Dec 2026): a push-in on every spin, a soft blurred scene,
 	// her own small-win reaction
-	polish: { spinZoom: true, backgroundBlur: 0.35, smallWin: true },
+	polish: { spinZoom: true, backgroundBlur: 0.35, smallWin: true, anticipation: true },
 	// every symbol on a plate (studio rule): highs gold-rimmed, lows silver-rimmed; plates stay inside their cells
 	plates: {
 		symbols: ['H1', 'H2', 'H3', 'H4'],
@@ -45,8 +45,10 @@ export default {
 		sets: [{ symbols: ['L1', 'L2', 'L3', 'L4', 'L5'], fill: 0x14202a, rim: 0xb9c4cc, glow: 0x1f5a4a }],
 	},
 	symbolScale: 0.88,
+	// potion splashes, ingredient sparkles and the Cauldron's green waves on the board (shell game/snowFx.ts potionFx)
+	board: { kind: 'reels', winFx: 'potion' },
 	// the DNL crest as the Buy Bonus coin, the studio's title screen
-	hud: { buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
+	hud: { skin: 'witch', buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
 	titleScreen: { films: true, filmsColumn: true },
 	entrance: { style: 'rise' },
 	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', C: 'bob', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },

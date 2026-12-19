@@ -265,7 +265,7 @@
 		<button type="button" class="scrim-clear" aria-label="Close menu" onclick={() => (pop = null)}></button>
 	{/if}
 
-	<footer class="bar" class:wheelart={Boolean(wheelArt)} style:--wheel-art={wheelArt ? `url("${wheelArt}")` : undefined} class:viking={game.hud?.skin === 'viking'} class:pirate={game.hud?.skin === 'pirate'} class:snow={game.hud?.skin === 'snow'}>
+	<footer class="bar" class:wheelart={Boolean(wheelArt)} style:--wheel-art={wheelArt ? `url("${wheelArt}")` : undefined} class:viking={game.hud?.skin === 'viking'} class:pirate={game.hud?.skin === 'pirate'} class:snow={game.hud?.skin === 'snow'} class:witch={game.hud?.skin === 'witch'}>
 		<div class="rowbg r1"></div>
 		<div class="rowbg r2"></div>
 		<div class="spinbar"></div>
@@ -937,6 +937,78 @@
 	.bar.pirate.wheelart button:not(.spin) { z-index: 3; }
 	@keyframes wheel-turn { to { transform: rotate(360deg); } }
 	.port .bar.pirate .ibtn, .port .bar.pirate .betm, .port .bar.pirate .betp { background: #4a2810; box-shadow: inset 0 0 0 1px #c9964f; }
+	/* a witch's shop (game.hud.skin 'witch', Cauldron Queen): plum wood with an emerald and gold trim, bubbles rising off
+	   its top edge (kept clear of the spin button), and the spin button set in an iron cauldron rim whose brew glows and
+	   bubbles while the reels spin; drawn here, no art needed */
+	.bar.witch {
+		--soft: linear-gradient(180deg, rgba(74, 34, 98, 0.97), rgba(46, 18, 66, 0.97) 55%, rgba(26, 8, 40, 0.98));
+		--dim: #d9c6ff;
+	}
+	.land .bar.witch::before {
+		background:
+			radial-gradient(ellipse at 50% 0, rgba(124, 240, 164, 0.14), transparent 60%),
+			repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 34px),
+			linear-gradient(180deg, rgba(78, 36, 104, 0.97), rgba(48, 18, 70, 0.97) 55%, rgba(26, 8, 40, 0.98));
+		box-shadow:
+			inset 0 0 0 calc(var(--k) * 2) #14061f,
+			inset 0 0 0 calc(var(--k) * 5) #e2b04a,
+			inset 0 0 0 calc(var(--k) * 7) #14061f,
+			inset 0 0 0 calc(var(--k) * 9) #3fbf7a,
+			inset 0 0 calc(var(--k) * 18) rgba(63, 191, 122, 0.35);
+	}
+	/* bubbles drifting up off the top edge */
+	.land .bar.witch::after {
+		content: '';
+		position: absolute;
+		left: calc(var(--k) * 10);
+		right: calc(var(--k) * 10);
+		top: calc(var(--k) * -26);
+		height: calc(var(--k) * 34);
+		pointer-events: none;
+		background:
+			radial-gradient(circle at 50% 50%, rgba(170, 255, 200, 0.9) 0 18%, rgba(124, 240, 164, 0.35) 30%, transparent 42%) 0 0 / calc(var(--k) * 64) calc(var(--k) * 34) repeat-x,
+			radial-gradient(circle at 50% 50%, rgba(214, 180, 255, 0.85) 0 14%, rgba(170, 120, 255, 0.3) 26%, transparent 38%) calc(var(--k) * 30) calc(var(--k) * 10) / calc(var(--k) * 92) calc(var(--k) * 34) repeat-x;
+		animation: witch-bubbles 5s linear infinite;
+		-webkit-mask: radial-gradient(circle at calc(var(--k) * 883.5) calc(var(--k) * 90), transparent calc(var(--k) * 80), #000 calc(var(--k) * 82));
+		mask: radial-gradient(circle at calc(var(--k) * 883.5) calc(var(--k) * 90), transparent calc(var(--k) * 80), #000 calc(var(--k) * 82));
+	}
+	@keyframes witch-bubbles {
+		0% { background-position: 0 calc(var(--k) * 20), calc(var(--k) * 30) calc(var(--k) * 24); opacity: 0; }
+		20% { opacity: 1; }
+		100% { background-position: calc(var(--k) * 64) calc(var(--k) * -10), calc(var(--k) * -62) calc(var(--k) * -6); opacity: 0; }
+	}
+	@media (prefers-reduced-motion: reduce) { .land .bar.witch::after { animation: none; opacity: 0.6; } }
+	/* the cauldron rim round the spin button: dark iron, a gold band, and the brew's green glow inside */
+	.bar.witch .spin {
+		background: radial-gradient(circle at 50% 40%, #f4ecff, #ddd0f6 55%, #b9a6e2);
+		box-shadow:
+			0 0 0 calc(var(--spinD) * 0.035) #e2b04a,
+			0 0 0 calc(var(--spinD) * 0.085) #24202a,
+			0 0 0 calc(var(--spinD) * 0.1) #0c0a10,
+			0 0 calc(var(--spinD) * 0.22) rgba(63, 191, 122, 0.45),
+			0 10px 26px rgba(0, 0, 0, 0.45);
+	}
+	.bar.witch .spin.turning {
+		animation: cauldron-brew 0.9s ease-in-out infinite;
+	}
+	@keyframes cauldron-brew {
+		50% {
+			box-shadow:
+				0 0 0 calc(var(--spinD) * 0.035) #f6d06a,
+				0 0 0 calc(var(--spinD) * 0.085) #24202a,
+				0 0 0 calc(var(--spinD) * 0.1) #0c0a10,
+				0 0 calc(var(--spinD) * 0.4) rgba(124, 240, 164, 0.8),
+				0 10px 26px rgba(0, 0, 0, 0.45);
+		}
+	}
+	.bar.witch .bonus-btn.coin {
+		box-shadow: 0 0 0 calc(var(--u) * 3) #14061f, 0 0 0 calc(var(--u) * 7) #e2b04a, 0 0 0 calc(var(--u) * 9) #14061f, 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(0, 0, 0, 0.55);
+		animation-name: coin-glow-brew;
+	}
+	@keyframes coin-glow-brew {
+		50% { box-shadow: 0 0 0 calc(var(--u) * 3) #14061f, 0 0 0 calc(var(--u) * 7) #f6d06a, 0 0 0 calc(var(--u) * 9) #14061f, 0 0 calc(var(--u) * 30) #7cf0a4, 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(0, 0, 0, 0.55); }
+	}
+	.port .bar.witch .ibtn, .port .bar.witch .betm, .port .bar.witch .betp { background: #2e1244; box-shadow: inset 0 0 0 1px #3fbf7a99; }
 	/* replay: the spin button replays the round, and says so */
 	.spin.is-replay::after {
 		content: 'REPLAY';

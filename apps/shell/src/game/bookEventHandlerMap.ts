@@ -31,6 +31,13 @@ import type { Position } from './types';
 import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 import { bookAmountToMultiple } from '../shell/format';
 import { audio } from '../shell/audio';
+import { potionFx } from './snowFx';
+import { getSymbolX } from './utils';
+import { SYMBOL_SIZE } from './constants';
+/** Cauldron Queen: where a cell's middle is on the board, its row counting the padding row as the reels do */
+const cellAt = (cell: { reel: number; row: number }): [number, number] => [getSymbolX(cell.reel), (cell.row - 0.5) * SYMBOL_SIZE];
+const potionsOn = () => game.board?.winFx === 'potion';
+const numRowsShown = 4;
 
 const animateSymbols = (positions: Position[], amount?: number) =>
 	game.board?.kind === 'tumble'
@@ -197,6 +204,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			if (reelSymbol) reelSymbol.rawSymbol = { name: 'W', wild: true, multiplier: potion.multiplier };
 		}
 		stateGame.heldPotions = [];
+		// Cauldron Queen: potions that land on a main-game or Pouring spin splash in (kept ones are already there)
+		if (potionsOn() && !brewing) {
+			const keptAt = new Set(kept.map((potion) => `${potion.reel}:${potion.row}`));
+			let n = 0;
+			bookEvent.board.forEach((reel, reelIndex) =>
+				reel.forEach((symbol, row) => {
+					if (symbol?.name === 'W' && row > 0 && row <= numRowsShown && !keptAt.has(`${reelIndex}:${row}`)) potionFx.splash(...cellAt({ reel: reelIndex, row }), SYMBOL_SIZE, 90 * n++);
+				}),
+			);
+		}
 		stateShell.canStop = false;
 		endTease();
 		landBats();
@@ -538,6 +555,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const pace = stateShellDerived.pace();
 		const cauldron = stateGame.board[bookEvent.cauldron.reel]?.reelState.symbols[bookEvent.cauldron.row];
 		if (cauldron) cauldron.symbolState = 'land';
+		if (potionsOn()) potionFx.sync(cellAt(bookEvent.cauldron), bookEvent.potions.map(cellAt), SYMBOL_SIZE);
 		audio.play('sfx.wildland');
 		await waitForTimeout(420 * pace);
 		set();
@@ -567,6 +585,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		).finally(() => (brewing = false));
 		if (stateShell.skipping) return;
 		const pace = stateShellDerived.pace();
+		if (potionsOn()) {
+			bookEvent.potions.filter((potion) => potion.isNew).forEach((potion, i) => potionFx.splash(...cellAt(potion), SYMBOL_SIZE, i * 90));
+			for (const potion of bookEvent.potions.filter((each) => !each.isNew)) potionFx.bubbles(...cellAt(potion), SYMBOL_SIZE, 2);
+		}
 		// ingredients: the potions beside each one bump up (or the Pouring spins go up by one)
 		for (const ingredient of bookEvent.ingredients) {
 			const cell = stateGame.board[ingredient.reel]?.reelState.symbols[ingredient.row];
@@ -574,13 +596,17 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			for (const target of ingredient.boosted) {
 				const reelSymbol = stateGame.board[target.reel]?.reelState.symbols[target.row];
 				if (reelSymbol) reelSymbol.symbolState = 'land';
+				if (potionsOn()) potionFx.boost(cellAt(ingredient), cellAt(target), SYMBOL_SIZE);
 			}
+			// an ingredient with no potion beside it adds a Pouring spin: it bursts in place
+			if (potionsOn() && !ingredient.boosted.length) potionFx.splash(...cellAt(ingredient), SYMBOL_SIZE);
 			audio.play('sfx.bonusland');
 			await waitForTimeout(380 * pace);
 		}
 		if (bookEvent.cauldron) {
 			const cell = stateGame.board[bookEvent.cauldron.reel]?.reelState.symbols[bookEvent.cauldron.row];
 			if (cell) cell.symbolState = 'land';
+			if (potionsOn()) potionFx.sync(cellAt(bookEvent.cauldron), bookEvent.potions.map(cellAt), SYMBOL_SIZE);
 			audio.play('sfx.wildland');
 			await waitForTimeout(500 * pace);
 		}
