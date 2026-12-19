@@ -24,6 +24,14 @@
 	const key = $derived(`symbol.${props.rawSymbol.name}`);
 	// the plate under a high symbol, as a share of its cell (game.plates.size); a gap is left so it never meets the frame
 	const plate = game.plates?.size ?? 0.95;
+	// which plate a symbol sits on: the main set (game.plates) or one of game.plates.sets (lows on their own plate, Dec 2026)
+	const plateFor = (name: string) => {
+		const p = game.plates;
+		if (!p) return null;
+		if (p.symbols.includes(name)) return p;
+		return p.sets?.find((set) => set.symbols.includes(name)) ?? null;
+	};
+	const ps = $derived(plateFor(props.rawSymbol.name));
 	const pop = new Tween(0);
 
 	// At rest the symbol makes its own small movement, out of step with its neighbours.
@@ -147,16 +155,16 @@
 	{/each}
 {/if}
 
-<!-- the high symbols sit on a gold-rimmed plate so they out-rank the lows (game.plates) -->
-{#if game.plates?.symbols.includes(props.rawSymbol.name) && !(props.rawSymbol.name === 'W' && stateGame.thunderMult)}
+<!-- the high symbols sit on a gold-rimmed plate so they out-rank the lows (game.plates); lows may have their own (game.plates.sets) -->
+{#if ps && !(props.rawSymbol.name === 'W' && stateGame.thunderMult)}
 	<Rectangle
 		anchor={0.5}
 		width={SYMBOL_SIZE * plate}
 		height={SYMBOL_SIZE * plate}
 		borderRadius={SYMBOL_SIZE * 0.17 * (plate / 0.95)}
-		backgroundColor={game.plates.fill}
+		backgroundColor={ps.fill}
 		backgroundAlpha={0.92}
-		borderColor={game.plates.rim}
+		borderColor={ps.rim}
 		borderWidth={SYMBOL_SIZE * 0.045 * (plate / 0.95)}
 	/>
 	<Rectangle
@@ -164,9 +172,9 @@
 		width={SYMBOL_SIZE * (plate - 0.13)}
 		height={SYMBOL_SIZE * (plate - 0.13)}
 		borderRadius={SYMBOL_SIZE * 0.12 * (plate / 0.95)}
-		backgroundColor={game.plates.glow}
+		backgroundColor={ps.glow}
 		backgroundAlpha={0.22 + 0.25 * pop.current}
-		borderColor={game.plates.rim}
+		borderColor={ps.rim}
 		borderWidth={SYMBOL_SIZE * 0.012}
 		borderAlpha={0.5}
 	/>

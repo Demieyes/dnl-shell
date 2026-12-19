@@ -44,7 +44,14 @@ export default {
 	// the husband's own small-win reaction
 	polish: { spinZoom: true, backgroundBlur: 0.35, smallWin: true },
 	// gold-rimmed plates behind the four high symbols, as on Goat
-	plates: { symbols: ['H1', 'H2', 'H3', 'H4'], fill: 0x2a0f1e, rim: 0xf2b53a, glow: 0x8a1030 },
+	plates: {
+		symbols: ['H1', 'H2', 'H3', 'H4'],
+		fill: 0x2a0f1e,
+		rim: 0xf2b53a,
+		glow: 0x8a1030,
+		// Dylan, Dec 2026: every symbol on a plate, as on Goat and Trash Alley; the coffin gems on dark velvet with a silver rim
+		sets: [{ symbols: ['L1', 'L2', 'L3', 'L4', 'L5'], fill: 0x1c1230, rim: 0xb9b3cc, glow: 0x47306e }],
+	},
 	// Dylan, Dec 2026: the gold plates met the frame's inner rim; every symbol (and its plate) a little inside its cell
 	symbolScale: 0.88,
 	// the DNL crest as the Buy Bonus coin, the studio's title screen

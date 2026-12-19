@@ -88,8 +88,25 @@ for (const [name, width, height] of SIZES) {
 				const w = Math.min(f.right, box.r) - Math.max(f.left, box.l), hh = Math.min(f.bottom, box.b) - Math.max(f.top, box.t);
 				if (w > 0 && hh > 0) covered += w * hh;
 			}
+			// and no film covers another film's label
+			let labels = 0;
+			const films = [...document.querySelectorAll('.title .film')];
+			for (const film of films) {
+				const cap = film.querySelector('figcaption');
+				if (!cap) continue;
+				const c = cap.getBoundingClientRect();
+				for (const other of films) {
+					if (other === film) continue;
+					const v = (other.querySelector('video, img') ?? other).getBoundingClientRect();
+					if (c.left < v.right && v.left < c.right && c.top < v.bottom && v.top < c.bottom) labels++;
+				}
+			}
+			window.__labelsCovered = labels;
 			return area > 0 ? covered / area : 0;
 		}, face);
+		const labels = await page.evaluate(() => window.__labelsCovered ?? 0);
+		rows.push(`${labels ? 'FAIL' : 'PASS'}  ${name.padEnd(8)} title film labels clear of the other film: ${labels} covered`);
+		fails += labels > 0;
 		if (hit !== null) {
 			const ok = hit < 0.02;
 			rows.push(`${ok ? 'PASS' : 'FAIL'}  ${name.padEnd(8)} title films clear of the face: ${(hit * 100).toFixed(0)}% of it covered`);

@@ -177,6 +177,9 @@
 	   they never cover the character's face (Dylan, Vampire Husband, Dec 2026) */
 	.portrait .films.column { left: 3vw; right: auto; top: 31vh; width: min(31vw, 20vh); grid-template-columns: 1fr; gap: 3vh; }
 	.portrait:has(.films.column) .hero { right: -13vw; }
+	/* in the column each film's label takes its own room below it, so the next film never covers it (Dylan, Dec 2026) */
+	.portrait .films.column .film figcaption { position: relative; top: auto; left: auto; transform: none; display: block; width: fit-content; margin: 1.2vmin auto 0; }
+	.portrait .films.column { gap: 2.2vh; }
 	.film { position: relative; margin: 0; }
 	/* too short a window for them (a small pop-out): the title screen keeps to logo, hero and bar */
 	@media (max-height: 360px) { .films { display: none; } }
