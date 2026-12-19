@@ -27,8 +27,8 @@ const book = books.reduce((a, b) => (b.events.length > a.events.length ? b : a))
 const paying = new Set();
 let spin = -1;
 for (const e of book.events) {
-	if (e.type === 'updateFreeSpin') spin = e.amount ?? spin + 1;
-	if (e.type === 'winInfo' && spin >= 0) paying.add(spin);
+	if (e.type === 'updateFreeSpin') spin = (e.amount ?? spin) + 1; // the counter shows amount + 1 (FREE SPINS 1 / 10 is amount 0)
+	if ((e.type === 'winInfo' || (e.type === 'setWin' && e.amount > 0)) && spin >= 0) paying.add(spin); // a coin grab (setWin) pays too
 }
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

@@ -21,7 +21,8 @@ export default {
 
 	// he stands on the right, like the goat; the logo takes the left
 	// his clips are 6.6 s (158 frames at 24 a second; the iPhone pictures 79 at 12): clipMs keeps them whole
-	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, clipMs: 6550, crossMs: 450 },
+	// Dec 2026: bigger on phones (seen above the bar) and he reacts when tapped, like Vampire Husband
+	character: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true, portraitScale: 1.6, clipMs: 6550, crossMs: 450, tap: true },
 
 	intro: {
 		volatility: 4,
@@ -65,7 +66,16 @@ export default {
 	// the gull only crosses the sky: the bonus wipe stays a plain fade, not a swarm of gulls
 	wipe: { flyers: false },
 	// the high symbols (map, spyglass, barrel, cutlass) on oak-and-gold plates, so they out-rank the gems
-	plates: { symbols: ['H1', 'H2', 'H3', 'H4'], fill: 0x2a1408, rim: 0xf2b53a, glow: 0x0f8fa3 },
+	plates: {
+		symbols: ['H1', 'H2', 'H3', 'H4'],
+		fill: 0x2a1408,
+		rim: 0xf2b53a,
+		glow: 0x0f8fa3,
+		// studio rule (Dec 2026): every symbol sits on a plate; the gems on a steel-rimmed one
+		sets: [{ symbols: ['L1', 'L2', 'L3', 'L4', 'L5'], fill: 0x10202a, rim: 0xb9c4cc, glow: 0x1d4a5c }],
+	},
+	// every symbol (and its plate) a little inside its cell, so plates stay off the frame (studio rule, Dec 2026)
+	symbolScale: 0.88,
 	// the win numbers in the logo's chunky face
 	winFont: 'Rye',
 	// the gold coins glint on their own now and then (and at every grab), on the reels and held in the bonus
@@ -77,7 +87,7 @@ export default {
 	bonusStart: { style: 'broadside' },
 	// the Goat intro, pirate style: one full-scene title screen (logo, Squawk, loading bar, tap to continue), then the
 	// board rises out of the sea, a cannon fires, the logo swings down on its ropes and Squawk slides in
-	titleScreen: { films: true, exit: { style: 'sail', mastAt: 0.52 } },
+	titleScreen: { films: true, filmsColumn: true, exit: { style: 'sail', mastAt: 0.52 } },
 	entrance: { style: 'rise' },
 
 	// LLMdB sound (source/llmdb, imported by source/tools/import_llmdb.py): thumps, stomps and a jig; no chimes or

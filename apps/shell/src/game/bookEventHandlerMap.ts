@@ -383,9 +383,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			return;
 		}
 		stateShellDerived.react('win');
+		// a tap during the grab finishes it at once (Dylan, Dec 2026: one tap stops a bonus spin; the grab ignored it)
+		const wait = async (ms: number) => {
+			for (let waited = 0; waited < ms && !stateShell.hurry; waited += 40) await waitForTimeout(40);
+		};
 		// every coin on show flashes its glint before it flies
 		stateGame.coinShine += 1;
-		await waitForTimeout(450 * stateShellDerived.pace());
+		await wait(450 * stateShellDerived.pace());
 		for (const [index, parrot] of bookEvent.parrots.entries()) {
 			const to = { reel: parrot.reel, row: parrot.row };
 			stateGame.coinFlights = bookEvent.coins.map((coin, i) => ({
@@ -395,11 +399,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				delay: i * 55,
 			}));
 			audio.play('sfx.bonusland');
-			await waitForTimeout((380 + bookEvent.coins.length * 55) * stateShellDerived.pace());
+			await wait((380 + bookEvent.coins.length * 55) * stateShellDerived.pace());
 			stateGame.coinFlights = [];
 			audio.play('sfx.win');
 			stateGame.grabPop = { id: `pop:${bookEvent.index}:${index}`, reel: parrot.reel, row: parrot.row, amount: parrot.amount, multiplier: parrot.multiplier };
-			await waitForTimeout(700 * stateShellDerived.pace());
+			await wait(700 * stateShellDerived.pace());
 		}
 		stateGame.grabPop = null;
 		if (stateGame.gameType === 'freegame') showGrab();
@@ -515,6 +519,18 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 		if (update) await playBookEvent(update, { bookEvents });
 		if (total) await playBookEvent(total, { bookEvents });
+		// Captain Squawk: his grab level comes from the bonus size and every parrot seen so far, and the coins
+		// held when the player left are back on the board (Dec 2026)
+		if (game.grab && trigger) {
+			startLevel = game.grab.startLevel[Math.min(Math.max(trigger.positions.length, 3), 5)] ?? 0;
+			parrotsSeen = bookEvents
+				.filter((event): event is BookEventOfType<'reveal'> => event.type === 'reveal' && (event as BookEventOfType<'reveal'>).gameType === 'freegame')
+				.reduce((sum, reveal) => sum + reveal.board.flat().filter((symbol) => symbol?.name === 'P').length, 0);
+			const coins = findLast('coinsHeld');
+			stateGame.heldCoins = (coins?.coins ?? []).filter((coin) => !coin.isNew).map((coin) => ({ id: `coin:${coin.reel}:${coin.row}`, ...coin, isNew: false }));
+			pendingCoins = [];
+			showGrab();
+		}
 		// the last bat swarm before the player left: only remembers where the bats stand (nothing flies yet)
 		const swarm = findLast('batSwarm');
 		if (swarm) {
