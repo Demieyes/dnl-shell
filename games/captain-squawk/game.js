@@ -54,7 +54,8 @@ export default {
 	grab: { levels: [1, 2, 3, 5, 10], perLevel: 3, startLevel: { 3: 0, 4: 1, 5: 2 } },
 
 	// the skip button stands under the first reels, clear of the Squawk's Grab sign under the board
-	hud: { skin: 'pirate', buyCoin: true, skipAside: true },
+	// Dec 2026: a realistic oak ship's wheel (Layer) round the spin button
+	hud: { skin: 'pirate', buyCoin: true, skipAside: true, wheel: 'fx/wheel.png' },
 	// scene life (Goat has snow and lanterns): sunbeams on the deck, the ship's lanterns flicker, gulls cross the sky
 	ambient: {
 		rays: 3,
@@ -88,6 +89,8 @@ export default {
 	grabbers: ['P'],
 	// the bonus opens with a broadside: three cannons fire across the screen, then the card lands in oak and gold
 	bonusStart: { style: 'broadside' },
+	// Dec 2026: a filmed cannon blast (Layer, source/tools/make_fx.py) wherever a cannon fires
+	fx: { blast: 'fx/cannon-blast' },
 	// the Goat intro, pirate style: one full-scene title screen (logo, Squawk, loading bar, tap to continue), then the
 	// board rises out of the sea, a cannon fires, the logo swings down on its ropes and Squawk slides in
 	titleScreen: { films: true, filmsColumn: true, exit: { style: 'sail', mastAt: 0.52 } },

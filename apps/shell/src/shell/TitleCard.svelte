@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Blast from './Blast.svelte';
 	// Step 2 of the bonus flow: the start card, laid out as Vampire Bride's. Over the
 	// blurred scene: the bonus's title lettering, the trigger symbols that landed, the
 	// number of free spins, and "press to continue". A won bonus waits here; it never
@@ -78,7 +79,12 @@
 		</svg>
 		<div class="flash" aria-hidden="true"></div>
 	{/if}
-	{#if broadside}
+	{#if broadside && game.fx?.blast}
+		<!-- game.fx.blast: a filmed fireball and powder smoke for each cannon (Captain Squawk, Dec 2026) -->
+		{#each shots as shot, index}
+			<Blast x={shot.x - 8} y={shot.y} delay={shot.delay} size={46} flip={index === 2} />
+		{/each}
+	{:else if broadside}
 		{#each shots as shot}
 			<i class="muzzle" aria-hidden="true" style:left="{shot.x}%" style:top="{shot.y}%" style:animation-delay="{shot.delay}ms"></i>
 			{#each [0, 1, 2, 3] as k}

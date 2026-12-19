@@ -51,10 +51,13 @@ export type GameDefinition = {
 	/** symbols that sit on a rimmed plate so they read as the prizes (the high symbols) */
 	plates?: { symbols: string[]; fill: number; rim: number; glow: number; size?: number; sets?: { symbols: string[]; fill: number; rim: number; glow: number }[] };
 	/** the control bar's own look: 'viking' carved wood and gold trim; buyCoin puts the buy bonus on its own big coin */
-	hud?: { skin?: 'viking' | 'pirate' | 'snow'; buyCoin?: boolean; /** a white-on-clear mark (e.g. 'ui/dnl-mark.png') struck in gold into the buy coin */ buyMark?: string; /** a round picture (e.g. 'ui/dnl-emblem.png', the DNL crest) used as the whole coin face */ buyFace?: string; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean; /** skip button in the gutter left of the board on wide screens, and smaller on phones */ skipGutter?: boolean };
+	hud?: { skin?: 'viking' | 'pirate' | 'snow'; buyCoin?: boolean; /** a white-on-clear mark (e.g. 'ui/dnl-mark.png') struck in gold into the buy coin */ buyMark?: string; /** a round picture (e.g. 'ui/dnl-emblem.png', the DNL crest) used as the whole coin face */ buyFace?: string; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean; /** skip button in the gutter left of the board on wide screens, and smaller on phones */ skipGutter?: boolean; /** a picture of a ship's wheel (e.g. 'fx/wheel.png', hub open in the middle) set round the spin button in place of the drawn one */ wheel?: string };
 	/** how the bonus opens: 'storm' strikes lightning across the screen and lands a bigger, rimmed start card */
 	/** 'broadside' (a sea game): three cannons fire across the screen, then the card lands in an oak-and-gold panel */
 	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' };
+	/** realistic effects: blast, a see-through cannon-blast clip (e.g. 'fx/cannon-blast', .webm with a .webp beside it), fire to the right,
+	 *  played in place of the drawn flash and smoke wherever a cannon fires */
+	fx?: { blast?: string };
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: {

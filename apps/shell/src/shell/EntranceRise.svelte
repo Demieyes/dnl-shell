@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Blast from './Blast.svelte';
 	// The entrance after the title screen for a sea game (game.entrance 'rise'), about 3.2 s: the board rises up out
 	// of the sea with spray thrown off its edges and bobs to rest; a cannon fires as it settles (a flash and a puff of
 	// powder smoke); the logo swings down on its ropes from above; the character slides in from his side; the
@@ -53,6 +54,10 @@
 			style:animation-delay="{drop.delay}ms"
 		></i>
 	{/each}
+	{#if game.fx?.blast}
+		<!-- game.fx.blast: the cannon fires a filmed fireball towards the board (Captain Squawk, Dec 2026) -->
+		<Blast x={smokeX} y={60} delay={1340} size={40} flip={smokeX > 50} />
+	{:else}
 	<div class="flash" style:--x="{smokeX}%"></div>
 	{#each puffs as puff}
 		<i
@@ -65,6 +70,7 @@
 			style:animation-delay="{puff.delay}ms"
 		></i>
 	{/each}
+	{/if}
 </div>
 
 <style>

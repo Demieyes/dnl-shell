@@ -226,6 +226,8 @@
 	// game.hud.buyFace: the whole coin face is the studio crest (a round picture with its own rim); the label sits on a
 	// dark ribbon across its lower part and the game's skin draws the outer rim
 	const coinFace = game.hud?.buyFace ? fileUrl(game.hud.buyFace) : undefined;
+	// game.hud.wheel: a realistic ship's wheel picture round the spin button (Captain Squawk, Dec 2026)
+	const wheelArt = game.hud?.wheel ? fileUrl(game.hud.wheel) : undefined;
 </script>
 
 {#snippet icon(name: string, width: number = 2)}
@@ -262,7 +264,7 @@
 		<button type="button" class="scrim-clear" aria-label="Close menu" onclick={() => (pop = null)}></button>
 	{/if}
 
-	<footer class="bar" class:viking={game.hud?.skin === 'viking'} class:pirate={game.hud?.skin === 'pirate'} class:snow={game.hud?.skin === 'snow'}>
+	<footer class="bar" class:wheelart={Boolean(wheelArt)} style:--wheel-art={wheelArt ? `url("${wheelArt}")` : undefined} class:viking={game.hud?.skin === 'viking'} class:pirate={game.hud?.skin === 'pirate'} class:snow={game.hud?.skin === 'snow'}>
 		<div class="rowbg r1"></div>
 		<div class="rowbg r2"></div>
 		<div class="spinbar"></div>
@@ -901,6 +903,37 @@
 		mask: radial-gradient(circle closest-side, transparent 82%, #000 83%, #000 98%, transparent 99%);
 	}
 	.bar.pirate .spin.turning::before, .bar.pirate .spin.turning:not(.is-replay)::after { animation: wheel-turn 1.1s linear infinite; }
+	/* game.hud.wheel: the wheel is a picture (oak, turned handles, brass), in layers inside the button: the wheel (it turns),
+	   then the button's face over its hub, then the icon */
+	.bar.pirate.wheelart .spin:not(.is-replay) {
+		isolation: isolate;
+		background: transparent;
+		box-shadow: none;
+	}
+	.bar.pirate.wheelart .spin:not(.is-replay)::before {
+		inset: -19%;
+		/* turned an eighth of a spoke at rest, so no handle points straight down over the bet label on a phone */
+		rotate: 22.5deg;
+		background: var(--wheel-art) center / contain no-repeat;
+		-webkit-mask: none;
+		mask: none;
+		border-radius: 0;
+		z-index: 0;
+		filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+	}
+	.bar.pirate.wheelart .spin:not(.is-replay)::after {
+		inset: 10%;
+		z-index: 1;
+		background: radial-gradient(circle at 50% 38%, #fff6dc, #f3e2b8 55%, #d9b97a);
+		box-shadow: 0 0 0 calc(var(--spinD) * 0.035) #f2b53a, 0 0 0 calc(var(--spinD) * 0.06) #5a2f10, 0 6px 14px rgba(0, 0, 0, 0.45);
+		-webkit-mask: none;
+		mask: none;
+		filter: none;
+		animation: none;
+	}
+	.bar.pirate.wheelart .spin:not(.is-replay) > * { position: relative; z-index: 2; }
+	/* the buttons and boxes beside it (all placed absolutely) sit over its handles */
+	.bar.pirate.wheelart button:not(.spin) { z-index: 3; }
 	@keyframes wheel-turn { to { transform: rotate(360deg); } }
 	.port .bar.pirate .ibtn, .port .bar.pirate .betm, .port .bar.pirate .betp { background: #4a2810; box-shadow: inset 0 0 0 1px #c9964f; }
 	/* replay: the spin button replays the round, and says so */
