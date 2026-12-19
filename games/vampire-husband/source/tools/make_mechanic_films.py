@@ -1,7 +1,8 @@
 """Vampire Husband title films that show the features working, drawn in code from the game's own art (Dylan, Dec 2026:
 "the videos don't show anything"). 768x480, 24 fps; each one ends where it began, so it loops with no cut.
 
-  intro-1.mp4  Bat Attack: a wild bat hops from reel 5 to reel 1, one reel per spin, while the other reels spin and land.
+  intro-1.mp4  Bat Attack: two wild bats hold still while every reel spins and lands under them, then hop one reel
+               left together, from reel 5 to reel 1.
   intro-2.mp4  Max Husband: the reels spin and stop one by one on high symbols and four reels of wild bats, then the
                MAX WIN banner bursts in with gold coins.
 
@@ -125,59 +126,54 @@ def encode(tmp, dst):
                     '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst], check=True)
 
 def bat_attack(dst):
-    """a wild bat hops from reel 5 to reel 1; between hops the other reels spin and land"""
+    """two wild bats hold still while every reel spins and lands under them, then hop one reel left together;
+    from reel 5 to reel 1 (Dylan, Dec 2026: more than one bat, and the reels spin under them)"""
     rng = random.Random(4)
     grids = [[[rng.choice(LOWS * 2 + HIGHS) for _ in range(ROWS)] for _ in range(COLS)] for _ in range(6)]
     strips = [reel_strip(10 + c) for c in range(COLS)]
-    BAT_ROW = 1
-    HOP = 30  # frames per hop: spin 16, land 4, hop 10
-    N = 18 + 4 * HOP + 26  # rest, four hops, then the bat flies off and the start fades back in
+    BAT_ROWS = [0, 2]
+    HOP = 30  # frames per step: spin 16, land 4, hop 10
+    N = 18 + 4 * HOP + 26
     tmp = tempfile.mkdtemp()
     start = None
     for f in range(N):
         def draw(layer, f=f):
             if f < 18:
-                g, batc, spin, hopt = grids[0], 4, -1, 0
+                g, batc, spin, hopt, t = grids[0], 4, -1, 0, -1
             elif f < 18 + 4 * HOP:
                 k = (f - 18) // HOP; t = (f - 18) % HOP
                 g = grids[k] if t < 16 else grids[k + 1]
                 batc = 4 - k
                 spin = t if t < 16 else -1
                 hopt = (t - 20) / 10 if t >= 20 else 0
-                land = (t - 16) / 4 if 16 <= t < 20 else None
             else:
-                g, batc, spin, hopt = grids[4], 0, -1, 0
+                g, batc, spin, hopt, t = grids[4], -9, -1, 0, -1
+            # every reel spins under the bats, then lands with a small bounce
             for c in range(COLS):
-                if spin >= 0 and c != batc:
-                    # spin, settling over the last frames
-                    draw_reel_spin(layer, c, spin * 0.9 + c * 3.1, strips[c])
-                    continue
+                if spin >= 0:
+                    draw_reel_spin(layer, c, spin * 0.9 + c * 3.1, strips[c]); continue
                 for r in range(ROWS):
-                    # the bat's own cell stays empty while it sits there; once it jumps, the symbol under it shows
-                    if c == batc and r == BAT_ROW and not hopt > 0: continue
+                    if c == batc and r in BAT_ROWS and not hopt > 0: continue
                     x, y = cell_xy(c, r)
-                    bounce = 0
-                    if f >= 18 and f < 18 + 4 * HOP:
-                        t = (f - 18) % HOP
-                        if 16 <= t < 20 and c != batc: bounce = math.sin((t - 16) / 4 * math.pi) * CH * 0.08
+                    bounce = math.sin((t - 16) / 4 * math.pi) * CH * 0.08 if 16 <= t < 20 else 0
                     draw_symbol(layer, g[c][r], x, y + bounce)
-            # the bat: hops along an arc to the next reel, glowing
-            if f < 18 + 4 * HOP:
-                x0, y0 = cell_xy(batc, BAT_ROW)
-                if hopt > 0:
-                    x1, y1 = cell_xy(batc - 1, BAT_ROW); e = ease(hopt)
-                    x = x0 + (x1 - x0) * e; y = y0 - math.sin(e * math.pi) * CH * 0.7
-                    draw_symbol(layer, 'W', x, y, scale=1.0 + 0.18 * math.sin(e * math.pi), glow=0.9)
+            # the bats: sticky through the spin, glowing, then hopping together along an arc
+            for i, row in enumerate(BAT_ROWS):
+                if f < 18 + 4 * HOP:
+                    x0, y0 = cell_xy(batc, row)
+                    if hopt > 0:
+                        x1, _ = cell_xy(batc - 1, row); e = ease(min(1, hopt * 1.08 - i * 0.08))
+                        x = x0 + (x1 - x0) * e; y = y0 - math.sin(e * math.pi) * CH * (-0.3 if row == 0 else 0.6)
+                        draw_symbol(layer, 'W', x, y, scale=1.0 + 0.18 * math.sin(e * math.pi), glow=0.9)
+                    else:
+                        draw_symbol(layer, 'W', x0, y0, glow=0.5 + 0.35 * math.sin(f / 4 + i))
                 else:
-                    draw_symbol(layer, 'W', x0, y0, glow=0.45 + 0.35 * math.sin(f / 4))
-            else:
-                t = (f - 18 - 4 * HOP) / 10
-                x0, y0 = cell_xy(0, BAT_ROW)
-                if t < 1:
-                    draw_symbol(layer, 'W', x0 - CW * 1.4 * ease(t), y0 - CH * 0.8 * ease(t), scale=1.0 - 0.3 * t, glow=0.9)
+                    tt = (f - 18 - 4 * HOP) / 10
+                    x0, y0 = cell_xy(0, row)
+                    if tt < 1:
+                        draw_symbol(layer, 'W', x0 - CW * 1.4 * ease(tt), y0 - CH * 0.8 * ease(tt), scale=1.0 - 0.3 * tt, glow=0.9)
         im = finish(compose(draw))
         if f == 0: start = im.copy()
-        # last 12 frames: cross-fade back to the first frame
         if f >= N - 12:
             a = (f - (N - 12) + 1) / 12
             im = Image.blend(im, start, a)

@@ -40,3 +40,5 @@ python3 tools/check-wins.py <id> <maths folder>
 - Vampire Husband (Dec 2026): the title films sat over his face on phones; three clips had his cape sliced by the
   picture's edge; the gold plates met the frame; a tap during the bats' walk was lost; the mystery buy had no %.
   Each is now a hard check above.
+
+- Front decor (rose bushes) stays in front of the character while his clips cross-fade (check-layout row "rose bushes in front of the character").

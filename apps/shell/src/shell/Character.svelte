@@ -290,6 +290,9 @@
 		/* his feet stay the same distance below the screen edge whatever his size */
 		top: calc(115vh - var(--h));
 		pointer-events: none;
+		/* his clips' cross-fade layers (z-index 1 to 3) stay inside him: without this, the clip fading in at the
+		   bonus jumped above the rose bushes in front of him and they vanished (Dylan, Vampire Husband, Dec 2026) */
+		isolation: isolate;
 	}
 
 	/* tappable (game.character.tap): his clip takes the tap, the empty box around it does not */

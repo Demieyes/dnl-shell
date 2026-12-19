@@ -4,7 +4,8 @@
 //   3. on the title screen the intro films never cover the character's face (Vampire Husband, Dec 2026);
 //   4. the gold plates under high symbols leave a gap inside their cells, so they never meet the frame's rim;
 //   5. the bonus menu: no card under the close button or the bar, none cut off (Vampire Husband on a phone, Dec 2026);
-//   6. the DNL Studios intro and logo are the current ones (the Dec 2026 rebrand, as in Snowball Brawl).
+//   6. the DNL Studios intro and logo are the current ones (the Dec 2026 rebrand, as in Snowball Brawl);
+//   7. the front decor (rose bushes) stays in front of the character, even while his clips cross-fade.
 //
 //   DNL_GAME=<id> pnpm dev          (running)
 //   node tools/check-layout.mjs <id>
@@ -153,6 +154,40 @@ for (const [name, width, height] of SIZES) {
 		if (seen) {
 			const ok = seen.share >= MIN_SEEN;
 			rows.push(`${ok ? 'PASS' : 'FAIL'}  ${name.padEnd(8)} mascot seen: ${(seen.share * 100).toFixed(0)}% above the bar's buttons (need ${MIN_SEEN * 100}%)`);
+			fails += !ok;
+		}
+	}
+	// 7. front decor over the character: lift his clip layers the way a cross-fade does, then see what is on top
+	if (await page.locator('.bush').count()) {
+		const front = await page.evaluate(() => {
+			const ch = document.querySelector('.character');
+			if (!ch) return null;
+			for (const el of ch.querySelectorAll('video, img')) el.style.zIndex = '3';
+			// hit-testing skips anything with pointer-events: none, which both of them have: switch it on for the probe
+			const probed = [ch, ...ch.querySelectorAll('*'), ...document.querySelectorAll('.ambient, .bush')];
+			for (const el of probed) el.style.pointerEvents = 'auto';
+			let tested = 0, behind = 0;
+			const c = ch.getBoundingClientRect();
+			for (const bush of document.querySelectorAll('.bush')) {
+				const b = bush.getBoundingClientRect();
+				const l = Math.max(b.left, c.left), r = Math.min(b.right, c.right), t = Math.max(b.top, c.top), bo = Math.min(b.bottom, c.bottom);
+				if (r - l < 4 || bo - t < 4) continue;
+				for (let i = 1; i < 4; i++) for (let j = 1; j < 4; j++) {
+					const x = l + ((r - l) * i) / 4, y = t + ((bo - t) * j) / 4;
+					const top = document.elementsFromPoint(x, y);
+					const bi = top.indexOf(bush), ci = top.findIndex((e) => ch.contains(e));
+					if (bi < 0 || ci < 0) continue;
+					tested++;
+					if (ci < bi) behind++;
+				}
+			}
+			for (const el of ch.querySelectorAll('video, img')) el.style.zIndex = '';
+			for (const el of probed) el.style.pointerEvents = '';
+			return { tested, behind };
+		});
+		if (front && front.tested) {
+			const ok = front.behind === 0;
+			rows.push(`${ok ? 'PASS' : 'FAIL'}  ${name.padEnd(8)} rose bushes in front of the character: ${front.behind} of ${front.tested} points behind him`);
 			fails += !ok;
 		}
 	}
