@@ -35,3 +35,12 @@ Imported on 11 December 2026 from the earlier Vampire Husband page
 Not brought over: the DNL intro video, the loss-streak, bat-attack and max-win
 clips, the tease sound, the extra feature cards and titles (no slot or no maths
 for them yet).
+
+
+## Sound (Dec 2026)
+
+Six effects are ElevenLabs Sound Effects v3 takes made through Layer, picked by Claude at Dylan's ask (originals in
+source/audio/elevenlabs; trimmed and levelled when copied in): reel stop = muted wood knock (reelstop C), bonus land =
+deep drum thump on a coffin (coffin C; the shell raises it a step for each later coffin), wild land = wing whoosh into a
+thump (batwild B), win = soft thud with a low cello note (win A), bonus trigger = coffin bursts open and bats fly out
+(bonus A), transition = big cape swirl (whoosh A). Music, stingers, click and confirm are unchanged.
