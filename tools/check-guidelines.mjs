@@ -284,7 +284,7 @@ for (const lang of ['en', 'zz', 'de']) {
 // ---- Social (Stake.US) -------------------------------------------------------------------
 await check('Social mode: no restricted words anywhere a player can read', async () => {
 	const page = await open('&social=true&dev_currency=XSC&lang=de');
-	const banned = ['at the cost of', 'be awarded', 'bet', 'bets', 'betting', 'bonus buy', 'bought', 'buy', 'cash', 'cost of', 'credit', 'currency', 'deposit', 'gamble', 'money', 'paid', 'pay', 'payer', 'pays', 'purchase', 'rebet', 'stake', 'total bet', 'wager', 'withdraw', 'win feature'];
+	const banned = ['at the cost of', 'be awarded', 'bet', 'bets', 'betting', 'bonus buy', 'bought', 'buy', 'cash', 'cost', 'costs', 'cost of', 'credit', 'currency', 'deposit', 'gamble', 'money', 'paid', 'pay', 'payer', 'pays', 'purchase', 'rebet', 'stake', 'total bet', 'wager', 'withdraw', 'win feature'];
 	const grab = async () => (await text(page)) + ' ' + (await page.evaluate(() => [...document.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')).join(' ')));
 	let all = await grab();
 	await page.getByRole('button', { name: /Bonus menu/ }).click();
@@ -324,7 +324,7 @@ await check('Replay: loads, shows bet and multiplier, plays, replays again, no w
 		assert(!calls.some((c) => /wallet\/(play|end-round)/.test(c || '')), `${w}x${h}: wallet called`);
 		if (extra.includes('social')) {
 			const t = await text(page);
-			assert(!/\b(bet|buy|pay|cash|money|stake|wager)\b/i.test(t), `${w}x${h}: restricted word in social replay`);
+			assert(!/\b(bet|buy|pay|cash|money|stake|wager|cost|costs)\b/i.test(t), `${w}x${h}: restricted word in social replay`);
 		}
 		await page.close();
 	}

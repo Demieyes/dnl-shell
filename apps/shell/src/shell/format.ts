@@ -73,6 +73,8 @@ const SOCIAL_WORDS: [string, string][] = ([
 	['pays', 'wins'], ['paid', 'won'], ['pay', 'win'], ['money', 'coins'], ['bought', 'instantly triggered'], ['buy', 'play'],
 	['purchase', 'play'], ['rebet', 'respin'], ['credit', 'coins'], ['gamble', 'play'], ['wager', 'play'], ['deposit', 'get coins'],
 	['withdraw', 'redeem'], ['currency', 'token'],
+	// Engine's review of Dumpster Fire (Dec 2026) flagged "Cost" in the rules' mode table
+	['costs', 'plays for'], ['cost', 'play amount'],
 ] as [string, string][]).sort((a, b) => b[0].length - a[0].length);
 const SOCIAL_RE = new RegExp(`\\b(${SOCIAL_WORDS.map(([from]) => from.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')).join('|')})\\b`, 'gi');
 const SOCIAL_MAP = new Map(SOCIAL_WORDS.map(([from, to]) => [from, to]));

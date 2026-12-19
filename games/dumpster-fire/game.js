@@ -1,4 +1,4 @@
-// Dumpster Fire on the DNL shell.
+// Trash Alley (first named Dumpster Fire; renamed Dec 2026 at Engine's review: that name is taken on Stake) on the DNL shell.
 //
 // Maths: maths/dumpster-fire in this repo (Stake Engine Math SDK game). 7 columns x 5 rows, 8 or more of a
 // symbol anywhere pays, winners tumble, a fire multiplier that grows with every tumble, the nine-feature DNL
@@ -7,7 +7,7 @@
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
 export default {
 	id: 'dumpster-fire',
-	title: 'Dumpster Fire',
+	title: 'Trash Alley',
 	version: '0.1.0',
 
 	questionnaire: {
@@ -227,18 +227,26 @@ export default {
 		{ slot: 4, mode: 'attack', name: 'Flare Up', line: 'One spin that starts with the fire on x330.', rating: 4 },
 		{ slot: 5, mode: 'spins', name: 'Blaze Spin', line: 'One spin that starts with the fire on x1,350.', rating: 5 },
 		{ slot: 6, mode: 'maxh', name: 'Max Burn', line: 'One spin that starts with the fire on x2,650.', rating: 5 },
-		{ slot: 7, mode: 'swarm', name: 'Dumpster Fire', line: '10 free spins. The fire starts on x1 and never resets.', rating: 3 },
+		{ slot: 7, mode: 'swarm', name: 'Trash Fire', line: '10 free spins. The fire starts on x1 and never resets.', rating: 3 },
 		{ slot: 8, mode: 'super', name: 'Grease Fire', line: '12 free spins. The fire starts on x10 and never resets.', rating: 4 },
-		{ slot: 9, mode: 'mystery', name: 'Mystery Bin', line: 'Always a bonus: Dumpster Fire, Grease Fire or Inferno.', rating: 5 },
+		{
+			slot: 9,
+			mode: 'mystery',
+			name: 'Mystery Bin',
+			line: 'Always a bonus: Trash Fire, Grease Fire or Inferno.',
+			rating: 5,
+			// measured from the published maths (books_mystery weighted by lookUpTable_mystery_0), checked by tools/check-wins.py
+			chances: [['Trash Fire', 42.6], ['Grease Fire', 35.0], ['Inferno', 22.4]],
+		},
 	],
 
 	strictLadder: true,
 
 	bonus: {
-		name: 'Dumpster Fire',
+		name: 'Trash Fire',
 		triggerSymbol: 'S',
 		triggerCount: 4,
-		tiers: { 4: 'Dumpster Fire', 5: 'Grease Fire', 6: 'Inferno', 7: 'Inferno' },
+		tiers: { 4: 'Trash Fire', 5: 'Grease Fire', 6: 'Inferno', 7: 'Inferno' },
 		// Inferno has no buy of its own, so its start card borrows Inferno Hunt's picture.
 		tierSlots: { 4: 7, 5: 8, 6: 3, 7: 3 },
 		tierLines: {
@@ -255,7 +263,7 @@ export default {
 		'The fire multiplier applies to every win. It goes up by 1 with every tumble.',
 		'A petrol can adds its value to the fire multiplier when it lands.',
 		'In the main game the fire multiplier starts again at x1 on every spin (x9 in Inferno Hunt).',
-		'4 bonus symbols start Dumpster Fire with 10 free spins, 5 start Grease Fire with 12, and 6 or more start Inferno with 15.',
+		'4 bonus symbols start Trash Fire with 10 free spins, 5 start Grease Fire with 12, and 6 or more start Inferno with 15.',
 		'In free spins the fire multiplier never resets. It starts on x1, x10 or x25 by bonus.',
 		'Inferno always pays at least 1,000x the bet.',
 		'3 or more bonus symbols in a free spin add 3 to 10 more free spins.',

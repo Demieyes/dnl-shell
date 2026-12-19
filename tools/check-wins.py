@@ -77,7 +77,12 @@ else:
         trigger = next((e for e in book["events"] if e["type"] == "freeSpinTrigger"), None)
         count = len(trigger["positions"]) if trigger else 0
         share[min(max(count, sizes[0]), sizes[-1])] += weight
-    actual = [round(100 * share[k] / total, 1) for k in sizes]
+    # sizes that start the same bonus (Trash Alley: 6 and 7 both start Inferno) count as one
+    names = dict((int(k), v) for k, v in re.findall(r"(\d+)\s*:\s*'([^']*)'", tiers.group(1))) if tiers else {}
+    merged = {}
+    for k in sizes:
+        merged[names.get(k, k)] = merged.get(names.get(k, k), 0) + share[k]
+    actual = [round(100 * v / total, 1) for v in merged.values()]
     print(f"mystery: shown {shown}, maths {actual}")
     if [round(v, 1) for v in shown] != actual:
         fails.append(f"mystery chances shown {shown} but the maths gives {actual}")
