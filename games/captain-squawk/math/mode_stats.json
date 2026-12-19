@@ -1,14 +1,14 @@
 {
  "base": {
-  "profitChance": 0.15234532895690975,
-  "anyBonusOneIn": 300.9,
-  "maxWinOneIn": 25000014.6,
+  "profitChance": 0.11273104752659426,
+  "anyBonusOneIn": 333.5,
+  "maxWinOneIn": 4000000.1,
   "rounds": 100000
  },
  "boost": {
-  "profitChance": 0.08713624356511902,
-  "anyBonusOneIn": 61.4,
-  "maxWinOneIn": 7246380.9,
+  "profitChance": 0.06227393624360489,
+  "anyBonusOneIn": 67.2,
+  "maxWinOneIn": 1501501.7,
   "rounds": 100000
  },
  "blood": {

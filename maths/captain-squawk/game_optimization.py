@@ -36,9 +36,12 @@ ZERO = ConstructConditions(rtp=0, av_win=0, search_conditions=0).return_dict()
 
 # rtp shares per mode. Each row adds up to 0.967.
 MODES = {
-    # main game: profit chance about 15%, bonus about 1 in 330
-    "base": {"wincap": wincap(0.002), "0": ZERO, "royal": cond(0.045, 42200, tier(5)), "super": cond(0.08, 3400, tier(4)), "freegame": cond(0.27, 360, tier(3)), "profit": cond(0.45, 6.7, PROFIT), "basegame": cond(0.12, 3.54)},
-    "boost": {"wincap": wincap(0.0023), "0": ZERO, "royal": cond(0.09, 7040, tier(5)), "super": cond(0.16, 565, tier(4)), "freegame": cond(0.45, 72, tier(3)), "profit": cond(0.185, 14, PROFIT), "basegame": cond(0.0797, 3.09)},
+    # main game, very volatile (Dylan, Dec 2026: "a lot of 1000x plus wins ... very volatile but some players can hit big wins"):
+    # Squawk's Fortune (1,000x or more) about 1 in 8,700 spins instead of 1 in 42,200, max win about 1 in 4 million instead
+    # of 1 in 25 million; the return comes from the small wins, so more spins pay nothing
+    "base": {"wincap": wincap(0.0125), "0": ZERO, "royal": cond(0.2125, 8706, tier(5)), "super": cond(0.10, 2900, tier(4)), "freegame": cond(0.22, 441, tier(3)), "profit": cond(0.33, 9.09, PROFIT), "basegame": cond(0.092, 4.67)},
+    # Parrot Lure the same way: Squawk's Fortune about 1 in 3,000 rounds, max win about 1 in 1.5 million
+    "boost": {"wincap": wincap(0.0111), "0": ZERO, "royal": cond(0.2056, 3000, tier(5)), "super": cond(0.16, 604, tier(4)), "freegame": cond(0.40, 81, tier(3)), "profit": cond(0.12, 20.8, PROFIT), "basegame": cond(0.0703, 3.5)},
     "blood": {"wincap": wincap(0.0037), "0": ZERO, "royal": cond(0.31, 996, tier(5)), "super": cond(0.54, 86, tier(4)), "profit": cond(0.0479, 35, PROFIT), "basegame": cond(0.0654, 2.44)},
     # Squawk's Call: every bonus is Squawk's Fortune (1,000x or more, 50x the cost); plain spins carry 7.5% (their own richer reels, BR1), keeping the share from wins of 40x the cost or more under Stake's 90%.
     "crown": {"wincap": wincap(0.007), "0": ZERO, "royal": cond(0.885, 104.6, tier(5)), "basegame": cond(0.075, 2.34)},
