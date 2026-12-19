@@ -2,7 +2,9 @@
 //   1. nothing on the control bar (snow caps, trims, plates) lies over the spin button;
 //   2. on phones the mascot stands mostly clear of the control bar, so he is seen;
 //   3. on the title screen the intro films never cover the character's face (Vampire Husband, Dec 2026);
-//   4. the gold plates under high symbols leave a gap inside their cells, so they never meet the frame's rim.
+//   4. the gold plates under high symbols leave a gap inside their cells, so they never meet the frame's rim;
+//   5. the bonus menu: no card under the close button or the bar, none cut off (Vampire Husband on a phone, Dec 2026);
+//   6. the DNL Studios intro and logo are the current ones (the Dec 2026 rebrand, as in Snowball Brawl).
 //
 //   DNL_GAME=<id> pnpm dev          (running)
 //   node tools/check-layout.mjs <id>
@@ -26,6 +28,19 @@ try {
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const rows = [];
 let fails = 0;
+// 6. the studio intro and logo: byte for byte the current brand files (games/snowball-brawl/assets/titles)
+{
+	const { createHash } = await import('node:crypto');
+	const fs = await import('node:fs');
+	const hash = (f) => (fs.existsSync(f) ? createHash('md5').update(fs.readFileSync(f)).digest('hex') : 'missing');
+	for (const file of ['studio-intro.mp4', 'studio.png']) {
+		const mine = hash(new URL(`../games/${gameId}/assets/titles/${file}`, import.meta.url));
+		const brand = hash(new URL(`../games/snowball-brawl/assets/titles/${file}`, import.meta.url));
+		const ok = mine === brand;
+		rows.push(`${ok ? 'PASS' : 'FAIL'}  brand     ${file} is the current DNL Studios ${file.endsWith('mp4') ? 'intro' : 'logo'}${ok ? '' : ' (old or missing: copy it from Snowball Brawl)'}`);
+		fails += !ok;
+	}
+}
 // 4. plates: their share of the cell, after the board's symbol scale (game.plates.size, game.symbolScale)
 if (game.plates) {
 	const share = (game.plates.size ?? 0.95) * (typeof game.symbolScale === 'number' ? game.symbolScale : 1);
@@ -123,6 +138,28 @@ for (const [name, width, height] of SIZES) {
 			rows.push(`${ok ? 'PASS' : 'FAIL'}  ${name.padEnd(8)} mascot seen: ${(seen.share * 100).toFixed(0)}% above the bar's buttons (need ${MIN_SEEN * 100}%)`);
 			fails += !ok;
 		}
+	}
+	// 5. the bonus menu
+	if (game.features?.length && (await page.locator('.bonus-btn:visible').count())) {
+		await page.locator('.bonus-btn:visible').first().click();
+		await page.waitForTimeout(1200);
+		const menu = await page.evaluate(() => {
+			const box = (e) => e.getBoundingClientRect();
+			const cards = [...document.querySelectorAll('.dlg .card')].map(box);
+			const close = document.querySelector('.dlg .close');
+			const dock = document.querySelector('.dlg .dock');
+			const c = close ? box(close) : null, d = dock ? box(dock) : null;
+			const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+			return {
+				cards: cards.length,
+				underClose: c ? cards.filter((r) => hit(r, c)).length : 0,
+				underBar: d ? cards.filter((r) => r.bottom > d.top + 1).length : 0,
+				offScreen: cards.filter((r) => r.top < -1 || r.bottom > innerHeight + 1 || r.left < -1 || r.right > innerWidth + 1).length,
+			};
+		});
+		const ok = menu.cards > 0 && !menu.underClose && !menu.underBar && !menu.offScreen;
+		rows.push(`${ok ? 'PASS' : 'FAIL'}  ${name.padEnd(8)} bonus menu: ${menu.cards} cards, ${menu.underClose} under the close button, ${menu.underBar} under the bar, ${menu.offScreen} off screen`);
+		fails += !ok;
 	}
 	await page.close();
 }

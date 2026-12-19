@@ -24,7 +24,9 @@ Run on every game we make or change, before the harsh review. Any FAIL is fixed 
 node tools/check-layout.mjs <id>      spin button clear of bar decoration (snow caps, trims) at 6 sizes;
                                       mascot at least 70% above the bar's buttons on phones (390x844, 375x667)
                                       title films never over the character's face on phones (390x844, 375x667, 390x664);
-                                      gold plates fill at most 86% of a cell, so they stay off the frame
+                                      gold plates fill at most 86% of a cell, so they stay off the frame;
+                                      bonus menu: no card under the close button or the bar, none off screen;
+                                      the DNL Studios intro and logo are the current brand files
 python3 tools/check-loops.py <id>     every looping film (intro cards, idle, backgrounds) wraps with no visible cut;
                                       no character clip cut off by its picture's edge (cape, arm or prop sliced)
 node tools/check-skip.mjs <id>        one tap stops a bonus spin at once (walking wilds included)

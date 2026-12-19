@@ -28,7 +28,8 @@
 	const size = $derived(context.stateLayoutDerived.canvasSizes());
 	const land = $derived(size.width > size.height * 1.05);
 	// one unit of a 1622 x 900 stage on wide screens, of a 375 x 640 stage on upright ones
-	const unit = $derived(land ? Math.min(size.width / 1622, size.height / 900) : Math.min(size.width / 375, size.height / 640));
+	// upright: sized so all nine cards, the close button and the bar fit on short phones too (390 x 664 included)
+	const unit = $derived(land ? Math.min(size.width / 1622, size.height / 900) : Math.min(size.width / 375, size.height / 700));
 
 	const social = $derived(Boolean(stateShellDerived.jurisdiction().socialCasino));
 	const pending = $derived(features.find((feature) => feature.mode === stateShell.pendingMode));
@@ -258,7 +259,8 @@
 	.art {
 		flex: none;
 		aspect-ratio: 16 / 9;
-		background: color-mix(in srgb, var(--primary) 55%, #000) center / cover no-repeat;
+		/* a little above centre, so a character's head is not cut off at the top (Dylan, Dec 2026) */
+		background: color-mix(in srgb, var(--primary) 55%, #000) center 30% / cover no-repeat;
 	}
 
 	.body {
@@ -417,14 +419,16 @@
 		display: grid;
 		grid-template-columns: repeat(3, calc(var(--f) * 116));
 		grid-auto-rows: max-content;
-		align-content: center;
+		/* safe: when the cards are taller than the room they start below the close button instead of running under it
+		   and under the bar (Vampire Husband on a phone, Dec 2026) */
+		align-content: safe center;
 		justify-content: center;
 		gap: calc(var(--f) * 7);
-		padding: calc(var(--f) * 56) 0 calc(var(--f) * 8);
+		padding: calc(var(--f) * 66) 0 calc(var(--f) * 10);
 		overflow: hidden;
 	}
 	.port .card { --t: calc(var(--f) * 9); --r: calc(var(--f) * 10); --p: calc(var(--f) * 5); }
-	.port .card .art { aspect-ratio: 16 / 9; }
+	.port .card .art { aspect-ratio: 16 / 8; }
 	.port .card h3 { margin: calc(var(--t) * 0.1) 0 calc(var(--t) * 0.3); font-size: calc(var(--t) * 1.12); }
 	.port .card dl { padding: calc(var(--t) * 0.25) calc(var(--t) * 0.35); font-size: calc(var(--t) * 0.84); line-height: 1.2; }
 	.port .card dl div { gap: 0.4em; }
