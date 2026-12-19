@@ -166,3 +166,4 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - Title films show the mechanic as it plays: sticky wilds hold still while every reel spins under them.
 - The board after a bonus looks like any other board: no faint or empty cells.
 - A player who leaves in a bonus comes back to the same spin of it.
+- A Max feature (Max Husband, like the Bride's Max Bride) is a chance at max win at its ladder price, the odds shown in %; every other round still pays.

@@ -48,8 +48,10 @@ MODES = {
     "crown": {"wincap": wincap(0.007), "0": ZERO, "royal": cond(0.88, 152.8, tier(5)), "basegame": cond(0.08, 2.0)},
     "attack": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
     "spins": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
-    # "big" is Max Husband spins paying 5,000x or more, held at 1 in 30 (3.3%; Stake's cap is 5%).
-    "maxh": {"wincap": wincap(0.01), "big": cond(0.10585, 30, {"big": "1"}), "basegame": cond(0.85115, "x")},
+    # Max Husband (Dec 2026), like the Bride's Max Bride: a 2,000x buy (its ladder price) that hits max win about 1 in 33
+    # (50,000x / 33 / 2,000 = 75.76% of the return); every other round pays a high-symbol spin with bats.
+    # Like Max Bride, this fails Stake's big-win frequency check, which lowers the template.
+    "maxh": {"wincap": wincap(0.757576), "basegame": cond(0.209424, "x")},
     "swarm": {"wincap": wincap(0.01), "freegame": cond(0.957, "x")},
     "super": {"wincap": wincap(0.01), "super": cond(0.957, "x")},
     "mystery": {"wincap": wincap(0.0102), "royal": cond(0.6188, 8.7, tier(5)), "super": cond(0.2419, 2.439, tier(4)), "freegame": cond(0.0961, "x")},
@@ -57,13 +59,13 @@ MODES = {
 
 # Stake's risk checks cap how often a mode may pay 5,000x or more (5%) and 10,000x or more (1%).
 # The dearest modes sit close to those caps, so their biggest wins are leaned down.
-TRIM_BIG_WINS = ("spins", "maxh", "mystery")
+TRIM_BIG_WINS = ("spins", "mystery")
 
 
 # How far the average win may sit above the middle win (mean / median). The optimiser's usual
 # 4 to 8 suits the main game. The bonuses come off the reels at 2.5 to 3 and Max Husband at 1.2;
 # forcing those up to 4 only makes them harsher and fattens the top end, so they keep their own.
-M2M = {"swarm": (2, 4), "super": (2, 4), "mystery": (2, 4.5), "maxh": (1.1, 1.8)}
+M2M = {"swarm": (2, 4), "super": (2, 4), "mystery": (2, 4.5), "maxh": (1.0, 3.0)}
 
 
 class OptimizationSetup:
@@ -88,7 +90,8 @@ class OptimizationSetup:
                             else [{"criteria": last, "scale_factor": 1.5, "win_range": (COSTS[name] * 3, COSTS[name] * 10), "probability": 1.0}]
                         )
                     )
-                    if COSTS[name] >= 50
+                    if COSTS[name] >= 50 and name != "maxh"
+                    else [] if name == "maxh"
                     else [
                         {"criteria": "basegame", "scale_factor": 1.5, "win_range": (0.5, COSTS[name]), "probability": 1.0},
                     ]

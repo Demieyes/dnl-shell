@@ -87,5 +87,19 @@ else:
     if [round(v, 1) for v in shown] != actual:
         fails.append(f"mystery chances shown {shown} but the maths gives {actual}")
 
+# 3. a max-win chance shown on a feature card (Max Husband, Dec 2026: "max win" in a chances row) must match the maths
+if library:
+    pub = os.path.join(library, "publish_files") if os.path.isdir(os.path.join(library, "publish_files")) else library
+    for mode, block in re.findall(r"mode:\s*'(\w+)'([\s\S]*?)(?=slot:|\]\s*,\s*\n\s*\w+:|$)", text):
+        c = re.search(r"chances:\s*\[\[\s*'([^']*max win[^']*)'\s*,\s*([\d.]+)", block, re.I)
+        if not c:
+            continue
+        rows = [(int(r[1]), int(r[2])) for r in csv.reader(open(os.path.join(pub, f"lookUpTable_{mode}_0.csv")))]
+        cap = max(p for _, p in rows)
+        actual = round(100 * sum(w for w, p in rows if p == cap) / sum(w for w, _ in rows), 1)
+        print(f"{mode}: max-win chance shown {float(c.group(2))}%, maths {actual}%")
+        if round(float(c.group(2)), 1) != actual:
+            fails.append(f"{mode} shows a {c.group(2)}% max-win chance but the maths gives {actual}%")
+
 print("\n".join(fails) if fails else "PASS")
 sys.exit(1 if fails else 0)

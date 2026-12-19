@@ -24,7 +24,8 @@ BONUS_TIERS = {
 FEATURE_SPINS = {
     "attack": {"reels": [1, 2], "extra_reel": 3, "extra_chance": 0.35, "strip": "FR0"},
     "spins": {"reels": [1, 2, 3], "extra_reel": 4, "extra_chance": 0.25, "strip": "FR0"},
-    "maxh": {"reels": [1, 2, 3, 4], "extra_reel": None, "extra_chance": 0, "strip": "HR0"},
+    # Max Husband (Dec 2026, like the Bride's Max Bride): a chance at max win; the other spins pay a high-symbol spin
+    "maxh": {"reels": [1, 2, 3], "extra_reel": 4, "extra_chance": 0.4, "strip": "HR0"},
 }
 
 
@@ -126,7 +127,7 @@ class GameConfig(Config):
         zero = Distribution(criteria="0", quota=0.3, win_criteria=0.0, conditions=plain)
         basegame = Distribution(criteria="basegame", quota=0.5, conditions=plain)
 
-        def spin_mode(name, cost, mults):
+        def spin_mode(name, cost, mults, cap_quota=0.002):
             strip = FEATURE_SPINS[name]["strip"]
             reels = {self.basegame_type: {strip: 1}, self.freegame_type: {"FR0": 1}}
             return BetMode(
@@ -140,7 +141,7 @@ class GameConfig(Config):
                 distributions=[
                     Distribution(
                         criteria="wincap",
-                        quota=0.002,
+                        quota=cap_quota,
                         win_criteria=self.wincap,
                         conditions={
                             "reel_weights": {self.basegame_type: {"HR0": 1}, self.freegame_type: {"FR0": 1}},
@@ -153,7 +154,7 @@ class GameConfig(Config):
                     ),
                     Distribution(
                         criteria="basegame",
-                        quota=0.998,
+                        quota=1 - cap_quota,
                         conditions={
                             "reel_weights": reels,
                             "force_wincap": False,
@@ -186,7 +187,7 @@ class GameConfig(Config):
             # ladder slots 4-6: feature spins
             spin_mode("attack", 250.0, {2: 10, 3: 25, 5: 35, 10: 22, 15: 8}),
             spin_mode("spins", 1000.0, {2: 18, 3: 30, 5: 30, 10: 18, 15: 4}),
-            spin_mode("maxh", 2000.0, {2: 20, 3: 50, 5: 30}),
+            spin_mode("maxh", 2000.0, {2: 52, 3: 40, 5: 8}, cap_quota=0.05),
             # ladder slots 7-8: bonus buys
             mode("swarm", 100.0, [wincap(0.002), bonus("freegame", 0.998, 3)], feature=False, buy=True),
             mode("super", 300.0, [wincap(0.002), bonus("super", 0.998, 4)], feature=False, buy=True),

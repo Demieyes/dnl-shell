@@ -32,7 +32,7 @@ export default {
 		volatility: 4,
 		callouts: [
 			{ title: 'Bat Attack', line: 'One spin with wild bats on reels 2 and 3', featureSlot: 4, video: 'cards/intro-1.mp4' },
-			{ title: 'Max Husband', line: 'One spin of high symbols and wild bats, up to 50,000x', featureSlot: 6, video: 'cards/intro-2.mp4' },
+			{ title: 'Max Husband', line: 'A 3% chance at the 50,000x max win', featureSlot: 6, video: 'cards/intro-2.mp4' },
 		],
 	},
 
@@ -84,7 +84,15 @@ export default {
 		{ slot: 3, mode: 'crown', name: 'Royal Hunt', line: 'Every bonus that lands is Royal Bat Swarm.', rating: 4 },
 		{ slot: 4, mode: 'attack', name: 'Bat Attack', line: 'One spin with a wild bat on reels 2 and 3, sometimes reel 4.', rating: 4 },
 		{ slot: 5, mode: 'spins', name: 'Bat Swarm Spin', line: 'One spin with a wild bat on reels 2, 3 and 4, sometimes reel 5.', rating: 5 },
-		{ slot: 6, mode: 'maxh', name: 'Max Husband', line: 'One spin of high symbols only, with a wild bat on reels 2 to 5.', rating: 5 },
+		{
+			slot: 6,
+			mode: 'maxh',
+			name: 'Max Husband',
+			// Dec 2026, like the Bride's Max Bride: a chance at max win; every other spin still pays (maths: 1 in 33)
+			line: 'A chance at the 50,000x max win. Every other spin still pays: high symbols with wild bats.',
+			rating: 5,
+			chances: [['50,000x max win', 3.0], ['High-symbol spin with wild bats', 97.0]],
+		},
 		{ slot: 7, mode: 'swarm', name: 'Bat Swarm', line: '10 free spins. Two bats start on reel 5.', rating: 3 },
 		{ slot: 8, mode: 'super', name: 'Super Bat Swarm', line: '12 free spins. Three bats start on reel 5 and more bats land.', rating: 4 },
 		{
@@ -124,6 +132,7 @@ export default {
 		'Before every free spin each bat moves one reel to the left and its multiplier goes up by 1. A bat on reel 2 flies away.',
 		'A bat that lands on another bat joins it and their multipliers are added, up to x100.',
 		'Bat Attack, Bat Swarm Spin and Max Husband are single spins with guaranteed wild bats. They do not start free spins.',
+		'Max Husband pays the 50,000x max win on about 1 in 33 rounds (3.0%). Every other round is a spin of high symbols with wild bats on reels 2, 3 and 4, sometimes reel 5.',
 		'The most a round can pay is 50,000x the bet. The round ends if that is reached.',
 	],
 
