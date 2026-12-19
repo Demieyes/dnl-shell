@@ -1,4 +1,4 @@
-# Cuts the four flame crowns off the FIRE letters of assets/titles/logo.png, so the logo's fire can flicker
+# Cuts the flame crowns off the fire letters (ALLEY; first written for Dumpster Fire's FIRE) of assets/titles/logo.png, so the logo's fire can flicker
 # (shell/LogoArt.svelte, game.logoLife.tips). The logo itself is untouched: each crown is drawn over it, scaled
 # up from its base only (never below its own size), so the painted crown under it never shows.
 #   python3 -I make_logo_tips.py
@@ -14,8 +14,9 @@ im = np.array(Image.open(os.path.join(game, 'assets', 'titles', 'logo.png')).con
 rgb, a = im[..., :3], im[..., 3]
 hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
 H, W = a.shape
-CUT, FEATHER = 340, 30
-SPLITS = [262, 418, 547, 724, 940]  # the low points between the letters' crowns
+CUT, FEATHER = 360, 30
+# Trash Alley logo (Dec 2026): the ALLEY letters' crowns, one piece per letter (the low points between them)
+SPLITS = [298, 414, 534, 664, 794, 962]
 
 flame = ((hsv[..., 0] <= 34) & (hsv[..., 1] > 110) & (hsv[..., 2] > 140) & (a > 200)).astype(np.uint8)
 top = flame[:CUT + 40]
@@ -35,7 +36,7 @@ mask = cv2.GaussianBlur(mask, (3, 3), 0) * ramp
 
 out = os.path.join(game, 'assets', 'titles')
 tips = []
-for i in range(4):
+for i in range(len(SPLITS) - 1):
     x0, x1 = SPLITS[i], SPLITS[i + 1]
     col = mask[:, x0:x1]
     rows = np.where(col.max(axis=1) > 0.02)[0]

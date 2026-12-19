@@ -198,15 +198,17 @@ export default {
 
 	// the logo's own life on top of its breathing and shine: sparks off the lid (shell/LogoArt.svelte)
 	logoLife: {
-		sparks: [[0.43, 0.05], [0.46, 0.09], [0.48, 0.12]],
-		// the FIRE letters' painted flame crowns, cut out by source/tools/make_logo_tips.py, lick upwards (v10)
+		sparks: [[0.48, 0.05], [0.52, 0.08], [0.5, 0.13]],
+		// the ALLEY letters' painted flame crowns, cut out by source/tools/make_logo_tips.py, lick upwards (v10; Trash Alley logo Dec 2026)
 		tips: [
-			{ src: 'titles/fire_tip_0.png', box: [0.2183, 0.4517, 0.3483, 0.5667] },
-			{ src: 'titles/fire_tip_1.png', box: [0.3483, 0.4183, 0.4558, 0.5667] },
-			{ src: 'titles/fire_tip_2.png', box: [0.4558, 0.4267, 0.6033, 0.5667] },
-			{ src: 'titles/fire_tip_3.png', box: [0.6033, 0.425, 0.7833, 0.5667] },
+			{ src: 'titles/fire_tip_0.png', box: [0.2483, 0.5017, 0.345, 0.6] },
+			{ src: 'titles/fire_tip_1.png', box: [0.345, 0.475, 0.445, 0.6] },
+			{ src: 'titles/fire_tip_2.png', box: [0.445, 0.4517, 0.5533, 0.6] },
+			{ src: 'titles/fire_tip_3.png', box: [0.5533, 0.4967, 0.6617, 0.6] },
+			{ src: 'titles/fire_tip_4.png', box: [0.6617, 0.495, 0.8017, 0.6] },
 		],
 	},
+
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {

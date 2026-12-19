@@ -49,11 +49,12 @@ await page.locator('.spin').first().click();
 
 const counter = () => page.evaluate(() => document.querySelector('.betBtn')?.innerText.replace(/\n/g, ' ') ?? '');
 const t0 = Date.now();
-let last = '', lastAt = 0, lastSpin = -1, seen = false;
+let last = '', lastAt = 0, lastSpin = -1, seen = false, goneSince = 0;
 const rows = [];
 let fails = 0;
 while (Date.now() - t0 < 120000) {
 	const text = await counter();
+	if (process.env.DEBUG_SKIP && text !== last) console.log(((Date.now() - t0) / 1000).toFixed(1), JSON.stringify(text));
 	const m = text.match(/FREE SPINS (\d+) \/ (\d+)/);
 	if (text !== last) {
 		const now = (Date.now() - t0) / 1000;
@@ -69,15 +70,18 @@ while (Date.now() - t0 < 120000) {
 			lastSpin = n;
 			lastAt = now;
 			if (n >= 1) { await page.waitForTimeout(150); await page.mouse.click(640, 300); }
-		} else if (seen) break;
+		}
 		last = text;
 	}
+	// the bonus is over once the bar has shown something else for 6 s (a big-win banner can hide the count for a moment)
+	if (seen && !m) { goneSince ||= Date.now(); if (Date.now() - goneSince > 6000) break; } else goneSince = 0;
 	// the bonus's start and end cards wait for a tap
 	if (!m || /FREE SPINS 0 /.test(text)) await page.mouse.click(640, 300);
 	await page.waitForTimeout(100);
 }
 await browser.close();
-if (!rows.length) { console.log(`FAIL  ${feature.name}: no spins seen`); process.exit(1); }
+if (!seen) { console.log(`FAIL  ${feature.name}: the bonus never started`); process.exit(1); }
+if (!rows.length) { console.log(`SKIP  ${feature.name} (book ${book.id}): every spin paid, so none to time`); process.exit(0); }
 console.log(`${feature.name} (book ${book.id}):`);
 console.log(rows.join('\n'));
 console.log('SKIP', fails ? `FAIL (${fails})` : 'PASS');
