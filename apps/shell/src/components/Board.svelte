@@ -20,6 +20,7 @@
 	import GrabPop from './GrabPop.svelte';
 	import TeaseStorm from './TeaseStorm.svelte';
 	import BoardFrame from './BoardFrame.svelte';
+	import { stateShell } from '../shell/stateShell.svelte';
 
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
@@ -51,13 +52,26 @@
 				symbolPositions.map(async (position) => {
 					const reelSymbol = context.stateGame.board[position.reel].reelState.symbols[position.row];
 					reelSymbol.symbolState = 'win';
-					await waitForResolve((resolve) => (reelSymbol.oncomplete = resolve));
+					// a symbol whose clip never reports back (skipped, or its cell redrawn) must not hold the board dark for
+					// good: it ends with the skip, or after a few seconds whatever happens
+					await waitForResolve((resolve) => {
+						reelSymbol.oncomplete = resolve;
+						setTimeout(resolve, 6000);
+					});
 					reelSymbol.symbolState = 'postWinStatic';
 				}),
 			);
 			context.stateGame.showingWin = false;
 			context.stateGame.winAmount = null;
 		},
+	});
+
+	// Skipping ends every win on show at once: a bonus skipped mid-win left the board dark with only the winners
+	// lit, so it looked half empty after the bonus (Dylan, Vampire Husband, Dec 2026).
+	$effect(() => {
+		if (!stateShell.skipping) return;
+		for (const reel of context.stateGame.board)
+			for (const reelSymbol of reel.reelState.symbols) if (reelSymbol.symbolState === 'win') reelSymbol.oncomplete?.();
 	});
 
 	context.stateGameDerived.enhancedBoard.readyToSpinEffect();

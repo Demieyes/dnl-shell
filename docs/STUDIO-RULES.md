@@ -164,3 +164,4 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 
 - Decor drawn in front of the character stays in front of him at every moment, bonus entry included.
 - Title films show the mechanic as it plays: sticky wilds hold still while every reel spins under them.
+- The board after a bonus looks like any other board: no faint or empty cells.

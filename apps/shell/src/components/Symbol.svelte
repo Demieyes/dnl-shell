@@ -32,6 +32,8 @@
 		return p.sets?.find((set) => set.symbols.includes(name)) ?? null;
 	};
 	const ps = $derived(plateFor(props.rawSymbol.name));
+	const platesOn = $derived(Boolean(ps) && !(props.rawSymbol.name === 'W' && stateGame.thunderMult));
+	const pc = $derived(ps ?? game.plates ?? { fill: 0, rim: 0, glow: 0 });
 	const pop = new Tween(0);
 
 	// At rest the symbol makes its own small movement, out of step with its neighbours.
@@ -156,25 +158,29 @@
 {/if}
 
 <!-- the high symbols sit on a gold-rimmed plate so they out-rank the lows (game.plates); lows may have their own (game.plates.sets) -->
-{#if ps && !(props.rawSymbol.name === 'W' && stateGame.thunderMult)}
+<!-- always mounted, shown or hidden: a plate block mounted later (a bat or bonus cell turning into a high or low)
+     was added on top of the symbol, so the symbol only showed faintly through it (Dylan, Vampire Husband, Dec 2026) -->
+{#if game.plates}
 	<Rectangle
+		alpha={platesOn ? 1 : 0}
 		anchor={0.5}
 		width={SYMBOL_SIZE * plate}
 		height={SYMBOL_SIZE * plate}
 		borderRadius={SYMBOL_SIZE * 0.17 * (plate / 0.95)}
-		backgroundColor={ps.fill}
+		backgroundColor={pc.fill}
 		backgroundAlpha={0.92}
-		borderColor={ps.rim}
+		borderColor={pc.rim}
 		borderWidth={SYMBOL_SIZE * 0.045 * (plate / 0.95)}
 	/>
 	<Rectangle
+		alpha={platesOn ? 1 : 0}
 		anchor={0.5}
 		width={SYMBOL_SIZE * (plate - 0.13)}
 		height={SYMBOL_SIZE * (plate - 0.13)}
 		borderRadius={SYMBOL_SIZE * 0.12 * (plate / 0.95)}
-		backgroundColor={ps.glow}
+		backgroundColor={pc.glow}
 		backgroundAlpha={0.22 + 0.25 * pop.current}
-		borderColor={ps.rim}
+		borderColor={pc.rim}
 		borderWidth={SYMBOL_SIZE * 0.012}
 		borderAlpha={0.5}
 	/>

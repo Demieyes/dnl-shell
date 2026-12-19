@@ -42,3 +42,4 @@ python3 tools/check-wins.py <id> <maths folder>
   Each is now a hard check above.
 
 - Front decor (rose bushes) stays in front of the character while his clips cross-fade (check-layout row "rose bushes in front of the character").
+- After a bonus (played or skipped) every cell shows its symbol in full: nothing covers it (check-layout row "symbol plates always mounted"; bench: buy, skip, look).

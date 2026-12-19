@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // Layout checks from Dylan's notes (Dec 2026), run on every game before review:
 //   1. nothing on the control bar (snow caps, trims, plates) lies over the spin button;
 //   2. on phones the mascot stands mostly clear of the control bar, so he is seen;
@@ -156,6 +157,14 @@ for (const [name, width, height] of SIZES) {
 			rows.push(`${ok ? 'PASS' : 'FAIL'}  ${name.padEnd(8)} mascot seen: ${(seen.share * 100).toFixed(0)}% above the bar's buttons (need ${MIN_SEEN * 100}%)`);
 			fails += !ok;
 		}
+	}
+	// 8. symbol plates stay mounted under the symbol: a plate mounted later is drawn over it (the faint, empty-looking
+	// board after a Vampire Husband bonus, Dec 2026)
+	if (name === 'desktop') {
+		const src = fs.readFileSync(new URL('../apps/shell/src/components/Symbol.svelte', import.meta.url), 'utf8');
+		const ok = !/\{#if ps\b/.test(src) && /alpha=\{platesOn/.test(src);
+		rows.push(`${ok ? 'PASS' : 'FAIL'}  static   symbol plates always mounted under the symbol`);
+		fails += !ok;
 	}
 	// 7. front decor over the character: lift his clip layers the way a cross-fade does, then see what is on top
 	if (await page.locator('.bush').count()) {

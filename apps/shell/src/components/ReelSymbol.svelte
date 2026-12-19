@@ -7,6 +7,7 @@
 	import { SYMBOL_SIZE, BOARD_DIMENSIONS } from '../game/constants';
 	import type { ReelSymbol } from '../game/stateGame.svelte';
 	import { game } from '../game/gameConfig';
+	import { stateGame } from '../game/stateGame.svelte';
 
 	type Props = { reelIndex: number; reelSymbol: ReelSymbol };
 
@@ -17,7 +18,10 @@
 	const y = $derived(props.reelSymbol.symbolY());
 	const inFrame = $derived(y >= 0 && y <= SYMBOL_SIZE * BOARD_DIMENSIONS.y);
 	// The top (unmasked) board shows only winning symbols; the masked board shows the rest.
-	const show = $derived(boardContext.animate === winning && inFrame && !props.reelSymbol.rawSymbol.hidden);
+	// A cell is hidden only while a flying bat (or zombie, hammer) stands in for it. Once none is up, it shows again:
+	// skipping a bonus mid-flight left those cells empty on the board after it (Dylan, Vampire Husband, Dec 2026).
+	const hidden = $derived(Boolean(props.reelSymbol.rawSymbol.hidden) && (stateGame.flyingBats?.length ?? 0) > 0);
+	const show = $derived(boardContext.animate === winning && inFrame && !hidden);
 
 </script>
 
