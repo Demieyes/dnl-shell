@@ -7,7 +7,7 @@
 	const START = globalThis.__dnlStart === true;
 	// which folder: 'front' (a front end, index.html) or 'math' (a maths library, index.json); set globalThis.__dnlKind
 	const KIND = globalThis.__dnlKind === 'math' ? 'math' : 'front';
-	const wanted = KIND === 'math' ? /-math-v\d+$/ : /-frontend-v\d+$/;
+	const wanted = KIND === 'math' ? /-math-[vr]\d+$/ : /-frontend-[vr]\d+$/;
 	const m = location.pathname.match(/\/teams\/([^/]+)\/games\/([^/]+)\/files/);
 	if (!m) return { error: 'Open a game\'s Files page in Engine first.' };
 	const [, team, game] = m;
