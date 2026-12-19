@@ -1,4 +1,4 @@
-"""Vampire Husband intro films (cards/intro-1.mp4, intro-2.mp4): the Bat Attack and Max Husband card art, slowly
+"""Vampire Husband intro films (cards/intro-1.mp4, intro-2.mp4): the Bat Attack and Max Husband card art (Dec 2026: the mechanic cards in source/art-mechanics), slowly
 breathing in and out (zoom and drift on a cosine, so the last frame runs into the first), with golden glints that
 twinkle on a loop. 768x480, 24 fps, 4 s. Usage: python3 make_intro_films.py <art-dir> <cards-dir>"""
 import sys, os, subprocess, tempfile, math
@@ -33,6 +33,6 @@ def film(src, dst, cy, seed):
         Image.fromarray(np.clip(fr, 0, 255).astype(np.uint8)).save(f'{tmp}/{f:03d}.png')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', f'{tmp}/%03d.png', '-c:v', 'libx264', '-preset', 'veryfast',
                     '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst], check=True)
-film(os.path.join(art, 'feature-4.png'), os.path.join(out, 'intro-1.mp4'), 0.36, 4)
-film(os.path.join(art, 'feature-6.png'), os.path.join(out, 'intro-2.mp4'), 0.40, 6)
+film(os.path.join(art, 'feature-4.png'), os.path.join(out, 'intro-1.mp4'), 0.5, 4)
+film(os.path.join(art, 'feature-6.png'), os.path.join(out, 'intro-2.mp4'), 0.5, 6)
 print('ok')

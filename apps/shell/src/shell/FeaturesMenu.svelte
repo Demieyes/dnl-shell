@@ -259,8 +259,8 @@
 	.art {
 		flex: none;
 		aspect-ratio: 16 / 9;
-		/* a little above centre, so a character's head is not cut off at the top (Dylan, Dec 2026) */
-		background: color-mix(in srgb, var(--primary) 55%, #000) center 30% / cover no-repeat;
+		/* centred: card art shows the mode's mechanic in the middle (Vampire Husband's mechanic cards, Dec 2026) */
+		background: color-mix(in srgb, var(--primary) 55%, #000) center / cover no-repeat;
 	}
 
 	.body {
