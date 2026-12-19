@@ -30,7 +30,7 @@ const loadBooks = async (mode: string) => {
 // Test switches for tools/check-guidelines.mjs (dev only), all read from the page's own address:
 // dev_currency=EUR, dev_balance=0.5 (in currency units), dev_levels=0.1,0.2,1 (bet levels),
 // dev_default=0.2 (default bet), dev_resume=<book id> with dev_resume_amount=2 and dev_resume_mode=base
-// (authenticate hands back an unfinished round to resume).
+// (authenticate hands back an unfinished round to resume; dev_resume_event=<n> resumes it from event n).
 const devParam = (key: string) => new URLSearchParams(location.search).get(key);
 const currency = () => (devParam('dev_currency') || 'USD').toUpperCase();
 let balance = devParam('dev_balance') !== null ? Number(devParam('dev_balance')) * API : 5000 * API;
@@ -52,7 +52,7 @@ const handlers: Record<string, (body: Record<string, any>) => Promise<unknown>> 
 			const amount = Number(devParam('dev_resume_amount') || 1) * API;
 			if (book) {
 				round = { payout: (amount * book.payoutMultiplier) / 100 };
-				resume = { betID: 999, amount, payout: round.payout, payoutMultiplier: book.payoutMultiplier / 100, active: true, state: book.events, mode: mode.toUpperCase(), event: null };
+				resume = { betID: 999, amount, payout: round.payout, payoutMultiplier: book.payoutMultiplier / 100, active: true, state: book.events, mode: mode.toUpperCase(), event: devParam('dev_resume_event') ?? null };
 			}
 		}
 		return {

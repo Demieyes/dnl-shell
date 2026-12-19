@@ -26,7 +26,8 @@ export const playBet = async (bet: Bet) => {
 
 // A round interrupted part-way (a reload during a bonus) resumes from the event
 // the RGS last recorded. Events before it that carry state are replayed silently.
-const EVENTS_KEPT_FOR_SNAPSHOT = ['freeSpinTrigger', 'updateFreeSpin', 'setTotalWin'];
+// batSwarm: the bats standing on the board when the player left, so they fly on from there (Vampire Husband, Dec 2026)
+const EVENTS_KEPT_FOR_SNAPSHOT = ['freeSpinTrigger', 'updateFreeSpin', 'setTotalWin', 'batSwarm'];
 
 export const convertToResumableBet = (betToResume: Bet): Bet => {
 	const resumingIndex = Number(betToResume.event);

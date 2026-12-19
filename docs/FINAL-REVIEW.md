@@ -43,3 +43,4 @@ python3 tools/check-wins.py <id> <maths folder>
 
 - Front decor (rose bushes) stays in front of the character while his clips cross-fade (check-layout row "rose bushes in front of the character").
 - After a bonus (played or skipped) every cell shows its symbol in full: nothing covers it (check-layout row "symbol plates always mounted"; bench: buy, skip, look).
+- A round left in a bonus resumes where it stopped: same spin, same total, bats where they stood (bench: vhresume.mjs, dev_resume_event).

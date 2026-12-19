@@ -515,5 +515,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 		if (update) await playBookEvent(update, { bookEvents });
 		if (total) await playBookEvent(total, { bookEvents });
+		// the last bat swarm before the player left: only remembers where the bats stand (nothing flies yet)
+		const swarm = findLast('batSwarm');
+		if (swarm) {
+			lastBats = [];
+			await playBookEvent(swarm, { bookEvents });
+		}
 	},
 };
