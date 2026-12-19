@@ -217,6 +217,8 @@
 			<section>
 				<h3>Modes</h3>
 				<p class="note">Every mode can reach the max win of {formatMultiple(maxWin)}.</p>
+				<!-- the cap, said plainly: a capped round pays less than the paytable would (checked against the rules by Engine's reviewers) -->
+				<p class="note">Wins are capped at {formatMultiple(maxWin)}: when a round's total win reaches it, the round pays {formatMultiple(maxWin)} and ends.</p>
 				<div class="modes">
 					{#each cards as card}
 						<article class="mode wood">
