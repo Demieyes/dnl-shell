@@ -11,18 +11,23 @@
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { stateUrlDerived, stateBet } from 'state-shared';
 	import { features } from '../game/gameConfig';
-	import { formatMoney } from './format';
+	import { formatMoney, socialText } from './format';
 
 	// A replay's start screen says what is being replayed: the mode, the base bet and its multiplier,
 	// and what the round cost (Engine's Start Replay requirements).
 	const replay = stateUrlDerived.replay();
 	const replayMode = stateShellDerived.armedMode();
 	const replayName = (features.find((feature) => feature.mode === replayMode.key)?.name ?? 'Base game').toUpperCase();
-	const replayLine = $derived(
-		replayMode.cost > 1
-			? `${formatMoney(stateBet.betAmount)} × ${replayMode.cost} = ${formatMoney(stateBet.betAmount * replayMode.cost)}`
-			: formatMoney(stateBet.betAmount),
-	);
+	// Engine's review (Dec 2026): the replay opens on a panel like their example, every figure in view: the mode, the base
+	// bet, the cost multiplier, what the round cost, the payout multiplier and the win. The multipliers come from the
+	// replay data the RGS returned (/bet/replay: payoutMultiplier, costMultiplier).
+	// @ts-ignore the replay response carries the round's multipliers
+	const replayData = stateBet.betToResume as { payoutMultiplier?: number; costMultiplier?: number } | null;
+	const replayCost = Number(replayData?.costMultiplier) || replayMode.cost || 1;
+	const replayPayout = Number(replayData?.payoutMultiplier) || 0;
+	const replayModeLabel = replayMode.key.toUpperCase() === 'BASE' ? 'BASE' : replayName;
+	const social = Boolean(stateShellDerived.jurisdiction().socialCasino);
+	const times = (value: number) => `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}x`;
 	import { audio } from './audio';
 	import LogoArt from './LogoArt.svelte';
 
@@ -105,6 +110,7 @@
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && start()} />
 
 <button
+	class:replaying={replay}
 	bind:this={root}
 	class="title intro"
 	class:portrait
@@ -149,9 +155,25 @@
 		<span class="cap right"></span>
 	</div>
 	{#if replay}
-		<div class="replayInfo"><b>REPLAY · {replayName}</b><span>{stateShellDerived.jurisdiction().socialCasino ? 'PLAY AMOUNT' : 'BET'} {replayLine}</span></div>
+		<div class="replayCard" use:socialText={social}>
+			<span class="pill">REPLAY</span>
+			<h2>Bet Replay</h2>
+			<dl>
+				<div class="row"><dt>Mode</dt><dd class="gold">{replayModeLabel}</dd></div>
+				<div class="rule"></div>
+				<div class="row"><dt>Base Bet</dt><dd class="gold">{formatMoney(stateBet.betAmount)}</dd></div>
+				<div class="row"><dt>Cost Multiplier</dt><dd class="gold">{times(replayCost)}</dd></div>
+				<div class="row box"><dt>Total Bet Cost</dt><dd class="gold big">{formatMoney(stateBet.betAmount * replayCost)}</dd></div>
+				<div class="rule"></div>
+				<div class="row"><dt>Payout Multiplier</dt><dd class="green">{times(replayPayout)}</dd></div>
+				<div class="row box"><dt>Total Win</dt><dd class="green big">{formatMoney(stateBet.betAmount * replayPayout)}</dd></div>
+			</dl>
+			<span class="startReplay" class:on={done}>{done ? '▶ Start Replay' : 'Loading…'}</span>
+			<p class="note">This is a replay of a previous bet round. No bets will be placed.</p>
+		</div>
+	{:else}
+		<span class="tap" class:on={done}>TAP TO CONTINUE</span>
 	{/if}
-	<span class="tap" class:on={done}>{replay ? 'REPLAY · TAP TO PLAY' : 'TAP TO CONTINUE'}</span>
 </button>
 {#if stateShell.sailing && ship}
 	<div class="sea" aria-hidden="true">
@@ -162,6 +184,60 @@
 {/if}
 
 <style>
+	/* the replay panel (Engine's example): a navy card with a gold rim, centred over the scene, sized to fit Popout S */
+	.replayCard {
+		--r: min(1.12vh, 1.9vw);
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -50%);
+		z-index: 5;
+		width: calc(64 * var(--r));
+		padding: calc(3 * var(--r)) calc(5 * var(--r)) calc(2.4 * var(--r));
+		border-radius: calc(2.4 * var(--r));
+		background: rgba(22, 26, 52, 0.96);
+		box-shadow: inset 0 0 0 calc(0.35 * var(--r)) #c9a43a, 0 calc(1 * var(--r)) calc(4 * var(--r)) rgba(0, 0, 0, 0.6);
+		font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+		text-align: center;
+		cursor: pointer;
+	}
+	.pill {
+		display: inline-block;
+		padding: calc(0.5 * var(--r)) calc(2.6 * var(--r));
+		border-radius: 999px;
+		background: #ffd21f;
+		color: #1a1406;
+		font-weight: 800;
+		font-size: calc(2.2 * var(--r));
+		letter-spacing: 0.18em;
+	}
+	.replayCard h2 { margin: calc(1 * var(--r)) 0 calc(1.6 * var(--r)); font-size: calc(4.6 * var(--r)); font-weight: 800; color: #fff; }
+	.replayCard dl { margin: 0; padding: calc(1.2 * var(--r)) calc(2.2 * var(--r)); border-radius: calc(1.6 * var(--r)); background: rgba(10, 13, 32, 0.85); }
+	.replayCard .row { display: flex; justify-content: space-between; align-items: center; padding: calc(0.9 * var(--r)) calc(1 * var(--r)); font-size: calc(2.5 * var(--r)); }
+	.replayCard .row.box { margin: calc(0.4 * var(--r)) 0; border-radius: calc(1 * var(--r)); background: rgba(70, 64, 40, 0.55); }
+	.replayCard dt { color: #b6bccd; }
+	.replayCard dd { margin: 0; font-weight: 800; }
+	.replayCard .gold { color: #ffd21f; }
+	.replayCard .green { color: #46d36b; }
+	.replayCard .big { font-size: calc(3.1 * var(--r)); }
+	.replayCard .rule { height: 1px; margin: calc(0.8 * var(--r)) 0; background: rgba(255, 255, 255, 0.14); }
+	.startReplay {
+		display: block;
+		margin: calc(2 * var(--r)) 0 calc(1 * var(--r));
+		padding: calc(1.5 * var(--r));
+		border-radius: calc(1.6 * var(--r));
+		background: rgba(255, 210, 31, 0.35);
+		color: #1a1406;
+		font-weight: 800;
+		font-size: calc(3.2 * var(--r));
+		transition: background 200ms;
+	}
+	.startReplay.on { background: linear-gradient(90deg, #ffd21f, #ffa20a); }
+	.replayCard .note { margin: 0; font-size: calc(1.8 * var(--r)); color: #8f96ab; }
+	/* the replay panel takes the middle of the screen: the title, max-win badge and loading bar step aside */
+	.title.replaying .tlogo, .title.replaying .max, .title.replaying .bar, .title.replaying .films { display: none; }
+
+
 	.leaving { pointer-events: none; }
 	.films {
 		position: absolute;
@@ -377,25 +453,4 @@
 	@keyframes pulse {
 		50% { transform: scale(1.06); }
 	}
-	.replayInfo {
-		position: absolute;
-		left: 50%;
-		bottom: calc(22 * var(--t));
-		transform: translateX(-50%);
-		display: grid;
-		gap: 0.3em;
-		justify-items: center;
-		padding: 0.5em 1.2em;
-		border-radius: 0.6em;
-		background: rgba(10, 16, 30, 0.72);
-		border: 2px solid rgba(242, 181, 58, 0.85);
-		color: #fff;
-		font-family: 'Titan One', sans-serif;
-		font-size: max(11px, calc(3.2 * var(--t)));
-		letter-spacing: 0.04em;
-		white-space: nowrap;
-		z-index: 3;
-	}
-	.replayInfo b { color: #f2b53a; font-weight: 400; }
-	.portrait .replayInfo { bottom: calc(26 * var(--t)); }
 </style>

@@ -8,6 +8,9 @@ import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 const SUFFIXED: Record<string, { label: string; decimals: number }> = {
 	XSC: { label: 'SC', decimals: 2 },
 	XEC: { label: 'SC', decimals: 2 },
+	// Engine's table (docs/rgs, Social casino currencies): XRC and WRW are Sweeps Coins, shown as SC too
+	XRC: { label: 'SC', decimals: 2 },
+	WRW: { label: 'SC', decimals: 2 },
 	XGC: { label: 'GC', decimals: 2 },
 	USDT: { label: 'USDT', decimals: 2 },
 	BTC: { label: 'BTC', decimals: 6 },
@@ -75,6 +78,9 @@ const SOCIAL_WORDS: [string, string][] = ([
 	['withdraw', 'redeem'], ['currency', 'token'],
 	// Engine's review of Dumpster Fire (Dec 2026) flagged "Cost" in the rules' mode table
 	['costs', 'plays for'], ['cost', 'play amount'],
+	// Engine's review of Goat of Valhalla (Dec 2026): the replay panel's wording for Stake.us
+	['base bet', 'base play'], ['cost multiplier', 'feature multiplier'], ['total bet cost', 'total play worth'],
+	['payout multiplier', 'final multiplier'],
 ] as [string, string][]).sort((a, b) => b[0].length - a[0].length);
 const SOCIAL_RE = new RegExp(`\\b(${SOCIAL_WORDS.map(([from]) => from.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')).join('|')})\\b`, 'gi');
 const SOCIAL_MAP = new Map(SOCIAL_WORDS.map(([from, to]) => [from, to]));
@@ -82,6 +88,8 @@ export const socialize = (text: string) =>
 	text.replace(SOCIAL_RE, (found) => {
 		const to = SOCIAL_MAP.get(found.toLowerCase()) ?? found;
 		if (found === found.toUpperCase() && found !== found.toLowerCase()) return to.toUpperCase();
+		// Title Case in, Title Case out ("Base Bet" -> "Base Play", Engine's replay wording)
+		if (found.includes(' ') && found.split(' ').every((word) => word[0] === word[0].toUpperCase())) return to.replace(/\b\w/g, (letter) => letter.toUpperCase());
 		if (found[0] === found[0].toUpperCase()) return to[0].toUpperCase() + to.slice(1);
 		return to;
 	});
