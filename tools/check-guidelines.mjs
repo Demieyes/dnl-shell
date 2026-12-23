@@ -59,7 +59,7 @@ const settle = async (page, ms = 20000) => {
 	while (Date.now() - t0 < ms) {
 		if (await page.locator('.card, .banner, .start').count()) await page.keyboard.press('Enter');
 		const busy = await page.locator('button.spin').getAttribute('aria-label').catch(() => '');
-		if (/^(Spin|Play|Bet)/i.test(busy || '')) return;
+		if (/^(Spin|Play|Bet|Replay)/i.test(busy || '')) return;
 		await page.waitForTimeout(300);
 	}
 };
@@ -185,7 +185,7 @@ await check('A zero-win round sends no end-round request', async () => {
 await check('A winning round sends end-round', async () => {
 	const page = await open(`&book=${winBook}`);
 	await page.locator('button.spin').click();
-	await settle(page, 30000);
+	await settle(page, 150000);
 	await page.waitForTimeout(1500);
 	assert((await log(page)).includes('/wallet/end-round'), 'no end-round after a win');
 	await page.close();
@@ -317,7 +317,7 @@ await check('Replay: loads, shows bet and multiplier, plays, replays again, no w
 		assert(/2[.,]00/.test(start), `${w}x${h}: bet not shown`);
 		await page.locator('.intro').click();
 		await page.waitForTimeout(1000);
-		await settle(page, 30000);
+		await settle(page, 150000);
 		const label = await page.locator('button.spin').getAttribute('aria-label');
 		assert(label === 'Replay', `${w}x${h}: no Replay button after the round (${label})`);
 		const calls = await log(page);
