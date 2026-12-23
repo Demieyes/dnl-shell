@@ -363,6 +363,9 @@ export class MoveFx {
 	private slow = 1;
 	private last = 0;
 	private lag = 0;
+	/** ms between frames just before the hit: a screen or browser that runs at 30 a second is not a slow device */
+	private usual = 16;
+	private watching = 0;
 
 	readonly light = document.createElement('canvas');
 	readonly front = document.createElement('canvas');
@@ -463,17 +466,33 @@ export class MoveFx {
 		this.last = now;
 		if (step > 200) return;
 		this.lag = this.lag * 0.8 + step * 0.2;
-		if (this.lag < 24 || this.slow < 0.45) return;
+		if (this.lag < Math.max(24, this.usual * 1.4) || this.slow < 0.45) return;
 		this.slow *= 0.7;
-		this.lag = 16;
+		this.lag = this.usual;
 		this.resize(...(this.box as [number, number, number]));
+	}
+
+	/** while he winds up: how often does this device draw a frame when nothing heavy is on? */
+	watch() {
+		const steps: number[] = [];
+		let last = performance.now();
+		const tick = () => {
+			const now = performance.now();
+			steps.push(now - last);
+			last = now;
+			if (steps.length > 4) this.usual = [...steps].sort((a, b) => a - b)[Math.floor(steps.length / 2)];
+			this.watching = steps.length < 200 ? requestAnimationFrame(tick) : 0;
+		};
+		cancelAnimationFrame(this.watching);
+		this.watching = requestAnimationFrame(tick);
 	}
 
 	start(scene: MoveScene) {
 		this.scene = scene;
 		this.bits = debris(scene);
 		this.last = performance.now();
-		this.lag = 16;
+		this.lag = this.usual;
+		cancelAnimationFrame(this.watching);
 		for (const canvas of [this.light, this.front]) canvas.style.visibility = 'visible';
 	}
 

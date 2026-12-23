@@ -40,6 +40,9 @@
 		frame = fx.draw((now - began) / 1000, w, h) ? requestAnimationFrame(run) : 0;
 	};
 
+	$effect(() => {
+		if (move?.phase === 'wind') fx.watch();
+	});
 	let played = 0;
 	$effect(() => {
 		if (!move || move.phase !== 'hit' || move.key === played || !look || !layer) return;
