@@ -37,6 +37,7 @@
 	import EntranceBats from './EntranceBats.svelte';
 	import Throws from './Throws.svelte';
 	import Moves from './Moves.svelte';
+	import BonusLook from './BonusLook.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import MessagePanel from './MessagePanel.svelte';
 
@@ -86,13 +87,13 @@
 	// game.hud.skipGutter (Dylan, Dec 2026): on wide screens the button stands in the empty gutter left of the board,
 	// level with its middle, instead of on the frame's bottom rail; upright it is smaller and lighter
 	const boardLeft = $derived(rect.left);
-	const gutterSkip = $derived(Boolean(game.hud?.skipGutter) && wide && boardLeft >= 170);
+	const gutterSkip = $derived(Boolean(game.hud?.skipGutter) && wide && boardLeft >= (game.moves ? 80 : 170));
 	// upright with skipGutter: a small button under the fire plaque, at the board's left edge, so it clears both the
 	// plaque above it and the character standing to the right (Dylan, Dec 2026: it covered the multi and the raccoon)
 	const compactSkip = $derived(Boolean(game.hud?.skipGutter) && !wide);
 	const skipHeight = $derived(
 		gutterSkip
-			? Math.max(30, Math.min(44, size.height * 0.058))
+			? Math.max(boardLeft < 170 ? 17 : 30, Math.min(44, size.height * 0.058))
 			: wide
 				? Math.max(size.height < 300 ? 16 : 26, Math.min(skipRoom, 46))
 				: game.hud?.skipGutter
@@ -188,7 +189,9 @@
 		<Scene />
 		{#if stateShell.screen === 'game' && (game.ambient?.clouds || game.ambient?.glints)}<Ambient back avoid={rect} />{/if}
 
-		<div class="canvas" bind:this={canvasBox}><Game /></div>
+		{#if game.bonus.looks}<BonusLook layer="back" {rect} />{/if}
+
+		<div class="canvas" bind:this={canvasBox}><Game />{#if game.bonus.looks}<BonusLook layer="front" {rect} />{/if}</div>
 
 		{#if stateShell.screen === 'game'}
 			{#if layoutType === 'desktop' || layoutType === 'landscape'}

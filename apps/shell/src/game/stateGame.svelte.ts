@@ -147,8 +147,13 @@ export const stateGame = $state({
 /** Centre, scale and size of the board in main-layout units. */
 const boardLayout = () => {
 	const placement = BOARD_PLACEMENT[stateLayoutDerived.layoutType()];
+	// a short window (Engine's Popout S and L) has a taller bar for its size: a board that fills the screen
+	// (game.placement) draws in a little so the bar never covers its bottom row
+	const canvas = stateLayoutDerived.canvasSizes();
+	const short = Boolean(game.placement) && canvas.height < 500 && canvas.width > canvas.height * 1.05;
 	return {
 		...placement,
+		...(short ? { scale: placement.scale * 0.93, y: placement.y - 24 } : {}),
 		pivot: { x: BOARD_SIZES.width / 2, y: BOARD_SIZES.height / 2 },
 		...BOARD_SIZES,
 	};

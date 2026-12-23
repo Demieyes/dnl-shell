@@ -45,6 +45,8 @@ export const stateShell = $state({
 	/** True while the board may be slam-stopped. */
 	canStop: false,
 	characterClip: 'idle' as CharacterClip,
+	/** how many bonus symbols started the bonus being played: it picks the bonus's look (game.bonus.looks) */
+	bonusTier: null as number | null,
 	/** the move the character is playing (game.moves): 'name' the card is up, 'wind' the camera is on him, 'hit' it strikes */
 	move: null as null | { id: string; key: number; phase: 'name' | 'wind' | 'hit'; from: { reel: number; row: number }; cells: { reel: number; row: number }[] },
 	/** snowballs (or whatever he throws) in flight from his hand to a spot on the screen, screen pixels */

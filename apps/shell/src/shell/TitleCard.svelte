@@ -21,6 +21,8 @@
 			(slot ? assetUrl(`title.feature.${slot}`) : undefined),
 	);
 	// the bonus named after the game shows the game's own (living) logo instead of plain lettering
+	// game.bonus.looks: this bonus's own big title, in its colours, over its own light
+	const look = $derived(props.overlay.retrigger ? undefined : game.bonus.looks?.[Math.min(props.overlay.symbols ?? 0, 5)]);
 	const useLogo = $derived(props.overlay.name.trim().toLowerCase() === game.title.trim().toLowerCase() && Boolean(assetUrl('title.logo')));
 	const symbol = assetUrl(`symbol.${game.bonus.triggerSymbol}`);
 	const symbols = $derived(props.overlay.retrigger ? 0 : Math.min(props.overlay.symbols ?? 3, 5));
@@ -70,6 +72,7 @@
 
 <button class="start" class:storm class:broadside class:blizzard onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
 	<Backdrop />
+	{#if look}<div class="wash" style:background={look.light} aria-hidden="true"></div>{/if}
 	{#if storm}
 		<svg class="strikes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
 			{#each bolts as bolt, index}
@@ -115,6 +118,15 @@
 			{/each}
 		</div>
 	{/if}
+	{#if look}
+		<div class="big" style:--col={look.color} style:--acc={look.accent}>
+			<span class="tag">{look.tag}</span>
+			<div class="slam"><b class="num">{props.overlay.spins}</b><span class="spinsword">{props.overlay.spinsLabel ?? 'free spins'}</span></div>
+			<div class="words">{#each props.overlay.name.split(' ') as word, index}<b style:animation-delay="{260 + index * 130}ms">{word}</b>{/each}</div>
+			{#if symbol && symbols}<div class="row">{#each Array(symbols) as _, index}<img src={symbol} alt="" draggable="false" style:animation-delay="{620 + index * 110}ms" />{/each}</div>{/if}
+			{#if look.opens}<span class="opens">{look.opens}</span>{/if}
+		</div>
+	{:else}
 	<div class="box">
 		{#if useLogo}
 			<div class="logo"><LogoArt /></div>
@@ -133,10 +145,28 @@
 		<p class="count"><b class="spins">{props.overlay.retrigger ? '+' : ''}{props.overlay.spins}</b> {props.overlay.spinsLabel ?? 'free spins'}</p>
 		{#if props.overlay.line && !props.overlay.retrigger}<p class="line">{props.overlay.line}</p>{/if}
 	</div>
+	{/if}
 	<span class="tap" class:ready>Press to continue</span>
 </button>
 
 <style>
+	.wash { position: absolute; inset: 0; animation: fade 420ms ease both; }
+	.big { position: relative; --g: min(2.1vw, 1.75vh); display: grid; justify-items: center; margin-top: -5vh; font-family: 'Titan One', sans-serif; text-transform: uppercase; transform: rotate(-3deg); }
+	.big b { font-weight: 400; }
+	.tag, .opens { font-size: calc(var(--g) * 1.9); letter-spacing: 0.03em; color: #1c0d05; background: #ffe08a; border: calc(var(--g) * 0.22) solid #1c0d05; padding: 0.25em 0.7em; transform: rotate(-2deg); animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+	.opens { margin-top: calc(var(--g) * 1.3); background: #fff; transform: rotate(1.5deg); animation-delay: 1000ms; }
+	.slam { display: flex; align-items: center; gap: calc(var(--g) * 1.2); animation: slam 520ms 120ms cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+	.num, .spinsword, .words b { color: #fff; -webkit-text-stroke: calc(var(--g) * 1.1) #1c0d05; paint-order: stroke fill; text-shadow: 0 calc(var(--g) * 0.7) 0 #1c0d05, 0 calc(var(--g) * 1) calc(var(--g) * 2) rgba(0, 0, 0, 0.6); line-height: 0.95; }
+	.num { font-size: calc(var(--g) * 15); color: var(--acc); }
+	.spinsword { font-size: calc(var(--g) * 6.4); max-width: 4.2em; text-align: left; }
+	.words { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 calc(var(--g) * 1.4); max-width: calc(var(--g) * 46); margin-top: calc(var(--g) * -0.6); font-size: calc(var(--g) * 7.4); }
+	@media (max-height: 300px) { .opens { display: none; } }
+	@media (orientation: landscape) { .words { max-width: calc(var(--g) * 66); } }
+	.words b { color: var(--col); animation: slam 460ms cubic-bezier(0.2, 1.7, 0.4, 1) both; }
+	.big .row { margin-top: calc(var(--g) * 1); }
+	.big .row img { width: calc(var(--g) * 7.4); margin: 0 calc(var(--g) * -0.3); }
+	@keyframes slam { 0% { transform: scale(2.4) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
 	.start {
 		position: absolute;
 		inset: 0;

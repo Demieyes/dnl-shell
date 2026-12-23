@@ -115,6 +115,12 @@ export default {
 		triggerSymbol: 'S',
 		triggerCount: 3,
 		tiers: { 3: 'Sticky Wicker', 4: 'Super Sticky Wicker', 5: 'King of the Yard' },
+		// each bonus is its own time of day in the yard, with its own frame colour and big title (shell/BonusLook.svelte)
+		looks: {
+			3: { color: '#ffb52e', accent: '#ffe27a', air: 'straw', tag: 'Somebody lit the grill…', opens: 'Every wild sticks', light: 'linear-gradient(180deg, rgba(255,170,50,0.42), rgba(255,120,40,0.28) 55%, rgba(120,50,10,0.5))' },
+			4: { color: '#4ad0ff', accent: '#9be8ff', air: 'fireflies', stringLights: true, tag: 'The neighbors showed up…', opens: 'Opens with a Cup Toss', light: 'linear-gradient(180deg, rgba(8,14,60,0.82), rgba(18,40,100,0.62) 60%, rgba(6,40,40,0.72))' },
+			5: { color: '#ff4a26', accent: '#ffc42e', air: 'embers', tag: 'He owns this yard now…', opens: 'Opens with a whole reel of wilds', light: 'radial-gradient(ellipse at 50% 110%, rgba(255,120,20,0.75), rgba(180,20,10,0.62) 50%, rgba(40,0,10,0.85))' },
+		},
 		// King of the Yard has no buy of its own, so its start card borrows Yard King's picture
 		tierSlots: { 3: 7, 4: 8, 5: 3 },
 		tierLines: {

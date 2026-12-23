@@ -245,6 +245,9 @@ export type GameDefinition = {
 		/** A bonus in parts (Cauldron Queen): the first part's spins per tier, and what its start card calls them */
 		tierSpins?: Record<number, number>;
 		spinsLabel?: string;
+		/** Each bonus's own look, by number of bonus symbols: `light` is laid over the scene (any CSS background), `color`
+		 *  dyes the frame, `air` drifts about, and its start card is a big slammed-in title with `tag` over it and `opens` under it */
+		looks?: Record<number, { color: string; accent: string; light: string; air: 'straw' | 'fireflies' | 'embers'; stringLights?: boolean; tag: string; opens?: string }>;
 	};
 	rules: string[];
 	winTiers: Record<Exclude<WinTier, 'max'>, number>;

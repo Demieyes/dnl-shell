@@ -359,6 +359,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			// the free spins start their own multiplier: what the trigger spin built up is not carried in
 			if (tumbling) tumbleBoard.setMult(bombs ? 0 : 1, true);
 			if (bombs) stateTumble.plaque = true;
+			stateShell.bonusTier = Math.min(bookEvent.positions.length, 5);
 			stateShellDerived.setScene('bonus');
 			stateShell.freeSpins = { current: 0, total: bookEvent.totalFs };
 			showGrab();
@@ -402,6 +403,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateGame.heldCoins = [];
 			stateGame.grab = null;
 			stateShellDerived.setScene('base');
+			stateShell.bonusTier = null;
 		});
 		await waitForTimeout(300);
 	},
@@ -684,6 +686,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 		if (trigger) {
 			stateGame.gameType = 'freegame';
+			stateShell.bonusTier = Math.min(trigger.positions.length, 5);
 			stateShellDerived.setScene('bonus');
 			stateShell.freeSpins = { current: 0, total: trigger.totalFs };
 		}
