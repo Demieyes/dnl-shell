@@ -74,7 +74,7 @@ export type GameDefinition = {
 	 *  the character in with lightning and raises the controls; 'rise' (a sea game) brings the board up out of the
 	 *  water with spray, fires a cannon, swings the logo down on its ropes and slides the character in; 'snowball' (a snow game) throws snowballs that
 	 *  splat on the screen, drops the board in and pops the character up out of a burst of snow */
-	entrance?: { style?: 'storm' | 'rise' | 'snowball' | 'blaze' | 'bats'; /** 'bats': a flapping bat strip (frames in one row) for the swarm and the burst */ bat?: Strip; /** 'blaze': realistic fire strip for the flare-ups */ fire?: Strip; /** 'blaze': fireball strip played once where the character appears */ burst?: Strip & { ms?: number } }; /* 'blaze' (a fire game): flare-ups and embers, the character pops out of a fireball */
+	entrance?: { style?: 'storm' | 'rise' | 'snowball' | 'blaze' | 'bats' | 'move'; /** 'move': the board rises, he strolls in and plays this named move of his with its effect and sound (Wicker Husband burps) */ move?: string; /** 'bats': a flapping bat strip (frames in one row) for the swarm and the burst */ bat?: Strip; /** 'blaze': realistic fire strip for the flare-ups */ fire?: Strip; /** 'blaze': fireball strip played once where the character appears */ burst?: Strip & { ms?: number } }; /* 'blaze' (a fire game): flare-ups and embers, the character pops out of a fireball */
 	/** every symbol drawn at this share of its cell (1 = the whole cell); below 1 leaves room for frame corners */
 	symbolScale?: number;
 	/** draw the frame art over the spinning symbols (for frames whose bars reach into the window) */
@@ -84,6 +84,8 @@ export type GameDefinition = {
 	 *  the usual start is one short of bonus.triggerCount. */
 	tease?: { style?: 'glow' | 'storm' | 'frost' | 'blaze'; color?: number; /** 'blaze': realistic fire strip climbing the waiting columns */ fire?: Strip; teaseAt?: Record<string, number> };
 	character: {
+		/** all his clips start and end in the same pose: each is played to its end and the next follows on, all kept loaded */
+		handOver?: boolean;
 		/** a clip's own length in ms when it is not clipMs long (the moves' clips too) (the iPhone pictures are sent back to idle after it) */
 		clipLengths?: Record<string, number>;
 		/** a clip filmed with him smaller in the picture (room for wide arms): how much to grow it, about his feet, to his usual size */
@@ -178,7 +180,7 @@ export type GameDefinition = {
 	 * clip (character/smallwin) on every win below the banners. anticipation: he plays his anticipation clip
 	 * (character/anticipate) as the bonus symbols build up, two short of the trigger.
 	 */
-	polish?: { spinZoom?: boolean; backgroundBlur?: number; livingBoard?: boolean; smallWin?: boolean; anticipation?: boolean };
+	polish?: { /** the camera never pushes in for the tease or the bonus trigger (Dylan, Dec 2026: far too much, and it made the game stutter) */ stillCamera?: boolean; spinZoom?: boolean; backgroundBlur?: number; livingBoard?: boolean; smallWin?: boolean; anticipation?: boolean };
 	liveSymbols?: { frame: number; cols: number; scale: number; clips: Record<string, { frames: number; ms: number }> };
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
 	ambient?: {

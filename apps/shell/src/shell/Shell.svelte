@@ -6,7 +6,7 @@
 	import { getContext } from '../game/context';
 	import { game, configProblems, features, numRows } from '../game/gameConfig';
 	import { bookAmountToMultiple } from './format';
-	import { missingRequired, assetUrl } from '../game/assets';
+	import { missingRequired, assetUrl, fileUrl } from '../game/assets';
 	import { ready } from './preload';
 
 	// the win titles and the number sheet are decoded while the game loads, so a win never waits for them
@@ -32,6 +32,7 @@
 	import TitleScreen from './TitleScreen.svelte';
 	import { moveFx } from './moveFx';
 	import Entrance from './Entrance.svelte';
+	import EntranceMove from './EntranceMove.svelte';
 	import EntranceRise from './EntranceRise.svelte';
 	import EntranceSnow from './EntranceSnow.svelte';
 	import EntranceFire from './EntranceFire.svelte';
@@ -142,6 +143,11 @@
 	$effect(() => {
 		if (game.moves && stateShell.screen !== 'loading') moveFx();
 	});
+	// the clip he opens the game with is fetched behind the title screen too
+	$effect(() => {
+		const opening = game.entrance?.style === 'move' && fileUrl(`character/${game.entrance.move}.webm`);
+		if (opening && stateShell.screen === 'intro') fetch(opening).catch(() => undefined);
+	});
 </script>
 
 <div
@@ -158,7 +164,7 @@
 	style:--board-height="{rect.height}px"
 >
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="stage" class:zoom={stateShell.zoom} onclick={hurry}>
+	<div class="stage" class:zoom={stateShell.zoom && !game.polish?.stillCamera} onclick={hurry}>
 		<Scene />
 		{#if stateShell.screen === 'game' && (game.ambient?.clouds || game.ambient?.glints)}<Ambient back avoid={rect} />{/if}
 
@@ -178,7 +184,7 @@
 			<Ambient />
 			<Life layer="front" />
 			{#if stateShell.entering}
-				{#if game.entrance?.style === 'rise'}<EntranceRise portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'snowball'}<EntranceSnow portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'blaze'}<EntranceFire portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'bats'}<EntranceBats portrait={layoutType === 'portrait'} />{:else}<Entrance portrait={layoutType === 'portrait'} />{/if}
+				{#if game.entrance?.style === 'move'}<EntranceMove />{:else if game.entrance?.style === 'rise'}<EntranceRise portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'snowball'}<EntranceSnow portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'blaze'}<EntranceFire portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'bats'}<EntranceBats portrait={layoutType === 'portrait'} />{:else}<Entrance portrait={layoutType === 'portrait'} />{/if}
 			{/if}
 		{/if}
 	</div>
@@ -449,6 +455,15 @@
 		100% { translate: 0 0; rotate: 0deg; }
 	}
 	@keyframes -global-dnl-hero-slide { from { translate: var(--from, 45vw) 0; opacity: 0; } 60% { opacity: 1; } }
+	/* ---------- he opens the game with one of his moves (game.entrance 'move'; EntranceMove.svelte starts it) ---------- */
+	.entering[data-entrance='move'] .canvas { animation: dnl-board-rise 1000ms 100ms cubic-bezier(0.25, 0.9, 0.35, 1) both; }
+	.entering[data-entrance='move'] .stage { animation: none; }
+	.entering[data-entrance='move'] .stage :global(.logo) {
+		transform-origin: 50% 0;
+		animation: dnl-logo-swing 1000ms 500ms cubic-bezier(0.3, 1.2, 0.5, 1) both;
+	}
+	.entering[data-entrance='move'] :global(.character) { animation: dnl-hero-slide 620ms 250ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+	.entering[data-entrance='move'] :global(.hud) { animation: dnl-hud-rise 600ms 900ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 	/* ---------- the snow entrance (game.entrance 'snowball'; EntranceSnow.svelte draws the snowballs and the burst) ---------- */
 	/* the board drops and thuds as in the storm; he pops up out of a burst of snow instead of a lightning flash */
 	.entering[data-entrance='snowball'] :global(.character),
@@ -464,5 +479,6 @@
 		100% { scale: 1 1; }
 	}
 	/* he slides in from his own side of the screen */
-	[data-entrance='rise'] :global(.character[data-side='left']) { --from: -45vw; }
+	[data-entrance='rise'] :global(.character[data-side='left']),
+	[data-entrance='move'] :global(.character[data-side='left']) { --from: -45vw; }
 </style>

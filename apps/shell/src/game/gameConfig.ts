@@ -1,5 +1,7 @@
 // One place that joins the game definition (games/<id>/game.js) with the
 // front-end config the Math SDK writes (games/<id>/math/config_fe.json).
+import { stateBet } from 'state-shared';
+
 import game from '$game';
 import mathConfig from '$gameMath';
 import modeStatsFile from '$gameStats';
@@ -135,6 +137,9 @@ export const numReels = math.numReels;
 export const numRows = math.numRows[0];
 export const paylines = Object.values(math.paylines || {});
 export const paddingReels = math.paddingReels as Record<'basegame' | 'freegame', RawSymbol[][]>;
+/** What the reels show while they spin. A one-spin feature can never start a bonus, so no bonus symbol rolls past in it. */
+export const spinPadding = (gameType: 'basegame' | 'freegame') =>
+	paddingReels[gameType === 'basegame' && features.find((feature) => feature.mode === stateBet.activeBetModeKey?.toLowerCase())?.kind === 'spin' ? 'freegame' : gameType];
 export const maxWin = game.questionnaire.maxWin;
 
 export { game };

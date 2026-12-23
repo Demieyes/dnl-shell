@@ -176,3 +176,9 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - Music stays chill in the main game and the free spins, so the effects stand out; it dips under each move.
 - Engine refuses video from a blob address (its media-src). The dev server now sends Engine's own content rules, so this fails here too. After each upload, watch the character's clip play on Engine itself, not only the effect.
 - A character's whole move stays on the screen: he is sized to the room beside the board (game.character.cropped).
+- No camera push at all in a game with a big live scene (`polish.stillCamera`): the tease and the bonus trigger used to scale the whole stage by 16%, which looked like far too much and made the game stutter (Dylan, Dec 2026).
+- A character's clips all start and end in his rest pose, and each plays to its end before the next one starts (`character.handOver`). A move waits for him; an effect never lands before he does it.
+- The main game teases the bonus rarely: slowed reels on about 1 spin in 40, about 1 in 4 of them a real bonus (maths `calm_tease.py`, no change to what the game pays).
+- No bonus symbols on the board once the bonus scene opens, or rolling past in a one-spin feature, in a game where they cannot land there.
+- He opens the game with one of his own moves (`entrance.style: 'move'`), never with another game's smoke, spray or cannon.
+- The wild landing sound is quiet (`audio.volumes['sfx.wildland']` about 0.18).

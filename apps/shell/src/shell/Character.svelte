@@ -25,6 +25,7 @@
 	const moveIds = Object.entries(game.moves ?? {}).filter(([, look]) => look.windMs).map(([id]) => id as MoveClip);
 	const moveFiles = (kind: 'webm' | 'webp') => Object.fromEntries(moveIds.map((id) => [id, fileUrl(`character/${id}.${kind}`)])) as Partial<Record<MoveClip, string>>;
 	const moveClips = moveFiles('webm');
+	const handOver = Boolean(game.character.handOver);
 	const zoomClip = (node: HTMLElement) => {
 		const zoom = game.character.clipZoom?.[stateShell.characterClip];
 		if (zoom) node.style.cssText += `;scale:${zoom};transform-origin:50% 100%`;
@@ -34,20 +35,57 @@
 	// left him standing frozen through every move there (Dec 2026). A move keeps step with the turbo: its clip plays
 	// faster by as much as the game's waits are shortened, and the hit is read off the clip's own clock
 	// (bookEventHandlerMap.move), so the effect never drifts from him.
-	let moveVideos = $state<Partial<Record<MoveClip, HTMLVideoElement>>>({});
+	// game.character.handOver: every other reaction waits loaded in the same way, so no clip is ever fetched as it is needed
+	const REACTIONS = ['win', 'bigwin', 'bonus', 'letdown', 'tease'];
+	const waitingClips = [...moveIds, ...(handOver ? REACTIONS : [])];
+	/** the waiting clip for a reaction (a small win is his win, a look-up his lean-in) */
+	const clipFor = (clip: string) => (!handOver ? clip : clip === 'smallwin' ? 'win' : clip === 'anticipate' ? 'tease' : clip);
+	let moveVideos = $state<Partial<Record<string, HTMLVideoElement>>>({});
+	let idleVideo = $state<HTMLVideoElement>();
+	moveClock.ready = (id) => (moveVideos[id] ? moveVideos[id]!.readyState >= 3 || Boolean(moveVideos[id]!.error) : undefined);
 	$effect(() => {
-		const id = stateShell.characterClip as MoveClip;
-		const video = moveIds.includes(id) ? moveVideos[id] : undefined;
+		const id = clipFor(stateShell.characterClip);
+		const video = waitingClips.includes(id) ? moveVideos[id] : undefined;
+		if (video?.error && handOver) {
+			// a clip that will not play must not hold up the ones after it
+			const timer = setTimeout(backToIdle, 1200);
+			return () => clearTimeout(timer);
+		}
 		if (!video || video.error) return;
-		video.playbackRate = Math.min(3, 1 / Math.max(0.35, untrack(() => stateShellDerived.pace())));
-		video.currentTime = 0;
+		const isMove = moveIds.includes(id as MoveClip);
+		video.playbackRate = isMove ? Math.min(3, 1 / Math.max(0.35, untrack(() => stateShellDerived.pace()))) : 1;
+		// (a waiting clip has already been wound back to its first frame, so it starts without a seek)
+		if (video.currentTime > 0.02) video.currentTime = 0;
 		video.play().catch(() => undefined);
+		if (!isMove) return () => windBack(id, video);
 		const now = () => (video.isConnected && !video.error ? video.currentTime * 1000 : undefined);
 		moveClock.now = now;
+		moveClock.id = id;
 		return () => {
 			if (moveClock.now === now) moveClock.now = undefined;
-			setTimeout(() => stateShell.characterClip !== id && video.pause(), 400);
+			windBack(id, video);
 		};
+	});
+	// once a clip has faded out it stops and goes back to its first frame, ready for the next time
+	const windBack = (id: string, video: HTMLVideoElement) =>
+		void setTimeout(() => {
+			if (clipFor(stateShell.characterClip) === id) return;
+			video.pause();
+			video.currentTime = 0;
+		}, 400);
+	// hidden under another clip his rest clip stands still, and it starts from its first frame as he comes back to rest
+	$effect(() => {
+		if (!handOver || !idleVideo) return;
+		const video = idleVideo;
+		if (!moving) {
+			video.play().catch(() => undefined);
+			return;
+		}
+		const timer = setTimeout(() => {
+			video.pause();
+			video.currentTime = 0;
+		}, 260);
+		return () => clearTimeout(timer);
 	});
 	const baseClips = {
 		idle: assetUrl('character.idle'),
@@ -202,7 +240,12 @@
 	});
 
 	// while a move plays from its own waiting video, his rest clip runs on under it
-	const moving = $derived(!usePictures && moveIds.includes(stateShell.characterClip as MoveClip) && Boolean(moveVideos[stateShell.characterClip as MoveClip]));
+	const moving = $derived(!usePictures && waitingClips.includes(clipFor(stateShell.characterClip)) && Boolean(moveVideos[clipFor(stateShell.characterClip)]));
+	const rest = (node: HTMLVideoElement) => {
+		if (!handOver) return;
+		idleVideo = node;
+		return { destroy: () => idleVideo === node && (idleVideo = undefined) };
+	};
 	const src = $derived((moving ? undefined : clips[stateShell.characterClip]) ?? clips.idle);
 	const looping = $derived(['idle', 'tease'].includes(stateShell.characterClip) || src === clips.idle);
 	// one clip hands over to the next with a short cross-fade, so a reaction that cuts in on another never jumps
@@ -214,6 +257,7 @@
 	let reacting = $state(false);
 
 	const backToIdle = () => {
+		if (handOver) return stateShellDerived.clipEnded();
 		stateShell.characterClip = 'idle';
 	};
 	// a clip that ends while it is fading out (another has already taken over) must not send him back to idle
@@ -303,14 +347,14 @@
 		{/key}
 	{:else if src}
 		{#key src}
-			<video use:zoomClip class:away={throwing || moving} {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
+			<video use:zoomClip use:rest class:away={throwing || moving} class:slow={handOver} {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
 		{/key}
 	{:else if poster}
 		<img src={poster} alt="" draggable="false" />
 	{/if}
 	{#if !usePictures && !llm2d && !inOutfit}
-		{#each moveIds as id (id)}
-			<video class="throwclip" class:on={stateShell.characterClip === id} style={game.character.clipZoom?.[id] ? `scale:${game.character.clipZoom[id]};transform-origin:50% 100%` : undefined} bind:this={moveVideos[id]} src={moveClips[id]} muted playsinline preload="auto" onended={() => stateShell.characterClip === id && backToIdle()}></video>
+		{#each waitingClips as id (id)}
+			<video class="throwclip" class:handover={handOver} class:on={clipFor(stateShell.characterClip) === id} loop={id === 'tease'} style={game.character.clipZoom?.[id] ? `scale:${game.character.clipZoom[id]};transform-origin:50% 100%` : undefined} bind:this={moveVideos[id]} src={moveClips[id as MoveClip] ?? baseClips[id as 'win']} muted playsinline preload="auto" onended={() => clipFor(stateShell.characterClip) === id && backToIdle()}></video>
 		{/each}
 	{/if}
 	{#if throwSrc && !usePictures && !llm2d && !inOutfit}
@@ -360,6 +404,18 @@
 	video.away {
 		visibility: hidden;
 		transition: visibility 0s 90ms;
+	}
+	/* game.character.handOver: the new clip fades in on top while the old one stays solid under it, then the old one goes,
+	   so he is never see-through and never jumps */
+	video.throwclip.handover {
+		transition: opacity 130ms linear 130ms;
+	}
+	video.throwclip.handover.on {
+		z-index: 4;
+		transition: opacity 130ms linear;
+	}
+	video.away.slow {
+		transition: visibility 0s 140ms;
 	}
 
 	/* turned to face the board: mirrored about his own centre (the scale property sits on top of any

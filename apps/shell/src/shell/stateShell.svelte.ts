@@ -14,7 +14,7 @@ export type Overlay =
 export type TurboLevel = 0 | 1 | 2;
 
 export type CharacterClip = 'idle' | 'win' | 'smallwin' | 'anticipate' | 'bonus' | 'bigwin' | 'letdown' | 'tease' | 'throw' | MoveClip;
-export const moveClock: { /** ms into the move clip he is playing, or undefined where pictures stand in for video */ now?: () => number | undefined } = {};
+export const moveClock: { /** true once the clip for this move can play through (undefined: no such video) */ ready?: (id: string) => boolean | undefined; /** ms into the move clip he is playing, or undefined where pictures stand in for video */ now?: () => number | undefined; /** which move that clock belongs to: the last one's clip may still be fading out */ id?: string } = {};
 /** his own clip for a named move (game.moves with `windMs`) */
 export type MoveClip = 'M1' | 'M2' | 'M3' | 'M4' | 'M5';
 
@@ -51,6 +51,8 @@ export const stateShell = $state({
 	/** how many bonus symbols started the bonus being played: it picks the bonus's look (game.bonus.looks) */
 	bonusTier: null as number | null,
 	/** the move the character is playing (game.moves): 'name' the card is up, 'wind' the camera is on him, 'hit' it strikes */
+	/** a move's effect with no spin behind it: he burps as the game opens (game.entrance 'move') */
+	flourish: null as null | { id: string; key: number },
 	move: null as null | { id: string; key: number; phase: 'name' | 'wind' | 'hit'; from: { reel: number; row: number }; cells: { reel: number; row: number }[] },
 	/** snowballs (or whatever he throws) in flight from his hand to a spot on the screen, screen pixels */
 	throws: [] as { id: number; x0: number; y0: number; x1: number; y1: number; ms: number }[],
@@ -161,10 +163,35 @@ const setScene = (scene: 'base' | 'bonus') => {
 	audio.music(scene === 'bonus' ? 'music.bonus' : 'music.base');
 };
 
+/** game.character.handOver: the reaction that follows the clip playing now */
+let waiting: { clip: CharacterClip; at: number } | undefined;
+/** His clip has played to its end: on to the one that waited, unless its moment has long passed, else back to idle. */
+const clipEnded = () => {
+	const next = waiting;
+	waiting = undefined;
+	stateShell.characterClip = next && performance.now() - next.at < 1900 ? next.clip : 'idle';
+};
+/** Lets the clip he is playing finish, for at most `ms`, before a move starts. */
+const clipFree = async (ms: number) => {
+	waiting = undefined;
+	const until = performance.now() + ms;
+	while (!['idle', 'tease'].includes(stateShell.characterClip) && performance.now() < until && !stateShell.hurry && !stateShell.skipping) await wait(16);
+};
+
 /** Plays a character reaction once; the Character component returns to idle. A reaction never cuts in on a
  *  bigger one still playing; the tease gives way to whatever the spin turns out to be (bonus, win or let-down). */
 const react = (clip: Exclude<CharacterClip, 'idle'>) => {
 	const now = stateShell.characterClip;
+	if (game.character?.handOver) {
+		// his clips all start and end in the same pose: one is played to its end and the next then follows on, so he never
+		// jumps out of a movement half-way (Dylan, Dec 2026). Only a move cuts in, as the board waits for it.
+		if (now === clip) return;
+		if (now === 'idle' || now === 'tease' || game.moves?.[clip]) {
+			waiting = undefined;
+			stateShell.characterClip = clip;
+		} else if (clip !== 'tease' && (!waiting || CLIP_RANK[clip] >= CLIP_RANK[waiting.clip])) waiting = { clip, at: performance.now() };
+		return;
+	}
 	if (now !== 'tease' && CLIP_RANK[clip] < CLIP_RANK[now]) return;
 	stateShell.characterClip = clip;
 };
@@ -190,5 +217,7 @@ export const stateShellDerived = {
 	setScene,
 	wipe,
 	react,
+	clipEnded,
+	clipFree,
 	endTeaseClip,
 };

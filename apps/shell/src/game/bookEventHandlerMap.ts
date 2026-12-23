@@ -25,7 +25,7 @@ import { waitForTimeout } from 'utils-shared/wait';
 import { eventEmitter } from './eventEmitter';
 import { playBookEvent } from './utils';
 import { stateGame, stateGameDerived, planLandingSounds, endTease } from './stateGame.svelte';
-import { game, features, numRows, paddingReels, symbols } from './gameConfig';
+import { game, features, numRows, paddingReels, spinPadding, symbols } from './gameConfig';
 import { tumbleBoard, stateTumble } from './stateTumble.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
@@ -73,6 +73,19 @@ export const newRound = () => {
 };
 let pendingZap: { reel: number; row: number; multiplier: number }[] = [];
 // what lands in a zapped cell before the goat burns it away: an ordinary paying symbol
+/** In a game whose free spins have no bonus symbols, the ones that started the bonus are gone from the board once the
+ *  bonus scene opens, so none is ever seen in it (Dylan, Dec 2026). */
+const clearBonusSymbols = () => {
+	if (tumbling || paddingReels.freegame.some((reel) => reel.some((symbol) => symbol.name === game.bonus.triggerSymbol))) return;
+	for (const reel of stateGame.board)
+		reel.reelState.symbols.forEach((symbol, row) => {
+			if (symbol.rawSymbol.name !== game.bonus.triggerSymbol) return;
+			const below = reel.reelState.symbols[row - 1]?.rawSymbol.name;
+			symbol.rawSymbol = { name: lowSymbols.find((name) => name !== below) ?? lowSymbols[0] };
+			symbol.symbolState = 'static';
+		});
+};
+const lowSymbols = symbols.filter((symbol) => symbol.group === 'low').map((symbol) => symbol.name);
 const DECOYS = ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5'];
 
 /** The goat strikes each zapped cell with lightning, one after another: the symbol that landed there is
@@ -203,7 +216,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const spinning = stateGameDerived.enhancedBoard.spin({
 			revealEvent: kept.length ? { ...bookEvent, board: spinBoard } : bookEvent,
 			// Cauldron Queen's Brewing shelf spins in empty
-			paddingBoard: brewing ? paddingReels[bookEvent.gameType].map((reel) => reel.map(() => ({ name: 'X' }))) : paddingReels[bookEvent.gameType],
+			paddingBoard: brewing ? paddingReels[bookEvent.gameType].map((reel) => reel.map(() => ({ name: 'X' }))) : spinPadding(bookEvent.gameType),
 		});
 		// a press that came before the result did stops these reels as soon as they can stop
 		if (stateShell.hurry) stateGameDerived.enhancedBoard.stop();
@@ -366,6 +379,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			if (bombs) stateTumble.plaque = true;
 			stateShell.bonusTier = Math.min(bookEvent.positions.length, 5);
 			stateShellDerived.setScene('bonus');
+			clearBonusSymbols();
 			stateShell.freeSpins = { current: 0, total: bookEvent.totalFs };
 			showGrab();
 		});
@@ -588,6 +602,15 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// a game with a sound for each move (game.audio.fx, by the move's symbol) stays quiet until the move lands
 		const ownSound = Boolean(game.audio?.fx?.[bookEvent.move]);
 		if (!ownSound) audio.play('sfx.bonusland');
+		// he finishes what he is doing first, so one clip runs into the next
+		if (game.character?.handOver) {
+			await stateShellDerived.clipFree(1700 * Math.max(0.35, stateShellDerived.pace()));
+			// the same move again before its clip is over (a hurried spin): it starts afresh
+			if (stateShell.characterClip === bookEvent.move) {
+				stateShell.characterClip = 'idle';
+				await waitForTimeout(40);
+			}
+		}
 		stateShell.move = { ...scene, phase: 'name' };
 		await wait(260); // he is already winding up while the name lands
 		stateShell.move = { ...scene, phase: 'wind' };
@@ -598,7 +621,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			const limit = performance.now() + windMs * Math.max(0.35, stateShellDerived.pace()) + 500;
 			const start = performance.now();
 			while (!stateShell.hurry && !stateShell.skipping && performance.now() < limit) {
-				const at = moveClock.now?.();
+				const at = moveClock.id === bookEvent.move ? moveClock.now?.() : undefined;
 				if (at === undefined ? performance.now() - start >= windMs * Math.max(0.35, stateShellDerived.pace()) && performance.now() - start > 200 : at >= windMs - 20) break;
 				await waitForTimeout(16);
 			}
@@ -705,6 +728,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateGame.gameType = 'freegame';
 			stateShell.bonusTier = Math.min(trigger.positions.length, 5);
 			stateShellDerived.setScene('bonus');
+			clearBonusSymbols();
 			stateShell.freeSpins = { current: 0, total: trigger.totalFs };
 		}
 		// Cauldron Queen: left during Pouring, so the kept potions and the POURING counter come back

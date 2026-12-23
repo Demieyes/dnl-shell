@@ -42,13 +42,15 @@ export default {
 	},
 
 	// he stands on the left, turned to the board (studio rule: the mascot always faces it)
-	character: { side: 'left', cropped: true, scale: 0.76, inset: -0.1, canvas: [720, 1280], portrait: true, portraitScale: 1.45, clipMs: 2250, tap: true, clipZoom: { M2: 1.29, M3: 1.29, win: 1.29, bigwin: 1.29, bonus: 1.29, tease: 1.29 }, clipLengths: { win: 2000, bigwin: 3950, bonus: 3660, letdown: 3410, M1: 3410, M2: 3160, M3: 3830, M4: 3330, M5: 3700 } },
+	character: { side: 'left', handOver: true, cropped: true, scale: 0.76, inset: -0.1, canvas: [720, 1280], portrait: true, portraitScale: 1.45, clipMs: 2250, tap: true, clipZoom: { M2: 1.29, M3: 1.29, win: 1.29, bigwin: 1.29, bonus: 1.29, tease: 1.29 }, clipLengths: { win: 2000, bigwin: 3950, bonus: 3660, letdown: 3410, M1: 3410, M2: 3160, M3: 3830, M4: 3330, M5: 3700 } },
 
 	// one sound per move, picked by Dylan by ear (Dec 2026); the music is slow blues in both, so the moves stand out, and dips under them
 	audio: {
 		fx: { M1: 'audio/move-fire', M2: 'audio/move-splash', M3: 'audio/move-flop', M4: 'audio/move-mower', M5: 'audio/move-burp' },
 		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },
 		musicVolume: 0.45,
+		// a wild landing: a small tick, no more (Dylan, Dec 2026)
+		volumes: { 'sfx.wildland': 0.18 },
 		duck: { M1: 0.35, M2: 0.35, M3: 0.35, M4: 0.35, M5: 0.35 },
 	},
 
@@ -61,7 +63,7 @@ export default {
 	},
 
 	// the studio polish every game gets (Engine reviewer, Dec 2026)
-	polish: { spinZoom: true, backgroundBlur: 0.35, smallWin: true, anticipation: true },
+	polish: { stillCamera: true, spinZoom: true, backgroundBlur: 0.35, smallWin: true, anticipation: true },
 	// every symbol on a plate (studio rule): highs gold-rimmed, lows on straw
 	plates: {
 		symbols: ['H1', 'H2', 'H3', 'H4'],
@@ -76,7 +78,8 @@ export default {
 	// fence-board wood with a gold trim; the DNL crest as the Buy Bonus coin
 	hud: { skin: 'viking', skipGutter: true, buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
 	titleScreen: { films: true, filmsColumn: true },
-	entrance: { style: 'rise' },
+	// he strolls in and burps as the game opens (Dylan, Dec 2026)
+	entrance: { style: 'move', move: 'M5' },
 	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.

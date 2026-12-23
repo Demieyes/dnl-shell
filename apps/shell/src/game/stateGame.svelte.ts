@@ -34,7 +34,7 @@ export const endTease = () => {
 	// the character's side of it: the bonus landed (its own reaction follows) or it missed and he is let down
 	// (on a hit he stays leaning in and the bonus reaction takes over from it; idle only if that never comes)
 	if (landing.step >= Math.max(game.bonus.triggerCount, landing.teaseAt + 1)) setTimeout(() => stateShellDerived.endTeaseClip(), 1500);
-	else stateShellDerived.react('letdown');
+	else if (!(game.character?.handOver && stateShell.moveSpin)) stateShellDerived.react('letdown');
 };
 
 export const planLandingSounds = (revealBoard: RawSymbol[][], anticipation: number[] = []) => {
@@ -63,8 +63,8 @@ const onReelLand = (reelIndex: number) => {
 		if (stateGame.teaseFrom === null) {
 			landing.teaseAt = landing.step + plan.scatters;
 			stateShell.zoom = !stateShell.moveSpin;
-			// he leans in for the last bonus symbol
-			stateShellDerived.react('tease');
+			// he leans in for the last bonus symbol (not when a move is coming: that is his next clip)
+			if (!(game.character?.handOver && stateShell.moveSpin)) stateShellDerived.react('tease');
 		}
 		stateGame.teaseFrom = reelIndex + 1;
 	}
@@ -76,7 +76,7 @@ const onReelLand = (reelIndex: number) => {
 		if (!audio.fxAt('scatter', landing.step + 1)) audio.play('sfx.bonusland', 2 ** (semitones / 12));
 		landing.step += 1;
 		// one bonus symbol short and no tease to come: he perks up (his anticipate clip, else his tease clip)
-		if (landing.step === game.bonus.triggerCount - 1 && stateGame.teaseFrom === null) stateShellDerived.react('anticipate');
+		if (landing.step === game.bonus.triggerCount - 1 && stateGame.teaseFrom === null && !game.character?.handOver) stateShellDerived.react('anticipate');
 	}
 	// the tease ends once its reel is down (counted after this reel's bonus symbols, so a hit is a hit)
 	if ((landing.anticipation[reelIndex + 1] ?? 0) <= 0 && stateGame.teaseFrom !== null) endTease();

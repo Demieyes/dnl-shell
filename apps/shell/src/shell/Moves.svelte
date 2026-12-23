@@ -23,12 +23,13 @@
 	const size = $derived(rect.width / numReels);
 	const at = (cell: { reel: number; row: number }) => ({ x: rect.left + (cell.reel + 0.5) * size, y: rect.top + (cell.row - 0.5) * (rect.height / numRows) });
 	// where it comes from: his cup hand beside the board, or under it on a phone held upright
-	const hand = () => {
+	const hand = (id = move?.id ?? '') => {
+		const look = game.moves?.[id];
 		// his own clip for the move: the point on it the move comes from (offsets ignore the camera's push)
 		const him = layer?.closest('.stage')?.querySelector<HTMLElement>('.character');
 		if (look?.source && him && him.offsetWidth) {
 			const [cw, ch] = game.character?.canvas ?? [900, 1600];
-			const zoom = game.character?.clipZoom?.[move!.id] ?? 1;
+			const zoom = game.character?.clipZoom?.[id] ?? 1;
 			const tall = ((him.offsetWidth * ch) / cw) * zoom;
 			return { x: him.offsetLeft + him.offsetWidth * (0.5 + (look.source[0] - 0.5) * zoom), y: him.offsetTop + him.offsetHeight - tall * (1 - look.source[1]) };
 		}
@@ -68,6 +69,18 @@
 		if (move || !frame) return;
 		const now = performance.now();
 		if (now - began < 1700) began = now - 1750;
+	});
+	// he opens the game with a move (EntranceMove.svelte): its effect alone, with nothing on the board to change
+	$effect(() => {
+		const opening = stateShell.flourish;
+		const own = opening && game.moves?.[opening.id];
+		if (!opening || !own || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		fx.resize(w, h, window.devicePixelRatio);
+		const middle = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+		fx.start({ effect: own.effect, color: own.color, board: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, cell: size, hand: hand(opening.id), from: middle, cells: [] });
+		began = performance.now();
+		cancelAnimationFrame(frame);
+		frame = requestAnimationFrame(run);
 	});
 	let w = $state(0);
 	let h = $state(0);
