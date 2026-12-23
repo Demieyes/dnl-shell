@@ -191,3 +191,12 @@ multiplier in free spins, super bonus symbols that pay 100x / 500x / 5,000x / 50
 ladder, title screen and entrance. The shell turns it on with `board: { kind: 'tumble', bombs: { superSymbol: 'Z' } }`.
 Its maths passes as it stands (96.70% every mode); a new game rewrites names, art and sound, and re-runs the maths only
 if it changes pays, reels or bombs.
+
+## The last step of every build (Dylan, Dec 23 2026)
+Finish the media, put the game on Engine as an unsubmitted test version, and stop. Never press Start Approval without his yes.
+1. In-game media: `source/tools/make_titles.py` (lettering) and `make_cards.py` (cards, intro films) in games/wicker-husband are the free way: the game's own art, no credits.
+2. `make-media.py`, `package-release.mjs`, `make-game-details.py`. Tile art carries no words (see `plain_cap.py`).
+3. Split into parts; one Join bat unpacks and starts three helpers (front end, maths, media). Engine's own pages take the files from them, tile pictures included.
+4. Wide tile: slide the character down and enlarge him so his legs reach the bottom edge.
+5. Publish in Files makes test version 1. Check the Math page says Ready, then Play Game and spin once.
+A full-screen game running as administrator (League of Legends) seemed to block clicks on his PC.
