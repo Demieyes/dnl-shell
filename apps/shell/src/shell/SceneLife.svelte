@@ -27,6 +27,8 @@
 		const tick = (time: number) => {
 			frame = requestAnimationFrame(tick);
 			if (time - last < 32) return; // 30 a second is plenty behind the board
+			// while a move plays, the scene is dark behind it: hold its last frame and leave the graphics card to the move
+			if (scene.ready && shown && stateShell.move?.phase === 'hit') return;
 			last = time;
 			const since = (time - struck) / 1000;
 			const flare = since < 0.05 ? since / 0.05 : Math.max(0, 1 - since / 2.2);

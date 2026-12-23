@@ -30,6 +30,7 @@
 	import SummaryCard from './SummaryCard.svelte';
 	import IntroCard from './IntroCard.svelte';
 	import TitleScreen from './TitleScreen.svelte';
+	import { moveFx } from './moveFx';
 	import Entrance from './Entrance.svelte';
 	import EntranceRise from './EntranceRise.svelte';
 	import EntranceSnow from './EntranceSnow.svelte';
@@ -137,39 +138,9 @@
 			{ duration: 620 * stateShellDerived.pace(), easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
 		);
 	});
-	// The character's moves (game.moves): the camera pushes in on him while he winds up, then cuts back and shakes as it
-	// lands. On a phone, where he stands under the board, the push is smaller.
-	let stageBox = $state<HTMLDivElement>();
-	let camera: Animation | undefined;
-	let lastPhase = '';
+	// the moves' effects are built while the title screen is up (moveFx.ts), so the first one never stalls the game
 	$effect(() => {
-		const move = stateShell.move;
-		const phase = move ? `${move.key}:${move.phase}` : '';
-		if (phase === lastPhase) return;
-		lastPhase = phase;
-		if (!stageBox || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		if (!move) {
-			camera?.cancel();
-			camera = undefined;
-			return;
-		}
-		const upright = layoutType === 'portrait';
-		if (move.phase === 'wind') {
-			const him = stageBox.querySelector('.character')?.getBoundingClientRect();
-			const x = him ? him.left + him.width / 2 : size.width * 0.8;
-			const y = him ? him.top + him.height * 0.32 : size.height * 0.4;
-			const zoom = upright ? 1.25 : 1.55;
-			// bring him towards the middle, never past the scene's own edges
-			const dx = Math.max(size.width * (1 - zoom), Math.min(0, size.width * 0.6 - x * zoom));
-			const dy = Math.max(size.height * (1 - zoom), Math.min(0, size.height * 0.45 - y * zoom));
-			const origin = { transformOrigin: '0 0' };
-			camera = stageBox.animate([{ ...origin, transform: 'translate(0, 0) scale(1)' }, { ...origin, transform: `translate(${dx}px, ${dy}px) scale(${zoom})` }], { duration: 480, easing: 'cubic-bezier(0.5, 0, 0.1, 1)', fill: 'forwards' });
-		} else if (move.phase === 'hit') {
-			camera?.cancel();
-			const big = game.moves?.[move.id]?.effect === 'quake' ? 1.9 : 1;
-			const kick = (n: number) => `translate(${(n % 2 ? -1 : 1) * (9 - n) * 1.5 * big}px, ${(n % 3 ? 1 : -1) * (9 - n) * 1.2 * big}px) scale(1.02)`;
-			camera = stageBox.animate([...Array.from({ length: 9 }, (_, n) => ({ transform: kick(n) })), { transform: 'none' }], { duration: 620 });
-		}
+		if (game.moves && stateShell.screen !== 'loading') moveFx();
 	});
 </script>
 
@@ -187,7 +158,7 @@
 	style:--board-height="{rect.height}px"
 >
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="stage" class:zoom={stateShell.zoom} onclick={hurry} bind:this={stageBox}>
+	<div class="stage" class:zoom={stateShell.zoom} onclick={hurry}>
 		<Scene />
 		{#if stateShell.screen === 'game' && (game.ambient?.clouds || game.ambient?.glints)}<Ambient back avoid={rect} />{/if}
 

@@ -140,7 +140,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.gameType = bookEvent.gameType;
 		stateShell.spinWin = 0;
 		// game.polish.spinZoom: the board pushes in as each spin's symbols arrive (free spins too)
-		if (game.polish?.spinZoom && !stateShell.skipping) stateShell.spinPulse += 1;
+		// ... but never on a spin with one of his moves, and its tease does not push in either (Dylan, Dec 2026)
+		const after = bookEvents.slice(bookEvents.indexOf(bookEvent) + 1);
+		const next = after.findIndex((event) => event.type === 'reveal');
+		stateShell.moveSpin = (next < 0 ? after : after.slice(0, next)).some((event) => event.type === 'move');
+		if (game.polish?.spinZoom && !stateShell.skipping && !stateShell.moveSpin) stateShell.spinPulse += 1;
 		if (bookEvent.gameType === 'basegame') lastBats = [];
 		if (bookEvent.gameType === 'basegame' && lastThunderIndex !== bookEvent.index - 1) stateGame.thunderMult = null;
 		if (tumbling) {
@@ -555,8 +559,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		pourPotions = bookEvent.wilds.filter((wild) => !wild.isNew).map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
 	},
 	move: async (bookEvent: BookEventOfType<'move'>) => {
-		// The character's named move, played as a small scene: the symbol flares and the name card slams in, the camera
-		// goes to him as he winds up, then it cuts back and the move lands on the board cell by cell.
+		// The character's named move, played as a small scene: the symbol flares and the name card slams in
+		// as he winds up, then the move lands on the board cell by cell. The camera stays still.
 		const cellOf = (cell: { reel: number; row: number }) => stateGame.board[cell.reel]?.reelState.symbols[cell.row];
 		const turn = (cell: { reel: number; row: number }, raw: RawSymbol, lively = true) => {
 			const reelSymbol = cellOf(cell);
@@ -583,7 +587,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (from) from.symbolState = 'land';
 		audio.play('sfx.bonusland');
 		stateShell.move = { ...scene, phase: 'name' };
-		await wait(650);
+		await wait(260); // he is already winding up while the name lands
 		stateShell.move = { ...scene, phase: 'wind' };
 		const { windMs } = game.moves?.[bookEvent.move] ?? {};
 		stateShellDerived.react(windMs ? (bookEvent.move as MoveClip) : 'bigwin');

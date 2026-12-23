@@ -62,7 +62,7 @@ const onReelLand = (reelIndex: number) => {
 	if ((landing.anticipation[reelIndex + 1] ?? 0) > 0) {
 		if (stateGame.teaseFrom === null) {
 			landing.teaseAt = landing.step + plan.scatters;
-			stateShell.zoom = true;
+			stateShell.zoom = !stateShell.moveSpin;
 			// he leans in for the last bonus symbol
 			stateShellDerived.react('tease');
 		}

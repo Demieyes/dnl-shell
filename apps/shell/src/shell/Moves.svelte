@@ -1,12 +1,12 @@
 <script lang="ts">
 	// A character's named moves (game.moves, first used by Wicker Husband): the name card pops up beside the board, the
-	// screen takes the move's colour, and its effect is drawn over the board on the GPU (moveFx.ts, no art files). The camera
-	// push, the shake and the timing are in Shell.svelte and bookEventHandlerMap.move.
+	// screen takes the move's colour, and its effect is drawn over the board on the GPU (moveFx.ts, no art files). The
+	// timing is in bookEventHandlerMap.move. The camera never moves for one (Dylan, Dec 2026: no zoom on these spins).
 	import { onMount } from 'svelte';
 	import { game, numReels, numRows } from '../game/gameConfig';
 	import { fileUrl } from '../game/assets';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
-	import { MOVE_HIT, moveStep, MoveFx } from './moveFx';
+	import { MOVE_HIT, moveStep, moveFx } from './moveFx';
 
 	type Rect = { left: number; top: number; width: number; height: number };
 	const { rect, portrait = false }: { rect: Rect; portrait?: boolean } = $props();
@@ -15,9 +15,8 @@
 	const look = $derived(move ? game.moves?.[move.id] : undefined);
 	const lines = $derived(look?.name.split(' ') ?? []);
 
-	let light = $state<HTMLCanvasElement>();
-	let front = $state<HTMLCanvasElement>();
-	let fx: MoveFx | undefined;
+	let layer = $state<HTMLDivElement>();
+	const fx = moveFx(); // built behind the title screen, so a first move never waits for it
 	let frame = 0;
 	let began = 0;
 
@@ -26,7 +25,7 @@
 	// where it comes from: his cup hand beside the board, or under it on a phone held upright
 	const hand = () => {
 		// his own clip for the move: the point on it the move comes from (offsets ignore the camera's push)
-		const him = light?.closest('.stage')?.querySelector<HTMLElement>('.character');
+		const him = layer?.closest('.stage')?.querySelector<HTMLElement>('.character');
 		if (look?.source && him && him.offsetWidth) {
 			const [cw, ch] = game.character?.canvas ?? [900, 1600];
 			const zoom = game.character?.clipZoom?.[move!.id] ?? 1;
@@ -38,15 +37,14 @@
 		return { x: left ? rect.left - rect.width * 0.22 : rect.left + rect.width * 1.22, y: rect.top + rect.height * 0.48 };
 	};
 	const run = (now: number) => {
-		frame = fx?.draw((now - began) / 1000, w, h) ? requestAnimationFrame(run) : 0;
+		frame = fx.draw((now - began) / 1000, w, h) ? requestAnimationFrame(run) : 0;
 	};
 
 	let played = 0;
 	$effect(() => {
-		if (!move || move.phase !== 'hit' || move.key === played || !look || !light || !front) return;
+		if (!move || move.phase !== 'hit' || move.key === played || !look || !layer) return;
 		played = move.key;
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		fx ??= new MoveFx(light, front);
 		fx.resize(w, h, window.devicePixelRatio);
 		const pace = Math.max(0.35, stateShellDerived.pace());
 		fx.start({
@@ -70,9 +68,12 @@
 	});
 	let w = $state(0);
 	let h = $state(0);
-	onMount(() => () => {
+	onMount(() => {
+		layer?.append(fx.light, fx.front);
+		fx.resize(w || innerWidth, h || innerHeight, window.devicePixelRatio);
+		return () => {
 		cancelAnimationFrame(frame);
-		fx?.destroy();
+		};
 	});
 	const icon = $derived(move ? fileUrl(`symbols/${move.id}.png`) : undefined);
 </script>
@@ -82,8 +83,7 @@
 		<div class="tint" class:hit={move.phase === 'hit'}></div>
 		<div class="edge" class:hit={move.phase === 'hit'} style:left="{rect.left}px" style:top="{rect.top}px" style:width="{rect.width}px" style:height="{rect.height}px"></div>
 	{/if}
-	<canvas bind:this={light}></canvas>
-	<canvas bind:this={front}></canvas>
+	<div class="fx" bind:this={layer}></div>
 	{#if move && look}
 		{#key move.key}
 			<div class="card" class:portrait style:--s="{portrait ? size * 0.44 : Math.min(size * 0.62, rect.left / 5.4)}px" style:left="{portrait ? rect.left + rect.width * (game.character?.side === 'left' ? 0.67 : 0.33) : game.character?.side === 'left' ? (w + rect.left + rect.width) / 2 : rect.left / 2}px" style:top="{portrait ? rect.top + rect.height * 1.2 : rect.top + rect.height * 0.43}px">
@@ -96,7 +96,8 @@
 
 <style>
 	.moves { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
-	canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+	.fx { position: absolute; inset: 0; }
+	.fx :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
 	.tint { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 25%, color-mix(in srgb, var(--c) 32%, #05030a) 120%); opacity: 0.55; animation: in 260ms ease-out both; }
 	/* from the hit on, moveFx darkens and colours the scene itself */
 	.tint.hit { opacity: 0; transition: opacity 160ms linear; animation: none; }
@@ -108,6 +109,6 @@
 	.card b + b { color: var(--c); font-size: 1.12em; }
 	.card.portrait { display: flex; gap: 0.3em; white-space: nowrap; }
 	@keyframes in { from { opacity: 0; } }
-	@keyframes pulse { from { filter: brightness(1); } to { filter: brightness(1.6); } }
+	@keyframes pulse { from { opacity: 0.6; } to { opacity: 1; } }
 	@keyframes slam { 0% { transform: translate(-50%, -50%) scale(2.6) rotate(-14deg); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1) rotate(-5deg); opacity: 1; } }
 </style>

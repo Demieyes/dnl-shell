@@ -60,6 +60,8 @@ export const stateShell = $state({
 	skipping: false,
 	// camera pushes in on the reels while a bonus trigger plays
 	zoom: false,
+	/** this spin has one of the character's moves: the camera stays still for it */
+	moveSpin: false,
 	/** the storm entrance after the title screen is playing (game.entrance) */
 	entering: false,
 	/** the title screen is leaving behind the sailing ship (game.titleScreen.exit) */

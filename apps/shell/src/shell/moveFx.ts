@@ -19,7 +19,7 @@ export type MoveScene = {
 
 export const MOVE_FX_SECONDS = 2.3;
 /** ms: the hit lands, then `lead` later the first cell turns, then the rest; the scene is held for `hold` after them */
-export const MOVE_HIT = { lead: 380, hold: 850 };
+export const MOVE_HIT = { lead: 380, hold: 650 };
 export const moveStep = (cells: number) => Math.min(100, 520 / Math.max(1, cells));
 const EFFECTS = ['fire', 'splash', 'quake', 'mow', 'burp'];
 const MAX_CELLS = 25;
@@ -27,29 +27,29 @@ const MAX_CELLS = 25;
 const VERT = `#version 300 es
 in vec2 a; void main(){ gl_Position = vec4(a,0.,1.); }`;
 
-const FRAG = `#version 300 es
-precision highp float;
+// one small program per effect: FX is set by the line put in front
+const FRAG = (fx: number) => `#version 300 es
+#define uFx ${fx}
+precision highp float; precision highp sampler2D;
 out vec4 o;
-uniform vec2 uRes; uniform float uPix; uniform float uT; uniform int uFx; uniform vec4 uB; uniform float uS;
+uniform vec2 uRes; uniform float uPix; uniform float uT; uniform vec4 uB; uniform float uS;
 uniform vec2 uHand; uniform vec2 uFrom; uniform vec3 uTint; uniform vec3 uCells[${MAX_CELLS}]; uniform int uN;
 vec3 C = vec3(0.); float A = 0.;
 void over(vec3 c, float a){ a = clamp(a,0.,1.); C = C*(1.-a) + c*a; A = A*(1.-a) + a; }
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 vec2 h2(vec2 p){ vec3 q = fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q += dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
-float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.);
-  return mix(mix(h1(i),h1(i+vec2(1,0)),f.x), mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x), f.y); }
-const mat2 R = mat2(.8,.6,-.6,.8);
-float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*n2(p); p=R*p*2.03+17.1; a*=.5; } return v; }
-float fbm3(vec2 p){ float v=0., a=.55; for(int i=0;i<3;i++){ v+=a*n2(p); p=R*p*2.03+17.1; a*=.5; } return v; }
-float ridge(vec2 p){ float v=0., a=.5; for(int i=0;i<4;i++){ float n=1.-abs(2.*n2(p)-1.); v+=a*n*n; p=R*p*2.1+9.7; a*=.5; } return v; }
+// every noise is looked up in a picture baked once (BAKE): r five octaves, g three, b ridges, a one. Working them out here
+// for every pixel froze a desktop card for 13 seconds while the effect was being compiled (Dylan's PC, Dec 2026)
+uniform sampler2D uNoise, uStones;
+float n2(vec2 p){ return textureLod(uNoise,p/16.,0.).a; }
+float fbm(vec2 p){ return textureLod(uNoise,p/16.,0.).r; }
+float fbm3(vec2 p){ return textureLod(uNoise,p/16.,0.).g; }
+float ridge(vec2 p){ return textureLod(uNoise,p/16.,0.).b; }
 float ss(float a, float b, float x){ return smoothstep(a,b,x); }
 // a hot body's colours: deep red, orange, yellow, white
 vec3 heat(float x){ x=max(x,0.); return vec3(1.7*ss(.02,.5,x), 1.25*pow(ss(.12,.95,x),1.35), 1.05*pow(ss(.5,1.25,x),1.8)) ; }
 // distance to cracks between random stones (x) and a stone's own number (y)
-vec2 voro(vec2 p){ vec2 i=floor(p), f=fract(p), mr=vec2(0.), mg=vec2(0.); float md=8.;
-  for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y), r=g+h2(i+g)*.9-f; float d=dot(r,r); if(d<md){ md=d; mr=r; mg=g; } }
-  float e=8.; for(int y=-2;y<=2;y++) for(int x=-2;x<=2;x++){ vec2 g=mg+vec2(x,y), r=g+h2(i+g)*.9-f; if(dot(mr-r,mr-r)>.0001) e=min(e,dot(.5*(mr+r),normalize(r-mr))); }
-  return vec2(e, h1(i+mg)); }
+vec2 voro(vec2 p){ return textureLod(uStones,p/16.,0.).rg; }
 // billowing smoke lit from one side: returns density, and light in y
 vec2 puff(vec2 q, vec2 flow, vec2 light){ vec2 w = vec2(fbm3(q*.9+flow), fbm3(q*.9+flow+5.2)); vec2 p = q + 1.1*(w-.5) + flow*.6;
   float d = fbm(p), e = fbm(p + light*.28); return vec2(d, clamp((d-e)*3.4+.5,0.,1.)); }
@@ -129,7 +129,7 @@ void main(){
         float h=ss(RR+.05,RR-.16,len); float hole=ss(.10,.50,ti); h*=mix(1.,ss(RR*.15,RR*.92,len)*(.35+.9*n2(l*6.+fi)),hole); h*=1.-ss(.42,1.1,ti+(1.-s2)*.25);
         F=max(F,h); foam=max(foam,h*(ss(RR-.24,RR-.03,len)*.9+.55*ss(.5,.7,n2(l*13.+t*2.)))); }
     }
-    float a=ss(.30,.42,F); if(a>.002){ vec2 gr=vec2(dFdx(F),-dFdy(F))*uPix*S*.42+(vec2(n2(q*5.+t*4.),n2(q*5.+4.-t*4.))-.5)*.55; vec3 nr=normalize(vec3(-gr,.62)); float up=dot(nr,normalize(vec3(-.4,-.8,.5)));
+    float a=ss(.30,.42,F); vec2 slope=vec2(dFdx(F),-dFdy(F)); if(a>.002){ vec2 gr=slope*uPix*S*.42+(vec2(n2(q*5.+t*4.),n2(q*5.+4.-t*4.))-.5)*.55; vec3 nr=normalize(vec3(-gr,.62)); float up=dot(nr,normalize(vec3(-.4,-.8,.5)));
       float depth=ss(.32,.95,F); vec3 beer=mix(vec3(.80,.40,.03),vec3(1.18,.74,.13),depth)*(.70+.50*max(up,0.)); beer+=vec3(1.1,.72,.18)*pow(1.-nr.z,2.)*max(-up,0.)*.9;
       float hi=pow(max(up,0.),18.)*1.5+pow(max(dot(nr,normalize(vec3(.6,.35,.7))),0.),42.)*.7; beer=mix(beer,vec3(1.,.955,.84)*(.62+.5*max(up,0.)),clamp(foam*.95,0.,.92)); beer+=vec3(1.,.95,.8)*hi;
       over(beer,a*mix(.86,.98,foam)*gone); }
@@ -183,6 +183,20 @@ void main(){
   C = C*(1.-L*.55)+L; C = min(C,1.); A = max(A*(1.-max(L.r,max(L.g,L.b))*.2), max(C.r,max(C.g,C.b)));
   C += (h1(gl_FragCoord.xy+t)-.5)/255.; o = vec4(max(C,0.),clamp(A,0.,1.));
 }`;
+
+// the noise pictures, drawn once on the card itself: they repeat every 16 units, so any lookup is seamless
+const BAKE = (stones: boolean) => `#version 300 es
+precision highp float; out vec4 o; uniform float uSize;
+float h1(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+vec2 h2(vec2 p){ vec3 q = fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q += dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
+float n(vec2 p, float per, float k){ vec2 i=floor(p), f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.); vec2 a=mod(i,per)+k*37., b=mod(i+1.,per)+k*37.;
+  return mix(mix(h1(a),h1(vec2(b.x,a.y)),f.x), mix(h1(vec2(a.x,b.y)),h1(b),f.x), f.y); }
+void main(){ vec2 p = gl_FragCoord.xy/uSize*16.;
+${stones ? `  vec2 i=floor(p), f=fract(p), mr=vec2(0.), mg=vec2(0.); float md=8.;
+  for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y), r=g+h2(mod(i+g,16.))*.9-f; float d=dot(r,r); if(d<md){ md=d; mr=r; mg=g; } }
+  float e=8.; for(int y=-2;y<=2;y++) for(int x=-2;x<=2;x++){ vec2 g=mg+vec2(x,y), r=g+h2(mod(i+g,16.))*.9-f; if(dot(mr-r,mr-r)>.0001) e=min(e,dot(.5*(mr+r),normalize(r-mr))); }
+  o = vec4(e, h1(mod(i+mg,16.)), 0., 1.);` : `  float v=0.,w=0.,u=0.,a=.5,k=1.,c=0.; for(int j=0;j<5;j++){ float m=n(p*k+c*5.3,16.*k,c); v+=a*m; if(j<3) w+=a*1.1*m; if(j<4){ float q=1.-abs(2.*n(p*k+c*3.7+2.,16.*k,c+7.)-1.); u+=a*q*q; } a*=.5; k*=2.; c+=1.; }
+  o = vec4(v,w,u,n(p,16.,11.));`} }`;
 
 type Kind = 'spark' | 'drop' | 'rock' | 'blade' | 'straw' | 'bubble';
 type Bit = { k: Kind; x: number; y: number; vx: number; vy: number; g: number; drag: number; at: number; life: number; r: number; rot: number; vr: number; v: number; near: number };
@@ -294,34 +308,34 @@ const debris = (scene: MoveScene): Bit[] => {
 	const mowed = (y: number) => (first ? first.at + (y - first.y) / speed : 0);
 	if (effect === 'fire') {
 		const start = dir < 0 ? b.left + b.width : b.left;
-		add(170, () => {
+		add(100, () => {
 			const p = Math.random();
 			return { k: 'spark', x: start + dir * p * b.width, y: from.y + rand(0, 0.4) * s, vx: rand(-1.6, 1.6) * s, vy: rand(-7, -1.5) * s, g: rand(-1, 3) * s, drag: 1.5, at: 0.09 + p * 0.38 + rand(0, 0.55), life: rand(0.5, 1.25), r: rand(0.008, 0.024) * s };
 		});
-		add(40, () => ({ k: 'spark', x: hand.x, y: hand.y, vx: dir * rand(5, 14) * s, vy: rand(-3, 3) * s, g: 6 * s, drag: 1.2, at: rand(0, 0.35), life: rand(0.3, 0.7), r: rand(0.012, 0.028) * s }));
+		add(26, () => ({ k: 'spark', x: hand.x, y: hand.y, vx: dir * rand(5, 14) * s, vy: rand(-3, 3) * s, g: 6 * s, drag: 1.2, at: rand(0, 0.35), life: rand(0.3, 0.7), r: rand(0.012, 0.028) * s }));
 	} else if (effect === 'splash') {
 		for (const cell of cells)
-			add(46, () => {
+			add(26, () => {
 				const a = rand(-Math.PI, 0.35 * Math.PI);
 				const v = rand(2, 7) * s;
 				return { k: 'drop', x: cell.x, y: cell.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s, g: 13 * s, drag: 0.8, at: cell.at + rand(0, 0.05), life: rand(0.5, 0.95), r: rand(0.012, 0.014 + 0.05 * Math.random() ** 2) * s, vr: 0 };
 			});
 	} else if (effect === 'quake') {
-		add(95, () => {
+		add(60, () => {
 			const p = rand(-0.62, 0.62);
 			return { k: 'rock', x: b.left + b.width * (0.5 + p), y: bottom + rand(-0.1, 0.2) * s, vx: p * rand(3, 9) * s, vy: -rand(4, 12.5) * s * (1.1 - Math.abs(p)), g: 15 * s, drag: 0.35, at: Math.abs(p) * 0.22 + rand(0, 0.06), life: 1.6, r: rand(0.03, 0.15) * s };
 		});
 		add(7, (i) => ({ k: 'rock', x: b.left + b.width * rand(0.1, 0.9), y: bottom, vx: (i % 2 ? 1 : -1) * rand(2, 6) * s, vy: -rand(9, 13) * s, g: 13 * s, drag: 0.2, at: rand(0, 0.08), life: 1.8, r: rand(0.26, 0.5) * s, vr: rand(-4, 4), near: 1 }));
-		add(70, () => ({ k: 'straw', x: b.left + b.width * rand(0, 1), y: bottom, vx: rand(-4, 4) * s, vy: -rand(5, 13) * s, g: 8 * s, drag: 1.5, at: rand(0, 0.12), life: rand(1.2, 1.9), r: rand(0.08, 0.2) * s }));
+		add(36, () => ({ k: 'straw', x: b.left + b.width * rand(0, 1), y: bottom, vx: rand(-4, 4) * s, vy: -rand(5, 13) * s, g: 8 * s, drag: 1.5, at: rand(0, 0.12), life: rand(1.2, 1.9), r: rand(0.08, 0.2) * s }));
 	} else if (effect === 'mow') {
-		add(640, (i) => {
+		add(230, (i) => {
 			const p = Math.random();
 			const side = i % 2 ? 1 : -1;
 			const y = b.top + (b.height + 0.3 * s) * p;
 			return { k: i % 5 ? 'blade' : 'straw', x: from.x + side * 0.3 * s, y, vx: side * rand(1.5, 12) * s, vy: rand(-8, 1.5) * s, g: 10 * s, drag: 1.4, at: mowed(y), life: rand(0.7, 1.4), r: rand(0.05, 0.08 + 0.12 * Math.random()) * s, vr: rand(-22, 22) };
 		});
 		add(5, (i) => ({ k: 'blade', x: from.x, y: b.top + b.height * rand(0.2, 0.9), vx: (i % 2 ? 1 : -1) * rand(5, 10) * s, vy: -rand(3, 8) * s, g: 9 * s, drag: 0.6, at: rand(0.35, 0.8), life: 1.3, r: rand(0.4, 0.75) * s, vr: rand(-9, 9), near: 1 }));
-		add(60, () => {
+		add(34, () => {
 			const p = Math.random();
 			const y = b.top + b.height * p;
 			return { k: 'spark', x: from.x, y, vx: rand(-9, 9) * s, vy: rand(-5, 3) * s, g: 9 * s, drag: 1.4, at: mowed(y), life: rand(0.25, 0.6), r: rand(0.01, 0.022) * s };
@@ -329,7 +343,7 @@ const debris = (scene: MoveScene): Bit[] => {
 	} else if (effect === 'burp') {
 		// towards the middle of the board: beside him on a wide screen, above him on a phone
 		const aim = Math.atan2(b.top + b.height / 2 - hand.y, b.left + b.width / 2 - hand.x);
-		add(46, () => {
+		add(32, () => {
 			const a = aim + rand(-0.95, 0.95);
 			const v = rand(5, 17) * s;
 			return { k: 'bubble', x: hand.x, y: hand.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: -1.4 * s, drag: 1.9, at: rand(0, 0.45), life: rand(0.8, 1.7), r: rand(0.03, 0.15) * s, vr: 0, rot: 0 };
@@ -341,84 +355,163 @@ const debris = (scene: MoveScene): Bit[] => {
 
 export class MoveFx {
 	private gl: WebGL2RenderingContext | null;
-	private at: Record<string, WebGLUniformLocation | null> = {};
+	private programs: { program: WebGLProgram; at: Record<string, WebGLUniformLocation | null>; ready: boolean }[] = [];
 	private scene?: MoveScene;
 	private bits: Bit[] = [];
 	private pix = 1;
-	ready = false;
+	private box = [0, 0, 1];
+	private slow = 1;
+	private last = 0;
+	private lag = 0;
 
-	constructor(private light: HTMLCanvasElement, private front: HTMLCanvasElement) {
-		const gl = (this.gl = light.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'high-performance' }));
+	readonly light = document.createElement('canvas');
+	readonly front = document.createElement('canvas');
+
+	constructor() {
+		this.gl = this.light.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'high-performance' });
+		for (const canvas of [this.light, this.front]) canvas.style.visibility = 'hidden';
+	}
+
+	/** Builds every effect ahead of time, behind the title screen, without ever holding the page up: the browser compiles
+	 *  in the background where it can, one effect at a time, and each is drawn once, tiny, so its first real use costs nothing.
+	 *  An effect that is not ready when a move lands goes without its light; the move itself never waits. */
+	async prepare() {
+		const { gl } = this;
+		for (const kind of ['rock', 'blade', 'straw', 'drop', 'bubble'] as const) for (let v = 0; v < 12; v += 1) paint(kind, v);
 		if (!gl) return;
-		const make = (type: number, text: string) => {
-			const shader = gl.createShader(type)!;
-			gl.shaderSource(shader, text);
-			gl.compileShader(shader);
-			return shader;
+		const parallel = gl.getExtension('KHR_parallel_shader_compile');
+		const rest = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
+		const build = async (text: string) => {
+			const program = gl.createProgram()!;
+			const shaders = ([[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, text]] as const).map(([type, source]) => {
+				const shader = gl.createShader(type)!;
+				gl.shaderSource(shader, source);
+				gl.compileShader(shader);
+				gl.attachShader(program, shader);
+				return shader;
+			});
+			gl.bindAttribLocation(program, 0, 'a');
+			gl.linkProgram(program);
+			if (parallel) while (!gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) await rest(40);
+			else await rest(60);
+			if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
+			if (!gl.isContextLost()) console.warn('moveFx: the light layer is off on this device', gl.getShaderInfoLog(shaders[1]));
+			return undefined;
 		};
-		const program = gl.createProgram()!;
-		const frag = make(gl.FRAGMENT_SHADER, FRAG);
-		gl.attachShader(program, make(gl.VERTEX_SHADER, VERT));
-		gl.attachShader(program, frag);
-		gl.bindAttribLocation(program, 0, 'a');
-		gl.linkProgram(program);
-		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-			console.warn('moveFx: the light layer is off on this device', gl.getShaderInfoLog(frag));
-			return;
-		}
-		gl.useProgram(program);
 		gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
 		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 		gl.enableVertexAttribArray(0);
 		gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-		for (const name of ['uRes', 'uPix', 'uT', 'uFx', 'uB', 'uS', 'uHand', 'uFrom', 'uTint', 'uCells', 'uN']) this.at[name] = gl.getUniformLocation(program, name);
-		this.ready = true;
+		// the noise pictures (finer than 8 bits where the device can draw that)
+		const deep = Boolean(gl.getExtension('EXT_color_buffer_half_float') ?? gl.getExtension('EXT_color_buffer_float'));
+		for (const [unit, size] of [1024, 512].entries()) {
+			const program = await build(BAKE(unit === 1));
+			if (!program) return;
+			gl.activeTexture(gl.TEXTURE0 + unit);
+			gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+			gl.texStorage2D(gl.TEXTURE_2D, 1, deep ? gl.RGBA16F : gl.RGBA8, size, size);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+			const target = gl.createFramebuffer();
+			gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+			gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0);
+			gl.viewport(0, 0, size, size);
+			gl.useProgram(program);
+			gl.uniform1f(gl.getUniformLocation(program, 'uSize'), size);
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+			gl.deleteFramebuffer(target);
+			await rest();
+		}
+		for (let fx = 0; fx < EFFECTS.length; fx += 1) {
+			const program = await build(FRAG(fx));
+			if (!program) continue;
+			const at = Object.fromEntries(['uRes', 'uPix', 'uT', 'uB', 'uS', 'uHand', 'uFrom', 'uTint', 'uCells', 'uN', 'uNoise', 'uStones'].map((name) => [name, gl.getUniformLocation(program, name)]));
+			gl.useProgram(program);
+			gl.uniform1i(at.uNoise, 0);
+			gl.uniform1i(at.uStones, 1);
+			if (!this.scene) {
+				gl.viewport(0, 0, 2, 2);
+				gl.drawArrays(gl.TRIANGLES, 0, 3);
+				gl.clear(gl.COLOR_BUFFER_BIT);
+			}
+			this.programs[fx] = { program, at, ready: true };
+			await rest(30);
+		}
 	}
 
-	/** width and height in CSS px. The light layer is soft, so it is drawn at up to ~900k pixels and scaled up. */
+	/** width and height in CSS px. The light layer is soft, so it is drawn at up to ~500k pixels and scaled up. */
 	resize(width: number, height: number, dpr = 1) {
-		this.pix = Math.min(dpr, 1.25, Math.sqrt(900_000 / Math.max(1, width * height)));
-		this.light.width = Math.max(1, Math.round(width * this.pix));
-		this.light.height = Math.max(1, Math.round(height * this.pix));
-		const sharp = Math.min(dpr, 2);
-		this.front.width = Math.round(width * sharp);
-		this.front.height = Math.round(height * sharp);
+		this.box = [width, height, dpr];
+		const area = Math.max(1, width * height);
+		this.pix = Math.min(dpr, 1.25, Math.sqrt(500_000 / area)) * this.slow;
+		const set = (canvas: HTMLCanvasElement, scale: number) => {
+			const [w, h] = [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];
+			if (canvas.width !== w) canvas.width = w;
+			if (canvas.height !== h) canvas.height = h;
+		};
+		set(this.light, this.pix);
+		const sharp = Math.min(dpr, 2, Math.sqrt(1_600_000 / area)) * (this.slow < 1 ? 0.75 : 1);
+		set(this.front, sharp);
 		this.front.getContext('2d')!.setTransform(sharp, 0, 0, sharp, 0, 0);
+	}
+
+	/** a device that falls behind draws the rest of the effect with fewer pixels, and starts the next one that way */
+	private pace() {
+		const now = performance.now();
+		const step = now - this.last;
+		this.last = now;
+		if (step > 200) return;
+		this.lag = this.lag * 0.8 + step * 0.2;
+		if (this.lag < 24 || this.slow < 0.45) return;
+		this.slow *= 0.7;
+		this.lag = 16;
+		this.resize(...(this.box as [number, number, number]));
 	}
 
 	start(scene: MoveScene) {
 		this.scene = scene;
 		this.bits = debris(scene);
+		this.last = performance.now();
+		this.lag = 16;
+		for (const canvas of [this.light, this.front]) canvas.style.visibility = 'visible';
 	}
 
 	/** draws the moment `t` seconds after the hit; false once it is over (and the canvases are clear) */
 	draw(t: number, width: number, height: number) {
+		this.pace();
 		const c = this.front.getContext('2d')!;
 		c.clearRect(0, 0, width, height);
 		const { gl, scene } = this;
 		const live = Boolean(scene) && t < MOVE_FX_SECONDS;
-		if (gl && this.ready) {
+		const effect = scene && this.programs[Math.max(0, EFFECTS.indexOf(scene.effect))];
+		if (gl && effect?.ready) {
 			gl.viewport(0, 0, this.light.width, this.light.height);
 			gl.clearColor(0, 0, 0, 0);
 			gl.clear(gl.COLOR_BUFFER_BIT);
 			if (live && scene) {
+				const { at, program } = effect;
 				const { board: b } = scene;
 				const cells = scene.cells.slice(0, MAX_CELLS);
-				gl.uniform2f(this.at.uRes, width, height);
-				gl.uniform1f(this.at.uPix, this.light.height / height);
-				gl.uniform1f(this.at.uT, t);
-				gl.uniform1i(this.at.uFx, Math.max(0, EFFECTS.indexOf(scene.effect)));
-				gl.uniform4f(this.at.uB, b.left, b.top, b.width, b.height);
-				gl.uniform1f(this.at.uS, scene.cell);
-				gl.uniform2f(this.at.uHand, scene.hand.x, scene.hand.y);
-				gl.uniform2f(this.at.uFrom, scene.from.x, scene.from.y);
-				gl.uniform3fv(this.at.uTint, hex(scene.color));
-				gl.uniform1i(this.at.uN, cells.length);
-				if (cells.length) gl.uniform3fv(this.at.uCells, cells.flatMap((cell) => [cell.x, cell.y, cell.at]));
+				gl.useProgram(program);
+				gl.uniform2f(at.uRes, width, height);
+				gl.uniform1f(at.uPix, this.light.height / height);
+				gl.uniform1f(at.uT, t);
+				gl.uniform4f(at.uB, b.left, b.top, b.width, b.height);
+				gl.uniform1f(at.uS, scene.cell);
+				gl.uniform2f(at.uHand, scene.hand.x, scene.hand.y);
+				gl.uniform2f(at.uFrom, scene.from.x, scene.from.y);
+				gl.uniform3fv(at.uTint, hex(scene.color));
+				gl.uniform1i(at.uN, cells.length);
+				if (cells.length) gl.uniform3fv(at.uCells, cells.flatMap((cell) => [cell.x, cell.y, cell.at]));
 				gl.drawArrays(gl.TRIANGLES, 0, 3);
 			}
 		}
-		if (!live) return false;
+		if (!live) {
+			this.scene = undefined;
+			for (const canvas of [this.light, this.front]) canvas.style.visibility = 'hidden';
+			return false;
+		}
 		for (const b of this.bits) {
 			const a = t - b.at;
 			if (a < 0 || a > b.life) continue;
@@ -463,8 +556,14 @@ export class MoveFx {
 		c.globalAlpha = 1;
 		return true;
 	}
-
-	destroy() {
-		this.gl?.getExtension('WEBGL_lose_context')?.loseContext();
-	}
 }
+
+let shared: MoveFx | undefined;
+/** the one MoveFx of the game; the first call (the title screen) starts building it */
+export const moveFx = () => {
+	if (!shared) {
+		shared = new MoveFx();
+		void shared.prepare();
+	}
+	return shared;
+};
