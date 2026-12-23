@@ -25,6 +25,13 @@
 	const at = (cell: { reel: number; row: number }) => ({ x: rect.left + (cell.reel + 0.5) * size, y: rect.top + (cell.row - 0.5) * (rect.height / numRows) });
 	// where it comes from: his cup hand beside the board, or under it on a phone held upright
 	const hand = () => {
+		// his own clip for the move: the point on it the move comes from (offsets ignore the camera's push)
+		const him = light?.closest('.stage')?.querySelector<HTMLElement>('.character');
+		if (look?.source && him && him.offsetWidth) {
+			const [cw, ch] = game.character?.canvas ?? [900, 1600];
+			const tall = (him.offsetWidth * ch) / cw;
+			return { x: him.offsetLeft + him.offsetWidth * look.source[0], y: him.offsetTop + him.offsetHeight - tall * (1 - look.source[1]) };
+		}
 		const left = game.character?.side === 'left';
 		if (portrait) return { x: rect.left + rect.width * (left ? 0.3 : 0.7), y: rect.top + rect.height + size * 1.3 };
 		return { x: left ? rect.left - rect.width * 0.22 : rect.left + rect.width * 1.22, y: rect.top + rect.height * 0.48 };
@@ -53,6 +60,12 @@
 		began = performance.now();
 		cancelAnimationFrame(frame);
 		frame = requestAnimationFrame(run);
+	});
+	// a move cut short by a tap: its effect goes straight to its last, fading moments and never plays on into the next spin
+	$effect(() => {
+		if (move || !frame) return;
+		const now = performance.now();
+		if (now - began < 1700) began = now - 1750;
 	});
 	let w = $state(0);
 	let h = $state(0);

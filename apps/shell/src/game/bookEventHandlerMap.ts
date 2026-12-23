@@ -29,7 +29,7 @@ import { game, features, numRows, paddingReels, symbols } from './gameConfig';
 import { tumbleBoard, stateTumble } from './stateTumble.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
-import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
+import { stateShell, stateShellDerived, moveClock, type MoveClip } from '../shell/stateShell.svelte';
 import { bookAmountToMultiple } from '../shell/format';
 import { audio } from '../shell/audio';
 import { potionFx, fxPalette } from './snowFx';
@@ -573,9 +573,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const wait = async (ms: number) => {
 			for (let left = ms * Math.max(0.35, stateShellDerived.pace()); left > 0 && !stateShell.hurry && !stateShell.skipping; left -= 50) await waitForTimeout(Math.min(50, left));
 		};
-		// the effect runs right to left from his side, down the reel, or everywhere at once: the cells follow it
+		// the effect runs across from his side, down the reel, or everywhere at once: the cells follow it
 		const order = [...bookEvent.changes.map((change) => ({ ...change, raw: { name: change.name } as RawSymbol })), ...bookEvent.wilds.map((wild) => ({ ...wild, raw: wildOf(wild) }))].sort((a, b) =>
-			b.reel - a.reel || a.row - b.row,
+			(b.reel - a.reel) * (game.character?.side === 'left' ? -1 : 1) || a.row - b.row,
 		);
 		const cells = order.map(({ reel, row }) => ({ reel, row }));
 		const scene = { id: bookEvent.move, key: ++moveKey, from: bookEvent.from, cells };
@@ -585,8 +585,18 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShell.move = { ...scene, phase: 'name' };
 		await wait(650);
 		stateShell.move = { ...scene, phase: 'wind' };
-		stateShellDerived.react('bigwin');
-		await wait(850);
+		const { windMs } = game.moves?.[bookEvent.move] ?? {};
+		stateShellDerived.react(windMs ? (bookEvent.move as MoveClip) : 'bigwin');
+		if (windMs) {
+			// until his clip reaches the hit; a clip that never starts is not waited for longer than half a second more
+			const limit = performance.now() + windMs * Math.max(0.35, stateShellDerived.pace()) + 500;
+			const start = performance.now();
+			while (!stateShell.hurry && !stateShell.skipping && performance.now() < limit) {
+				const at = moveClock.now?.();
+				if (at === undefined ? performance.now() - start >= windMs * Math.max(0.35, stateShellDerived.pace()) && performance.now() - start > 200 : at >= windMs - 20) break;
+				await waitForTimeout(16);
+			}
+		} else await wait(850);
 		stateShell.move = { ...scene, phase: 'hit' };
 		audio.play('sfx.wildland');
 		await wait(MOVE_HIT.lead);

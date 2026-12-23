@@ -35,6 +35,7 @@ python3 tools/check-wins.py <id> <maths folder>
 ```
 
 - Nothing may lie over the spin button (Snowball's snow cap did).
+- The mascot faces the board on every screen shape, in his rest clip and in every move.
 - The mascot must be well seen on phones, small phones included; he may shrink or tip onto the frame's edge, never onto the reels.
 - A looping film whose last frame doesn't meet its first gets a 1-second crossfade at the wrap.
 - Vampire Husband (Dec 2026): the title films sat over his face on phones; three clips had his cape sliced by the

@@ -13,11 +13,14 @@ export type Overlay =
 
 export type TurboLevel = 0 | 1 | 2;
 
-export type CharacterClip = 'idle' | 'win' | 'smallwin' | 'anticipate' | 'bonus' | 'bigwin' | 'letdown' | 'tease' | 'throw';
+export type CharacterClip = 'idle' | 'win' | 'smallwin' | 'anticipate' | 'bonus' | 'bigwin' | 'letdown' | 'tease' | 'throw' | MoveClip;
+export const moveClock: { /** ms into the move clip he is playing, or undefined where pictures stand in for video */ now?: () => number | undefined } = {};
+/** his own clip for a named move (game.moves with `windMs`) */
+export type MoveClip = 'M1' | 'M2' | 'M3' | 'M4' | 'M5';
 
 /** Which reaction wins when one is asked for while another is still playing: a bigger moment takes over
  *  (a big win cuts in on a win), a smaller one waits its turn and is dropped (a win never cuts a bonus short). */
-const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, letdown: 1, smallwin: 2, anticipate: 2, win: 2, throw: 2, tease: 3, bonus: 4, bigwin: 4 };
+const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, letdown: 1, smallwin: 2, anticipate: 2, win: 2, throw: 2, tease: 3, bonus: 4, bigwin: 4, M1: 5, M2: 5, M3: 5, M4: 5, M5: 5 };
 
 export const stateShell = $state({
 	screen: 'loading' as 'loading' | 'intro' | 'game',

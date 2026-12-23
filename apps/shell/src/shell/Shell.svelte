@@ -86,7 +86,9 @@
 	const skipRoom = $derived(Math.max(skipGap - 2, barTop - 1 - (windowBottom + (frameBottom - windowBottom) * 0.5)));
 	// game.hud.skipGutter (Dylan, Dec 2026): on wide screens the button stands in the empty gutter left of the board,
 	// level with its middle, instead of on the frame's bottom rail; upright it is smaller and lighter
-	const boardLeft = $derived(rect.left);
+	// (with the character on the left the gutter is the one on the right)
+	const mirrored = game.character?.side === 'left';
+	const boardLeft = $derived(mirrored ? size.width - rect.left - rect.width : rect.left);
 	const gutterSkip = $derived(Boolean(game.hud?.skipGutter) && wide && boardLeft >= (game.moves ? 80 : 170));
 	// upright with skipGutter: a small button under the fire plaque, at the board's left edge, so it clears both the
 	// plaque above it and the character standing to the right (Dylan, Dec 2026: it covered the multi and the raccoon)
@@ -217,7 +219,7 @@
 		{/if}
 
 		{#if stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
-			<button type="button" class="skip" class:aside={Boolean(game.hud?.skipAside)} class:gutter={gutterSkip} class:compact={compactSkip} style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (asking = true)}>Skip bonus</button>
+			<button type="button" class="skip" class:aside={Boolean(game.hud?.skipAside)} class:gutter={gutterSkip} class:mirrored class:compact={compactSkip} style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (asking = true)}>Skip bonus</button>
 		{/if}
 		{#if asking && stateShell.freeSpins}
 			<div class="ask" role="dialog" aria-modal="true" aria-label="Skip bonus">
@@ -381,6 +383,10 @@
 		max-width: calc(var(--board-left) - 16px);
 		padding: 0 1.1em;
 	}
+	.skip.gutter.mirrored {
+		left: calc((var(--board-left) + var(--board-width) + 100vw) / 2);
+		max-width: calc(100vw - var(--board-left) - var(--board-width) - 16px);
+	}
 	.skip:hover {
 		filter: brightness(1.12);
 	}
@@ -393,6 +399,10 @@
 		border-width: 1.5px;
 		left: calc(var(--board-left) + 4px);
 		transform: none;
+	}
+	:global(.dnl[data-layout='portrait']) .skip.compact.mirrored {
+		left: auto;
+		right: calc(100vw - var(--board-left) - var(--board-width) + 4px);
 	}
 	:global(.dnl[data-layout='portrait']) .skip.aside {
 		left: calc(var(--board-left) + 4px);

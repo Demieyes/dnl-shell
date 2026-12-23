@@ -163,8 +163,8 @@ void main(){
     vec2 sm=puff(q*.9,vec2(x*-.4*t,t*1.1),vec2(0.,-.9)); float hz=ss(.40,.72,sm.x)*back*exp(-side*.85)*(1.-ss(.9,2.,t)); over(mix(vec3(.10,.17,.08),vec3(.68,.80,.45),sm.y),hz*.58);
   }
   else { // BEER BURP: a rolling cloud of gas pours out of him over the whole board, glowing from inside
-    vec2 d=(p-uHand)/S; float r=length(d), an=atan(d.y,d.x*dir); float grow=1.-exp(-t*2.7); float push=grow*9.8;
-    vec2 qq=d*(1.02/(.34+.95*grow))+vec2(dir*-t*.55,11.); vec2 sm=puff(qq,vec2(dir*-t*.35,t*.30),vec2(-.30,-.95)); vec2 s3=puff(qq*2.3+3.,vec2(t*.5,-t*.35),vec2(-.3,-.95)); sm=mix(sm,s3,.30);
+    vec2 d=(p-uHand)/S; vec2 aim=normalize(bc-uHand); float r=length(d), an=atan(dot(d,vec2(-aim.y,aim.x)),dot(d,aim)); float grow=1.-exp(-t*2.7); float push=grow*9.8;
+    vec2 qq=d*(1.02/(.34+.95*grow))+aim*-t*.55+vec2(0.,11.); vec2 sm=puff(qq,aim*-t*.35+vec2(0.,t*.20),vec2(-.30,-.95)); vec2 s3=puff(qq*2.3+3.,vec2(t*.5,-t*.35),vec2(-.3,-.95)); sm=mix(sm,s3,.30);
     float open=ss(1.42,.75,abs(an)+(sm.x-.5)*1.5+.28*exp(-r*.6)); float wave=push-r+(sm.x-.5)*5.;
     float den=ss(.0,1.1,wave)*ss(.33,.53,sm.x+.12*exp(-abs(wave-1.)*.8)+.10*exp(-r*.4))*open*(1.-ss(.8,1.95,t-r*.02+(.5-sm.x)*.6)); den*=ss(.05,.5,r);
     vec3 gas=mix(vec3(.10,.17,.015),vec3(.60,.80,.10),ss(.12,.72,sm.y)); gas=mix(gas,vec3(1.,1.02,.52),ss(.62,.98,sm.y)*.85); gas+=vec3(.55,.72,.06)*exp(-abs(wave-.4)*1.5)*.55;
@@ -327,12 +327,14 @@ const debris = (scene: MoveScene): Bit[] => {
 			return { k: 'spark', x: from.x, y, vx: rand(-9, 9) * s, vy: rand(-5, 3) * s, g: 9 * s, drag: 1.4, at: mowed(y), life: rand(0.25, 0.6), r: rand(0.01, 0.022) * s };
 		});
 	} else if (effect === 'burp') {
+		// towards the middle of the board: beside him on a wide screen, above him on a phone
+		const aim = Math.atan2(b.top + b.height / 2 - hand.y, b.left + b.width / 2 - hand.x);
 		add(46, () => {
-			const a = rand(-0.95, 0.95);
+			const a = aim + rand(-0.95, 0.95);
 			const v = rand(5, 17) * s;
-			return { k: 'bubble', x: hand.x, y: hand.y, vx: dir * Math.cos(a) * v, vy: Math.sin(a) * v, g: -1.4 * s, drag: 1.9, at: rand(0, 0.45), life: rand(0.8, 1.7), r: rand(0.03, 0.15) * s, vr: 0, rot: 0 };
+			return { k: 'bubble', x: hand.x, y: hand.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: -1.4 * s, drag: 1.9, at: rand(0, 0.45), life: rand(0.8, 1.7), r: rand(0.03, 0.15) * s, vr: 0, rot: 0 };
 		});
-		add(5, () => ({ k: 'bubble', x: hand.x, y: hand.y, vx: dir * rand(7, 14) * s, vy: rand(-6, 6) * s, g: -s, drag: 1.4, at: rand(0.05, 0.3), life: rand(1, 1.5), r: rand(0.28, 0.42) * s, vr: 0, rot: 0, near: 1 }));
+		add(5, () => ({ k: 'bubble', x: hand.x, y: hand.y, vx: Math.cos(aim) * rand(7, 14) * s, vy: Math.sin(aim) * rand(7, 14) * s + rand(-4, 4) * s, g: -s, drag: 1.4, at: rand(0.05, 0.3), life: rand(1, 1.5), r: rand(0.28, 0.42) * s, vr: 0, rot: 0, near: 1 }));
 	}
 	return list.sort((x, y) => x.near - y.near);
 };

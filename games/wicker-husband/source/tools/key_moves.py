@@ -1,0 +1,87 @@
+# Green-screen move clips -> see-through clips for the game (VP9 alpha WebM 720x1280, 24 fps; WebP 360x640 for Safari).
+#   python3 key_moves.py            (from games/wicker-husband)
+# SEGMENTS: [from, to, speed] in source seconds; the wind-up is played faster so the hit comes 1.1 to 1.6 s in, and a
+# joint between segments is cross-faded over 3 frames. HIT is the source second the move lands (printed as windMs).
+import subprocess, os, sys, shutil, numpy as np, cv2
+from PIL import Image
+SEG = {
+    'M1': ([[0, 1.5, 1.75], [1.5, 3.2, 1], [3.2, 4.4, 1.35]], 1.80),
+    'M2': ([[0.25, 1.25, 1.25], [1.25, 1.72, 1], [3.29, 4.2, 1.1]], 1.58),
+    'M3': ([[0, 1.2, 1.25], [1.2, 1.5, 1], [1.5, 1.8, .6], [1.8, 4.6, 1.35]], 1.44),
+    'M4': ([[0.15, 1.0, 1.5], [1.0, 1.9, 1.3], [2.4, 3.6, 1], [3.6, 4.6, 1.2]], 2.70),
+    'M5': ([[0, 1.5, 1.6], [1.5, 3.2, 1], [3.2, 4.5, 1.25]], 1.72),
+}
+OUT = 'assets/character'; os.makedirs(OUT, exist_ok=True)
+FPS = 24
+ramp = np.clip(np.minimum(np.arange(720), 719 - np.arange(720)) / 18.0, 0, 1); EDGE = (ramp * ramp * (3 - 2 * ramp)).astype(np.float32)
+
+def key(f):
+    f = cv2.resize(f, (720, 1260), interpolation=cv2.INTER_AREA)
+    bg = np.median(np.concatenate([f[:60, :60].reshape(-1, 3), f[:60, -60:].reshape(-1, 3)]), 0).astype(np.float32)
+    p = f.astype(np.float32); b, g, r = p[..., 0], p[..., 1], p[..., 2]
+    k = (g - np.maximum(r, b)) / max(1.0, bg[1] - max(bg[0], bg[2]))
+    a = np.clip(1 - (k - .06) / .80, 0, 1)
+    # green in his mirrored lenses is dark: it stays solid (the screen, and his breath in front of it, are bright)
+    a = np.where((g < 185) & (k < .6), np.where(cv2.dilate((k > .86).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))) > 0, a, 1.0), a).astype(np.float32)
+    # keep him (and what he holds): solid pieces and the soft edge round them; loose breath and haze go
+    n, lab, st, _ = cv2.connectedComponentsWithStats((a > .93).astype(np.uint8), connectivity=8)
+    keep = np.zeros(a.shape, np.uint8)
+    if n > 1:
+        big = st[1:, cv2.CC_STAT_AREA].max()
+        for i in range(1, n):
+            if st[i, cv2.CC_STAT_AREA] > max(160, big * .0012): keep[lab == i] = 1
+    soft = cv2.GaussianBlur(cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))).astype(np.float32), (0, 0), 4)
+    a *= np.clip(soft * 1.6 - .3, 0, 1)
+    a = np.clip((a - .05) / .9, 0, 1)
+    A = np.maximum(a, .02)[..., None]
+    c = np.clip((p - (1 - a[..., None]) * bg) / A, 0, 255)
+    # screen light on the edges: wicker, red and white all keep green under this line
+    lim = .74 * c[..., 2] + .26 * c[..., 0] + 4; rim = cv2.dilate((a < .97).astype(np.uint8), np.ones((19, 19), np.uint8)) > 0
+    rim |= c[..., 2] > 130  # a fast arm smeared over the screen turns yellow all through
+    c[..., 1] = np.where(rim, np.minimum(c[..., 1], lim), c[..., 1])
+    out = np.zeros((1280, 720, 4), np.uint8)
+    out[20:, :, :3] = c.astype(np.uint8); out[20:, :, 3] = (a * EDGE[None] * 255).astype(np.uint8)
+    return out
+
+def frames(path):
+    cap = cv2.VideoCapture(path); fs = []
+    while True:
+        ok, f = cap.read()
+        if not ok: return fs
+        fs.append(f)
+
+def write(name, seq, loop=0):
+    tmp = f'/tmp/km_{name}'; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    for i, im in enumerate(seq): cv2.imwrite(f'{tmp}/{i:04d}.png', im, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', f'{tmp}/%04d.png', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '38',
+                    '-deadline', 'good', '-cpu-used', '4', '-row-mt', '1', '-auto-alt-ref', '0', f'{OUT}/{name}.webm'], check=True)
+    ims = [Image.open(f'{tmp}/{i:04d}.png').resize((360, 640), Image.LANCZOS) for i in range(0, len(seq), 2)]
+    ims[0].save(f'{OUT}/{name}.webp', save_all=True, append_images=ims[1:], duration=83, loop=0, quality=80, method=3)
+    return tmp
+
+def mix(x, y, t):  # cross-fade of two see-through frames, premultiplied
+    ax, ay = x[..., 3:].astype(np.float32) / 255 * (1 - t), y[..., 3:].astype(np.float32) / 255 * t
+    al = ax + ay; c = (x[..., :3] * ax + y[..., :3] * ay) / np.maximum(al, 1e-3)
+    return np.dstack([np.clip(c, 0, 255), np.clip(al * 255, 0, 255)]).astype(np.uint8)
+
+only = sys.argv[1:] or list(SEG)
+for m in [x for x in only if x in SEG]:
+    fs = frames(f'source/character/{m}-green.mp4'); segs, hit = SEG[m]; idx = []; hitms = None; joints = []
+    for s, (x, y, v) in enumerate(segs):
+        if s and abs(segs[s - 1][1] - x) > .05: joints.append(len(idx))
+        t = x
+        while t < y - 1e-6:
+            if hitms is None and t >= hit: hitms = round(len(idx) * 1000 / FPS)
+            idx.append(min(len(fs) - 1, round(t * FPS))); t += v / FPS
+    cache = {}; seq = []
+    for i in idx:
+        if i not in cache: cache[i] = key(fs[i])
+        seq.append(cache[i])
+    for j in joints:
+        for n, w in enumerate((.25, .5, .75)):
+            seq[j - 1 + n] = mix(seq[j - 2], seq[min(len(seq) - 1, j + 2)], w)
+    write(m, seq); print(m, len(seq), 'frames', round(len(seq) * 1000 / FPS), 'ms, windMs', hitms, flush=True)
+# rest: he stands on, breathing: the settled end of the first clip, there and back
+fs = frames('source/character/M1-green.mp4'); rest = [key(f) for f in fs[-30:-2]]
+if not sys.argv[1:] or 'idle' in only: write('idle', rest + rest[-2:0:-1]); print('idle', 2 * len(rest) - 2)
+cv2.imwrite(f'{OUT}/poster.png', rest[0])

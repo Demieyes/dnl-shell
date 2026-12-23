@@ -4,7 +4,7 @@
 	// stands in so the layout can be judged before the character is animated.
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
-	import { stateShell, characterThrow } from './stateShell.svelte';
+	import { stateShell, stateShellDerived, characterThrow, moveClock, type MoveClip } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
 
 	// on a phone held upright (game.character.portrait) he stands smaller, bottom-left, between the board and the bar
@@ -20,7 +20,24 @@
 	let llm2dReady = $state(false);
 
 	const poster = assetUrl('character.poster');
-	const clips = {
+	// his named moves (game.moves with a clip of their own): fetched whole ahead of time, so a move starts on the spot
+	const moveIds = Object.entries(game.moves ?? {}).filter(([, look]) => look.windMs).map(([id]) => id as MoveClip);
+	const moveFiles = (kind: 'webm' | 'webp') => Object.fromEntries(moveIds.map((id) => [id, fileUrl(`character/${id}.${kind}`)])) as Partial<Record<MoveClip, string>>;
+	const moveClips = $state(moveFiles('webm'));
+	// a move keeps step with the turbo: its clip plays faster by as much as the game's waits are shortened
+	const keepPace = (video: HTMLVideoElement) => {
+		if (!moveIds.includes(stateShell.characterClip as MoveClip)) return;
+		video.playbackRate = Math.min(3, 1 / Math.max(0.35, stateShellDerived.pace()));
+		// the hit is read off this clip's own clock (bookEventHandlerMap.move), so the effect never drifts from him
+		const now = () => (video.isConnected && !video.error ? video.currentTime * 1000 : undefined);
+		moveClock.now = now;
+		return {
+			destroy: () => {
+				if (moveClock.now === now) moveClock.now = undefined;
+			},
+		};
+	};
+	const baseClips = {
 		idle: assetUrl('character.idle'),
 		win: assetUrl('character.win'),
 		bonus: assetUrl('character.bonus') ?? assetUrl('character.win'),
@@ -35,6 +52,7 @@
 		// his throw plays from its own video below (it is kept loaded, never swapped in)
 		throw: undefined as string | undefined,
 	};
+	const clips: Partial<Record<typeof stateShell.characterClip, string>> = $derived({ ...baseClips, ...moveClips });
 
 	// A bonus outfit (game.character.bonusOutfit): its own clips, shown from the scene change into free spins
 	// until the scene changes back. The main character stays loaded underneath, so coming back is instant.
@@ -85,7 +103,8 @@
 		/iPhone|iPad|iPod/.test(ua) ||
 		(/Safari\//.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Edg|Android/.test(ua)) ||
 		(typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-	const pictures = {
+	const pictures: Partial<Record<typeof stateShell.characterClip, string>> = {
+		...moveFiles('webp'),
 		idle: fileUrl('character/idle.webp'),
 		win: fileUrl('character/win.webp'),
 		bonus: fileUrl('character/bonus.webp') ?? fileUrl('character/win.webp'),
@@ -97,6 +116,28 @@
 		throw: game.character.throw?.clip ? fileUrl(`character/${game.character.throw.clip}.webp`) : undefined,
 	};
 	const usePictures = noAlphaVideo && Boolean(pictures.idle);
+	$effect(() => {
+		if (llm2d) return;
+		const made: string[] = [];
+		let gone = false;
+		for (const id of moveIds) {
+			const url = usePictures ? pictures[id] : moveFiles('webm')[id];
+			if (!url) continue;
+			fetch(url)
+				.then((r) => (r.ok ? r.blob() : null))
+				.then((blob) => {
+					if (!blob || gone || usePictures) return; // a picture only has to be in the browser's cache
+					const local = URL.createObjectURL(blob);
+					made.push(local);
+					moveClips[id] = local;
+				})
+				.catch(() => undefined);
+		}
+		return () => {
+			gone = true;
+			made.forEach((url) => URL.revokeObjectURL(url));
+		};
+	});
 	// a small win or anticipation without its own picture plays the win or tease picture, at that clip's length
 	const usedPicture = (clip: string) =>
 		(clip === 'smallwin' && !fileUrl('character/smallwin.webp')) ? 'win' : (clip === 'anticipate' && !fileUrl('character/anticipate.webp')) ? 'tease' : clip;
@@ -248,7 +289,7 @@
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1};--inset:{game.character.inset ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
+<div onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} class:cropped={Boolean(game.character.cropped)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1};--inset:{game.character.inset ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -265,7 +306,7 @@
 		{/key}
 	{:else if src}
 		{#key src}
-			<video class:away={throwing} {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
+			<video use:keepPace class:away={throwing} {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
 		{/key}
 	{:else if poster}
 		<img src={poster} alt="" draggable="false" />
@@ -460,6 +501,7 @@
 		transform-origin: 50% 100%;
 	}
 
+	.reacting video,
 	.reacting img {
 		animation: react 700ms ease;
 	}
@@ -494,5 +536,16 @@
 		bottom: auto;
 		left: auto;
 		right: -3vw;
+	}
+	/* clips cropped at the knees: on a phone their lower edge can clear the bar, so it melts away */
+	.character.port.cropped video,
+	.character.port.cropped img {
+		-webkit-mask-image: linear-gradient(180deg, #000 86%, transparent 99%);
+		mask-image: linear-gradient(180deg, #000 86%, transparent 99%);
+	}
+	/* on the left he faces the board and the open side of the screen from there too */
+	.character.port[data-side='left'] {
+		left: -3vw;
+		right: auto;
 	}
 </style>

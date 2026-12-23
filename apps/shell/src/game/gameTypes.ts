@@ -84,7 +84,7 @@ export type GameDefinition = {
 	 *  the usual start is one short of bonus.triggerCount. */
 	tease?: { style?: 'glow' | 'storm' | 'frost' | 'blaze'; color?: number; /** 'blaze': realistic fire strip climbing the waiting columns */ fire?: Strip; teaseAt?: Record<string, number> };
 	character: {
-		/** a clip's own length in ms when it is not clipMs long (the iPhone pictures are sent back to idle after it) */
+		/** a clip's own length in ms when it is not clipMs long (the moves' clips too) (the iPhone pictures are sent back to idle after it) */
 		clipLengths?: Record<string, number>;
 		/** mirror the clips so the character faces the board (studio rule: the mascot always faces the reels) */
 		flip?: boolean;
@@ -103,6 +103,8 @@ export type GameDefinition = {
 		throw?: { from: [number, number]; /** his throw clip (character/<clip>.webm + .webp) and the ms into it the ball leaves his hand */ clip?: string; releaseMs?: number };
 		/** a tap on him makes him react (reviewers: the character should be more interactive) */
 		tap?: boolean;
+		/** his clips stop at the knees: on a phone the cut melts away instead of showing as a line */
+		cropped?: boolean;
 		/** how long one clip takes to fade in over the last (ms, default 220) */
 		crossMs?: number;
 		/** the clips' canvas in pixels (the poster has the same size) */
@@ -141,7 +143,11 @@ export type GameDefinition = {
 	/** frame/reels.png drawn at any size: its pixel size and the board window inside it [x, y, width, height] */
 	frameArt?: { size: [number, number]; window: [number, number, number, number] };
 	/** The character's named moves (the maths' `move` event): move symbol -> its name card, colour and drawn effect */
-	moves?: Record<string, { name: string; color: string; effect: 'fire' | 'splash' | 'quake' | 'mow' | 'burp' }>;
+	moves?: Record<string, { name: string; color: string; effect: 'fire' | 'splash' | 'quake' | 'mow' | 'burp';
+		/** his own clip for it, character/<move>.webm + .webp: ms into it the move lands (the effect starts there) */
+		windMs?: number;
+		/** where on that clip's picture it comes from (his mouth, his cup), as fractions of its width and height */
+		source?: [number, number] }>;
 	/** Where the board sits and how big it is, per layout, over the standard placement (game/constants.ts) */
 	placement?: Partial<Record<'desktop' | 'landscape' | 'tablet' | 'portrait', Partial<{ x: number; y: number; scale: number }>>>;
 	board?: { kind: 'reels' | 'tumble'; symbolScale?: Record<string, number>;
