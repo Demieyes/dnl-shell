@@ -466,7 +466,7 @@ export class MoveFx {
 		this.last = now;
 		if (step > 200) return;
 		this.lag = this.lag * 0.8 + step * 0.2;
-		if (this.lag < Math.max(24, this.usual * 1.4) || this.slow < 0.45) return;
+		if (this.lag < Math.max(24, this.usual * 1.4) || this.slow < 0.75) return; // one step only: any coarser looks blocky
 		this.slow *= 0.7;
 		this.lag = this.usual;
 		this.resize(...(this.box as [number, number, number]));
