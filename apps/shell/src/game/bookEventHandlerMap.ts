@@ -1,5 +1,6 @@
 // What the shell does for each event in a book. This is where the DNL bonus
 // flow lives: title card, scene change, win banners, summary card.
+import { MOVE_HIT, moveStep } from '../shell/moveFx';
 import { ZAP_REACH_MS } from '../components/ZapBolt.svelte';
 import type { RawSymbol } from './gameConfig';
 import _ from 'lodash';
@@ -572,7 +573,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const wait = async (ms: number) => {
 			for (let left = ms * Math.max(0.35, stateShellDerived.pace()); left > 0 && !stateShell.hurry && !stateShell.skipping; left -= 50) await waitForTimeout(Math.min(50, left));
 		};
-		const cells = [...bookEvent.wilds, ...bookEvent.changes].map(({ reel, row }) => ({ reel, row }));
+		// the effect runs right to left from his side, down the reel, or everywhere at once: the cells follow it
+		const order = [...bookEvent.changes.map((change) => ({ ...change, raw: { name: change.name } as RawSymbol })), ...bookEvent.wilds.map((wild) => ({ ...wild, raw: wildOf(wild) }))].sort((a, b) =>
+			b.reel - a.reel || a.row - b.row,
+		);
+		const cells = order.map(({ reel, row }) => ({ reel, row }));
 		const scene = { id: bookEvent.move, key: ++moveKey, from: bookEvent.from, cells };
 		const from = cellOf(bookEvent.from);
 		if (from) from.symbolState = 'land';
@@ -584,18 +589,14 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await wait(850);
 		stateShell.move = { ...scene, phase: 'hit' };
 		audio.play('sfx.wildland');
-		await wait(360);
-		// the effect runs right to left from his side, down the reel, or everywhere at once: the cells follow it
-		const order = [...bookEvent.changes.map((change) => ({ ...change, raw: { name: change.name } as RawSymbol })), ...bookEvent.wilds.map((wild) => ({ ...wild, raw: wildOf(wild) }))].sort((a, b) =>
-			b.reel - a.reel || a.row - b.row,
-		);
-		const step = Math.min(90, 520 / Math.max(1, order.length));
+		await wait(MOVE_HIT.lead);
+		const step = moveStep(order.length);
 		for (const cell of order) {
 			turn(cell, cell.raw);
 			if (potionsOn() && cell.raw.name === 'W') potionFx.splash(...cellAt(cell), SYMBOL_SIZE);
 			await wait(step);
 		}
-		await wait(620);
+		await wait(MOVE_HIT.hold);
 		stateShell.move = null;
 	},
 	cauldronSync: async (bookEvent: BookEventOfType<'cauldronSync'>) => {
