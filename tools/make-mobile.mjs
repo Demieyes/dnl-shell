@@ -19,8 +19,10 @@ for (const slot of manifest) {
 	if (!fs.existsSync(source)) continue;
 	const target = path.join(assetsDir, 'mobile', slot.path);
 	fs.mkdirSync(path.dirname(target), { recursive: true });
+	// the upright scene fills a phone whose screen is about 1,170 px wide: half size showed as blurred (Dylan, Dec 2026)
+	const k = /^background.*portrait$/.test(slot.id) ? 0.75 : 0.5;
 	await sharp(source)
-		.resize(Math.round(slot.size[0] / 2), Math.round(slot.size[1] / 2))
+		.resize(Math.round(slot.size[0] * k), Math.round(slot.size[1] * k))
 		.toFile(target);
 	written += 1;
 }

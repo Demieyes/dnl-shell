@@ -283,6 +283,16 @@ export const fxPalette = (main: number, accent: number) => {
 };
 const GOLD = 0xffd56a;
 export const potionFx = {
+	/** a winning symbol (straw games): a warm flare, a ring, and sparks and straw thrown off it */
+	win: (x: number, y: number, size: number, delay = 0) => {
+		spawn('halo', { x, y, size: size * 1.3, life: 900, delay, s0: 0.6, s1: 1.2, alpha: 0.7, hold: true, fadeIn: 0.12, tint: GOLD, add: true });
+		spawn('ring', { x, y, size, life: 520, delay, s0: 0.45, s1: 1.4, alpha: 0.85, tint: 0xffb040, add: true });
+		for (let i = 0; i < 5; i += 1) {
+			const a = Math.random() * Math.PI * 2;
+			const v = rand(160, 420);
+			spawn('glitter', { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, g: 500, drag: 0.4, size: size * rand(0.12, 0.22), life: rand(600, 1000), delay: delay + rand(0, 120), s0: 1, s1: 0.3, rot: rand(0, 6), vr: rand(-6, 6), tint: i % 2 ? 0xffd66a : 0xff8a2a, add: true });
+		}
+	},
 	/** a potion lands: a flash, a green ring, droplets thrown up and a few sparkles */
 	splash: (x: number, y: number, size: number, delay = 0) => {
 		spawn('flash', { x, y, size: size * 1.1, life: 260, delay, s0: 0.6, s1: 1.2, alpha: 0.8, tint: BREW, add: true });

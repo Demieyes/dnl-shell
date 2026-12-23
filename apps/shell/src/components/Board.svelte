@@ -5,12 +5,16 @@
 	import { waitForResolve } from 'utils-shared/wait';
 	import { BoardContext } from 'components-shared';
 	import { Circle, Container, Rectangle, Text } from 'pixi-svelte';
+	import { Tween } from 'svelte/motion';
+	import { backOut } from 'svelte/easing';
 	import { FillGradient } from 'pixi.js';
 	import { game } from '../game/gameConfig';
 	import { formatMoney, bookAmountToMoney } from '../shell/format';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
+	import { getSymbolX } from '../game/utils';
+	import { potionFx } from '../game/snowFx';
 	import BoardContainer from './BoardContainer.svelte';
 	import ReelSymbol from './ReelSymbol.svelte';
 	import FlyingBat from './FlyingBat.svelte';
@@ -27,6 +31,8 @@
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
 	// the win numbers: the game's own face in polished gold, a dark bronze edge and a soft drop
+	/** the amount punches in */
+	const pop = new Tween(1);
 	const WIN_FONT = game.winFont ?? 'Titan One';
 	const winGold = new FillGradient({
 		type: 'linear',
@@ -50,6 +56,9 @@
 		boardWithAnimateSymbols: async ({ symbolPositions, amount }) => {
 			context.stateGame.winAmount = amount ?? null;
 			context.stateGame.showingWin = true;
+			pop.set(0, { duration: 0 });
+			pop.set(1, { duration: 520, easing: backOut });
+			if (game.board?.winFx === 'straw') for (const { reel, row } of symbolPositions) potionFx.win(getSymbolX(reel), (row - 0.5) * SYMBOL_SIZE, SYMBOL_SIZE, reel * 70);
 			await Promise.all(
 				symbolPositions.map(async (position) => {
 					const reelSymbol = context.stateGame.board[position.reel].reelState.symbols[position.row];
@@ -110,6 +119,7 @@
 				anchor={0.5}
 				x={layout.width / 2}
 				y={layout.height / 2}
+				scale={game.board?.winFx === 'straw' ? 0.35 + 0.65 * pop.current : 1}
 				text={formatMoney(bookAmountToMoney(context.stateGame.winAmount))}
 				style={{
 					fontFamily: WIN_FONT,

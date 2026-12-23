@@ -85,7 +85,7 @@ JOBS = {
     'epic': lambda: make(B + 'epic.png', (1400, 500), [('EPIC', 190, FIRE), ('WIN', 190, GOLD)], side=['H3']),
     'mega': lambda: make(B + 'mega.png', (1400, 500), [('MEGA', 190, FIRE), ('WIN', 190, SILVER)], side=['H2']),
     'insane': lambda: make(B + 'insane.png', (1400, 500), [('INSANE', 190, LIME), ('WIN', 190, GOLD)], side=['W']),
-    'max': lambda: make(B + 'max.png', (1400, 500), [('MAX WIN', 200, FIRE, dict(arc=.08))], top='H1'),
+    'max': lambda: make(B + 'max.png', (1400, 500), [('MAX WIN', 200, FIRE, dict(arc=.08))]),  # he stands behind it himself (shell/WinShow.svelte)
     'total-win': lambda: make(T + 'total-win.png', (1000, 300), [('BONUS WIN', 180, GOLD, dict(arc=.10))], share=.96),
     'feature-1': lambda: make(T + 'feature-1.png', (1000, 300), [('COOKOUT BOOST', 150, GOLD)]),
     'feature-2': lambda: make(T + 'feature-2.png', (1000, 300), [('BACKYARD', 150, GOLD), ('LEGEND', 150, SILVER)]),

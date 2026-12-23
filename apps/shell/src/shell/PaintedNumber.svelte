@@ -28,7 +28,7 @@
 				style:background-position="calc(var(--h) * {-x / map.height}) calc(var(--h) * {-y / map.height})"
 			></i>
 		{:else}
-			<b>{glyph.char}</b>
+			<b class:own={!(sheet && map)} data-c={glyph.char}>{glyph.char}</b>
 		{/if}
 	{/each}
 </span>
@@ -55,5 +55,24 @@
 		color: #ffcf3a;
 		-webkit-text-stroke: calc(var(--h) * 0.07) #7a1206;
 		paint-order: stroke fill;
+		white-space: pre;
+	}
+	/* no number sheet: every amount in the game is lettered as the wins on the board are (components/Board.svelte), so
+	   the small wins, the win titles and the totals all match (Dylan, Dec 2026) */
+	b.own {
+		position: relative;
+		letter-spacing: 0.02em;
+		color: #4a1604;
+		-webkit-text-stroke: calc(var(--h) * 0.17) #4a1604;
+	}
+	b.own::after {
+		content: attr(data-c);
+		position: absolute;
+		inset: 0;
+		-webkit-text-stroke: 0;
+		background: linear-gradient(180deg, #fffac8 8%, #ffd640 38%, #ec9614 54%, #ffc43c 72%, #aa500a 96%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
 	}
 </style>

@@ -10,7 +10,7 @@
 	import { hasAsset } from '../game/assets';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import type { SymbolState, RawSymbol } from '../game/types';
-	import { stateShellDerived } from '../shell/stateShell.svelte';
+	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 	import { game } from '../game/gameConfig';
 	import { idleClock, idlePose } from '../game/idle.svelte';
 	import { liveFrames, liveMs, liveScale } from '../game/liveSymbols';
@@ -47,7 +47,7 @@
 	const frame = $derived(frames && clip.current >= 0 ? frames[Math.min(frames.length - 1, Math.floor(clip.current))] : undefined);
 
 	const playWin = async () => {
-		const pace = stateShellDerived.pace();
+		const pace = stateShell.special && !stateShell.hurry ? 1 : stateShellDerived.pace();
 		if (frames) {
 			await clip.set(0, { duration: 0 });
 			await Promise.all([

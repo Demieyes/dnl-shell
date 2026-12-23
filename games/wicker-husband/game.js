@@ -63,7 +63,7 @@ export default {
 	},
 
 	// the studio polish every game gets (Engine reviewer, Dec 2026)
-	polish: { stillCamera: true, spinZoom: true, backgroundBlur: 0.35, smallWin: true, anticipation: true },
+	polish: { stillCamera: true, spinZoom: true, smallWin: true, anticipation: true },
 	// every symbol on a plate (studio rule): highs gold-rimmed, lows on straw
 	plates: {
 		symbols: ['H1', 'H2', 'H3', 'H4'],
@@ -82,17 +82,8 @@ export default {
 	entrance: { style: 'move', move: 'M5' },
 	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 
-	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
-	digits: {
-		width: 1088,
-		height: 111,
-		glyphs: {
-			0: [2, 2, 68, 96], 1: [74, 2, 48, 96], 2: [126, 2, 60, 96], 3: [190, 2, 60, 96], 4: [254, 2, 60, 96],
-			5: [318, 2, 56, 96], 6: [378, 2, 64, 96], 7: [446, 2, 51, 96], 8: [501, 2, 60, 96], 9: [565, 2, 63, 96],
-			'.': [632, 59, 41, 39], ',': [677, 67, 39, 44], x: [720, 18, 86, 80],
-			$: [810, 2, 72, 109], '€': [886, 2, 90, 99], '¥': [980, 2, 102, 98],
-		},
-	},
+	// big wins: the cookout goes up in fire and fireworks; the max win has him in the middle of it
+	winShow: { toss: ['L1', 'L2', 'L3', 'L4', 'L5', 'H2', 'H3'], hero: ['bigwin', 'bonus', 'M5'] },
 
 	features: [
 		{ slot: 1, mode: 'boost', name: 'Cookout Boost', line: 'Sticky Wicker lands about five times as often.', rating: 2 },

@@ -21,14 +21,24 @@
 		const [node, picture, life, now] = [canvas, src, map, look];
 		if (!node || !life || !now || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const scene = new SceneLife(node);
-		const fit = () => scene.resize(node.clientWidth, node.clientHeight);
+		const fit = () => scene.resize(node.clientWidth, node.clientHeight, window.devicePixelRatio);
 		let frame = 0;
 		let last = 0;
+		let before = 0;
+		let lag = 16;
 		const tick = (time: number) => {
 			frame = requestAnimationFrame(tick);
+			// falling behind for a second and a half (under 22 frames a second): draw the scene coarser
+			const gap = time - before;
+			before = time;
+			if (gap < 200 && shown) lag = lag * 0.97 + gap * 0.03;
+			if (lag > 45) {
+				lag = 16;
+				scene.coarser();
+			}
 			if (time - last < 32) return; // 30 a second is plenty behind the board
 			// while a move plays, the scene is dark behind it: hold its last frame and leave the graphics card to the move
-			if (scene.ready && shown && stateShell.move?.phase === 'hit') return;
+			if (scene.ready && shown && (stateShell.move?.phase === 'hit' || (game.winShow && stateShell.overlay?.type === 'banner'))) return;
 			last = time;
 			const since = (time - struck) / 1000;
 			const flare = since < 0.05 ? since / 0.05 : Math.max(0, 1 - since / 2.2);

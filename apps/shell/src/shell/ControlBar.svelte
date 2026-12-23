@@ -602,8 +602,10 @@
 	.land .spinbar { display: none; }
 	.land .cell { width: calc(var(--k) * 47); height: calc(var(--k) * 41); background: transparent; color: #000; border-radius: calc(var(--k) * 8.1); }
 	.land .cell:active:not(:disabled) { background: #00000014; }
+	/* lit, the button fills its whole end of the white row, up to the spin button (Dylan, Dec 2026) */
+	.land .auto, .land .turbo { width: calc(var(--k) * 104) !important; padding-left: calc(var(--k) * 57); box-sizing: border-box; }
 	.land .betp, .land .betm { left: calc(var(--k) * 771); }
-	.land .auto, .land .turbo { left: calc(var(--k) * 961); }
+	.land .auto, .land .turbo { left: calc(var(--k) * 904); }
 	.land .betp, .land .auto { top: calc(var(--k) * 6); }
 	.land .betm, .land .turbo { top: calc(var(--k) * 51); }
 	.land .betp :global(svg), .land .betm :global(svg) { width: calc(var(--k) * 28); height: calc(var(--k) * 28); }

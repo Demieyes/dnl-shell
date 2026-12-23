@@ -182,3 +182,9 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - No bonus symbols on the board once the bonus scene opens, or rolling past in a one-spin feature, in a game where they cannot land there.
 - He opens the game with one of his own moves (`entrance.style: 'move'`), never with another game's smoke, spray or cannon.
 - The wild landing sound is quiet (`audio.volumes['sfx.wildland']` about 0.18).
+- The maths sends `wincap` INSTEAD of `setWin` on a max win. The game must celebrate it there (`bookEventHandlerMap.wincap`); until Dec 2026 it did not, so no max win was ever shown. Before release, replay a max win round of every mode that has one and watch it.
+- Every win tier has its own show and the max win its own scene, in the game's theme (`game.winShow`, WinShow.svelte): fire, fireworks and the game's symbols flying; the mascot in the middle for the max win.
+- One lettering for every win amount: the small wins on the board, the win titles, the total win card (no number sheet; leave `digits` out of game.js).
+- On turbo, or after a tap, only the reels go faster. The board settles and is seen, then the special move plays at its own speed, then its win.
+- A lit button fills its whole white section.
+- Backgrounds: at least 2560 px of real detail (`sharpen_yard.py` shows how to redraw a small one for free), drawn at the screen's own sharpness, no blur unless asked.

@@ -12,6 +12,7 @@
 	import { formatMoney, bookAmountToMoney, bookAmountToMultiple } from './format';
 	import { audio } from './audio';
 	import PaintedNumber from './PaintedNumber.svelte';
+	import WinShow from './WinShow.svelte';
 	import { ready } from './preload';
 	import { game } from '../game/gameConfig';
 
@@ -29,7 +30,12 @@
 		max: 8500,
 	};
 	// a routine bonus win counts and clears quickly so the bonus keeps moving
-	const HOLD_MS = props.overlay.quick ? 900 : 1600;
+	const HOLD_MS = props.overlay.quick ? 900 : game.winShow && props.overlay.tier === 'max' ? 6000 : 1600;
+	// game.winShow: the max win builds in the dark first and then goes off; its title and its count start there
+	const isMax = props.overlay.tier === 'max';
+	const HIT_MS = game.winShow && isMax ? 1250 : 0;
+	let hit = $state(HIT_MS === 0);
+	const multiple = Math.round(bookAmountToMultiple(props.overlay.amount));
 
 	let counted = $state(0);
 	let done = $state(false);
@@ -39,7 +45,7 @@
 	const target = props.overlay.amount;
 	const duration = props.overlay.quick ? 1200 : COUNT_MS[props.overlay.tier];
 	const tier = $derived(
-		done ? props.overlay.tier : (stateShellDerived.tierForMultiple(bookAmountToMultiple(counted) / (props.overlay.per ?? 1)) ?? 'nice'),
+		done || (game.winShow && isMax) ? props.overlay.tier : (stateShellDerived.tierForMultiple(bookAmountToMultiple(counted) / (props.overlay.per ?? 1)) ?? 'nice'),
 	);
 	// The lettering of every tier is loaded and decoded before it is needed, and a new tier's lettering
 	// replaces the last one only once it is ready, so the title never blinks out as the win climbs.
@@ -109,24 +115,25 @@
 	};
 
 	const press = () => {
+		if (!hit) return; // the build-up of a max win is over in a moment
 		if (!done) return finish();
 		clearTimeout(holdTimeout);
 		stateShellDerived.dismissOverlay();
 	};
 
 	onMount(() => {
-		const startedAt = performance.now();
-		audio.play(['insane', 'max'].includes(props.overlay.tier) ? 'stinger.maxwin' : 'stinger.bigwin');
+		const startedAt = performance.now() + HIT_MS;
+		const go = setTimeout(() => ((hit = true), audio.play(['insane', 'max'].includes(props.overlay.tier) ? 'stinger.maxwin' : 'stinger.bigwin')), HIT_MS);
 		let nextTap = 0;
 		stopCount = audio.fxLoop('countup');
 		const tick = (now: number) => {
-			const progress = Math.min(1, (now - startedAt) / duration);
+			const progress = Math.max(0, Math.min(1, (now - startedAt) / duration));
 			// ease-out: fast at first, slowing into the total
 			counted = target * (1 - Math.pow(1 - progress, 2.2));
 			// the count-up sound: the win sound tapped quickly, climbing in pitch as the amount climbs;
 			// the count ends without a sound of its own
 			const elapsed = now - startedAt;
-			if (!stopCount && progress < 1 && elapsed >= nextTap) {
+			if (!stopCount && progress > 0 && progress < 1 && elapsed >= nextTap) {
 				if (!audio.fx('tick', 0.9 + 0.6 * progress, 0.6)) audio.tap('sfx.win', 0.9 + 0.9 * progress, 0.5);
 				nextTap = elapsed + 150 - 80 * progress;
 			}
@@ -138,6 +145,7 @@
 		return () => {
 			cancelAnimationFrame(frame);
 			clearTimeout(holdTimeout);
+			clearTimeout(go);
 			stopCount?.();
 		};
 	});
@@ -146,6 +154,9 @@
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && press()} />
 
 <button class="scrim banner" data-tier={tier} onclick={press} aria-label="Win {formatMoney(bookAmountToMoney(target))}">
+	{#if game.winShow}
+		<WinShow tier={shownTier} max={isMax} {done} hit={HIT_MS} />
+	{:else}
 	<div class="confetti" aria-hidden="true">
 		{#each pieces as piece}
 			<i
@@ -186,15 +197,18 @@
 		</div>
 	{/if}
 
-	<div class="inner">
-		{#key shownTier}
+	{/if}
+
+	<div class="inner" class:show={Boolean(game.winShow)} class:max={isMax} class:waiting={!hit}>
+		{#key `${shownTier}${hit}`}
 			{#if lettering}
-				<span class="lettering"><img src={lettering} alt={shownTier} draggable="false" /><Bolts asset="banner.{shownTier}" /></span>
+				<span class="lettering"><img src={lettering} alt={shownTier} draggable="false" />{#if game.winShow}<i class="gleam" style:--art="url({lettering})"></i>{/if}<Bolts asset="banner.{shownTier}" /></span>
 			{:else}
 				<h2 class="display">{shownTier === 'max' ? 'Max win' : shownTier}</h2>
 			{/if}
 		{/key}
 		<strong class="amount" class:done><PaintedNumber text={formatMoney(bookAmountToMoney(counted))} height="calc(96 * var(--u))" /></strong>
+		{#if game.winShow && isMax}<strong class="times" class:done><PaintedNumber text="{multiple.toLocaleString('en-US')}x" height="calc(70 * var(--u))" /></strong>{/if}
 	</div>
 </button>
 
@@ -327,6 +341,28 @@
 		width: 100%;
 		height: auto;
 	}
+
+	/* game.winShow: the title rocks like a sign in the wind and light runs over its letters */
+	.show .lettering { animation: slam 480ms cubic-bezier(0.2, 1.5, 0.4, 1) both, rock 2.6s 480ms ease-in-out infinite; }
+	.gleam {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(105deg, transparent 44%, rgba(255, 250, 215, 0.62) 50%, transparent 56%) 130% 0 / 260% 100% no-repeat;
+		-webkit-mask: var(--art) center / 100% 100% no-repeat;
+		mask: var(--art) center / 100% 100% no-repeat;
+		animation: gleam 1.9s 300ms ease-in-out infinite;
+	}
+	@keyframes gleam { 0% { background-position: 130% 0; } 60%, 100% { background-position: -40% 0; } }
+	@keyframes rock { 0%, 100% { transform: rotate(-1.4deg) scale(1); } 50% { transform: rotate(1.4deg) scale(1.035); } }
+	.waiting { visibility: hidden; }
+	/* the max win: the title across his belt, the amount under it */
+	.inner.max { margin-top: 44vh; }
+	.max .lettering { width: calc(900 * var(--u)); }
+	:global(.dnl[data-layout='portrait']) .inner.max { margin-top: 34vh; }
+	.max .amount { animation: throb 700ms ease-in-out infinite alternate; }
+	.times { opacity: 0; line-height: 1.1; }
+	.times.done { opacity: 1; animation: slam 420ms cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+	@keyframes throb { to { transform: scale(1.06); } }
 
 	h2 {
 		margin: 0;

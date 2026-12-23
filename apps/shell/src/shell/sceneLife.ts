@@ -1,7 +1,7 @@
 // A painted scene brought to life on the GPU (shell/SceneLife.svelte, game.sceneLife): the picture itself moves. A small
 // life map says what is what: red = sky (its clouds drift), green = leaves and grass (how much they sway), blue = bulbs
 // (they twinkle). On top come smoke from a chimney or a grill, its glow and a few sparks, and pollen in the sun.
-// One pass, at most ~960 px wide, 30 times a second: the scene is soft and behind everything, so it needs no more.
+// One pass at the screen's own sharpness (coarser on a device that falls behind), 30 times a second.
 
 export type LifeLook = { smoke?: [number, number, number]; pollen?: boolean };
 
@@ -98,8 +98,19 @@ export class SceneLife {
 		this.ready = true;
 	}
 
-	resize(width: number, height: number) {
-		const k = Math.min(1, Math.sqrt(560_000 / Math.max(1, width * height)));
+	/** 1, or less on a device that falls behind */
+	private quality = 1;
+	private box = [1, 1, 1];
+	coarser() {
+		if (this.quality < 0.6) return;
+		this.quality *= 0.75;
+		this.resize(...(this.box as [number, number, number]));
+	}
+	/** as sharp as the screen itself, up to a full-HD picture (it was drawn at a quarter of that and looked blurred on a
+	 *  big screen; Dylan, Dec 2026) */
+	resize(width: number, height: number, dpr = 1) {
+		this.box = [width, height, dpr];
+		const k = Math.min(dpr, Math.sqrt((height > width ? 1_500_000 : 2_300_000) / Math.max(1, width * height))) * this.quality;
 		this.canvas.width = Math.max(1, Math.round(width * k));
 		this.canvas.height = Math.max(1, Math.round(height * k));
 	}

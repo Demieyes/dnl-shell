@@ -64,6 +64,8 @@ export const stateShell = $state({
 	zoom: false,
 	/** this spin has one of the character's moves: the camera stays still for it */
 	moveSpin: false,
+	/** a spin with a move or a one-spin feature: its win plays at full length even on turbo (Dylan, Dec 2026) */
+	special: false,
 	/** the storm entrance after the title screen is playing (game.entrance) */
 	entering: false,
 	/** the title screen is leaving behind the sailing ship (game.titleScreen.exit) */

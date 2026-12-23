@@ -50,7 +50,7 @@
 		played = move.key;
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		fx.resize(w, h, window.devicePixelRatio);
-		const pace = Math.max(0.35, stateShellDerived.pace());
+		const pace = game.character?.handOver ? (stateShell.turbo ? 0.85 : 1) : Math.max(0.35, stateShellDerived.pace()); // as bookEventHandlerMap.move
 		fx.start({
 			effect: look.effect,
 			color: look.color,

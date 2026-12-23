@@ -53,7 +53,7 @@
 		}
 		if (!video || video.error) return;
 		const isMove = moveIds.includes(id as MoveClip);
-		video.playbackRate = isMove ? Math.min(3, 1 / Math.max(0.35, untrack(() => stateShellDerived.pace()))) : 1;
+		video.playbackRate = !isMove ? 1 : handOver ? (untrack(() => stateShell.turbo) ? 1 / 0.85 : 1) : Math.min(3, 1 / Math.max(0.35, untrack(() => stateShellDerived.pace())));
 		// (a waiting clip has already been wound back to its first frame, so it starts without a seek)
 		if (video.currentTime > 0.02) video.currentTime = 0;
 		video.play().catch(() => undefined);

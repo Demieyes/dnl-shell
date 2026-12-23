@@ -6,6 +6,7 @@
 	import Backdrop from './Backdrop.svelte';
 	import PaintedNumber from './PaintedNumber.svelte';
 	import { audio } from './audio';
+	import { game } from '../game/gameConfig';
 
 	type Props = { overlay: Extract<Overlay, { type: 'summary' }> };
 	const props: Props = $props();
@@ -28,8 +29,8 @@
 <button class="card" onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
 	<Backdrop />
 	<div class="inner">
-		<h2>Total win</h2>
-		<strong class="amount"><PaintedNumber text={formatMoney(bookAmountToMoney(props.overlay.amount))} height="calc(23 * var(--c))" /></strong>
+		{#if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}
+		<strong class="amount"><PaintedNumber text={formatMoney(bookAmountToMoney(props.overlay.amount))} height="calc({game.digits ? 23 : 34} * var(--c))" /></strong>
 	</div>
 	<span class="tap" class:ready>Press to continue</span>
 </button>

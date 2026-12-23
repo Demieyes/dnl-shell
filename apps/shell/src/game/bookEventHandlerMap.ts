@@ -157,6 +157,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const after = bookEvents.slice(bookEvents.indexOf(bookEvent) + 1);
 		const next = after.findIndex((event) => event.type === 'reveal');
 		stateShell.moveSpin = (next < 0 ? after : after.slice(0, next)).some((event) => event.type === 'move');
+		stateShell.special = Boolean(game.character?.handOver) && (stateShell.moveSpin || armedPurchase()?.kind === 'spin');
 		if (game.polish?.spinZoom && !stateShell.skipping && !stateShell.moveSpin) stateShell.spinPulse += 1;
 		if (bookEvent.gameType === 'basegame') lastBats = [];
 		if (bookEvent.gameType === 'basegame' && lastThunderIndex !== bookEvent.index - 1) stateGame.thunderMult = null;
@@ -244,6 +245,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			parrotsSeen += bookEvent.board.flat().filter((symbol) => symbol?.name === 'P').length;
 		}
 		if (zap.length) await strikeZap(zap);
+		// a one-spin feature on turbo, or stopped by hand: its board is seen before its win (Dylan, Dec 2026)
+		if (game.character?.handOver && armedPurchase()?.kind === 'spin' && !stateShell.skipping) {
+			if (stateShell.turbo > 0 || stateShell.hurry) await waitForTimeout(420);
+			stateShell.hurry = false;
+		}
 	},
 	goatZap: async (bookEvent: BookEventOfType<'goatZap'>) => {
 		// The reveal that follows already has the wilds on its board; it keeps them hidden until the goat strikes.
@@ -330,14 +336,19 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateShellDerived.react(['nice', 'amazing'].includes(tier) ? 'win' : 'bigwin');
 			await stateShellDerived.present({ type: 'banner', tier, amount: bookEvent.amount, per });
 		} else {
-			await waitForTimeout(450 * stateShellDerived.pace());
+			await waitForTimeout(450 * (stateShell.special ? 1 : stateShellDerived.pace()));
 		}
 	},
 	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
 		stateBet.winBookEventAmount = bookEvent.amount;
 	},
-	wincap: async () => {
-		// The max-win banner is raised by setWin; nothing more to show.
+	wincap: async (bookEvent: BookEventOfType<'wincap'>) => {
+		// The round hit the max win. The maths sends this INSTEAD of a setWin (never both), so the banner is raised here:
+		// it was left to setWin until Dec 2026, and no max win was ever celebrated. Shown even if the player is skipping.
+		stateShell.spinWin = bookEvent.amount;
+		stateShell.hurry = false;
+		stateShellDerived.react('bigwin');
+		await stateShellDerived.present({ type: 'banner', tier: 'max', amount: bookEvent.amount, per: 1 });
 	},
 	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>) => {
 		lastBats = [];
@@ -588,8 +599,20 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			for (const wild of bookEvent.wilds) turn(wild, wildOf(wild), false);
 			return;
 		}
+		// On turbo, or after a press, only the reels go faster: the board settles, is seen for a moment, and then he does his
+		// move at its own speed and the win follows it (Dylan, Dec 2026: at speed it was over before you saw it).
+		// A press once the move has landed shortens what is left of it.
+		const own = Boolean(game.character?.handOver);
+		const quick = own ? (stateShell.turbo ? 0.85 : 1) : Math.max(0.35, stateShellDerived.pace());
+		if (own) {
+			const rushed = stateShell.turbo > 0 || stateShell.hurry;
+			stateShell.hurry = false;
+			if (rushed) await waitForTimeout(320);
+			stateShell.hurry = false;
+		}
+		let landed = !own;
 		const wait = async (ms: number) => {
-			for (let left = ms * Math.max(0.35, stateShellDerived.pace()); left > 0 && !stateShell.hurry && !stateShell.skipping; left -= 50) await waitForTimeout(Math.min(50, left));
+			for (let left = ms * quick; left > 0 && !(stateShell.hurry && landed) && !stateShell.skipping; left -= 50) await waitForTimeout(Math.min(50, left));
 		};
 		// the effect runs across from his side, down the reel, or everywhere at once: the cells follow it
 		const order = [...bookEvent.changes.map((change) => ({ ...change, raw: { name: change.name } as RawSymbol })), ...bookEvent.wilds.map((wild) => ({ ...wild, raw: wildOf(wild) }))].sort((a, b) =>
@@ -604,7 +627,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (!ownSound) audio.play('sfx.bonusland');
 		// he finishes what he is doing first, so one clip runs into the next
 		if (game.character?.handOver) {
-			await stateShellDerived.clipFree(1700 * Math.max(0.35, stateShellDerived.pace()));
+			await stateShellDerived.clipFree(1700 * quick);
 			// the same move again before its clip is over (a hurried spin): it starts afresh
 			if (stateShell.characterClip === bookEvent.move) {
 				stateShell.characterClip = 'idle';
@@ -618,14 +641,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShellDerived.react(windMs ? (bookEvent.move as MoveClip) : 'bigwin');
 		if (windMs) {
 			// until his clip reaches the hit; a clip that never starts is not waited for longer than half a second more
-			const limit = performance.now() + windMs * Math.max(0.35, stateShellDerived.pace()) + 500;
+			const limit = performance.now() + windMs * quick + 500;
 			const start = performance.now();
-			while (!stateShell.hurry && !stateShell.skipping && performance.now() < limit) {
+			while (!(stateShell.hurry && landed) && !stateShell.skipping && performance.now() < limit) {
 				const at = moveClock.id === bookEvent.move ? moveClock.now?.() : undefined;
-				if (at === undefined ? performance.now() - start >= windMs * Math.max(0.35, stateShellDerived.pace()) && performance.now() - start > 200 : at >= windMs - 20) break;
+				if (at === undefined ? performance.now() - start >= windMs * quick && performance.now() - start > 200 : at >= windMs - 20) break;
 				await waitForTimeout(16);
 			}
 		} else await wait(850);
+		stateShell.hurry = own ? false : stateShell.hurry;
+		landed = true;
 		stateShell.move = { ...scene, phase: 'hit' };
 		if (!audio.fx(bookEvent.move)) audio.play('sfx.wildland');
 		await wait(MOVE_HIT.lead);
@@ -637,6 +662,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 		await wait(MOVE_HIT.hold);
 		stateShell.move = null;
+		// the win that follows is shown in full too
+		if (own) stateShell.hurry = false;
 	},
 	cauldronSync: async (bookEvent: BookEventOfType<'cauldronSync'>) => {
 		// Cauldron Queen: the Cauldron bubbles and every potion on the board takes the highest multiplier
