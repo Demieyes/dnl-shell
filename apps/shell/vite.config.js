@@ -48,8 +48,23 @@ const dnlDevBooks = () => ({
 	},
 });
 
+// Dev server only: the page runs under the same content rules as on Engine (read off a live game, Dec 2026), so anything
+// Engine would refuse fails here too: a video from a blob left the Wicker Husband frozen there and nowhere else.
+const ENGINE_RULES =
+	"default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' data: ws: https://rgsd.engine.io; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors *;";
+const engineRules = () => ({
+	name: 'dnl-engine-rules',
+	apply: 'serve',
+	configureServer(server) {
+		server.middlewares.use((_req, res, next) => {
+			res.setHeader('content-security-policy', ENGINE_RULES);
+			next();
+		});
+	},
+});
+
 export default defineConfig({
-	plugins: [dnlAssets(), dnlDevBooks(), sveltekit()],
+	plugins: [dnlAssets(), dnlDevBooks(), engineRules(), sveltekit()],
 	server: { fs: { allow: [root] } },
 	build: { sourcemap: false },
 });

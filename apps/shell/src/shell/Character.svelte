@@ -2,6 +2,7 @@
 	// One full-figure character beside the reels, same scale and placement in
 	// every game. Clips are video with transparency; with no clips the poster
 	// stands in so the layout can be judged before the character is animated.
+	import { untrack } from 'svelte';
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
 	import { stateShell, stateShellDerived, characterThrow, moveClock, type MoveClip } from './stateShell.svelte';
@@ -23,25 +24,31 @@
 	// his named moves (game.moves with a clip of their own): fetched whole ahead of time, so a move starts on the spot
 	const moveIds = Object.entries(game.moves ?? {}).filter(([, look]) => look.windMs).map(([id]) => id as MoveClip);
 	const moveFiles = (kind: 'webm' | 'webp') => Object.fromEntries(moveIds.map((id) => [id, fileUrl(`character/${id}.${kind}`)])) as Partial<Record<MoveClip, string>>;
-	const moveClips = $state(moveFiles('webm'));
-	// a move keeps step with the turbo: its clip plays faster by as much as the game's waits are shortened
+	const moveClips = moveFiles('webm');
 	const zoomClip = (node: HTMLElement) => {
 		const zoom = game.character.clipZoom?.[stateShell.characterClip];
 		if (zoom) node.style.cssText += `;scale:${zoom};transform-origin:50% 100%`;
 	};
-	const keepPace = (video: HTMLVideoElement) => {
-		zoomClip(video);
-		if (!moveIds.includes(stateShell.characterClip as MoveClip)) return;
-		video.playbackRate = Math.min(3, 1 / Math.max(0.35, stateShellDerived.pace()));
-		// the hit is read off this clip's own clock (bookEventHandlerMap.move), so the effect never drifts from him
+	// Each move's video waits in place, loaded with the game, and only starts when its move does: nothing is fetched
+	// mid-spin. It must be the file's own address: Engine's site refuses a video made from a blob (its media-src), which
+	// left him standing frozen through every move there (Dec 2026). A move keeps step with the turbo: its clip plays
+	// faster by as much as the game's waits are shortened, and the hit is read off the clip's own clock
+	// (bookEventHandlerMap.move), so the effect never drifts from him.
+	let moveVideos = $state<Partial<Record<MoveClip, HTMLVideoElement>>>({});
+	$effect(() => {
+		const id = stateShell.characterClip as MoveClip;
+		const video = moveIds.includes(id) ? moveVideos[id] : undefined;
+		if (!video || video.error) return;
+		video.playbackRate = Math.min(3, 1 / Math.max(0.35, untrack(() => stateShellDerived.pace())));
+		video.currentTime = 0;
+		video.play().catch(() => undefined);
 		const now = () => (video.isConnected && !video.error ? video.currentTime * 1000 : undefined);
 		moveClock.now = now;
-		return {
-			destroy: () => {
-				if (moveClock.now === now) moveClock.now = undefined;
-			},
+		return () => {
+			if (moveClock.now === now) moveClock.now = undefined;
+			setTimeout(() => stateShell.characterClip !== id && video.pause(), 400);
 		};
-	};
+	});
 	const baseClips = {
 		idle: assetUrl('character.idle'),
 		win: assetUrl('character.win'),
@@ -57,7 +64,7 @@
 		// his throw plays from its own video below (it is kept loaded, never swapped in)
 		throw: undefined as string | undefined,
 	};
-	const clips: Partial<Record<typeof stateShell.characterClip, string>> = $derived({ ...baseClips, ...moveClips });
+	const clips: Partial<Record<typeof stateShell.characterClip, string>> = { ...baseClips, ...moveClips };
 
 	// A bonus outfit (game.character.bonusOutfit): its own clips, shown from the scene change into free spins
 	// until the scene changes back. The main character stays loaded underneath, so coming back is instant.
@@ -121,27 +128,10 @@
 		throw: game.character.throw?.clip ? fileUrl(`character/${game.character.throw.clip}.webp`) : undefined,
 	};
 	const usePictures = noAlphaVideo && Boolean(pictures.idle);
+	// the pictures of his moves only have to be in the browser's cache
 	$effect(() => {
-		if (llm2d) return;
-		const made: string[] = [];
-		let gone = false;
-		for (const id of moveIds) {
-			const url = usePictures ? pictures[id] : moveFiles('webm')[id];
-			if (!url) continue;
-			fetch(url)
-				.then((r) => (r.ok ? r.blob() : null))
-				.then((blob) => {
-					if (!blob || gone || usePictures) return; // a picture only has to be in the browser's cache
-					const local = URL.createObjectURL(blob);
-					made.push(local);
-					moveClips[id] = local;
-				})
-				.catch(() => undefined);
-		}
-		return () => {
-			gone = true;
-			made.forEach((url) => URL.revokeObjectURL(url));
-		};
+		if (llm2d || !usePictures) return;
+		for (const id of moveIds) if (pictures[id]) fetch(pictures[id]!).catch(() => undefined);
 	});
 	// a small win or anticipation without its own picture plays the win or tease picture, at that clip's length
 	const usedPicture = (clip: string) =>
@@ -211,7 +201,9 @@
 		};
 	});
 
-	const src = $derived(clips[stateShell.characterClip] ?? clips.idle);
+	// while a move plays from its own waiting video, his rest clip runs on under it
+	const moving = $derived(!usePictures && moveIds.includes(stateShell.characterClip as MoveClip) && Boolean(moveVideos[stateShell.characterClip as MoveClip]));
+	const src = $derived((moving ? undefined : clips[stateShell.characterClip]) ?? clips.idle);
 	const looping = $derived(['idle', 'tease'].includes(stateShell.characterClip) || src === clips.idle);
 	// one clip hands over to the next with a short cross-fade, so a reaction that cuts in on another never jumps
 	// A clip change is a true cross-fade: the new clip fades in on top while the old one stays solid underneath
@@ -311,10 +303,15 @@
 		{/key}
 	{:else if src}
 		{#key src}
-			<video use:keepPace class:away={throwing} {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
+			<video use:zoomClip class:away={throwing || moving} {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
 		{/key}
 	{:else if poster}
 		<img src={poster} alt="" draggable="false" />
+	{/if}
+	{#if !usePictures && !llm2d && !inOutfit}
+		{#each moveIds as id (id)}
+			<video class="throwclip" class:on={stateShell.characterClip === id} style={game.character.clipZoom?.[id] ? `scale:${game.character.clipZoom[id]};transform-origin:50% 100%` : undefined} bind:this={moveVideos[id]} src={moveClips[id]} muted playsinline preload="auto" onended={() => stateShell.characterClip === id && backToIdle()}></video>
+		{/each}
 	{/if}
 	{#if throwSrc && !usePictures && !llm2d && !inOutfit}
 		<video class="throwclip" class:on={throwing} bind:this={throwVideo} src={throwSrc} muted playsinline preload="auto" onended={() => (throwing = false)}></video>
@@ -378,6 +375,13 @@
 	/* never past the screen edge: what he holds (a hammer behind his head) stays whole */
 	.character[data-side='right'] {
 		left: min(calc((var(--board-left) + var(--board-width) + var(--frame) + 100vw) / 2 - var(--w) / 2), calc(100vw - var(--w) * (1 - var(--inset))));
+	}
+
+	/* clips cut at the knees with big moves (game.character.cropped): he is no wider than the room beside the board, so a
+	   raised arm or a swing stays on the screen, and his cut edge sits just under the bottom of it */
+	.character.cropped:not(.port) {
+		--h: min(calc(100vh * var(--char-scale, 1)), calc(var(--board-left) * 1400 / 900));
+		top: calc(103vh - var(--h));
 	}
 
 	/* seated: centred on his seat (the screen-edge rule above is for what a standing character holds; a seat shrinks
@@ -550,7 +554,7 @@
 	}
 	/* on the left he faces the board and the open side of the screen from there too */
 	.character.port[data-side='left'] {
-		left: -3vw;
+		left: calc(var(--port-h, 0px) * 900 / 1400 * var(--inset) * -1);
 		right: auto;
 	}
 </style>

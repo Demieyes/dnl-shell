@@ -174,3 +174,5 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - Effects must never stall the game: a shader is compiled behind the title screen (moveFx.ts `prepare`), and noise comes from a baked picture. Check the first move of a session on his PC's real graphics card, not only here.
 - His moves show a fair amount, not a lot: about 1 main-game spin in 12 (maths `spread_moves.py`, which leaves every payout's odds unchanged).
 - Music stays chill in the main game and the free spins, so the effects stand out; it dips under each move.
+- Engine refuses video from a blob address (its media-src). The dev server now sends Engine's own content rules, so this fails here too. After each upload, watch the character's clip play on Engine itself, not only the effect.
+- A character's whole move stays on the screen: he is sized to the room beside the board (game.character.cropped).
