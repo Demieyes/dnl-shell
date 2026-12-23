@@ -24,7 +24,7 @@ import { waitForTimeout } from 'utils-shared/wait';
 import { eventEmitter } from './eventEmitter';
 import { playBookEvent } from './utils';
 import { stateGame, stateGameDerived, planLandingSounds, endTease } from './stateGame.svelte';
-import { game, features, paddingReels, symbols } from './gameConfig';
+import { game, features, numRows, paddingReels, symbols } from './gameConfig';
 import { tumbleBoard, stateTumble } from './stateTumble.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
@@ -38,7 +38,8 @@ import { SYMBOL_SIZE } from './constants';
 const cellAt = (cell: { reel: number; row: number }): [number, number] => [getSymbolX(cell.reel), (cell.row - 0.5) * SYMBOL_SIZE];
 const potionsOn = () => game.board?.winFx === 'potion' || game.board?.winFx === 'straw';
 if (game.board?.winFx === 'straw') fxPalette(0xf2c25a, 0xd9762e);
-const numRowsShown = 4;
+const numRowsShown = numRows;
+let moveKey = 0;
 /** what spins in under a held wild: Cauldron Queen's empty cell, or a plain low symbol in a game without one */
 const UNDER_HELD = symbols.some((symbol) => symbol.name === 'X') ? 'X' : (symbols.filter((symbol) => symbol.group === 'low').at(-1)?.name ?? 'L5');
 
@@ -549,6 +550,51 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	stickyWilds: async (bookEvent: BookEventOfType<'stickyWilds'>) => {
 		// Wicker Husband: the wilds already stuck stand still over the next spin's reels; new ones land with it
 		pourPotions = bookEvent.wilds.filter((wild) => !wild.isNew).map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
+	},
+	move: async (bookEvent: BookEventOfType<'move'>) => {
+		// The character's named move, played as a small scene: the symbol flares and the name card slams in, the camera
+		// goes to him as he winds up, then it cuts back and the move lands on the board cell by cell.
+		const cellOf = (cell: { reel: number; row: number }) => stateGame.board[cell.reel]?.reelState.symbols[cell.row];
+		const turn = (cell: { reel: number; row: number }, raw: RawSymbol, lively = true) => {
+			const reelSymbol = cellOf(cell);
+			if (!reelSymbol) return;
+			reelSymbol.rawSymbol = raw;
+			if (lively) reelSymbol.symbolState = 'land';
+		};
+		const wildOf = (wild: { multiplier: number }) => ({ name: 'W', wild: true, multiplier: wild.multiplier }) as RawSymbol;
+		if (stateShell.skipping) {
+			for (const change of bookEvent.changes) turn(change, { name: change.name } as RawSymbol, false);
+			for (const wild of bookEvent.wilds) turn(wild, wildOf(wild), false);
+			return;
+		}
+		const wait = async (ms: number) => {
+			for (let left = ms * Math.max(0.35, stateShellDerived.pace()); left > 0 && !stateShell.hurry && !stateShell.skipping; left -= 50) await waitForTimeout(Math.min(50, left));
+		};
+		const cells = [...bookEvent.wilds, ...bookEvent.changes].map(({ reel, row }) => ({ reel, row }));
+		const scene = { id: bookEvent.move, key: ++moveKey, from: bookEvent.from, cells };
+		const from = cellOf(bookEvent.from);
+		if (from) from.symbolState = 'land';
+		audio.play('sfx.bonusland');
+		stateShell.move = { ...scene, phase: 'name' };
+		await wait(650);
+		stateShell.move = { ...scene, phase: 'wind' };
+		stateShellDerived.react('bigwin');
+		await wait(850);
+		stateShell.move = { ...scene, phase: 'hit' };
+		audio.play('sfx.wildland');
+		await wait(360);
+		// the effect runs right to left from his side, down the reel, or everywhere at once: the cells follow it
+		const order = [...bookEvent.changes.map((change) => ({ ...change, raw: { name: change.name } as RawSymbol })), ...bookEvent.wilds.map((wild) => ({ ...wild, raw: wildOf(wild) }))].sort((a, b) =>
+			b.reel - a.reel || a.row - b.row,
+		);
+		const step = Math.min(90, 520 / Math.max(1, order.length));
+		for (const cell of order) {
+			turn(cell, cell.raw);
+			if (potionsOn() && cell.raw.name === 'W') potionFx.splash(...cellAt(cell), SYMBOL_SIZE);
+			await wait(step);
+		}
+		await wait(620);
+		stateShell.move = null;
 	},
 	cauldronSync: async (bookEvent: BookEventOfType<'cauldronSync'>) => {
 		// Cauldron Queen: the Cauldron bubbles and every potion on the board takes the highest multiplier

@@ -140,6 +140,10 @@ export type GameDefinition = {
 	/** 'tumble': a pay-anywhere board whose symbols drop in and tumble (no spinning reels). symbolScale draws a symbol smaller or larger than its cell. */
 	/** frame/reels.png drawn at any size: its pixel size and the board window inside it [x, y, width, height] */
 	frameArt?: { size: [number, number]; window: [number, number, number, number] };
+	/** The character's named moves (the maths' `move` event): move symbol -> its name card, colour and drawn effect */
+	moves?: Record<string, { name: string; color: string; effect: 'fire' | 'splash' | 'quake' | 'mow' | 'burp' }>;
+	/** Where the board sits and how big it is, per layout, over the standard placement (game/constants.ts) */
+	placement?: Partial<Record<'desktop' | 'landscape' | 'tablet' | 'portrait', Partial<{ x: number; y: number; scale: number }>>>;
 	board?: { kind: 'reels' | 'tumble'; symbolScale?: Record<string, number>;
 		/** the scatter template's multiplier bombs: M symbols show `x<value>`, light up when a winning sequence ends and fly
 		 *  into the win, which multiplies; the sign over the board shows the bomb total in free spins only. `label` names it

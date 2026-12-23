@@ -3,7 +3,8 @@
 # on its own. Run from the math-sdk folder:  sh games/dnl_wicker_husband/run_all.sh
 PY=${PY:-python}
 G=games/dnl_wicker_husband
-$PY $G/run.py publish noopt notest || exit 1
+[ "$SKIP_SIMS" = 1 ] || $PY $G/run.py publish noopt notest || exit 1
+$PY $G/measure.py || exit 1
 for mode in base boost blood crown attack spins maxh swarm super mystery; do
   ok=0
   for try in 1 2 3; do

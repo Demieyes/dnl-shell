@@ -1,4 +1,4 @@
-"""Wicker Husband: 5x4, 1,024 ways, sticky wicker wilds with multipliers in the bonus, the DNL nine-feature ladder."""
+"""Wicker Husband: 5x5, 3,125 ways, five named moves that make the wilds, sticky wilds in the bonus, the DNL ladder."""
 
 import os
 from src.config.config import Config
@@ -15,10 +15,19 @@ CAP = {25: 1, 50: 2, 100: 1}
 
 # The three bonus tiers, by number of bonus symbols.
 BONUS_TIERS = {
-    3: {"name": "swarm", "spins": 10, "seed": 2, "wild_chance": 0.013, "mults": {1: 55, 2: 35, 3: 10}},
-    4: {"name": "super", "spins": 10, "seed": 2, "wild_chance": 0.019, "mults": {1: 40, 2: 40, 3: 20}},
-    5: {"name": "royal", "spins": 10, "seed": 2, "wild_chance": 0.016, "mults": {2: 55, 3: 35, 5: 10}},
+    # opens: what is on the board on the first spin; move_chance: a move on any other spin
+    3: {"name": "swarm", "spins": 8, "seed": 1, "wild_chance": 0.002, "move_chance": 0.14, "mults": {1: 100}, "opens": None},
+    4: {"name": "super", "spins": 8, "seed": 0, "wild_chance": 0.002, "move_chance": 0.155, "mults": {1: 100}, "opens": "M2"},
+    5: {"name": "royal", "spins": 8, "seed": 0, "wild_chance": 0.002, "move_chance": 0.21, "mults": {1: 85, 2: 15}, "opens": "M4"},
 }
+
+# The husband's moves (Dec 2026). A move symbol lands on reels 2 to 5, he plays the move, the symbol turns wild.
+#   M1 Grill Flare  a row turns wild on reels 2 to 5      M2 Cup Toss    2 to 4 wilds splash onto the board
+#   M3 Belly Flop   every wild's multiplier goes up       M4 Lawn Mower  a whole reel turns wild
+#   M5 Beer Burp    one kind of low symbol turns into a high symbol
+# In the bonus every wild a move makes sticks too.
+MOVES = {"M1": 14, "M2": 40, "M3": 14, "M4": 9, "M5": 23}
+BASE_MOVE_CHANCE = 0.08
 
 # One-spin features: which reels (0-based) always get a wild, and how rich the wilds are.
 FEATURE_SPINS = {
@@ -50,25 +59,28 @@ class GameConfig(Config):
         self.construct_paths()
 
         self.num_reels = 5
-        self.num_rows = [4] * self.num_reels
+        self.num_rows = [5] * self.num_reels
 
         # Pay per way, x bet. H1 ring, H2 chalice, H3 top hat, H4 pocket watch; L1 A ... L5 10.
         # Stake Engine only accepts payouts in steps of 0.1x, so every pay is a multiple of 0.1.
+        # High symbols pay from 3 in a row, low ones from 4: the moves make boards big, so the pays stay small.
         pays = {
-            "H1": (0.4, 1.0, 3.0),
-            "H2": (0.3, 0.7, 2.0),
-            "H3": (0.2, 0.5, 1.5),
-            "H4": (0.2, 0.4, 1.0),
-            "L1": (0.1, 0.3, 0.6),
-            "L2": (0.1, 0.3, 0.6),
-            "L3": (0.1, 0.2, 0.5),
-            "L4": (0.1, 0.2, 0.4),
-            "L5": (0.1, 0.2, 0.4),
+            "H1": (0.2, 0.5, 1.5),
+            "H2": (0.1, 0.3, 1.0),
+            "H3": (0.1, 0.2, 0.7),
+            "H4": (0.1, 0.2, 0.5),
+            "L1": (0, 0.1, 0.3),
+            "L2": (0, 0.1, 0.3),
+            "L3": (0, 0.1, 0.2),
+            "L4": (0, 0.1, 0.2),
+            "L5": (0, 0.1, 0.2),
         }
-        self.paytable = {(kind, sym): pay[kind - 3] for sym, pay in pays.items() for kind in (3, 4, 5)}
+        self.paytable = {(kind, sym): pay[kind - 3] for sym, pay in pays.items() for kind in (3, 4, 5) if pay[kind - 3]}
 
         self.include_padding = True
-        self.special_symbols = {"wild": ["W"], "scatter": ["S"], "multiplier": ["W"]}
+        self.special_symbols = {"wild": ["W"], "scatter": ["S"], "multiplier": ["W"], "move": list(MOVES)}
+        self.moves = MOVES
+        self.base_move_chance = BASE_MOVE_CHANCE
 
         self.bonus_tiers = BONUS_TIERS
         # the least the 5-symbol bonus pays, in bets (gamestate.run_spin)
@@ -121,6 +133,7 @@ class GameConfig(Config):
                     "mult_values": {1: 1},
                     "wild_mults": CAP,
                     "wild_chance": 0.2,
+                    "move_chance": 0.5,
                 },
             )
 
@@ -179,14 +192,14 @@ class GameConfig(Config):
             )
 
         self.bet_modes = [
-            mode("base", 1.0, [wincap(0.001), bonus("royal", 0.01, 5), bonus("super", 0.03, 4), bonus("freegame", 0.1, 3), zero, basegame]),
+            mode("base", 1.0, [wincap(0.001), bonus("royal", 0.03, 5), bonus("super", 0.08, 4), bonus("freegame", 0.15, 3), zero, basegame]),
             # ladder slots 1-3: chance features
-            mode("boost", 3.0, [wincap(0.001), bonus("royal", 0.01, 5), bonus("super", 0.04, 4), bonus("freegame", 0.2, 3), zero, basegame]),
+            mode("boost", 3.0, [wincap(0.001), bonus("royal", 0.03, 5), bonus("super", 0.08, 4), bonus("freegame", 0.2, 3), zero, basegame]),
             mode("blood", 6.0, [wincap(0.001), bonus("royal", 0.05, 5), bonus("super", 0.25, 4), zero, basegame]),
             mode("crown", 20.0, [wincap(0.002), bonus("royal", 0.3, 5), zero, basegame]),
             # ladder slots 4-6: feature spins
-            spin_mode("attack", 250.0, {2: 10, 3: 25, 5: 35, 10: 22, 15: 8}),
-            spin_mode("spins", 1000.0, {2: 18, 3: 30, 5: 30, 10: 18, 15: 4}),
+            spin_mode("attack", 250.0, {3: 28, 5: 35, 10: 25, 15: 12}),
+            spin_mode("spins", 1000.0, {3: 32, 5: 40, 10: 28}),
             spin_mode("maxh", 2000.0, {2: 52, 3: 40, 5: 8}, cap_quota=0.05),
             # ladder slots 7-8: bonus buys
             mode("swarm", 100.0, [wincap(0.002), bonus("freegame", 0.998, 3)], feature=False, buy=True),

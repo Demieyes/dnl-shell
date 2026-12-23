@@ -2,6 +2,7 @@
 
 import random
 from game_override import GameStateOverride
+from src.events.events import reveal_event
 
 
 class GameState(GameStateOverride):
@@ -14,7 +15,12 @@ class GameState(GameStateOverride):
             if self.betmode in self.config.feature_spins:
                 self.run_feature_spin()
             else:
-                self.draw_board(emit_event=True)
+                self.draw_board(emit_event=False)
+                move = None
+                if self.count_special_symbols("scatter") < 3 and random.random() < self.config.base_move_chance:
+                    move = self.put_move()
+                reveal_event(self)
+                self.play_move(move, {1: 80, 2: 15, 3: 5})
                 self.evaluate_ways_board()
                 self.win_manager.update_gametype_wins(self.gametype)
                 if self.check_fs_condition() and self.check_freespin_entry():
@@ -60,6 +66,7 @@ class GameState(GameStateOverride):
         land_chance = conditions.get("wild_chance", tier["wild_chance"])
         self.wilds = []
         cells = [(reel, row) for reel in (1, 2, 3, 4) for row in range(self.config.num_rows[reel])]
+        move_chance = conditions.get("move_chance", tier["move_chance"])
         new_wilds = [dict(self.add_wild(reel, row, self.wild_mult(tier["mults"]))) for reel, row in random.sample(cells, tier["seed"])]
 
         while self.fs < self.tot_fs and not self.wincap_triggered:
@@ -70,7 +77,14 @@ class GameState(GameStateOverride):
                 for reel, row in cells:
                     if random.random() < land_chance:
                         new_wilds.append(dict(self.add_wild(reel, row, self.wild_mult(tier["mults"]))))
+            self.place_wilds_on_board()
+            opens = tier["opens"] if self.fs == 1 else None
+            move = self.put_move(opens) if opens or random.random() < move_chance else None
             self.reveal_with_wilds(new_wilds)
+            self.play_move(move, self.get_current_distribution_conditions().get("wild_mults", tier["mults"]))
             self.evaluate_ways_board()
             self.win_manager.update_gametype_wins(self.gametype)
+        if self.win_manager.running_bet_win >= 1000:
+            # Marked so the optimiser can set how often a bonus pays 1,000x (tall) and 5,000x (huge).
+            self.record({"huge" if self.win_manager.running_bet_win >= 5000 else "tall": "1"})
         self.end_freespin()

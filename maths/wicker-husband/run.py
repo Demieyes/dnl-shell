@@ -23,12 +23,13 @@ if __name__ == "__main__":
 
     config = GameConfig()
     gamestate = GameState(config)
-    OptimizationSetup(config)
     only = next((a[5:].split(",") for a in sys.argv if a.startswith("only=")), list(sims))
     if not skip_sims:
         create_books(gamestate, config, {m: n for m, n in sims.items() if m in only}, 50000, num_threads, publish, False)
     generate_configs(gamestate)
     if "noopt" not in sys.argv:
+        OptimizationSetup(config)  # reads natural.json, written by measure.py from the books
+        generate_configs(gamestate)  # the optimiser reads its targets from the config this writes
         OptimizationExecution().run_all_modes(config, only, num_threads)
         generate_configs(gamestate)
     if publish and "notest" not in sys.argv:

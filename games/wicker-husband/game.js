@@ -1,7 +1,7 @@
 // Wicker Husband on the DNL shell (Dec 2026): the next game in the Husband line. A laid-back wicker man in a trucker
 // cap and plaid shirt, red cup in hand, in a sunny backyard with a grill smoking by the fence (Dylan's cover art).
-// Play style: Vampire Husband's 5x4, 1,024 ways and nine-feature ladder, with a new bonus: sticky wicker wilds that stay
-// where they land for the rest of the bonus, multipliers adding when one lands on another. Maths: maths/wicker-husband.
+// Play style: 5x5, 3,125 ways, the nine-feature ladder. He plays named moves that make the wilds; in the bonus every
+// wild sticks. Big-win maths (Dec 2026). Maths: maths/wicker-husband.
 // ART IS PLACEHOLDER (the cover is the style anchor) until the Layer set is made.
 
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
@@ -13,14 +13,30 @@ export default {
 	questionnaire: {
 		character: 'A laid-back wicker man in a trucker cap, mirrored shades and an open plaid shirt, red cup in hand',
 		setting: 'A sunny suburban backyard: lawn chair, wooden fence, grill smoking, house behind',
-		mathsModel: '5x4, 1,024 ways, left to right',
-		twist: 'Sticky wicker wilds with multipliers that stay put for the whole bonus',
+		mathsModel: '5x5, 3,125 ways, left to right',
+		twist: 'Five named moves (Grill Flare, Cup Toss, Belly Flop, Lawn Mower, Beer Burp) that make the wilds; in the bonus they all stick',
 		maxWin: 50000,
 	},
 
 	palette: { primary: '#d9762e', secondary: '#f2c25a' },
 
-	frameArt: { size: [1400, 1333], window: [124, 232, 1153, 952] },
+	frameArt: { size: [1272, 1272], window: [36, 36, 1200, 1200] },
+	// Dylan, Dec 2026: the board as big as Bloo Man's: 5x5, frame 83% of the screen's height and 47% of its width
+	placement: {
+		desktop: { x: 800, y: 390, scale: 0.94 },
+		landscape: { x: 800, y: 390, scale: 0.94 },
+		tablet: { x: 600, y: 510, scale: 1.16 },
+		portrait: { x: 450, y: 660, scale: 1.12 },
+	},
+
+	// his named moves: each makes or lifts the wilds (maths: maths/wicker-husband MOVES; scene: shell/Moves.svelte)
+	moves: {
+		M1: { name: 'Grill Flare', color: '#ff8a1e', effect: 'fire' },
+		M2: { name: 'Cup Toss', color: '#ffc94d', effect: 'splash' },
+		M3: { name: 'Belly Flop', color: '#e0a060', effect: 'quake' },
+		M4: { name: 'Lawn Mower', color: '#7ddc4a', effect: 'mow' },
+		M5: { name: 'Beer Burp', color: '#d3ec5a', effect: 'burp' },
+	},
 
 	// he lounges on the right; clips to come from the Layer set
 	character: { side: 'right', scale: 0.86, canvas: [900, 1600], portrait: true, portraitScale: 1.6, clipMs: 6560, tap: true },
@@ -47,7 +63,7 @@ export default {
 	// straw-and-gold splashes as wicker wilds land (shell game/snowFx.ts potionFx, straw palette)
 	board: { kind: 'reels', winFx: 'straw' },
 	// fence-board wood with a gold trim; the DNL crest as the Buy Bonus coin
-	hud: { skin: 'viking', buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
+	hud: { skin: 'viking', skipGutter: true, buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
 	titleScreen: { films: true, filmsColumn: true },
 	entrance: { style: 'rise' },
 	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
@@ -79,8 +95,8 @@ export default {
 			rating: 5,
 			chances: [['50,000x max win', 3.0], ['High-symbol spin with wicker wilds', 97.0]],
 		},
-		{ slot: 7, mode: 'swarm', name: 'Sticky Wicker', line: '10 free spins. Wicker wilds stick where they land.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Super Sticky Wicker', line: '10 free spins. Richer sticky wilds land more often.', rating: 4 },
+		{ slot: 7, mode: 'swarm', name: 'Sticky Wicker', line: '8 free spins. He plays his moves and every wild sticks.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Super Sticky Wicker', line: '8 free spins. Opens with a Cup Toss; more moves, every wild sticks.', rating: 4 },
 		{
 			slot: 9,
 			mode: 'mystery',
@@ -102,20 +118,22 @@ export default {
 		// King of the Yard has no buy of its own, so its start card borrows Yard King's picture
 		tierSlots: { 3: 7, 4: 8, 5: 3 },
 		tierLines: {
-			3: '10 free spins · 2 wilds to start · every wild sticks',
-			4: '10 free spins · 2 wilds to start · richer wilds land more often · every wild sticks',
-			5: '10 free spins · 2 wilds to start · x2 to x5 wilds · pays at least 1,000x',
+			3: '8 free spins · 1 wild to start · every wild sticks',
+			4: '8 free spins · opens with a Cup Toss · every wild sticks',
+			5: '8 free spins · opens with a full reel of wilds · pays at least 1,000x',
 		},
 	},
 
 	rules: [
-		'Wins pay for 3, 4 or 5 of the same symbol on reels next to each other, starting from the first reel, in any row: 1,024 ways.',
-		'The wild substitutes for every symbol except the bonus symbol. In the main game wilds land on reels 2, 3 and 4; in the free spins on reels 2 to 5.',
+		'High symbols pay for 3 or more and low symbols for 4 or more of the same kind on reels next to each other, starting from the first reel, in any row: 3,125 ways.',
+		'The wild substitutes for every symbol except the bonus symbol. Wilds land on reels 2 to 5.',
 		'A wild can carry a multiplier. Its multiplier applies to every win it is part of; multipliers on different reels multiply each other.',
-		'3 bonus symbols start Sticky Wicker, 4 start Super Sticky Wicker and 5 start King of the Yard, each with 10 free spins.',
-		'King of the Yard always pays at least 1,000x the bet.',
-		'In the free spins every wicker wild that lands sticks where it is for the rest of the bonus.',
-		'A wild that lands on a sticky wild joins it and their multipliers are added, up to x100.',
+		'When a move symbol lands, he plays that move and the symbol turns wild. Moves never replace bonus symbols.',
+		'Grill Flare turns a row wild on reels 2 to 5. Cup Toss splashes 2 to 4 wilds onto the board. Lawn Mower turns a whole reel wild.',
+		'Belly Flop raises the multiplier of every wild on the board by 1 or 2. Beer Burp turns one kind of low symbol into a high symbol.',
+		'3 bonus symbols start Sticky Wicker, 4 start Super Sticky Wicker and 5 start King of the Yard, each with 8 free spins.',
+		'In the free spins every wild sticks where it is for the rest of the bonus, including the wilds his moves make. A wild that lands on a sticky wild joins it and their multipliers are added, up to x100.',
+		'Super Sticky Wicker opens with a Cup Toss. King of the Yard opens with a Lawn Mower and always pays at least 1,000x the bet.',
 		'Wicker Drop, Wicker Storm and Max Wicker are single spins with guaranteed wicker wilds. They do not start free spins.',
 		'Max Wicker pays the 50,000x max win on about 1 in 33 rounds (3.0%). Every other round is a spin of high symbols with wicker wilds on reels 2, 3 and 4, sometimes reel 5.',
 		'The most a round can pay is 50,000x the bet. The round ends if that is reached.',

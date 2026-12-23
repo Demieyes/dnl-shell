@@ -100,6 +100,15 @@ type BombBlast = { index: number; type: 'bombBlast'; bombs: (Position & { value:
 type BombTotal = { index: number; type: 'bombTotal'; total: number };
 type SuperScatter = { index: number; type: 'superScatter'; positions: Position[]; count: number; amount: number };
 // Made by the shell when a round is resumed part-way through a bonus.
+// Wicker Husband: he plays a named move; `from` is the move symbol (it turns wild), `wilds` those made or raised
+type Move = {
+	index: number;
+	type: 'move';
+	move: string;
+	from: Position;
+	wilds: (Position & { multiplier: number })[];
+	changes: (Position & { name: string })[];
+};
 // Wicker Husband: every sticky wild on the board this spin; isNew marks those that just landed (or grew)
 type StickyWilds = { index: number; type: 'stickyWilds'; wilds: (Position & { multiplier: number; isNew: boolean })[] };
 // Cauldron Queen: the Cauldron brings every potion on the board up to the highest multiplier
@@ -121,6 +130,7 @@ type CreateBonusSnapshot = { index: number; type: 'createBonusSnapshot'; bookEve
 
 export type BookEvent =
 	| StickyWilds
+	| Move
 	| CauldronSync
 	| BrewSpin
 	| BrewEnd

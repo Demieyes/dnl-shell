@@ -1,6 +1,6 @@
 import _ from 'lodash';
 
-import { numReels, numRows, paddingReels } from './gameConfig';
+import { game, numReels, numRows, paddingReels } from './gameConfig';
 import type { RawSymbol, SymbolState } from './types';
 
 export const SYMBOL_SIZE = 150;
@@ -41,12 +41,14 @@ export const MAIN_SIZES_MAP = {
 // upright layouts.
 const tallFit = Math.min(1.1, 3.82 / numRows);
 const wideFit = Math.min(1, 5 / numReels);
-export const BOARD_PLACEMENT = {
+const STANDARD_PLACEMENT = {
 	desktop: { x: 800, y: 410, scale: Math.min(tallFit, wideFit * 1.2) },
 	landscape: { x: 800, y: 396, scale: Math.min(tallFit, wideFit * 1.2) },
 	tablet: { x: 600, y: 520, scale: 1.2 * Math.min(tallFit, wideFit) },
 	portrait: { x: 450, y: 720, scale: wideFit },
 };
+// a game can set its own (game.placement): Wicker Husband's board is as big as the top games' (83% of the screen's height)
+export const BOARD_PLACEMENT = _.mapValues(STANDARD_PLACEMENT, (place, layout) => ({ ...place, ...game.placement?.[layout as keyof typeof STANDARD_PLACEMENT] }));
 
 const SPIN_OPTIONS_SHARED = {
 	reelBounceBackSpeed: 0.15,
