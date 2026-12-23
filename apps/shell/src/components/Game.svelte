@@ -2,6 +2,7 @@
 	// The Pixi canvas: reel frame and reels only. Background, character, logo,
 	// control bar and every card are HTML, layered around it by Shell.svelte.
 	import { onMount } from 'svelte';
+	import type { TextureSource } from 'pixi.js';
 	import { App } from 'pixi-svelte';
 	import { MainContainer } from 'components-layout';
 
@@ -14,6 +15,17 @@
 	import { preloadLiveSymbols } from '../game/liveSymbols';
 
 	const context = getContext();
+
+	// A symbol's picture is several times bigger than its cell on a phone or a small window: with smaller copies of itself
+	// (mipmaps) its edges stay smooth instead of shimmering. `unload` has the graphics card take it again, copies and all.
+	$effect(() => {
+		for (const [id, asset] of Object.entries(context.stateApp.loadedAssets ?? {})) {
+			const source = id.startsWith('symbol.') ? (asset as { source?: TextureSource } | undefined)?.source : undefined;
+			if (!source || source.autoGenerateMipmaps) continue;
+			source.autoGenerateMipmaps = true;
+			source.unload();
+		}
+	});
 
 	onMount(() => {
 		preloadLiveSymbols();
