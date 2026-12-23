@@ -585,7 +585,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const scene = { id: bookEvent.move, key: ++moveKey, from: bookEvent.from, cells };
 		const from = cellOf(bookEvent.from);
 		if (from) from.symbolState = 'land';
-		audio.play('sfx.bonusland');
+		// a game with a sound for each move (game.audio.fx, by the move's symbol) stays quiet until the move lands
+		const ownSound = Boolean(game.audio?.fx?.[bookEvent.move]);
+		if (!ownSound) audio.play('sfx.bonusland');
 		stateShell.move = { ...scene, phase: 'name' };
 		await wait(260); // he is already winding up while the name lands
 		stateShell.move = { ...scene, phase: 'wind' };
@@ -602,7 +604,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			}
 		} else await wait(850);
 		stateShell.move = { ...scene, phase: 'hit' };
-		audio.play('sfx.wildland');
+		if (!audio.fx(bookEvent.move)) audio.play('sfx.wildland');
 		await wait(MOVE_HIT.lead);
 		const step = moveStep(order.length);
 		for (const cell of order) {

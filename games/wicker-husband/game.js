@@ -44,6 +44,14 @@ export default {
 	// he stands on the left, turned to the board (studio rule: the mascot always faces it)
 	character: { side: 'left', cropped: true, scale: 0.95, inset: 0.16, canvas: [720, 1280], portrait: true, portraitScale: 1.55, clipMs: 2250, tap: true, clipZoom: { M2: 1.29, M3: 1.29, win: 1.29, bigwin: 1.29, bonus: 1.29, tease: 1.29 }, clipLengths: { win: 2000, bigwin: 3950, bonus: 3660, letdown: 3410, M1: 3410, M2: 3160, M3: 3830, M4: 3330, M5: 3700 } },
 
+	// one sound per move, picked by Dylan by ear (Dec 2026); the music is slow blues in both, so the moves stand out, and dips under them
+	audio: {
+		fx: { M1: 'audio/move-fire', M2: 'audio/move-splash', M3: 'audio/move-flop', M4: 'audio/move-mower', M5: 'audio/move-burp' },
+		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },
+		musicVolume: 0.45,
+		duck: { M1: 0.35, M2: 0.35, M3: 0.35, M4: 0.35, M5: 0.35 },
+	},
+
 	intro: {
 		volatility: 4,
 		callouts: [
