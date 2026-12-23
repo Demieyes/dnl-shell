@@ -126,7 +126,7 @@
 	{/if}
 
 	{#if idle || poster}
-		<div class="hero" class:flip={Boolean(game.character?.flip)}>
+		<div class="hero" class:left={game.character?.side === 'left'} class:cropped={game.character?.cropped} class:flip={Boolean(game.character?.flip)}>
 			{#if idle}
 				<video src={idle} {poster} autoplay muted playsinline loop></video>
 			{:else}
@@ -360,6 +360,13 @@
 		aspect-ratio: 900 / 1400;
 		animation: rise 800ms 200ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
 	}
+	/* a character who lives on the left of the board stands on the left here too, facing the films (studio rule: he
+	   looks into the game); one cut off at the legs melts into the grass on a phone instead of ending in a line */
+	.hero.left { right: auto; left: 0; }
+	.title:has(.hero.left) .films { left: auto; right: 2.5vw; }
+	.portrait .hero.left { right: auto; left: -8vw; }
+	.portrait:has(.hero.left) .films.column { left: auto; right: 3vw; }
+	.portrait .hero.cropped { bottom: 8vh; mask-image: linear-gradient(#000 86%, transparent 99%); }
 	.hero.flip { scale: -1 1; }
 	.hero video,
 	.hero img {

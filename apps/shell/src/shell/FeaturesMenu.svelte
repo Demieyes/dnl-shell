@@ -152,7 +152,7 @@
 					{@render art(feature.slot)}
 					<div class="body">
 						{@render bolts(feature.rating)}
-						<h3>{feature.name}</h3>
+						<h3 class:long={feature.name.length > 15}>{feature.name}</h3>
 						{#if stats.length || feature.chances}
 							<dl>
 								{#each [...chanceRows(feature), ...stats] as [label, value]}<div><dt>{label}</dt><dd>{value}</dd></div>{/each}
@@ -291,6 +291,9 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+
+	/* a long name gets smaller letters, never "..." */
+	h3.long { letter-spacing: -0.02em; scale: 0.8 1; max-width: 125%; width: 125%; }
 
 	dl {
 		width: 100%;

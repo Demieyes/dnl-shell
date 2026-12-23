@@ -97,7 +97,7 @@ JOBS = {
     'feature-8': lambda: make(T + 'feature-8.png', (1000, 300), [('SUPER', 120, SILVER), ('STICKY WICKER', 160, GOLD)]),
     'feature-9': lambda: make(T + 'feature-9.png', (1000, 300), [('MYSTERY', 150, LIME), ('COOLER', 150, SILVER)]),
     'tier-3': lambda: make(T + 'tier-3.png', (1000, 460), [('STICKY', 170, GOLD), ('WICKER', 180, GOLD)]),
-    'tier-4': lambda: make(T + 'tier-4.png', (1000, 460), [('SUPER', 110, SILVER), ('STICKY WICKER', 170, GOLD)]),
+    'tier-4': lambda: make(T + 'tier-4.png', (1000, 460), [('SUPER STICKY', 130, SILVER), ('WICKER', 200, GOLD)]),
     'tier-5': lambda: make(T + 'tier-5.png', (1000, 460), [('KING OF', 150, SILVER), ('THE YARD', 170, FIRE)]),
 }
 if __name__ == '__main__':

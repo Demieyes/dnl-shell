@@ -87,18 +87,18 @@ def cards():
     save(scene('day', dict(S=[(1, 0), (2, 2), (3, 4)]), 'idle', 16, 1300, -70, -160, seed=1), 'feature-1')
     im = base('night', 860, 380, .8); 
     for x, c, s in ((745, (120, 210, 255), 380), (1080, (255, 180, 60), 380)): im = light(im, glow(W, H, [(x, 330, 170, .8)], c)); q = sym('S', s); im.alpha_composite(q, (int(x - q.width / 2), int(330 - q.height / 2)))
-    stand(im, pose('M4', frames('M4') * .60, 1240), -110, 60); save(spark(im, 46, (0, 0, W, H), (190, 235, 255), 2), 'feature-2')
+    stand(im, pose('M4', frames('M4') * .60, 1240), -110, -110); save(spark(im, 46, (0, 0, W, H), (190, 235, 255), 2), 'feature-2')
     im = base('fire', 850, 400, 1.0); im = light(im, glow(W, H, [(850, 400, 260, 1.)], (255, 170, 40))); q = sym('S', 740); im.alpha_composite(q, (int(850 - q.width / 2), int(400 - q.height / 2))); stand(im, pose('bigwin', frames('bigwin') * .25, 1190), -50, -110); save(spark(im, 60, (0, 0, W, H), (255, 220, 130), 3), 'feature-3')
-    save(scene('day', dict(W=[(3, 1), (1, 2)]), 'M4', frames('M4') * .60, dim=.35, drop=True, seed=4), 'feature-4')
-    save(scene('dusk', dict(W=[(3, 1), (1, 2), (2, 3)]), 'bonus', frames('bonus') * .6, 1480, -180, -160, dim=.35, drop=True, seed=5), 'feature-5')
-    g = [['H1', 'H2', 'H4', 'H3', 'H1'], ['H3', 'W', 'H1', 'H2', 'H4'], ['H1', 'H4', 'W', 'H1', 'H2'], ['H2', 'H1', 'H3', 'W', 'H1'], ['H4', 'H3', 'H2', 'H1', 'H3']]; im = base('gold', a=1.); hot = [(1, 1), (2, 2), (3, 3)]; at = board(im, X, Y, B, g, hot, 0, {c: 1.14 for c in hot}); im = light(im, glow(W, H, [(*at(*c)[:2], 95, .2) for c in hot], (255, 200, 60)))
+    save(scene('day', dict(W=[(2, 1), (1, 2)]), 'M4', frames('M4') * .60, 1240, -60, -150, dim=.35, drop=True, seed=4), 'feature-4')
+    save(scene('dusk', dict(W=[(2, 1), (1, 2), (2, 3)]), 'bonus', frames('bonus') * .6, 1480, -180, -340, dim=.35, drop=True, seed=5), 'feature-5')
+    g = [['H1', 'H2', 'H4', 'H3', 'H1'], ['H3', 'W', 'H1', 'W', 'H4'], ['H1', 'H4', 'W', 'H1', 'H2'], ['H2', 'H1', 'H3', 'H4', 'H1'], ['H4', 'H3', 'H2', 'H1', 'H3']]; im = base('gold', a=1.); hot = [(1, 1), (2, 2), (1, 3)]; at = board(im, X, Y, B, g, hot, 0, {c: 1.14 for c in hot}); im = light(im, glow(W, H, [(*at(*c)[:2], 95, .2) for c in hot], (255, 200, 60)))
     stand(im, pose('bigwin', frames('bigwin') * .25, 1190), -50, -110); t = Image.open('assets/titles/feature-6.png').convert('RGBA'); save(spark(im, 80, (0, 0, W, H), (255, 236, 150), 6), 'feature-6')
-    sticky = [(0, 2), (2, 1), (2, 3), (3, 4), (4, 2)]
-    save(scene('gold', dict(W=sticky), 'bonus', frames('bonus') * .6, 1480, -180, -160, dim=.45, seed=7), 'feature-7')
-    save(scene('night', dict(W=sticky + [(0, 4), (1, 3), (3, 2), (1, 1)]), 'M2', frames('M2') * .25, 1300, -70, -90, dim=.35, sparks=50, seed=8), 'feature-8')
+    sticky = [(1, 2), (2, 1), (2, 3), (1, 4), (4, 2)]
+    save(scene('gold', dict(W=sticky), 'bonus', frames('bonus') * .6, 1480, -180, -340, dim=.45, seed=7), 'feature-7')
+    save(scene('night', dict(W=sticky + [(3, 4), (0, 3), (3, 2), (0, 1)]), 'M2', frames('M2') * .25, 1300, -40, -270, dim=.35, sparks=50, seed=8), 'feature-8')
     im = base('lime', 850, 400, .9); im = light(im, glow(W, H, [(850, 420, 230, 1.)], (200, 255, 110))); q = sym('H3', 640); im.alpha_composite(q, (int(860 - q.width / 2), int(470 - q.height / 2)))
     from make_titles import build, LIME
-    m = build([('?', 330, LIME)], tilt=6); m = m.resize((int(m.width * 470 / m.height), 470), Image.LANCZOS); im = light(im, glow(W, H, [(860, 260, 150, .7)], (220, 255, 120))); im.alpha_composite(m, (int(860 - m.width / 2), 22)); stand(im, pose('tease', frames('tease') * .4, 1480), -190, -200); save(spark(im, 50, (0, 0, W, H), (225, 255, 170), 9), 'feature-9')
+    m = build([('?', 330, LIME)], tilt=6); m = m.resize((int(m.width * 470 / m.height), 470), Image.LANCZOS); im = light(im, glow(W, H, [(860, 260, 150, .7)], (220, 255, 120))); im.alpha_composite(m, (int(860 - m.width / 2), 22)); stand(im, pose('tease', frames('tease') * .4, 1480), -190, -380); save(spark(im, 50, (0, 0, W, H), (225, 255, 170), 9), 'feature-9')
     import shutil; shutil.copy('assets/cards/feature-7.jpg', 'assets/cards/callout-1.jpg'); shutil.copy('assets/cards/feature-6.jpg', 'assets/cards/callout-2.jpg')
 def encode(name, seq):
     w, h = 768, 480; p = subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {w}x{h} -r 24 -i - -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart assets/cards/{name}.mp4'.split(), stdin=subprocess.PIPE)
