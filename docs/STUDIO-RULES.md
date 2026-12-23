@@ -168,3 +168,9 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - The board after a bonus looks like any other board: no faint or empty cells.
 - A player who leaves in a bonus comes back to the same spin of it.
 - A Max feature (Max Husband, like the Bride's Max Bride) is a chance at max win at its ladder price, the odds shown in %; every other round still pays.
+
+## Moves and big effects (Dylan, Dec 23 2026)
+- No camera zoom at all on a spin with one of the character's moves or special effects.
+- Effects must never stall the game: a shader is compiled behind the title screen (moveFx.ts `prepare`), and noise comes from a baked picture. Check the first move of a session on his PC's real graphics card, not only here.
+- His moves show a fair amount, not a lot: about 1 main-game spin in 12 (maths `spread_moves.py`, which leaves every payout's odds unchanged).
+- Music stays chill in the main game and the free spins, so the effects stand out; it dips under each move.
