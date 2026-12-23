@@ -26,7 +26,7 @@ export default {
 		desktop: { x: 800, y: 390, scale: 0.94 },
 		landscape: { x: 800, y: 390, scale: 0.94 },
 		tablet: { x: 600, y: 510, scale: 1.16 },
-		portrait: { x: 450, y: 660, scale: 1.12 },
+		portrait: { x: 450, y: 620, scale: 1.08 },
 	},
 
 	// his named moves: each makes or lifts the wilds (maths: maths/wicker-husband MOVES; scene: shell/Moves.svelte)
@@ -104,7 +104,7 @@ export default {
 			line: 'Always a bonus: Sticky Wicker, Super Sticky Wicker or King of the Yard.',
 			rating: 5,
 			// from the published maths; tools/check-wins.py checks them
-			chances: [['Sticky Wicker', 47.5], ['Super Sticky Wicker', 41.0], ['King of the Yard', 11.5]],
+			chances: [['Sticky Wicker', 19.0], ['Super Sticky Wicker', 69.2], ['King of the Yard', 11.8]],
 		},
 	],
 

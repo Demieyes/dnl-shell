@@ -85,7 +85,16 @@
     },
     "symbols": [
         {
-            "L4": {
+            "W": {
+                "paytable": null,
+                "special_properties": [
+                    "wild",
+                    "multiplier"
+                ]
+            }
+        },
+        {
+            "L3": {
                 "paytable": [
                     {
                         "4": 0.1
@@ -97,45 +106,29 @@
             }
         },
         {
-            "L2": {
+            "H1": {
+                "paytable": [
+                    {
+                        "3": 0.2
+                    },
+                    {
+                        "4": 0.5
+                    },
+                    {
+                        "5": 1.5
+                    }
+                ]
+            }
+        },
+        {
+            "L4": {
                 "paytable": [
                     {
                         "4": 0.1
                     },
                     {
-                        "5": 0.3
+                        "5": 0.2
                     }
-                ]
-            }
-        },
-        {
-            "M4": {
-                "paytable": null,
-                "special_properties": [
-                    "move"
-                ]
-            }
-        },
-        {
-            "H3": {
-                "paytable": [
-                    {
-                        "3": 0.1
-                    },
-                    {
-                        "4": 0.2
-                    },
-                    {
-                        "5": 0.7
-                    }
-                ]
-            }
-        },
-        {
-            "M5": {
-                "paytable": null,
-                "special_properties": [
-                    "move"
                 ]
             }
         },
@@ -163,27 +156,14 @@
             }
         },
         {
-            "M1": {
-                "paytable": null,
-                "special_properties": [
-                    "move"
-                ]
-            }
-        },
-        {
-            "M3": {
-                "paytable": null,
-                "special_properties": [
-                    "move"
-                ]
-            }
-        },
-        {
-            "W": {
-                "paytable": null,
-                "special_properties": [
-                    "wild",
-                    "multiplier"
+            "L5": {
+                "paytable": [
+                    {
+                        "4": 0.1
+                    },
+                    {
+                        "5": 0.2
+                    }
                 ]
             }
         },
@@ -200,29 +180,49 @@
             }
         },
         {
-            "H1": {
+            "M1": {
+                "paytable": null,
+                "special_properties": [
+                    "move"
+                ]
+            }
+        },
+        {
+            "M3": {
+                "paytable": null,
+                "special_properties": [
+                    "move"
+                ]
+            }
+        },
+        {
+            "H3": {
                 "paytable": [
                     {
-                        "3": 0.2
+                        "3": 0.1
                     },
                     {
-                        "4": 0.5
+                        "4": 0.2
                     },
                     {
-                        "5": 1.5
+                        "5": 0.7
                     }
                 ]
             }
         },
         {
-            "L3": {
-                "paytable": [
-                    {
-                        "4": 0.1
-                    },
-                    {
-                        "5": 0.2
-                    }
+            "M4": {
+                "paytable": null,
+                "special_properties": [
+                    "move"
+                ]
+            }
+        },
+        {
+            "M5": {
+                "paytable": null,
+                "special_properties": [
+                    "move"
                 ]
             }
         },
@@ -231,18 +231,6 @@
                 "paytable": null,
                 "special_properties": [
                     "move"
-                ]
-            }
-        },
-        {
-            "L5": {
-                "paytable": [
-                    {
-                        "4": 0.1
-                    },
-                    {
-                        "5": 0.2
-                    }
                 ]
             }
         },
@@ -257,6 +245,18 @@
                     },
                     {
                         "5": 1.0
+                    }
+                ]
+            }
+        },
+        {
+            "L2": {
+                "paytable": [
+                    {
+                        "4": 0.1
+                    },
+                    {
+                        "5": 0.3
                     }
                 ]
             }

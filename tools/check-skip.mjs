@@ -21,15 +21,20 @@ const feature = (game.features ?? []).find((f) => {
 });
 if (!feature) { console.log('SKIP no bought free-spins bonus to check'); process.exit(0); }
 const books = JSON.parse(fs.readFileSync(new URL(`../games/${gameId}/dev-books/${feature.mode}.json`, import.meta.url), 'utf8'));
-// the longest book, for the most spins
-const book = books.reduce((a, b) => (b.events.length > a.events.length ? b : a));
-// which free spins pay: a winInfo between one updateFreeSpin and the next
-const paying = new Set();
-let spin = -1;
-for (const e of book.events) {
-	if (e.type === 'updateFreeSpin') spin = (e.amount ?? spin) + 1; // the counter shows amount + 1 (FREE SPINS 1 / 10 is amount 0)
-	if ((e.type === 'winInfo' || (e.type === 'setWin' && e.amount > 0)) && spin >= 0) paying.add(spin); // a coin grab (setWin) pays too
-}
+// which free spins pay (or play a character's move): a winInfo between one updateFreeSpin and the next
+const payingIn = (book) => {
+	const paying = new Set();
+	let spin = -1;
+	for (const e of book.events) {
+		if (e.type === 'updateFreeSpin') spin = (e.amount ?? spin) + 1; // the counter shows amount + 1 (FREE SPINS 1 / 10 is amount 0)
+		if ((e.type === 'winInfo' || e.type === 'move' || (e.type === 'setWin' && e.amount > 0)) && spin >= 0) paying.add(spin); // a coin grab (setWin) pays too
+	}
+	return paying;
+};
+// the round with the most spins that pay nothing (those are the ones timed), then the longest
+const deadIn = (book) => book.events.filter((e) => e.type === 'updateFreeSpin').length - payingIn(book).size;
+const book = books.reduce((a, b) => (deadIn(b) - deadIn(a) || b.events.length - a.events.length) > 0 ? b : a);
+const paying = payingIn(book);
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
