@@ -25,7 +25,12 @@
 	const moveFiles = (kind: 'webm' | 'webp') => Object.fromEntries(moveIds.map((id) => [id, fileUrl(`character/${id}.${kind}`)])) as Partial<Record<MoveClip, string>>;
 	const moveClips = $state(moveFiles('webm'));
 	// a move keeps step with the turbo: its clip plays faster by as much as the game's waits are shortened
+	const zoomClip = (node: HTMLElement) => {
+		const zoom = game.character.clipZoom?.[stateShell.characterClip];
+		if (zoom) node.style.cssText += `;scale:${zoom};transform-origin:50% 100%`;
+	};
 	const keepPace = (video: HTMLVideoElement) => {
+		zoomClip(video);
 		if (!moveIds.includes(stateShell.characterClip as MoveClip)) return;
 		video.playbackRate = Math.min(3, 1 / Math.max(0.35, stateShellDerived.pace()));
 		// the hit is read off this clip's own clock (bookEventHandlerMap.move), so the effect never drifts from him
@@ -302,7 +307,7 @@
 		<!-- the outfit above stands in -->
 	{:else if usePictures && picture}
 		{#key picture}
-			<img class="moving" src={picture} alt="" draggable="false" in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }} />
+			<img use:zoomClip class="moving" src={picture} alt="" draggable="false" in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }} />
 		{/key}
 	{:else if src}
 		{#key src}

@@ -29,8 +29,9 @@
 		const him = light?.closest('.stage')?.querySelector<HTMLElement>('.character');
 		if (look?.source && him && him.offsetWidth) {
 			const [cw, ch] = game.character?.canvas ?? [900, 1600];
-			const tall = (him.offsetWidth * ch) / cw;
-			return { x: him.offsetLeft + him.offsetWidth * look.source[0], y: him.offsetTop + him.offsetHeight - tall * (1 - look.source[1]) };
+			const zoom = game.character?.clipZoom?.[move!.id] ?? 1;
+			const tall = ((him.offsetWidth * ch) / cw) * zoom;
+			return { x: him.offsetLeft + him.offsetWidth * (0.5 + (look.source[0] - 0.5) * zoom), y: him.offsetTop + him.offsetHeight - tall * (1 - look.source[1]) };
 		}
 		const left = game.character?.side === 'left';
 		if (portrait) return { x: rect.left + rect.width * (left ? 0.3 : 0.7), y: rect.top + rect.height + size * 1.3 };

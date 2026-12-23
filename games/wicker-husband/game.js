@@ -31,15 +31,15 @@ export default {
 
 	// his named moves: each makes or lifts the wilds (maths: maths/wicker-husband MOVES; scene: shell/Moves.svelte)
 	moves: {
-		M1: { name: 'Grill Flare', color: '#ff8a1e', effect: 'fire', windMs: 1208, source: [0.8, 0.31] },
-		M2: { name: 'Cup Toss', color: '#ffc94d', effect: 'splash', windMs: 1167, source: [0.86, 0.12] },
-		M3: { name: 'Belly Flop', color: '#e0a060', effect: 'quake', windMs: 1250, source: [0.5, 0.9] },
+		M1: { name: 'Grill Flare', color: '#ff8a1e', effect: 'fire', windMs: 1458, source: [0.87, 0.33] },
+		M2: { name: 'Cup Toss', color: '#ffc94d', effect: 'splash', windMs: 1333, source: [0.88, 0.36] },
+		M3: { name: 'Belly Flop', color: '#e0a060', effect: 'quake', windMs: 1500, source: [0.5, 0.9] },
 		M4: { name: 'Lawn Mower', color: '#7ddc4a', effect: 'mow', windMs: 1625, source: [0.9, 0.35] },
 		M5: { name: 'Beer Burp', color: '#d3ec5a', effect: 'burp', windMs: 1208, source: [0.79, 0.4] },
 	},
 
 	// he stands on the left, turned to the board (studio rule: the mascot always faces it)
-	character: { side: 'left', cropped: true, scale: 0.95, inset: 0.16, canvas: [720, 1280], portrait: true, portraitScale: 1.55, clipMs: 2250, tap: true, clipLengths: { M1: 3500, M2: 2160, M3: 3910, M4: 3330, M5: 3700 } },
+	character: { side: 'left', cropped: true, scale: 0.95, inset: 0.16, canvas: [720, 1280], portrait: true, portraitScale: 1.55, clipMs: 2250, tap: true, clipZoom: { M2: 1.29, M3: 1.29 }, clipLengths: { M1: 3410, M2: 3160, M3: 3830, M4: 3330, M5: 3700 } },
 
 	intro: {
 		volatility: 4,

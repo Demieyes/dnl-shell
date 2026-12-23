@@ -5,9 +5,9 @@
 import subprocess, os, sys, shutil, numpy as np, cv2
 from PIL import Image
 SEG = {
-    'M1': ([[0, 1.5, 1.75], [1.5, 3.2, 1], [3.2, 4.4, 1.35]], 1.80),
-    'M2': ([[0.25, 1.25, 1.25], [1.25, 1.72, 1], [3.29, 4.2, 1.1]], 1.58),
-    'M3': ([[0, 1.2, 1.25], [1.2, 1.5, 1], [1.5, 1.8, .6], [1.8, 4.6, 1.35]], 1.44),
+    'M1': ([[0, 2.2, 2.0], [2.2, 3.6, 1], [3.6, 4.7, 1.3]], 2.50),
+    'M2': ([[0.25, 1.4, 1.25], [1.4, 2.4, 1], [2.4, 4.0, 1.35]], 1.74),  # M2 and M3 are made with him smaller in the
+    'M3': ([[0, 1.5, 1.25], [1.5, 1.8, 1], [1.8, 2.2, .85], [2.2, 4.7, 1.4]], 1.76),  # picture: clipZoom 1.29 in game.js
     'M4': ([[0.15, 1.0, 1.5], [1.0, 1.9, 1.3], [2.4, 3.6, 1], [3.6, 4.6, 1.2]], 2.70),
     'M5': ([[0, 1.5, 1.6], [1.5, 3.2, 1], [3.2, 4.5, 1.25]], 1.72),
 }
@@ -15,7 +15,7 @@ OUT = 'assets/character'; os.makedirs(OUT, exist_ok=True)
 FPS = 24
 ramp = np.clip(np.minimum(np.arange(720), 719 - np.arange(720)) / 18.0, 0, 1); EDGE = (ramp * ramp * (3 - 2 * ramp)).astype(np.float32)
 
-def key(f):
+def key(f, clear_breath=False):
     f = cv2.resize(f, (720, 1260), interpolation=cv2.INTER_AREA)
     bg = np.median(np.concatenate([f[:60, :60].reshape(-1, 3), f[:60, -60:].reshape(-1, 3)]), 0).astype(np.float32)
     p = f.astype(np.float32); b, g, r = p[..., 0], p[..., 1], p[..., 2]
@@ -39,6 +39,10 @@ def key(f):
     lim = .74 * c[..., 2] + .26 * c[..., 0] + 4; rim = cv2.dilate((a < .97).astype(np.uint8), np.ones((19, 19), np.uint8)) > 0
     rim |= c[..., 2] > 130  # a fast arm smeared over the screen turns yellow all through
     c[..., 1] = np.where(rim, np.minimum(c[..., 1], lim), c[..., 1])
+    if clear_breath:  # M1: the painted wisp by his mouth thins out to nothing before the picture's edge; his cheek stays
+        grey = ((c.max(2) - c.min(2) < 45) & (c.max(2) > 120)).astype(np.uint8); grey[int(1260 * .42):] = 0
+        thin = np.clip((np.arange(720) / 720 - .90) / .075, 0, 1)[None]
+        a = a * (1 - np.clip(cv2.GaussianBlur(grey.astype(np.float32), (0, 0), 3) * 1.3, 0, 1) * thin)
     out = np.zeros((1280, 720, 4), np.uint8)
     out[20:, :, :3] = c.astype(np.uint8); out[20:, :, 3] = (a * EDGE[None] * 255).astype(np.uint8)
     return out
@@ -75,13 +79,14 @@ for m in [x for x in only if x in SEG]:
             idx.append(min(len(fs) - 1, round(t * FPS))); t += v / FPS
     cache = {}; seq = []
     for i in idx:
-        if i not in cache: cache[i] = key(fs[i])
+        if i not in cache: cache[i] = key(fs[i], m == 'M1' and i > 56)
         seq.append(cache[i])
     for j in joints:
         for n, w in enumerate((.25, .5, .75)):
             seq[j - 1 + n] = mix(seq[j - 2], seq[min(len(seq) - 1, j + 2)], w)
     write(m, seq); print(m, len(seq), 'frames', round(len(seq) * 1000 / FPS), 'ms, windMs', hitms, flush=True)
-# rest: he stands on, breathing: the settled end of the first clip, there and back
-fs = frames('source/character/M1-green.mp4'); rest = [key(f) for f in fs[-30:-2]]
-if not sys.argv[1:] or 'idle' in only: write('idle', rest + rest[-2:0:-1]); print('idle', 2 * len(rest) - 2)
-cv2.imwrite(f'{OUT}/poster.png', rest[0])
+# rest: he stands on, breathing: the settled end of an unused take, there and back
+if not sys.argv[1:] or 'idle' in only:
+    rest = [key(f) for f in frames('source/character/idle-green.mp4')[-30:-2]]
+    write('idle', rest + rest[-2:0:-1]); print('idle', 2 * len(rest) - 2)
+    cv2.imwrite(f'{OUT}/poster.png', rest[0])

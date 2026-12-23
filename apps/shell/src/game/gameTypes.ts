@@ -86,6 +86,8 @@ export type GameDefinition = {
 	character: {
 		/** a clip's own length in ms when it is not clipMs long (the moves' clips too) (the iPhone pictures are sent back to idle after it) */
 		clipLengths?: Record<string, number>;
+		/** a clip filmed with him smaller in the picture (room for wide arms): how much to grow it, about his feet, to his usual size */
+		clipZoom?: Record<string, number>;
 		/** mirror the clips so the character faces the board (studio rule: the mascot always faces the reels) */
 		flip?: boolean;
 		/** also show him on a phone held upright (smaller, under the board, left) */
