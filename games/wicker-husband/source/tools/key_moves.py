@@ -10,6 +10,11 @@ SEG = {
     'M3': ([[0, 1.5, 1.25], [1.5, 1.8, 1], [1.8, 2.2, .85], [2.2, 4.7, 1.4]], 1.76),  # picture: clipZoom 1.29 in game.js
     'M4': ([[0.15, 1.0, 1.5], [1.0, 1.9, 1.3], [2.4, 3.6, 1], [3.6, 4.6, 1.2]], 2.70),
     'M5': ([[0, 1.5, 1.6], [1.5, 3.2, 1], [3.2, 4.5, 1.25]], 1.72),
+    # reactions (no hit): win, bigwin, bonus, letdown (the pour is cut out: it looked wrong), tease (loops: see below)
+    'win': ([[4.55, 3.95, -1.2], [2.2, 2.7, .7], [3.95, 4.7, 1]], 9),  # the big win's flex alone, up and down again
+    'bigwin': ([[0.05, 4.4, 1.1]], 9),
+    'bonus': ([[0.1, 4.1, 1.1]], 9),
+    'letdown': ([[0.05, 1.72, 1.15], [2.58, 4.7, 1.1]], 9),
 }
 OUT = 'assets/character'; os.makedirs(OUT, exist_ok=True)
 FPS = 24
@@ -69,12 +74,13 @@ def mix(x, y, t):  # cross-fade of two see-through frames, premultiplied
     return np.dstack([np.clip(c, 0, 255), np.clip(al * 255, 0, 255)]).astype(np.uint8)
 
 only = sys.argv[1:] or list(SEG)
+FROM = {'win': 'bigwin'}  # its own take (win-green.mp4) cut both arms off at the picture's edge
 for m in [x for x in only if x in SEG]:
-    fs = frames(f'source/character/{m}-green.mp4'); segs, hit = SEG[m]; idx = []; hitms = None; joints = []
+    fs = frames(f'source/character/{FROM.get(m, m)}-green.mp4'); segs, hit = SEG[m]; idx = []; hitms = None; joints = []
     for s, (x, y, v) in enumerate(segs):
         if s and abs(segs[s - 1][1] - x) > .05: joints.append(len(idx))
         t = x
-        while t < y - 1e-6:
+        while (t < y - 1e-6) if v > 0 else (t > y + 1e-6):
             if hitms is None and t >= hit: hitms = round(len(idx) * 1000 / FPS)
             idx.append(min(len(fs) - 1, round(t * FPS))); t += v / FPS
     cache = {}; seq = []
@@ -90,3 +96,7 @@ if not sys.argv[1:] or 'idle' in only:
     rest = [key(f) for f in frames('source/character/idle-green.mp4')[-30:-2]]
     write('idle', rest + rest[-2:0:-1]); print('idle', 2 * len(rest) - 2)
     cv2.imwrite(f'{OUT}/poster.png', rest[0])
+# tease: he leans in and waits, there and back, so it can go on for as long as the reels do
+if not sys.argv[1:] or 'tease' in only:
+    lean = [key(f) for f in frames('source/character/tease-green.mp4')[40:100:1]]
+    write('tease', lean + lean[-2:0:-1]); print('tease', 2 * len(lean) - 2)

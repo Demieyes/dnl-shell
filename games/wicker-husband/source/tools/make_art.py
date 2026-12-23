@@ -36,15 +36,35 @@ for n, c in EDGE.items():
     inner = box(50, 86); art = im.resize((q - 60, q - 60), Image.LANCZOS); full = Image.new('RGB', (q, q)); full.paste(art, (30, 30)); t.paste(full, mask=inner)
     t.resize((512, 512), Image.LANCZOS).save(f'{A}{n}.png')
 
-y = Image.open('source/backgrounds/yard.png').convert('RGB'); B = 'assets/backgrounds/'
-wide = y.resize((1920, 1080), Image.LANCZOS)
-# upright: the chair-and-grill side, more sky above and more lawn below
-x0, w = 868, 660; mid = y.crop((x0, 0, x0 + w, 864)).resize((1080, round(864 * 1080 / w)), Image.LANCZOS); top = 300; H = 1920
-tall = Image.new('RGB', (1080, H)); m = np.asarray(mid).astype(np.float32)
-sky = m[:top + 60][::-1] * np.linspace(.84, 1, top + 60)[:, None, None]  # the sky and the tree's crown carried on upwards
-sky = np.vstack([sky[60:], sky[-60:]])
-low = H - top - mid.height; lawn = m[-max(low, 1) - 40:][::-1]; can = np.zeros((H, 1080, 3), np.float32); can[:top + 60] = sky
-f = np.ones((mid.height, 1, 1), np.float32); f[:60, 0, 0] = np.linspace(0, 1, 60); can[top:top + mid.height] = can[top:top + mid.height] * (1 - f) + m * f
-if low > 0: can[top + mid.height:] = lawn[:low] * np.linspace(1, .8, low)[:, None, None]
-tall = Image.fromarray(np.clip(can, 0, 255).astype(np.uint8))
+# the backyard, wide and upright, and its life map for shell/SceneLife.svelte: R sky (clouds drift), G leaves and
+# grass (how much they sway), B bulbs (twinkle). The game's own smoke rolls over the painted one.
+B = 'assets/backgrounds/'
+yard = cv2.imread('source/backgrounds/yard.png'); h, w = yard.shape[:2]
+hsv = cv2.cvtColor(yard, cv2.COLOR_BGR2HSV).astype(int); H, Sa, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]; Y, X = np.mgrid[:h, :w]
+sky = (((H > 95) & (H < 130) & (V > 120)) | ((Sa < 70) & (V > 170))) & (Y < 400); n, lab, st, _ = cv2.connectedComponentsWithStats(sky.astype(np.uint8))
+sky = cv2.morphologyEx((lab == 1 + st[1:, 4].argmax()).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)).astype(np.float32)
+leaf = cv2.morphologyEx(((H > 22) & (H < 80) & (Sa > 70)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)).astype(np.float32)
+leaf *= np.where(Y < 430, np.clip(1.15 - Y / 480, .3, 1), np.where(Y < 660, .45, .3)); leaf[(X > 430) & (X < 655) & (Y > 440) & (Y < 672)] = 0; leaf[(X < 200) & (Y < 520)] = 0
+leaf[(X > 380) & (X < 1536) & (Y > 330) & (Y < 480) & (Y > 345)] *= (Y < 400)[(X > 380) & (X < 1536) & (Y > 330) & (Y < 480) & (Y > 345)]
+grn = yard[..., 1].astype(np.float32); bulb = ((yard[..., 2] > 240) & (grn > 205) & (grn - cv2.GaussianBlur(grn, (0, 0), 14) > 38) & (yard[..., 0] < 215) & (X > 395) & (Y > 372) & (Y < 476)).astype(np.uint8)
+n, lab, st, mid = cv2.connectedComponentsWithStats(cv2.dilate(bulb, np.ones((3, 3), np.uint8))); bulb = np.zeros((h, w), np.float32)
+for k in range(1, n):
+    if 25 < st[k, 4] < 700: cv2.circle(bulb, (int(mid[k][0]), int(mid[k][1])), 9, 1.0, -1)
+life = np.dstack([cv2.GaussianBlur(sky, (0, 0), 2.5), cv2.GaussianBlur(leaf, (0, 0), 5), np.clip(cv2.GaussianBlur(bulb, (0, 0), 5) * 1.6, 0, 1)]).astype(np.float32) * 255
+
+def upright(m, shade=True):
+    """the chair-and-grill side, the sky and the tree's crown carried on upwards and the lawn downwards"""
+    x0, cw, top, T = 868, 660, 300, 1920; m = cv2.resize(m[:, x0:x0 + cw], (1080, round(864 * 1080 / cw)), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+    k = (lambda a, b, n: np.linspace(a, b, n)[:, None, None]) if shade else (lambda a, b, n: 1.0)
+    low = T - top - len(m); return np.clip(np.vstack([m[:top][::-1] * k(.84, 1, top), m, m[-low:][::-1] * k(1, .8, low)]), 0, 255).astype(np.uint8)
+
+wide, tall = Image.fromarray(yard[..., ::-1]), Image.fromarray(upright(yard)[..., ::-1])
 for n in ('base', 'bonus'): wide.resize((2560, 1440), Image.LANCZOS).save(f'{B}{n}.jpg', quality=86); tall.resize((1440, 2560), Image.LANCZOS).save(f'{B}{n}.portrait.jpg', quality=86)
+Image.fromarray(life.astype(np.uint8)).resize((768, 432), Image.LANCZOS).save(f'{B}life.png'); Image.fromarray(upright(life, False)).resize((432, 768), Image.LANCZOS).save(f'{B}life.portrait.png')
+
+# the title, from the cover's lettering: a green glint left by the cut-out turns gold
+p = f'{S}logo.png'
+if os.path.exists(p):
+    im = Image.open(p).convert('RGBA'); a = np.asarray(im).astype(np.float32); g = np.clip((a[..., 1] - a[..., 0] - 4) / 20, 0, 1) * (a[..., 1] > a[..., 2] + 20)
+    a[..., 0] += (a[..., 1] * 1.25 - a[..., 0]) * g; im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 16 else 0).getbbox())
+    k = min(1176 / im.width, 588 / im.height); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); t = Image.new('RGBA', (1200, 600)); t.alpha_composite(im, ((1200 - im.width) // 2, (600 - im.height) // 2)); t.save('assets/titles/logo.png')

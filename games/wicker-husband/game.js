@@ -18,6 +18,9 @@ export default {
 		maxWin: 50000,
 	},
 
+	// the backyard is alive: clouds, leaves, bulbs, and the grill smokes (and flames up with his Grill Flare)
+	sceneLife: { same: true, wide: { smoke: [0.926, 0.538, 0.085], pollen: true }, tall: { smoke: [0.839, 0.552, 0.062], pollen: true } },
+
 	palette: { primary: '#d9762e', secondary: '#f2c25a' },
 
 	frameArt: { size: [1272, 1272], window: [36, 36, 1200, 1200] },
@@ -39,7 +42,7 @@ export default {
 	},
 
 	// he stands on the left, turned to the board (studio rule: the mascot always faces it)
-	character: { side: 'left', cropped: true, scale: 0.95, inset: 0.16, canvas: [720, 1280], portrait: true, portraitScale: 1.55, clipMs: 2250, tap: true, clipZoom: { M2: 1.29, M3: 1.29 }, clipLengths: { M1: 3410, M2: 3160, M3: 3830, M4: 3330, M5: 3700 } },
+	character: { side: 'left', cropped: true, scale: 0.95, inset: 0.16, canvas: [720, 1280], portrait: true, portraitScale: 1.55, clipMs: 2250, tap: true, clipZoom: { M2: 1.29, M3: 1.29, win: 1.29, bigwin: 1.29, bonus: 1.29, tease: 1.29 }, clipLengths: { win: 2000, bigwin: 3950, bonus: 3660, letdown: 3410, M1: 3410, M2: 3160, M3: 3830, M4: 3330, M5: 3700 } },
 
 	intro: {
 		volatility: 4,

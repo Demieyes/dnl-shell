@@ -6,6 +6,7 @@
 	import { game } from '../game/gameConfig';
 	import { stateShell } from './stateShell.svelte';
 	import Life from './Life.svelte';
+	import SceneLife from './SceneLife.svelte';
 
 	const context = getContext();
 	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
@@ -28,6 +29,7 @@
 <div class="scene" style:transform="translate({dx}px, {dy}px) scale(1.03)" style:--soften={game.polish?.backgroundBlur ? `blur(${game.polish.backgroundBlur}vmin)` : 'none'}>
 	{#if base}<img src={base} alt="" class:show={stateShell.scene === 'base'} draggable="false" />{/if}
 	{#if bonus}<img src={bonus} alt="" class:show={stateShell.scene === 'bonus'} draggable="false" />{/if}
+	{#if game.sceneLife && (stateShell.scene === 'bonus' ? bonus : base)}<SceneLife src={(stateShell.scene === 'bonus' && !game.sceneLife.same ? bonus : base)!} {portrait} />{/if}
 	<Life layer="back" />
 </div>
 

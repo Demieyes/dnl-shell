@@ -1,0 +1,126 @@
+// A painted scene brought to life on the GPU (shell/SceneLife.svelte, game.sceneLife): the picture itself moves. A small
+// life map says what is what: red = sky (its clouds drift), green = leaves and grass (how much they sway), blue = bulbs
+// (they twinkle). On top come smoke from a chimney or a grill, its glow and a few sparks, and pollen in the sun.
+// One pass, at most ~960 px wide, 30 times a second: the scene is soft and behind everything, so it needs no more.
+
+export type LifeLook = { smoke?: [number, number, number]; pollen?: boolean };
+
+const VERT = `#version 300 es
+in vec2 a; out vec2 v; void main(){ v = a*.5+.5; gl_Position = vec4(a,0.,1.); }`;
+const FRAG = `#version 300 es
+precision highp float;
+in vec2 v; out vec4 o;
+uniform sampler2D uPic, uMap; uniform vec2 uFit; uniform float uT, uAsp, uFlare, uPollen, uSoft; uniform vec3 uSmoke;
+float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+const mat2 R=mat2(.8,.6,-.6,.8);
+float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*n(p); p=R*p*2.03+7.1; a*=.5; } return s; }
+void main(){
+  vec2 u=(vec2(v.x,1.-v.y)-.5)*uFit+.5; float t=uT; vec3 m=texture(uMap,u).rgb; vec2 q=vec2(u.x*uAsp,u.y);
+  // wind: slow gusts cross the garden, leaves flutter inside them
+  float gust=.45+.75*n(vec2(q.x*1.6-t*.42,q.y*1.1+t*.05)); float ph=n(q*7.)*6.28;
+  vec2 sway=vec2(sin(t*1.15+q.x*5.+ph*.35)*.0030+sin(t*3.7+ph)*.0009, cos(t*1.6+q.y*8.+ph*.5)*.0011+sin(t*4.3+ph*1.7)*.0006)*gust*m.g*1.35;
+  vec3 c=texture(uPic,u+vec2(sway.x/uAsp,sway.y),uSoft).rgb;
+  c*=1.+m.g*(gust-.75)*.13; // the light moves over them with the gust
+  if(m.r>.02){ // clouds drift for ever: two copies of the slide, each fading out before it has to jump back
+    float a=fract(t*.022), b=fract(a+.5), w=abs(1.-2.*a); vec2 d=vec2(-.060,0.);
+    vec2 ua=u-d*(a-.5), ub=u-d*(b-.5); float oa=smoothstep(.55,.95,texture(uMap,ua).r), ob=smoothstep(.55,.95,texture(uMap,ub).r);
+    vec3 ca=mix(c,texture(uPic,ua,uSoft).rgb,oa), cb=mix(c,texture(uPic,ub,uSoft).rgb,ob); c=mix(c,mix(ca,cb,w),smoothstep(.5,.95,m.r)); }
+  float id=h(floor(vec2(u.x*46.,3.))); float tw=.5+.5*sin(t*(1.1+id*2.2)+id*40.); c+=vec3(1.,.72,.30)*m.b*(tw*.75-.22);
+  if(uSmoke.z>0.){ vec2 s=vec2((u.x-uSmoke.x)*uAsp,uSmoke.y-u.y)/uSmoke.z; float y=s.y; // y climbs from the lid
+    float gl=exp(-dot(s*vec2(1.1,1.7)+vec2(0.,.1),s*vec2(1.1,1.7)+vec2(0.,.1))*5.); c+=vec3(1.,.36,.08)*gl*(.16+.10*n(vec2(t*6.,1.))+uFlare*1.1);
+    if(y>-.15&&y<4.6&&abs(s.x)<2.6){
+      if(uFlare>.01){ float f=fbm(vec2(s.x*2.6,y*1.5-t*4.4)); float b=(1.25-y/(1.6*uFlare+.1))-abs(s.x)*2.0+(f-.5)*2.; b*=smoothstep(-.1,.08,y)*uFlare; c+=vec3(1.7*smoothstep(.05,.5,b),1.1*smoothstep(.2,.9,b),.8*smoothstep(.6,1.2,b)); }
+      float lean=.10*y*y*(.55+.5*n(vec2(t*.13,4.)))+.16*y*(n(vec2(y*.8-t*.45,2.))-.5); float wd=.17+.27*y; float x=(s.x-lean)/wd;
+      vec2 p=vec2((s.x-lean)*1.9,y*1.35-t*.62); vec2 wv=vec2(fbm(p+3.),fbm(p*1.1-5.)); float d=fbm(p+1.5*(wv-.5)), e=fbm(p+1.5*(wv-.5)+vec2(-.22,.26));
+      float k=smoothstep(.30,.66,d+.22*exp(-x*x*1.2)-.10)*exp(-x*x*1.15)*smoothstep(-.02,.22,y)*(1.-smoothstep(1.6,4.4,y)); float li=clamp((d-e)*3.+.62,0.,1.);
+      c=mix(c,mix(vec3(.52,.53,.58),vec3(.97,.96,.94),li)+vec3(.5,.2,.04)*exp(-y*3.)*(.25+uFlare),k*.80);
+      for(int i=0;i<5;i++){ float f=float(i); float g=fract(t*(.22+.05*f)+f*.37); vec2 z=vec2(lean*.8+(h(vec2(f,floor(t*(.22+.05*f)+f*.37)))-.5)*(.5+g*1.3)+.08*sin(t*5.+f*9.),g*(1.7+uFlare)); float r=length(s-z); c+=vec3(1.,.55,.15)*(1.-g)*.00042/(r*r+.0004)*(.5+uFlare); } } }
+  if(uPollen>0.) for(int i=0;i<9;i++){ float f=float(i); vec2 z=vec2(fract(h(vec2(f,1.))+t*(.006+.004*h(vec2(f,2.)))+.02*sin(t*.5+f*3.)),.35+.6*fract(h(vec2(f,3.))-t*.006)+.012*sin(t*.8+f*5.)); vec2 r=(u-z)*vec2(uAsp,1.); c+=vec3(1.,.95,.7)*uPollen*(.4+.6*sin(t*1.4+f*7.)*sin(t*1.4+f*7.))*.0000075/(dot(r,r)+.0000085)*.55; }
+  o=vec4(c,1.); }`;
+
+const picture = (url: string) =>
+	new Promise<HTMLImageElement>((resolve, reject) => {
+		const image = new Image();
+		image.onload = () => resolve(image);
+		image.onerror = reject;
+		image.src = url;
+	});
+
+export class SceneLife {
+	private gl: WebGL2RenderingContext | null;
+	private at: Record<string, WebGLUniformLocation | null> = {};
+	private aspect = 16 / 9;
+	ready = false;
+
+	constructor(private canvas: HTMLCanvasElement) {
+		const gl = (this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' }));
+		if (!gl) return;
+		const program = gl.createProgram()!;
+		for (const [type, text] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
+			const shader = gl.createShader(type)!;
+			gl.shaderSource(shader, text);
+			gl.compileShader(shader);
+			if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) console.warn('sceneLife: the scene stays still on this device', gl.getShaderInfoLog(shader));
+			gl.attachShader(program, shader);
+		}
+		gl.bindAttribLocation(program, 0, 'a');
+		gl.linkProgram(program);
+		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+			this.gl = null;
+			return;
+		}
+		gl.useProgram(program);
+		gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+		gl.enableVertexAttribArray(0);
+		gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+		for (const name of ['uPic', 'uMap', 'uFit', 'uT', 'uAsp', 'uFlare', 'uPollen', 'uSoft', 'uSmoke']) this.at[name] = gl.getUniformLocation(program, name);
+	}
+
+	async load(pictureUrl: string, mapUrl: string) {
+		const { gl } = this;
+		if (!gl) return;
+		const images = await Promise.all([picture(pictureUrl), picture(mapUrl)]);
+		if (gl.isContextLost()) return;
+		images.forEach((image, unit) => {
+			gl.activeTexture(gl.TEXTURE0 + unit);
+			gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+			gl.generateMipmap(gl.TEXTURE_2D);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+		});
+		gl.uniform1i(this.at.uPic, 0);
+		gl.uniform1i(this.at.uMap, 1);
+		this.aspect = images[0].naturalWidth / images[0].naturalHeight;
+		this.ready = true;
+	}
+
+	resize(width: number, height: number) {
+		const k = Math.min(1, Math.sqrt(560_000 / Math.max(1, width * height)));
+		this.canvas.width = Math.max(1, Math.round(width * k));
+		this.canvas.height = Math.max(1, Math.round(height * k));
+	}
+
+	/** `flare` 0 to 1: the grill flames up; `soft`: a gentle blur (the picture's own smaller copies), so the board stands out */
+	draw(t: number, look: LifeLook, flare = 0, soft = 0) {
+		const { gl, canvas } = this;
+		if (!gl || !this.ready) return;
+		const box = canvas.width / canvas.height;
+		gl.viewport(0, 0, canvas.width, canvas.height);
+		gl.uniform2f(this.at.uFit, Math.min(1, box / this.aspect), Math.min(1, this.aspect / box)); // object-fit: cover
+		gl.uniform1f(this.at.uT, t);
+		gl.uniform1f(this.at.uAsp, this.aspect);
+		gl.uniform1f(this.at.uFlare, flare);
+		gl.uniform1f(this.at.uSoft, soft);
+		gl.uniform1f(this.at.uPollen, look.pollen ? 1 : 0);
+		gl.uniform3f(this.at.uSmoke, ...(look.smoke ?? [0, 0, 0]));
+		gl.drawArrays(gl.TRIANGLES, 0, 3);
+	}
+
+	destroy() {
+		this.gl?.getExtension('WEBGL_lose_context')?.loseContext();
+	}
+}

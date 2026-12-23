@@ -215,6 +215,10 @@ export type GameDefinition = {
 		wide: LifeSet;
 		tall: LifeSet;
 	};
+	/** The background picture itself moves (shell/sceneLife.ts): its life map is backgrounds/life.png and life.portrait.png
+	 *  (red: sky, green: leaves and grass, blue: bulbs). `smoke` is [x, y, size] of a grill or chimney, as shares of the
+	 *  picture (size of its height); `same`: the bonus scene uses the same picture, so it plays on through the change. */
+	sceneLife?: { same?: boolean; wide: { smoke?: [number, number, number]; pollen?: boolean }; tall: { smoke?: [number, number, number]; pollen?: boolean } };
 	/** The logo's own life (shell/LogoArt.svelte), on top of the breathing and shine every logo has: a fire strip
 	 *  behind it, its box given in fractions of the logo picture, and sparks that rise from points of it. */
 	/** Live lightning over painted art: the bolts cut out of each image (asset key: title.logo, banner.nice, ...)
