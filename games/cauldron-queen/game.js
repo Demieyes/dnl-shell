@@ -17,6 +17,15 @@ export default {
 		maxWin: 50000,
 	},
 
+	// the shop is alive (source/tools/make_scenes.py): the fire flickers through the room, bottles glow, herbs sway, the brew
+	// bubbles; at midnight the fire burns green and everything floats
+	sceneLife: {
+		wide: { pollen: true, glow: true, fires: [[0.853, 0.722, 0.135]], bubbles: { at: [0.859, 0.505, 0.05], color: [1, 0.42, 0.86] } },
+		tall: { pollen: true, glow: true },
+		bonusWide: { glow: true, float: true, fires: [[0.852, 0.738, 0.16]], fireColor: [0.35, 1, 0.12], bubbles: { at: [0.852, 0.52, 0.062], color: [0.72, 1, 0.3] } },
+		bonusTall: { glow: true, float: true },
+	},
+
 	palette: { primary: '#7a2fd0', secondary: '#7cf0a4' },
 
 	frameArt: { size: [1512, 1272], window: [36, 36, 1440, 1200] },

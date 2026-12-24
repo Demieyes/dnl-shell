@@ -10,6 +10,7 @@
 	// the graphics card behind the title screen, so the change of scene is only a fade and never a stall.
 	const { src, bonus, portrait }: { src: string; bonus?: string; portrait: boolean } = $props();
 	const look = $derived(portrait ? game.sceneLife?.tall : game.sceneLife?.wide);
+	const bonusLook = $derived((portrait ? game.sceneLife?.bonusTall : game.sceneLife?.bonusWide) ?? look);
 	const map = $derived(fileUrl(portrait ? 'backgrounds/life.portrait.png' : 'backgrounds/life.png'));
 	const bonusMap = $derived(fileUrl(portrait ? 'backgrounds/life-bonus.portrait.png' : 'backgrounds/life-bonus.png') ?? map);
 	let scene = $state.raw<SceneLife>();
@@ -72,7 +73,7 @@
 			last = time;
 			const since = (time - struck) / 1000;
 			const flare = since < 0.05 ? since / 0.05 : Math.max(0, 1 - since / 2.2);
-			drawer.draw((time / 1000) % 3600, now, Math.max(0, Math.min(1, flare)), (game.polish?.backgroundBlur ?? 0) * 3.4);
+			drawer.draw((time / 1000) % 3600, showing && bonusLook ? bonusLook : now, Math.max(0, Math.min(1, flare)), (game.polish?.backgroundBlur ?? 0) * 3.4);
 			if (drawer.ready) shown = true;
 		};
 		fit();
