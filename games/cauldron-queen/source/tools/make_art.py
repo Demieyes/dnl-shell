@@ -72,4 +72,4 @@ for i in range(3): q = Image.open(f'assets/effects/frog{i}.webp'); s.paste(q, (1
 s.paste(broom, (100, 1000), broom); s.paste(out, (980, 0), out); s.save('/tmp/sprites.jpg')
 # tease flames: the studio's own code-made fire strip (Wicker Husband's), red and green swapped into witch fire
 a = np.array(Image.open('../wicker-husband/assets/decor/fire.webp').convert('RGBA')).astype(np.float32); a[..., [0, 1]] = a[..., [1, 0]] * [.88, 1]; a[..., 2] *= .8
-os.makedirs('assets/decor', exist_ok=True); Image.fromarray(a.clip(0, 255).astype(np.uint8)).save('assets/decor/fire.webp', quality=82, method=5)
+os.makedirs('assets/decor', exist_ok=True); Image.fromarray(a.clip(0, 255).astype(np.uint8)).save('assets/decor/fire.webp', quality=58, method=6)

@@ -66,7 +66,11 @@ const rank = (id: string) => {
 	return at < 0 ? LATER.length : at;
 };
 
+// a computer is not turned on its side: it leaves the upright scenes alone (one is fetched on the spot if its window is made tall)
+const turns = typeof navigator === 'undefined' || navigator.maxTouchPoints > 0;
+const wanted = (slot: Slot) => turns || !slot.id.startsWith('background.') || slot.id.endsWith('.portrait') === upright;
+
 /** Images the HTML layer needs before the title screen can show. */
 export const htmlPreloadUrls = urls(htmlSlots.filter(isFirst));
 /** Images fetched behind the title screen. (The scene for the other way of holding the phone comes last of all.) */
-export const htmlLaterUrls = urls(htmlSlots.filter((slot) => !isFirst(slot)).sort((a, b) => rank(a.id) - rank(b.id)));
+export const htmlLaterUrls = urls(htmlSlots.filter((slot) => !isFirst(slot) && wanted(slot)).sort((a, b) => rank(a.id) - rank(b.id)));

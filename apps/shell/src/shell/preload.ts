@@ -30,9 +30,13 @@ export const later = (urls: (string | undefined)[]) => {
 	for (const url of urls) if (url && !waiting.includes(url)) waiting.push(url);
 	next();
 };
+let titleUp: () => void;
+/** resolves once the title screen is up: what only a win needs waits for it (Cauldron Queen, Dec 2026: 5 MB of symbol clips came first) */
+export const afterTitle = new Promise<void>((resolve) => (titleUp = resolve));
 /** The title screen is up: let them come. */
 export const openLater = () => {
 	open = true;
+	titleUp();
 	next();
 };
 
