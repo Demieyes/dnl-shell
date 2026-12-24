@@ -741,7 +741,7 @@
 		animation: coin-glow 2.6s ease-in-out infinite;
 	}
 	.bonus-btn.coin .coinlabel {
-		font-family: 'Germania One', 'Titan One', sans-serif;
+		font-family: var(--label, 'Germania One'), 'Titan One', sans-serif;
 		font-size: calc(var(--u) * 30);
 		line-height: 0.9;
 		text-align: center;

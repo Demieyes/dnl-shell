@@ -52,6 +52,20 @@ def key(f, clear_breath=False):
     out[20:, :, :3] = c.astype(np.uint8); out[20:, :, 3] = (a * EDGE[None] * 255).astype(np.uint8)
     return out
 
+def no_haze(im):
+    """M5: the breath painted in front of his open mouth was left as a grey rim beside his face (final review, Dec 2026):
+    grey that can be reached from the empty side in front of his head goes, down to the wicker."""
+    y0, y1, x0 = 300, 640, 540
+    part = im[y0:y1, x0:].copy(); c = part[..., :3].astype(int); a = part[..., 3]
+    grey = ((c.max(2) - c.min(2) < 78) & (c.max(2) > 105)) | (a < 150)
+    n, lab = cv2.connectedComponents(grey.astype(np.uint8), connectivity=4)
+    out = lab == lab[5, -1] if grey[5, -1] else np.zeros_like(grey)
+    far = np.zeros_like(out); far[:, 8:] = True
+    cut = cv2.dilate((out & far).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32)
+    part[..., 3] = (a * (1 - np.clip(cv2.GaussianBlur(cut, (0, 0), 1.0) * 1.1, 0, 1))).astype(np.uint8)
+    im = im.copy(); im[y0:y1, x0:] = part
+    return im
+
 def frames(path):
     cap = cv2.VideoCapture(path); fs = []
     while True:
@@ -86,6 +100,7 @@ for m in [x for x in only if x in SEG]:
     cache = {}; seq = []
     for i in idx:
         if i not in cache: cache[i] = key(fs[i], m == 'M1' and i > 56)
+        if m == 'M5' and 34 < i < 74: cache[i] = no_haze(cache[i])
         seq.append(cache[i])
     for j in joints:
         for n, w in enumerate((.25, .5, .75)):

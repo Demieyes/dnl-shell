@@ -7,8 +7,9 @@
 	import { Circle, Container, Rectangle, Text } from 'pixi-svelte';
 	import { Tween } from 'svelte/motion';
 	import { backOut } from 'svelte/easing';
-	import { FillGradient } from 'pixi.js';
-	import { game } from '../game/gameConfig';
+	import { Assets, FillGradient } from 'pixi.js';
+	import { fileUrl } from '../game/assets';
+	import { game, numReels, numRows } from '../game/gameConfig';
 	import { formatMoney, bookAmountToMoney } from '../shell/format';
 
 	import { getContext } from '../game/context';
@@ -25,6 +26,7 @@
 	import CoinFlight from './CoinFlight.svelte';
 	import GrabPop from './GrabPop.svelte';
 	import TeaseStorm from './TeaseStorm.svelte';
+	import TeaseFire from './TeaseFire.svelte';
 	import BoardFrame from './BoardFrame.svelte';
 	import { stateShell } from '../shell/stateShell.svelte';
 
@@ -85,6 +87,10 @@
 			for (const reelSymbol of reel.reelState.symbols) if (reelSymbol.symbolState === 'win') reelSymbol.oncomplete?.();
 	});
 
+	// the fire strip of the tease is loaded with the game, not as the tease begins
+	const strip = game.tease?.style === 'blaze' && game.tease.fire && fileUrl(game.tease.fire.src);
+	if (strip) Assets.load(strip).catch(() => undefined);
+
 	context.stateGameDerived.enhancedBoard.readyToSpinEffect();
 </script>
 
@@ -135,6 +141,16 @@
 			{@const from = context.stateGame.teaseFrom}
 			{#if game.tease?.style === 'storm'}
 				<TeaseStorm {from} height={layout.height} color={game.tease.color} />
+			{:else if game.tease?.style === 'blaze'}
+				<TeaseFire
+					reels={Array.from({ length: numReels - from }, (_, i) => from + i)}
+					height={layout.height}
+					rows={numRows}
+					color={game.tease.color}
+					bonus={context.stateGame.board.slice(0, from).flatMap((reel, reelIndex) =>
+						reel.reelState.symbols.flatMap((symbol, row) => (row > 0 && row <= numRows && symbol.rawSymbol.scatter ? [{ x: (reelIndex + 0.5) * SYMBOL_SIZE, y: (row - 0.5) * SYMBOL_SIZE }] : [])),
+					)}
+				/>
 			{:else}
 			<!-- as in Vampire Bride: a rose glow over the one reel that is about to stop -->
 			<Rectangle

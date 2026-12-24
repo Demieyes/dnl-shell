@@ -351,7 +351,7 @@
 		box-shadow: inset 0 calc(var(--t) * -0.22) 0 #00000033;
 		transition: filter 120ms ease, transform 80ms ease;
 	}
-	.go.gold { background: var(--gold); color: #fff; text-shadow: 0 1px 0 #a8760a; }
+	.go.gold { background: var(--gold); color: #3a2206; text-shadow: 0 1px 0 #fff3b8; } /* white on yellow could not be read (final review, Dec 2026) */
 	.go.on { background: #1b1b1f; color: var(--gold); }
 	.go:not(:disabled):hover { filter: brightness(1.07); }
 	.go:not(:disabled):active { transform: translateY(1px); }

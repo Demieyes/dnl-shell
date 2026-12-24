@@ -188,3 +188,6 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - On turbo, or after a tap, only the reels go faster. The board settles and is seen, then the special move plays at its own speed, then its win.
 - A lit button fills its whole white section.
 - Backgrounds: at least 2560 px of real detail (`sharpen_yard.py` shows how to redraw a small one for free), drawn at the screen's own sharpness, no blur unless asked.
+- The logo is whole on every screen, short phones included (check-layout "logo whole on the screen").
+- No lettering from another game: `labelFont` sets the title screen's lines and the buy coin (the default is Goat of Valhalla's).
+- The slow-spin tease is themed in every game, never the plain tint (`tease.style`); the bonus symbols already down stay lit.

@@ -12,7 +12,7 @@
 	import { game, numReels } from '../game/gameConfig';
 	import { fileUrl } from '../game/assets';
 
-	type Props = { reels: number[]; height: number; bonus: { x: number; y: number }[]; color?: number };
+	type Props = { reels: number[]; height: number; bonus: { x: number; y: number }[]; color?: number; /** shade cell by cell and leave the bonus symbols lit (a reel board, where they lie under this) */ rows?: number };
 	const props: Props = $props();
 	const color = $derived(props.color ?? 0xff7a1a);
 
@@ -48,7 +48,13 @@
 
 <!-- the columns already down sink into a smoky shadow, so the eye goes to the waiting ones -->
 {#each Array.from({ length: numReels }, (_, reel) => reel).filter((reel) => !props.reels.includes(reel)) as reel (reel)}
-	<Rectangle x={reel * SYMBOL_SIZE} width={SYMBOL_SIZE} height={props.height} backgroundColor={0x120604} backgroundAlpha={0.42 * build} />
+	{#if props.rows}
+		{#each Array.from({ length: props.rows }, (_, row) => row).filter((row) => !props.bonus.some((cell) => Math.floor(cell.x / SYMBOL_SIZE) === reel && Math.floor(cell.y / SYMBOL_SIZE) === row)) as row (row)}
+			<Rectangle x={reel * SYMBOL_SIZE} y={row * SYMBOL_SIZE} width={SYMBOL_SIZE} height={SYMBOL_SIZE} backgroundColor={0x120604} backgroundAlpha={0.5 * build} />
+		{/each}
+	{:else}
+		<Rectangle x={reel * SYMBOL_SIZE} width={SYMBOL_SIZE} height={props.height} backgroundColor={0x120604} backgroundAlpha={0.42 * build} />
+	{/if}
 {/each}
 
 <!-- each waiting column: a breathing hot glow with bright edges -->
@@ -70,9 +76,9 @@
 				play
 				alpha={0.85}
 				anchor={{ x: 0.5, y: 1 }}
-				x={(reel + (k ? 0.68 : 0.32)) * SYMBOL_SIZE}
+				x={(reel + (props.rows ? (k ? 0.58 : 0.46) : k ? 0.68 : 0.32)) * SYMBOL_SIZE}
 				y={props.height + SYMBOL_SIZE * 0.05}
-				width={h * aspect}
+				width={props.rows ? SYMBOL_SIZE * (k ? 1 : 1.15) : h * aspect}
 				height={h}
 			/>
 		{/each}

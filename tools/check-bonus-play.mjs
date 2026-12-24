@@ -40,10 +40,11 @@ const run = async (name, width, height, clicking) => {
 	await press(new RegExp(`^[A-Z]+ ${buy.name}$`));
 	await press('CONFIRM');
 	await press(/^Buy$|^Play$/);
-	await page.waitForSelector('.start .spins', { timeout: 30000 });
-	await page.waitForTimeout(500);
+	await page.waitForSelector('.start .spins, .start .num', { timeout: 30000 });
+	await page.waitForSelector('.start .tap.ready', { timeout: 20000 }); // a press before the card is ready is ignored
+	await page.waitForTimeout(300);
 	await page.keyboard.press('Enter');
-	await page.waitForSelector('.skip', { timeout: 20000 });
+	await page.waitForSelector('.skip', { timeout: 30000 });
 	const started = Date.now();
 	await page.waitForTimeout(700);
 	const turboIn = await page.getByRole('button', { name: /turbo/i }).first().getAttribute('aria-label');

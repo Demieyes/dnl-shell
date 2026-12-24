@@ -37,7 +37,7 @@ let page = await open(980, 550);
 await burst(page, 'intro', 3);
 await page.locator('.intro').click();
 await page.waitForSelector('.hud .bar');
-await page.waitForTimeout(2500);
+await page.waitForTimeout(7000); // past the entrance (some characters open with a move)
 await burst(page, 'idle', 4);
 await page.getByRole('button', { name: /spin/i }).first().click();
 await burst(page, 'spin', 4, 600);

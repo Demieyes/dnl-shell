@@ -28,6 +28,8 @@
 	const handOver = Boolean(game.character.handOver);
 	const zoomClip = (node: HTMLElement) => {
 		const zoom = game.character.clipZoom?.[stateShell.characterClip];
+		const shift = game.character.clipShift?.[stateShell.characterClip];
+		if (shift) node.style.translate = `${shift * 100}% 0`;
 		if (zoom) node.style.cssText += `;scale:${zoom};transform-origin:50% 100%`;
 	};
 	// Each move's video waits in place, loaded with the game, and only starts when its move does: nothing is fetched
@@ -354,7 +356,7 @@
 	{/if}
 	{#if !usePictures && !llm2d && !inOutfit}
 		{#each waitingClips as id (id)}
-			<video class="throwclip" class:handover={handOver} class:on={clipFor(stateShell.characterClip) === id} loop={id === 'tease'} style={game.character.clipZoom?.[id] ? `scale:${game.character.clipZoom[id]};transform-origin:50% 100%` : undefined} bind:this={moveVideos[id]} src={moveClips[id as MoveClip] ?? baseClips[id as 'win']} muted playsinline preload="auto" onended={() => clipFor(stateShell.characterClip) === id && backToIdle()}></video>
+			<video class="throwclip" class:handover={handOver} class:on={clipFor(stateShell.characterClip) === id} loop={id === 'tease'} style={`${game.character.clipZoom?.[id] ? `scale:${game.character.clipZoom[id]};transform-origin:50% 100%;` : ''}${game.character.clipShift?.[id] ? `translate:${game.character.clipShift[id] * 100}% 0` : ''}` || undefined} bind:this={moveVideos[id]} src={moveClips[id as MoveClip] ?? baseClips[id as 'win']} muted playsinline preload="auto" onended={() => clipFor(stateShell.characterClip) === id && backToIdle()}></video>
 		{/each}
 	{/if}
 	{#if throwSrc && !usePictures && !llm2d && !inOutfit}

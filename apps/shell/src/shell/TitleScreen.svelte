@@ -301,7 +301,7 @@
 		color: #fff;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
-		font-family: 'Germania One', 'Titan One', sans-serif;
+		font-family: var(--label, 'Germania One'), 'Titan One', sans-serif;
 		/* one unit: a 100th of the screen's short side */
 		--t: min(1vh, 1.78vw);
 	}

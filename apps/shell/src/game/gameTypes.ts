@@ -58,6 +58,8 @@ export type GameDefinition = {
 	/** realistic effects: blast, a see-through cannon-blast clip (e.g. 'fx/cannon-blast', .webm with a .webp beside it), fire to the right,
 	 *  played in place of the drawn flash and smoke wherever a cannon fires */
 	fx?: { blast?: string };
+	/** the face of the title screen's lines and the buy coin (default Germania One, made for Goat of Valhalla) */
+	labelFont?: string;
 	/** the show behind a big win (WinShow.svelte): fire, fireworks and these symbols thrown about; hero: his clips for the max win */
 	winShow?: { toss: string[]; hero?: string[] };
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
@@ -92,6 +94,8 @@ export type GameDefinition = {
 		clipLengths?: Record<string, number>;
 		/** a clip filmed with him smaller in the picture (room for wide arms): how much to grow it, about his feet, to his usual size */
 		clipZoom?: Record<string, number>;
+		/** a clip that leans over the reels is moved off them by this share of his picture's width (minus = left) */
+		clipShift?: Record<string, number>;
 		/** mirror the clips so the character faces the board (studio rule: the mascot always faces the reels) */
 		flip?: boolean;
 		/** also show him on a phone held upright (smaller, under the board, left) */

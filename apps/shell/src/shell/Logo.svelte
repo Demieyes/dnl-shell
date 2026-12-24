@@ -3,9 +3,13 @@
 	// screens, centred above the reels on upright ones.
 	import { game } from '../game/gameConfig';
 	import LogoArt from './LogoArt.svelte';
+	// the lettering's own shape, so on an upright screen it can shrink to the room above the board
+	let w = $state(0);
+	let h = $state(0);
+	const ratio = $derived(w && h ? w / h : 2);
 </script>
 
-<div class="logo" data-corner={game.character.side === 'left' ? 'right' : 'left'}>
+<div class="logo" bind:clientWidth={w} bind:clientHeight={h} style:--ratio={ratio} data-corner={game.character.side === 'left' ? 'right' : 'left'}>
 	<LogoArt />
 </div>
 
@@ -30,8 +34,11 @@
 	:global(.dnl[data-layout='tablet']) .logo {
 		left: 50%;
 		right: auto;
-		top: calc(var(--board-top) - 56 * var(--u) - 268 * var(--u));
-		width: calc(560 * var(--u));
+		/* between the clock line and the frame: a short phone cut its top off (final review, Dec 2026) */
+		--foot: calc(var(--board-top) - var(--board-height) * 0.05);
+		--wide: min(560 * var(--u), (var(--foot) - 20px) * var(--ratio));
+		top: calc(var(--foot) - var(--wide) / var(--ratio));
+		width: calc(var(--wide));
 		transform: translateX(-50%);
 	}
 

@@ -42,7 +42,7 @@ export default {
 	},
 
 	// he stands on the left, turned to the board (studio rule: the mascot always faces it)
-	character: { side: 'left', handOver: true, cropped: true, scale: 0.76, inset: -0.1, canvas: [720, 1280], portrait: true, portraitScale: 1.45, clipMs: 2250, tap: true, clipZoom: { M2: 1.29, M3: 1.29, win: 1.29, bigwin: 1.29, bonus: 1.29, tease: 1.29 }, clipLengths: { win: 2000, bigwin: 3950, bonus: 3660, letdown: 3410, M1: 3410, M2: 3160, M3: 3830, M4: 3330, M5: 3700 } },
+	character: { side: 'left', handOver: true, cropped: true, scale: 0.76, inset: -0.1, canvas: [720, 1280], portrait: true, portraitScale: 1.45, clipMs: 2250, tap: true, clipShift: { tease: -0.16 }, clipZoom: { M2: 1.29, M3: 1.29, win: 1.29, bigwin: 1.29, bonus: 1.29, tease: 1.29 }, clipLengths: { win: 2000, bigwin: 3950, bonus: 3660, letdown: 3410, M1: 3410, M2: 3160, M3: 3830, M4: 3330, M5: 3700 } },
 
 	// one sound per move, picked by Dylan by ear (Dec 2026); the music is slow blues in both, so the moves stand out, and dips under them
 	audio: {
@@ -82,6 +82,9 @@ export default {
 	entrance: { style: 'move', move: 'M5' },
 	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 
+	// waiting on the last bonus symbol, the reels still turning catch fire like the grill
+	tease: { style: 'blaze', color: 0xff7a1a, fire: { src: 'decor/fire.webp', frames: 32, size: [192, 384], fps: 24 } },
+	labelFont: 'Titan One',
 	// big wins: the cookout goes up in fire and fireworks; the max win has him in the middle of it
 	winShow: { toss: ['L1', 'L2', 'L3', 'L4', 'L5', 'H2', 'H3'], hero: ['bigwin', 'bonus', 'M5'] },
 

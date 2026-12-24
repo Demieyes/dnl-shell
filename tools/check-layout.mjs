@@ -158,6 +158,16 @@ for (const [name, width, height] of SIZES) {
 			fails += !ok;
 		}
 	}
+	// the logo is whole: nothing of it past the top or the sides of the screen (short phones cut it, Wicker Husband, Dec 2026)
+	const logo = await page.evaluate(() => {
+		const r = document.querySelector('.logo')?.getBoundingClientRect();
+		return r && { top: Math.round(r.top), left: Math.round(r.left), right: Math.round(innerWidth - r.right) };
+	});
+	if (logo) {
+		const ok = Math.min(logo.top, logo.left, logo.right) >= 0;
+		rows.push(`${ok ? 'PASS' : 'FAIL'}  ${name.padEnd(8)} logo whole on the screen: ${logo.top} px from the top, ${logo.left} and ${logo.right} from the sides`);
+		fails += !ok;
+	}
 	// 8. symbol plates stay mounted under the symbol: a plate mounted later is drawn over it (the faint, empty-looking
 	// board after a Vampire Husband bonus, Dec 2026)
 	if (name === 'desktop') {

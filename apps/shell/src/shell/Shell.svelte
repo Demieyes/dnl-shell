@@ -158,6 +158,7 @@
 	class:entering={stateShell.entering}
 	data-entrance={game.entrance?.style}
 	style:--u="{rect.unit}px"
+	style:--label={game.labelFont ? `'${game.labelFont}'` : undefined}
 	style:--primary={game.palette.primary}
 	style:--secondary={game.palette.secondary}
 	style:--board-left="{rect.left}px"
