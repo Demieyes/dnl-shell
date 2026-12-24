@@ -111,6 +111,7 @@
 		}
 		counted = target;
 		done = true;
+		audio.fx('cheer'); // the character's own cheer as the total lands, if the game has one
 		holdTimeout = setTimeout(() => stateShellDerived.dismissOverlay(), HOLD_MS);
 	};
 

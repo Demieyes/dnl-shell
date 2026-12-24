@@ -39,6 +39,16 @@ export default {
 		portrait: { x: 450, y: 600, scale: 0.938 },
 	},
 
+	// ElevenLabs takes, chosen and timed in source/tools/make_sounds.py
+	audio: {
+		fx: { M1: 'audio/move-frogs', M2: 'audio/move-broom', M3: 'audio/move-cat', M4: 'audio/move-boil', M5: 'audio/move-oops', cheer: ['audio/cackle-a', 'audio/cackle-b'], tease: 'audio/tease' },
+		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },
+		musicVolume: 0.45,
+		// a wild landing: a small tick, no more (Dylan, Dec 2026)
+		volumes: { 'sfx.wildland': 0.3 },
+		duck: { M1: 0.35, M2: 0.35, M3: 0.35, M4: 0.35, M5: 0.35, cheer: 0.5 },
+	},
+
 	// her spells: each makes or lifts the wilds (maths: SPELL_POWER; scene: shell/Moves.svelte, drawn by shell/witchFx.ts)
 	moves: {
 		M1: { name: 'Frog Rain', color: '#6be33a', effect: 'frogs', windMs: 1042, source: [0.4, 0.3] },

@@ -27,7 +27,12 @@ import { audio } from '../shell/audio';
 const BONUS_STEPS = [0, 2, 4, 5, 7, 9]; // semitones above the first bonus symbol
 const landing = { plan: [] as { scatters: number; wilds: number }[], done: [] as boolean[], step: 0, anticipation: [] as number[], teaseAt: 0 };
 
+/** the game's tease sound (game.audio.fx.tease), looping while the last reels are held */
+let hushTease: (() => void) | undefined;
+
 export const endTease = () => {
+	hushTease?.();
+	hushTease = undefined;
 	if (stateGame.teaseFrom === null) return;
 	stateGame.teaseFrom = null;
 	stateShell.zoom = false;
@@ -63,6 +68,8 @@ const onReelLand = (reelIndex: number) => {
 		if (stateGame.teaseFrom === null) {
 			landing.teaseAt = landing.step + plan.scatters;
 			stateShell.zoom = !stateShell.moveSpin;
+			hushTease?.();
+			hushTease = stateShell.skipping ? undefined : audio.fxLoop('tease');
 			// he leans in for the last bonus symbol (not when a move is coming: that is his next clip)
 			if (!(game.character?.handOver && stateShell.moveSpin)) stateShellDerived.react('tease');
 		}

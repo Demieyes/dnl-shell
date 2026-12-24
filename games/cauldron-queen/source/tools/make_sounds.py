@@ -25,6 +25,23 @@ def song(f, lo, bpm):
                 if q > best[0]: best = (q, s, L, bars)
     q, s, L, bars = best; a, b = s * H, (s + L) * H; seg = int(.03 * SR); ref = m[a:a + seg * 8]; c = [np.dot(ref, m[b + d:b + d + len(ref)]) for d in range(-400, 401)]; b += int(np.argmax(c)) - 400
     y = x[a:b].copy(); r = int(.025 * SR); k = np.linspace(0, 1, r)[:, None]; y[:r] = y[:r] * np.sqrt(k) + x[b:b + r] * np.sqrt(1 - k); y *= 10 ** ((-17 - loud(y, 3)) / 20); print(f, 'loop', round(a / SR, 2), '->', round(b / SR, 2), 'bars', bars, 'match', round(q, 3)); return limit(y)
+def game():
+    """the takes chosen for the game (by measurement, at Dylan's ask, 24 Dec 2026), as loud as the shell's own sound in the same place, each spell timed to what is seen"""
+    A, ref = '../../../assets/audio', sys.argv[2]; os.makedirs(A, exist_ok=True); gap = lambda t: np.zeros((int(t * SR), 2)); cut = lambda x, a, b: x[int(a * SR):int(b * SR)].copy()
+    def fade(x, i=.004, o=.03): a, b = int(i * SR), int(o * SR); x[:a] *= np.linspace(0, 1, a)[:, None]; x[-b:] *= np.linspace(1, 0, b)[:, None]; return x
+    def put(x, name, like, webm=False, win=.4, trim=0.):
+        want = loud(load(like), win) + trim; y = limit(x * 10 ** ((want - loud(x, win)) / 20), .78); y = limit(y * 10 ** ((want - loud(y, win)) / 20), .78); save(y, f'{A}/{name}.mp3')
+        if webm: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libopus', '-b:a', '112k', f'{A}/{name}.webm'], input=y.astype(np.float32).tobytes(), check=True)
+        print(f'{name:18s} {len(y) / SR:5.2f}s loud {loud(y, win):6.1f} (wanted {want:.1f}) peak {np.abs(y).max():.2f}')
+    W = ref + '/wicker-husband/assets/audio/'; take = lambda n: effect(n + '.mp3')[0]
+    c = take('cat-b'); yowl, rip = fade(cut(c, 0, .58), .003, .12), fade(cut(c, .88, 1.38)); cat = np.zeros((int(1.0 * SR), 2)); cat[:len(yowl)] += yowl * .85; k = int(.07 * SR); cat[k:k + len(rip)] += rip * 1.2
+    put(np.concatenate([gap(.36), take('frog-b')]), 'move-frogs', W + 'move-flop.mp3', True); put(np.concatenate([gap(.20), take('broom-a')]), 'move-broom', W + 'move-flop.mp3', True); put(cat, 'move-cat', W + 'move-fire.mp3', True, trim=-2.5); put(take('boil-b'), 'move-boil', W + 'move-splash.mp3', True, trim=-3); put(take('oops-b'), 'move-oops', W + 'move-fire.mp3', True)
+    [put(take('cackle-' + k), 'cackle-' + k, W + 'move-burp.mp3', True) for k in 'ab']; put(take('tease-a'), 'tease', W + 'move-splash.mp3', True, trim=-5)
+    S = ref + '/wicker-husband/assets/audio/sfx-'
+    for n, t in (('bonusland', 'bonusland-a'), ('bonustrigger', 'bonusstart-a'), ('reelstop', 'reelstop-b'), ('transition', 'scene-b'), ('wildland', 'wildland-b'), ('win', 'win-a')): put(take(t), 'sfx-' + n, S + n + '.mp3', trim=-1.5 if 'bonus' in n else 0)
+    for n in ('bigwin', 'maxwin'): put(take(n + ('-b' if n == 'bigwin' else '-a')), 'stinger-' + n, W + 'stinger-' + n + '.mp3')
+    for f, lo, bpm in (('music-base', 8, 112), ('music-bonus', 8, 140)): put(song(f + '.mp3', lo, bpm), f, W + f + '.mp3', True, 3)
+if out == 'game': game(); sys.exit()
 os.makedirs(out, exist_ok=True)
 for f in sorted(glob.glob('*.mp3')):
     if f.startswith('music'): y = song(f, 8, 112 if 'base' in f else 140); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', f'{out}/{f[:-4]}.wav'], input=y.astype(np.float32).tobytes()); save(y, f'{out}/{f}'); continue
