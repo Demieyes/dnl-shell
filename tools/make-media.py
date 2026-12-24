@@ -78,7 +78,9 @@ def place(width, height, figure_height, centre, top, file, background):
 
 # Positions read off Engine's editor: the wide focus box runs 27 to 67 % across (centre 47 %) and
 # 9 to 80 % down; the tile's key focus area is the top 3 to 57 %, above where Engine puts the name.
-wide = place(1920, 1080, 1140, 0.474, 0.095, f"{name}-Wide-FG.png", wide_bg)
+# The editor shows the wide figure at about 80 %, so one cut by the picture's bottom edge stood on cut-off shins: the whole
+# figure goes in, feet and all (Cauldron Queen, Dec 2026).
+wide = place(1920, 1080, 972, 0.474, 0.095, f"{name}-Wide-FG.png", wide_bg)
 tile = place(1200, 1600, 1850, 0.5, 0.05, f"{name}-Tile-FG.png", tile_bg)
 sheet = Image.new("RGB", (1280 + 540 + 20, 720), "black")
 sheet.paste(wide.resize((1280, 720)), (0, 0))
