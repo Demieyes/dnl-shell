@@ -36,7 +36,9 @@ for (const slot of manifest) {
 		const meta = await sharp(path.join(assetsDir, slot.path)).metadata();
 		// the painted number sheet may be any size when game.js lists its own cuts for that size (game.digits)
 		const own = slot.id === 'ui.digits' && gameDef?.digits && meta.width === gameDef.digits.width && meta.height === gameDef.digits.height;
-		if (!own && (meta.width !== slot.size[0] || meta.height !== slot.size[1])) {
+		// a logo may be any shape: the game measures it (shell/Logo.svelte), so it only has to be sharp enough
+		const logo = slot.id === 'title.logo' && meta.width >= 900 && meta.width / meta.height >= 1.3;
+		if (!own && !logo && (meta.width !== slot.size[0] || meta.height !== slot.size[1])) {
 			status = `WRONG SIZE ${meta.width}x${meta.height}, wants ${slot.size.join('x')}`;
 		}
 	}

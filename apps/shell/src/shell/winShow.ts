@@ -3,11 +3,12 @@
 // fireworks on a 2D canvas. One number, `power`, runs all of it: 0 is a small win, 1 the max win. No art files.
 // The fire is compiled behind the title screen, so the first big win never waits for it.
 
+import { game } from '../game/gameConfig';
 const VERT = `#version 300 es
 in vec2 a; void main(){ gl_Position = vec4(a,0.,1.); }`;
 const FRAG = `#version 300 es
 precision highp float; out vec4 o;
-uniform vec2 uRes; uniform float uT, uFire, uSide, uBeam, uBoom, uFlash; uniform vec2 uAt;
+uniform vec2 uRes; uniform float uT, uFire, uSide, uBeam, uBoom, uFlash, uBrew; uniform vec2 uAt;
 float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 const mat2 R=mat2(.8,.6,-.6,.8);
@@ -31,6 +32,7 @@ void main(){
     // the glow it throws on everything above it
     C+=vec3(1.,.36,.07)*exp(-max(0.,y-.6)*2.2)*.22;
   }
+  C=mix(C,vec3(C.g*.86,C.r,C.b),uBrew); // game.winShow.fire 'green': the same flames as a witch's
   A=clamp(max(A,max(C.r,max(C.g,C.b))*.55),0.,1.); o=vec4(min(C,vec3(1.)),A); }`;
 
 type Food = { x: number; y: number; vx: number; vy: number; r: number; rot: number; vr: number; flip: number; vf: number; pic: number; at: number };
@@ -120,7 +122,7 @@ export class WinShow {
 		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 		gl.enableVertexAttribArray(0);
 		gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-		for (const name of ['uRes', 'uT', 'uFire', 'uSide', 'uBeam', 'uBoom', 'uFlash', 'uAt']) this.at[name] = gl.getUniformLocation(program, name);
+		for (const name of ['uRes', 'uT', 'uFire', 'uSide', 'uBeam', 'uBoom', 'uFlash', 'uBrew', 'uAt']) this.at[name] = gl.getUniformLocation(program, name);
 		gl.viewport(0, 0, 2, 2);
 		gl.uniform2f(this.at.uRes, 2, 2);
 		gl.uniform1f(this.at.uFire, 0.5);
@@ -208,6 +210,7 @@ export class WinShow {
 			gl.viewport(0, 0, this.light.width, this.light.height);
 			gl.uniform2f(this.at.uRes, this.light.width, this.light.height);
 			gl.uniform1f(this.at.uT, t);
+			gl.uniform1f(this.at.uBrew, game.winShow?.fire === 'green' ? 1 : 0);
 			gl.uniform1f(this.at.uFire, this.fire * (tall ? 0.62 : 1));
 			gl.uniform1f(this.at.uSide, max ? Math.min(1, this.fire * 2) : 0);
 			gl.uniform1f(this.at.uBeam, max ? 1.15 : 0.35 + power * 0.6);

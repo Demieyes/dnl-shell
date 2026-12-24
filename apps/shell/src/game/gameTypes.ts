@@ -62,7 +62,7 @@ export type GameDefinition = {
 	/** the face of the title screen's lines and the buy coin (default Germania One, made for Goat of Valhalla) */
 	labelFont?: string;
 	/** the show behind a big win (WinShow.svelte): fire, fireworks and these symbols thrown about; hero: his clips for the max win */
-	winShow?: { toss: string[]; hero?: string[] };
+	winShow?: { toss: string[]; hero?: string[]; /** 'green': witch fire instead of orange */ fire?: 'green' };
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: {
