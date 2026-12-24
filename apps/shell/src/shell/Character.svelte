@@ -350,7 +350,7 @@
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} class:cropped={Boolean(game.character.cropped)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1};--inset:{game.character.inset ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
+<div onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} class:cropped={Boolean(game.character.cropped)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1};--inset:{game.character.inset ?? 0};--shift:{game.character.shift ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -450,7 +450,7 @@
 
 	/* never past the screen edge: what he holds (a hammer behind his head) stays whole */
 	.character[data-side='right'] {
-		left: min(calc((var(--board-left) + var(--board-width) + var(--frame) + 100vw) / 2 - var(--w) / 2), calc(100vw - var(--w) * (1 - var(--inset))));
+		left: calc(min(calc((var(--board-left) + var(--board-width) + var(--frame) + 100vw) / 2 - var(--w) / 2), calc(100vw - var(--w) * (1 - var(--inset)))) + var(--w) * var(--shift, 0));
 	}
 
 	/* clips cut at the knees with big moves (game.character.cropped): he is no wider than the room beside the board, so a

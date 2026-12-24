@@ -22,8 +22,8 @@ export default {
 	frameArt: { size: [1512, 1272], window: [36, 36, 1440, 1200] },
 	// Dylan, Dec 2026: the board as big as it can be. 6x5
 	placement: {
-		desktop: { x: 800, y: 390, scale: 0.94 },
-		landscape: { x: 800, y: 390, scale: 0.94 },
+		desktop: { x: 772, y: 390, scale: 0.94 },
+		landscape: { x: 772, y: 390, scale: 0.94 },
 		tablet: { x: 600, y: 510, scale: 0.97 },
 		portrait: { x: 450, y: 600, scale: 0.955 },
 	},
@@ -38,7 +38,7 @@ export default {
 	},
 
 	// she stands on the right, turned to the board (studio rule: the mascot always faces it)
-	character: { side: 'right', scale: 0.76, canvas: [720, 1280], portrait: true, portraitScale: 1.45, clipMs: 5000, tap: true },
+	character: { side: 'right', scale: 0.86, shift: 0.135, canvas: [768, 1344], portrait: true, portraitScale: 1.8, clipMs: 5125, tap: true },
 
 	intro: {
 		volatility: 4,

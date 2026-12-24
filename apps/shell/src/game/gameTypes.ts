@@ -104,6 +104,8 @@ export type GameDefinition = {
 		portraitScale?: number;
 		/** the empty share of his picture on each side (clips shrunk inside it): that much may pass the screen edge */
 		inset?: number;
+		/** moves a mascot on the right further from the board, by this share of her clip's width (a clip with empty room at its sides) */
+		shift?: number;
 		/** his height against the screen's (1 = full height); smaller so what he holds fits beside the board */
 		scale?: number;
 		/** how long one play of a reaction clip lasts, in ms (default 5150, Goat's); the iPhone pictures go back to idle after it */
