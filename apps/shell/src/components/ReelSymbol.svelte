@@ -16,7 +16,12 @@
 
 	const winning = $derived(props.reelSymbol.symbolState === 'win');
 	const y = $derived(props.reelSymbol.symbolY());
-	const inFrame = $derived(y >= 0 && y <= SYMBOL_SIZE * BOARD_DIMENSIONS.y);
+	const moving = $derived(stateGame.board[props.reelIndex]?.reelState.motion !== 'stopped' || Math.abs((y / SYMBOL_SIZE) % 1) !== 0.5);
+	// Drawn as long as any of it is inside the window (y is its middle; the board's mask cuts the rest). It used to go by its
+	// middle, so symbols popped in and out half-way at the top and bottom of every spin (Dylan, Dec 2026). At rest the
+	// hidden rows above and below stay hidden: a tall symbol's tip never peeks in.
+	const reach = $derived(moving ? SYMBOL_SIZE * 0.62 : 0);
+	const inFrame = $derived(y >= -reach && y <= SYMBOL_SIZE * BOARD_DIMENSIONS.y + reach);
 	// The top (unmasked) board shows only winning symbols; the masked board shows the rest.
 	// A cell is hidden only while a flying bat (or zombie, hammer) stands in for it. Once none is up, it shows again:
 	// skipping a bonus mid-flight left those cells empty on the board after it (Dylan, Vampire Husband, Dec 2026).

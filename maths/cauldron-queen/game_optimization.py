@@ -48,18 +48,18 @@ HUGE = {"huge": "1"}  # bonuses paying 5,000x or more
 # filled in the order written, so "huge" and "tall" take the big bonuses out of the tiers after them. How often a group
 # comes up follows from its share and its natural average, measured from the books by measure.py (natural.json).
 SHARES = {
-    "base": {"wincap": 0.0125, "huge": 0.04, "royal": 0.16, "tall": 0.10, "super": 0.08, "freegame": 0.16, "profit": 0.32, "basegame": 0.0945},
-    "boost": {"wincap": 0.0111, "huge": 0.05, "royal": 0.18, "tall": 0.16, "super": 0.12, "freegame": 0.28, "profit": 0.10, "basegame": 0.0659},
-    "blood": {"wincap": 0.0037, "huge": 0.06, "royal": 0.33, "tall": 0.25, "super": 0.25, "profit": 0.03, "basegame": 0.0433},
+    "base": {"wincap": 0.0125, "huge": 0.07, "royal": 0.15, "tall": 0.17, "super": 0.10, "freegame": 0.13, "profit": 0.26, "basegame": 0.0745},
+    "boost": {"wincap": 0.0111, "huge": 0.08, "royal": 0.17, "tall": 0.25, "super": 0.12, "freegame": 0.21, "profit": 0.08, "basegame": 0.0459},
+    "blood": {"wincap": 0.0037, "huge": 0.08, "royal": 0.31, "tall": 0.31, "super": 0.20, "profit": 0.03, "basegame": 0.0333},
     # Stake's tail check: no more than 90% of the return from wins of 40x the cost or more
     "crown": {"wincap": 0.007, "huge": 0.05, "royal": 0.80, "basegame": 0.11},
     "attack": {"wincap": 0.01, "basegame": 0.957},
     "spins": {"wincap": 0.01, "basegame": 0.957},
     # a 3% (1 in 33) chance at max win: 50,000 / 33 / 2,000 = 75.76% of the return
     "maxh": {"wincap": 0.757576, "basegame": 0.209424},
-    "swarm": {"wincap": 0.01, "huge": 0.04, "tall": 0.18, "freegame": 0.737},
-    "super": {"wincap": 0.01, "huge": 0.05, "tall": 0.37, "super": 0.537},
-    "mystery": {"wincap": 0.0102, "huge": 0.07, "royal": 0.48, "tall": 0.15, "super": 0.23, "freegame": 0.0268},
+    "swarm": {"wincap": 0.01, "huge": 0.07, "tall": 0.30, "freegame": 0.587},
+    "super": {"wincap": 0.01, "huge": 0.09, "tall": 0.46, "super": 0.407},
+    "mystery": {"wincap": 0.0102, "huge": 0.08, "royal": 0.46, "tall": 0.17, "super": 0.22, "freegame": 0.0268},
 }
 SEARCH = {"royal": tier(5), "super": tier(4), "freegame": tier(3), "tall": TALL, "huge": HUGE, "profit": PROFIT, "basegame": None}
 

@@ -9,7 +9,7 @@ export const { playBookEvent, playBookEvents } = createPlayBookUtils({ bookEvent
 
 export const playBet = async (bet: Bet) => {
 	stateShell.spinWin = 0;
-	stateShell.hurry = false;
+	// (hurry is not cleared here: a tap made while the result was still on its way belongs to this round)
 	newRound();
 	const last = [...bet.state].reverse().find((event) => event.type === 'finalWin');
 	stateShell.roundWin = last && 'amount' in last ? last.amount : 0;
@@ -29,7 +29,7 @@ export const playBet = async (bet: Bet) => {
 // batSwarm: the bats standing on the board when the player left, so they fly on from there (Vampire Husband, Dec 2026)
 // coinsHeld and reveal: Captain Squawk's held coins and the parrots seen so far, which set his grab level
 // brewEnd: Cauldron Queen's potions kept for Pouring (a Brewing spin carries its whole shelf, so it needs nothing)
-const EVENTS_KEPT_FOR_SNAPSHOT = ['freeSpinTrigger', 'updateFreeSpin', 'setTotalWin', 'batSwarm', 'coinsHeld', 'reveal', 'brewEnd', 'stickyWilds', 'power'];
+const EVENTS_KEPT_FOR_SNAPSHOT = ['freeSpinTrigger', 'updateFreeSpin', 'setTotalWin', 'batSwarm', 'coinsHeld', 'reveal', 'brewEnd', 'stickyWilds', 'power', 'spots'];
 
 export const convertToResumableBet = (betToResume: Bet): Bet => {
 	const resumingIndex = Number(betToResume.event);

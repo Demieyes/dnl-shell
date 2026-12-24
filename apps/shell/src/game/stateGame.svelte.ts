@@ -133,6 +133,8 @@ export const stateGame = $state({
 	thunderMult: null as number | null,
 	/** Captain Squawk: gold coins held on the board through the free spins (rows count the padding row). */
 	/** Cauldron Queen: kept potions drawn over the reels while they spin */
+	/** Cauldron Queen's bonus: the multiplier each spot keeps for the next wild (rows count the padding row) */
+	spots: [] as { reel: number; row: number; multiplier: number }[],
 	heldPotions: [] as { id: string; reel: number; row: number; multiplier: number }[],
 	heldCoins: [] as { id: string; reel: number; row: number; prize: number; isNew: boolean; hidden?: boolean }[],
 	/** Captain Squawk: coins on their way into a parrot. */

@@ -27,7 +27,7 @@ BASE_SPELL_CHANCE = 0.08
 BONUS_TIERS = {
     3: {"name": "swarm", "spins": 8, "power": 1, "chance": 0.33, "mults": {1: 100}},
     4: {"name": "super", "spins": 8, "power": 2, "chance": 0.44, "mults": {1: 100}},
-    5: {"name": "royal", "spins": 8, "power": 3, "chance": 0.72, "mults": {1: 92, 2: 8}},
+    5: {"name": "royal", "spins": 8, "power": 3, "chance": 0.55, "mults": {1: 100}},
 }
 CAP = {5: 1, 10: 2, 25: 1}  # the wilds of a max win round
 
@@ -105,7 +105,7 @@ class GameConfig(Config):
         self.padding_reels[self.freegame_type] = self.reels["FR0"]
 
         base_reels = {self.basegame_type: {"BR0": 1}, self.freegame_type: {"FR0": 1}}
-        plain = {"reel_weights": base_reels, "force_wincap": False, "force_freegame": False, "mult_values": {1: 90, 2: 10}}
+        plain = {"reel_weights": base_reels, "force_wincap": False, "force_freegame": False, "mult_values": {1: 74, 2: 18, 3: 8}}
 
         def bonus(criteria, quota, scatters, **extra):
             return Distribution(

@@ -113,6 +113,8 @@ type Move = {
 };
 // Cauldron Queen's bonus: how strong her next spell is, sent as the bonus opens and after each one
 type Power = { index: number; type: 'power'; power: number; was: number };
+// Cauldron Queen's bonus: the multiplier every spot remembers; the next wild that lands there adds to it
+type Spots = { index: number; type: 'spots'; spots: (Position & { multiplier: number })[] };
 // Wicker Husband: every sticky wild on the board this spin; isNew marks those that just landed (or grew)
 type StickyWilds = { index: number; type: 'stickyWilds'; wilds: (Position & { multiplier: number; isNew: boolean })[] };
 // Cauldron Queen: the Cauldron brings every potion on the board up to the highest multiplier
@@ -135,6 +137,7 @@ type CreateBonusSnapshot = { index: number; type: 'createBonusSnapshot'; bookEve
 export type BookEvent =
 	| StickyWilds
 	| Power
+	| Spots
 	| Move
 	| CauldronSync
 	| BrewSpin

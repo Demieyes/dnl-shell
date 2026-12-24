@@ -128,8 +128,8 @@ export default {
 			rating: 5,
 			chances: [['50,000x max win', 3.0], ['High-symbol spin with 2 spells', 97.0]],
 		},
-		{ slot: 7, mode: 'swarm', name: "Witch's Brew", line: '8 free spins. Every spell she casts makes the next one stronger.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Bubbling Brew', line: '8 free spins. Starts at power 2, with more spells.', rating: 4 },
+		{ slot: 7, mode: 'swarm', name: "Witch's Brew", line: '8 free spins. Spells grow stronger, and wilds that land on wilds add up.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Bubbling Brew', line: '8 free spins from power 2, with more spells. Wilds on wilds add up.', rating: 4 },
 		{
 			slot: 9,
 			mode: 'mystery',
@@ -149,9 +149,9 @@ export default {
 		triggerCount: 3,
 		tiers: { 3: "Witch's Brew", 4: 'Bubbling Brew', 5: "Queen's Brew" },
 		looks: {
-			3: { color: '#7de04a', accent: '#d6ffa0', air: 'fireflies', tag: 'Something smells wrong…', opens: 'Every spell makes the next one stronger', light: 'linear-gradient(180deg, rgba(40,120,30,0.18), rgba(20,60,30,0.10) 55%, rgba(10,20,10,0.15))' },
-			4: { color: '#b06bff', accent: '#e2c4ff', air: 'fireflies', tag: 'Now it is bubbling…', opens: 'Starts at power 2', light: 'linear-gradient(180deg, rgba(60,20,120,0.42), rgba(50,20,100,0.24) 60%, rgba(20,8,40,0.35))' },
-			5: { color: '#ff5fb8', accent: '#ffd23e', air: 'embers', tag: 'Who gave her that bottle…', opens: 'Starts at power 3', light: 'radial-gradient(ellipse at 50% 110%, rgba(255,80,180,0.42), rgba(150,20,120,0.30) 50%, rgba(30,0,40,0.5))' },
+			3: { color: '#7de04a', accent: '#d6ffa0', air: 'fireflies', tag: 'Something smells wrong…', opens: 'Wilds that land on wilds add up', light: 'linear-gradient(180deg, rgba(40,120,30,0.18), rgba(20,60,30,0.10) 55%, rgba(10,20,10,0.15))' },
+			4: { color: '#b06bff', accent: '#e2c4ff', air: 'fireflies', tag: 'Now it is bubbling…', opens: 'Power 2 · wilds that land on wilds add up', light: 'linear-gradient(180deg, rgba(60,20,120,0.42), rgba(50,20,100,0.24) 60%, rgba(20,8,40,0.35))' },
+			5: { color: '#ff5fb8', accent: '#ffd23e', air: 'embers', tag: 'Who gave her that bottle…', opens: 'Power 3 · wilds that land on wilds add up', light: 'radial-gradient(ellipse at 50% 110%, rgba(255,80,180,0.42), rgba(150,20,120,0.30) 50%, rgba(30,0,40,0.5))' },
 		},
 		// Queen's Brew has no buy of its own, so its start card borrows Queen's Call's picture
 		tierSlots: { 3: 7, 4: 8, 5: 3 },
@@ -166,6 +166,7 @@ export default {
 		'Wins pay for the same symbol on reels next to each other, starting from the first reel, in any row: 15,625 ways. The pay table shows how many reels each symbol needs.',
 		'The wild substitutes for every symbol except the bonus symbol. Wilds land on reels 2 to 6.',
 		'A wild can carry a multiplier. Its multiplier applies to every win it is part of; multipliers on different reels multiply each other.',
+		'When a wild lands on a wild, their multipliers add up. In the free spins every spot a wild has stood on keeps its multiplier until the bonus ends, and the next wild that lands there adds its own: x2, x3 and up, to 50x at most.',
 		'When a spell symbol lands, she casts that spell and the symbol turns wild. Spells never replace bonus symbols. Every spell has a power from 1 to 5; the stronger it is, the more it does.',
 		'Frog Rain drops 3 to 7 frogs, and each one lands as a wild. Broom Crash turns cells of a row wild, from 4 cells up to 2 whole rows across reels 2 to 6. Boil Over fills a reel with wilds from the bottom, from 3 cells up to 2 whole reels.',
 		'Cat Attack raises the multiplier of every wild on the board by 1 to 3. Oops! turns 2 to 5 kinds of low symbols into high symbols.',

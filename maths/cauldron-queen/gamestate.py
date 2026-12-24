@@ -23,7 +23,7 @@ class GameState(GameStateOverride):
                     spell = self.put_spell()
                 reveal_event(self)
                 # now and then one gets away from her: a main game spell at power 2 or 3
-                self.cast(spell, random.choices([1, 2, 3], [80, 15, 5])[0], {1: 88, 2: 12})
+                self.cast(spell, random.choices([1, 2, 3], [80, 15, 5])[0], {1: 74, 2: 18, 3: 8})
                 self.evaluate_ways_board()
                 self.win_manager.update_gametype_wins(self.gametype)
                 if self.check_fs_condition() and self.check_freespin_entry():
@@ -65,8 +65,8 @@ class GameState(GameStateOverride):
             self.record({"big": "1", "gametype": self.gametype})
 
     def run_freespin(self) -> None:
-        """The bonus: every spell she casts makes the next one a step stronger. The board is fresh on every spin; what
-        grows is her power."""
+        """The bonus: every spell she casts makes the next one a step stronger, and every spot a wild stood on keeps
+        its multiplier for the next wild there. The board is fresh on every spin."""
         self.reset_fs_spin()
         tier = self.config.bonus_tiers[min(max(self.count_special_symbols("scatter"), 3), 5)]
         conditions = self.get_current_distribution_conditions()
@@ -77,12 +77,14 @@ class GameState(GameStateOverride):
             self.update_freespin()
             self.draw_board(emit_event=False)
             # her first spin always has a spell, so a bonus never opens quietly
+            self.charge_wilds()
             spell = self.put_spell() if self.fs == 1 or random.random() < chance else None
             reveal_event(self)
             self.cast(spell, power, tier["mults"])
             if spell and power < 5:
                 power += 1
                 power_event(self, power, power - 1)
+            self.keep_spots()
             self.evaluate_ways_board()
             self.win_manager.update_gametype_wins(self.gametype)
         if self.win_manager.running_bet_win >= 1000:

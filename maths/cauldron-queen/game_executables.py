@@ -2,7 +2,7 @@
 
 import random
 from game_calculations import GameCalculations
-from game_events import move_event
+from game_events import move_event, spots_event
 from src.calculations.ways import Ways
 from src.calculations.statistics import get_random_outcome
 
@@ -32,7 +32,8 @@ class GameExecutables(GameCalculations):
 
     def cast(self, spell, power: int, mults: dict) -> None:
         """Casts a spell on the board as it stands and tells the front end. Bonus symbols and spells still waiting to be
-        cast are never covered. A wild caught by Frog Rain, Broom Crash or Boil Over keeps the higher multiplier."""
+        cast are never covered. A wild that lands on a wild adds its multiplier to it (Dylan, Dec 2026: x2, x3 ...), and in
+        the bonus one that lands where a wild stood on an earlier spin adds to what that spot remembers."""
         if spell is None:
             return
         name, origin = spell
@@ -43,7 +44,7 @@ class GameExecutables(GameCalculations):
         cells, changes, swept = [origin], [], []
         if name == "M1":  # Frog Rain
             low, high = level
-            pool = [(r, row) for r in reels for row in range(rows[r]) if (r, row) != origin and open_cell(r, row) and self.board[r][row].name != "W"]
+            pool = [(r, row) for r in reels for row in range(rows[r]) if (r, row) != origin and open_cell(r, row)]
             cells += random.sample(pool, min(len(pool), random.randint(low, high)))
         elif name == "M2":  # Broom Crash
             # her row first; at low power she only gets part of the way across, always through the spell itself
@@ -74,8 +75,7 @@ class GameExecutables(GameCalculations):
         touched = []
         for r, row in cells:
             mult = 1 if name == "M3" else self.wild_mult(mults)
-            if self.board[r][row].name == "W":
-                mult = max(mult, self.board[r][row].multiplier)
+            mult += self.board[r][row].multiplier if self.board[r][row].name == "W" else self.spots.get((r, row), 0)
             touched.append(self.set_wild(r, row, mult))
         if name == "M3":  # Cat Attack: every wild on the board, the spell's own included
             touched = [
@@ -85,6 +85,20 @@ class GameExecutables(GameCalculations):
         if name == "M2":
             swept = [row + (1 if self.config.include_padding else 0) for row in swept]
         move_event(self, name, origin, touched, changes, power, swept)
+
+    def charge_wilds(self) -> None:
+        """The bonus: a wild that came in on the reels adds what its spot remembers."""
+        for r in self.config.wild_reels:
+            for row in range(self.config.num_rows[r]):
+                if self.board[r][row].name == "W" and (r, row) in self.spots:
+                    self.set_wild(r, row, self.board[r][row].multiplier + self.spots[(r, row)])
+
+    def keep_spots(self) -> None:
+        """The bonus: every wild on the board leaves its multiplier in its spot for the next wild that lands there."""
+        new = {(r, row): self.board[r][row].multiplier for r in self.config.wild_reels for row in range(self.config.num_rows[r]) if self.board[r][row].name == "W"}
+        if new:
+            self.spots.update(new)
+            spots_event(self, self.spots)
 
     def set_wild(self, reel: int, row: int, mult: int) -> dict:
         mult = min(int(mult), self.config.max_wild_mult)

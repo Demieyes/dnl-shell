@@ -354,6 +354,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await stateShellDerived.present({ type: 'banner', tier: 'max', amount: bookEvent.amount, per: 1 });
 	},
 	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>) => {
+		stateGame.spots = [];
 		lastBats = [];
 		if (game.grab) {
 			parrotsSeen = 0;
@@ -419,6 +420,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {
 		pourPotions = [];
 		stateGame.heldPotions = [];
+		stateGame.spots = [];
 		stateShell.skipping = false;
 		lastBats = [];
 		landBats();
@@ -586,6 +588,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	stickyWilds: async (bookEvent: BookEventOfType<'stickyWilds'>) => {
 		// Wicker Husband: the wilds already stuck stand still over the next spin's reels; new ones land with it
 		pourPotions = bookEvent.wilds.filter((wild) => !wild.isNew).map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
+	},
+	spots: async (bookEvent: BookEventOfType<'spots'>) => {
+		// Cauldron Queen: the wilds of this spin leave their multipliers in their spots (components/SpotMark.svelte)
+		stateGame.spots = bookEvent.spots;
 	},
 	power: async (bookEvent: BookEventOfType<'power'>) => {
 		// Cauldron Queen: her next spell is a step stronger (shell/PowerMeter.svelte)
@@ -778,6 +784,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateShell.freeSpins = { current: 0, total: brewed.totalFs, label: 'POURING' };
 		}
 		const strength = findLast('power');
+		const kept = findLast('spots');
+		if (kept && trigger) stateGame.spots = kept.spots;
 		if (strength && trigger) await playBookEvent({ ...strength, was: strength.power }, { bookEvents });
 		if (update) await playBookEvent(update, { bookEvents });
 		if (total) await playBookEvent(total, { bookEvents });

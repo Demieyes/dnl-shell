@@ -22,6 +22,7 @@
 	import ZapBolt from './ZapBolt.svelte';
 	import HeldCoin from './HeldCoin.svelte';
 	import HeldPotion from './HeldPotion.svelte';
+	import SpotMark from './SpotMark.svelte';
 	import SnowFx from './SnowFx.svelte';
 	import CoinFlight from './CoinFlight.svelte';
 	import GrabPop from './GrabPop.svelte';
@@ -106,6 +107,7 @@
 	<BoardContainer>
 		<Rectangle isMask x={-SYMBOL_SIZE} width={layout.width + SYMBOL_SIZE * 2} height={layout.height} />
 		{@render symbols()}
+		{#each context.stateGame.spots as spot (`${spot.reel}:${spot.row}`)}<SpotMark {spot} />{/each}
 	</BoardContainer>
 </BoardContext>
 

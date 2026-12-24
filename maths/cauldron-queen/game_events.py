@@ -18,3 +18,12 @@ def move_event(gamestate, name: str, origin: tuple, wilds: list, changes: list, 
 def power_event(gamestate, power: int, was: int) -> None:
     """The bonus: how strong her next spell is. Sent as the bonus opens and after every spell cast in it."""
     gamestate.book.add_event({"index": len(gamestate.book.events), "type": "power", "power": power, "was": was})
+
+
+def spots_event(gamestate, spots: dict) -> None:
+    """The bonus: the multiplier every spot remembers, sent after a spin that had a wild. The next wild there adds to it."""
+    pad = 1 if gamestate.config.include_padding else 0
+    gamestate.book.add_event({
+        "index": len(gamestate.book.events), "type": "spots",
+        "spots": [{"reel": r, "row": row + pad, "multiplier": m} for (r, row), m in sorted(spots.items())],
+    })

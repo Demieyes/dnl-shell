@@ -5,6 +5,7 @@
 	import { untrack } from 'svelte';
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
+	import { getContext } from '../game/context';
 	import { stateShell, stateShellDerived, characterThrow, clipClock, moveClock, type MoveClip } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
 	import { later, noAlphaVideo } from './preload';
@@ -368,8 +369,11 @@
 	});
 
 	// a tap on him (game.character.tap): if he is standing idle between spins he plays a reaction
-	const tap = (event: MouseEvent) => {
-		event.stopPropagation();
+	// (the tap goes on to the scene: his clip's empty box lies over part of the board on a phone, and kept every tap there
+	// from stopping the reels. Dylan, Cauldron Queen, Dec 2026)
+	const context = getContext();
+	const tap = () => {
+		if (!context.stateXstateDerived.isIdle()) return;
 		if (stateShell.characterClip === 'idle' && !stateShell.canStop && !stateShell.overlay) stateShell.characterClip = 'win';
 	};
 

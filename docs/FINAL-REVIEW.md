@@ -31,6 +31,7 @@ python3 tools/check-loops.py <id>     every looping film (intro cards, idle, bac
                                       no character clip cut off by its picture's edge (cape, arm or prop sliced)
 node tools/check-character.mjs <id>   the character is the same size at rest and in every clip, never gone while a clip loads;
                                       every picture game.js names is there (the Buy coin was a plain disc for want of its file)
+node tools/check-tap.mjs                a finger anywhere on the board reaches the reels, on three phone shapes
 node tools/check-skip.mjs <id>        one tap stops a bonus spin at once (walking wilds included)
 python3 tools/check-wins.py <id> <maths folder>
                                       wins match the paytable; the mystery buy shows its odds in % and they match the maths
