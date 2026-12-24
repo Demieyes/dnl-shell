@@ -1,62 +1,62 @@
 {
  "base": {
-  "profitChance": 0.048758236954006454,
-  "anyBonusOneIn": 45.4,
-  "maxWinOneIn": 4000000.1,
-  "rounds": 100000
+  "profitChance": 0.27318649813214524,
+  "anyBonusOneIn": 4.2,
+  "maxWinOneIn": 837.6,
+  "rounds": 6000
  },
  "boost": {
-  "profitChance": 0.05137612840949627,
-  "anyBonusOneIn": 21.8,
-  "maxWinOneIn": 1515151.6,
-  "rounds": 100000
+  "profitChance": 0.2797307519900639,
+  "anyBonusOneIn": 3.4,
+  "maxWinOneIn": 823.1,
+  "rounds": 3000
  },
  "blood": {
-  "profitChance": 0.018576892201963808,
-  "anyBonusOneIn": 32.0,
-  "maxWinOneIn": 2252252.4,
-  "rounds": 100000
+  "profitChance": 0.26213537120665475,
+  "anyBonusOneIn": 3.6,
+  "maxWinOneIn": 759.0,
+  "rounds": 3000
  },
  "crown": {
-  "profitChance": 0.019181508831689238,
-  "anyBonusOneIn": 170.4,
-  "maxWinOneIn": 357142.9,
-  "rounds": 100000
+  "profitChance": 0.2984855794695557,
+  "anyBonusOneIn": 3.4,
+  "maxWinOneIn": 1181.4,
+  "rounds": 3000
  },
  "attack": {
-  "profitChance": 0.30428415730761776,
+  "profitChance": 0.17271652282779132,
   "anyBonusOneIn": null,
-  "maxWinOneIn": 20000.0,
-  "rounds": 50000
+  "maxWinOneIn": 326.8,
+  "rounds": 3000
  },
  "spins": {
-  "profitChance": 0.2906923862681636,
+  "profitChance": 0.2361998840934685,
   "anyBonusOneIn": null,
-  "maxWinOneIn": 5000.0,
-  "rounds": 50000
+  "maxWinOneIn": 176.8,
+  "rounds": 3000
  },
  "maxh": {
-  "profitChance": 0.03232620421533518,
+  "profitChance": 0.07655607806896822,
   "anyBonusOneIn": null,
-  "maxWinOneIn": 33.0,
-  "rounds": 50000
+  "maxWinOneIn": 21.4,
+  "rounds": 3000
  },
  "swarm": {
-  "profitChance": 0.3112954536105455,
+  "profitChance": 0.2103738195342431,
   "anyBonusOneIn": 1.0,
-  "maxWinOneIn": 50000.0,
-  "rounds": 50000
+  "maxWinOneIn": 559.0,
+  "rounds": 3000
  },
  "super": {
-  "profitChance": 0.36549733091312064,
+  "profitChance": 0.31736683704967644,
   "anyBonusOneIn": 1.0,
-  "maxWinOneIn": 16666.7,
-  "rounds": 50000
+  "maxWinOneIn": 437.0,
+  "rounds": 3000
  },
  "mystery": {
-  "profitChance": 0.12397962302384308,
+  "profitChance": 0.4901172866744053,
   "anyBonusOneIn": 1.0,
-  "maxWinOneIn": 9803.9,
-  "rounds": 50000
+  "maxWinOneIn": 101.8,
+  "rounds": 3000
  }
 }
