@@ -76,6 +76,7 @@ export default {
 	polish: { stillCamera: true, spinZoom: true, smallWin: true, anticipation: true },
 	// every symbol on a plate (studio rule): highs gold-rimmed, lows silver-rimmed
 	plates: {
+		size: 0.895,
 		symbols: ['H1', 'H2', 'H3', 'H4'],
 		fill: 0x24103a,
 		rim: 0xf2b53a,
@@ -94,6 +95,8 @@ export default {
 	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	labelFont: 'Titan One',
 	// big wins: the whole shop goes up in the air, with her dancing in the middle of the max win
+	// one bonus symbol short: witch fire climbs the waiting reels
+	tease: { style: 'blaze', color: 0x6be33a, tones: [0xd8ff7a, 0xc8ff5a, 0x1fae2a, 0xf4ffc0], fire: { src: 'decor/fire.webp', frames: 32, size: [192, 384], fps: 24 } },
 	winShow: { toss: ['L1', 'L2', 'L3', 'L4', 'L5', 'H3', 'H4'], hero: ['bigwin', 'bonus', 'M5'], fire: 'green' },
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.

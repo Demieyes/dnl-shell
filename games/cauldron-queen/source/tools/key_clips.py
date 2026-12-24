@@ -62,7 +62,8 @@ SEG = {
     'bonus': ([[.05, 4.75, 1.1]], 9),
     'letdown': ([[.05, 4.75, 1.15]], 9),
 }
-RAMP = np.clip(np.minimum(np.arange(768), 767 - np.arange(768)) / 16.0, 0, 1).astype(np.float32)  # nothing ends in a straight line at the picture's side
+soft = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
+RAMP = soft(np.minimum(np.arange(768), 767 - np.arange(768)) / 52.0).astype(np.float32)[None] * soft(np.arange(1344) / 84.0).astype(np.float32)[:, None]  # what she throws melts away towards the picture's sides and top
 
 
 def mix(x, y, t):  # cross-fade of two see-through frames
@@ -73,7 +74,7 @@ def mix(x, y, t):  # cross-fade of two see-through frames
 
 
 def side(im):
-    im[..., 3] = (im[..., 3] * RAMP[None]).astype(np.uint8)
+    im[..., 3] = (im[..., 3] * RAMP).astype(np.uint8)
     return im
 
 

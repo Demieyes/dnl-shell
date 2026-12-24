@@ -27,6 +27,8 @@
 		frame = requestAnimationFrame(tick);
 		return () => cancelAnimationFrame(frame);
 	});
+	// the bright edges, the embers, the outer ring and its shine (game.tease.tones; fire colours when unset)
+	const [edge, ember, ring, shine] = game.tease?.tones ?? [0xffd27a, 0xffc04a, 0xff4a10, 0xfff0b0];
 	const pulse = $derived(0.5 + 0.5 * Math.sin(time * 4.2));
 	// the fire climbs over the first 2.2 s of the wait
 	const build = $derived(Math.min(1, time / 2.2));
@@ -60,8 +62,8 @@
 <!-- each waiting column: a breathing hot glow with bright edges -->
 {#each props.reels as reel (reel)}
 	<Rectangle x={reel * SYMBOL_SIZE} width={SYMBOL_SIZE} height={props.height} backgroundColor={color} backgroundAlpha={0.07 + 0.09 * pulse * (0.4 + 0.6 * build)} />
-	<Rectangle x={reel * SYMBOL_SIZE} width={SYMBOL_SIZE * 0.05} height={props.height} backgroundColor={0xffd27a} backgroundAlpha={0.35 + 0.3 * pulse} />
-	<Rectangle x={(reel + 1) * SYMBOL_SIZE - SYMBOL_SIZE * 0.05} width={SYMBOL_SIZE * 0.05} height={props.height} backgroundColor={0xffd27a} backgroundAlpha={0.35 + 0.3 * pulse} />
+	<Rectangle x={reel * SYMBOL_SIZE} width={SYMBOL_SIZE * 0.05} height={props.height} backgroundColor={edge} backgroundAlpha={0.35 + 0.3 * pulse} />
+	<Rectangle x={(reel + 1) * SYMBOL_SIZE - SYMBOL_SIZE * 0.05} width={SYMBOL_SIZE * 0.05} height={props.height} backgroundColor={edge} backgroundAlpha={0.35 + 0.3 * pulse} />
 {/each}
 
 <!-- real fire climbing from the bottom of each waiting column: two flames a column, out of step -->
@@ -99,7 +101,7 @@
 					graphics.circle(x, y, Math.max(1, r));
 				}
 			}
-			graphics.fill({ color: 0xffc04a, alpha: 0.85 });
+			graphics.fill({ color: ember, alpha: 0.85 });
 		}}
 	/>
 </Container>
@@ -110,11 +112,11 @@
 		const r = SYMBOL_SIZE * 0.5;
 		for (const cell of props.bonus) {
 			graphics.circle(cell.x, cell.y, r * (1.05 + 0.04 * pulse));
-			graphics.stroke({ width: SYMBOL_SIZE * 0.1, color: 0xff4a10, alpha: 0.3 + 0.3 * pulse });
+			graphics.stroke({ width: SYMBOL_SIZE * 0.1, color: ring, alpha: 0.3 + 0.3 * pulse });
 			graphics.circle(cell.x, cell.y, r);
 			graphics.stroke({ width: SYMBOL_SIZE * 0.05, color, alpha: 0.55 + 0.35 * pulse });
 			graphics.circle(cell.x, cell.y, r);
-			graphics.stroke({ width: SYMBOL_SIZE * 0.016, color: 0xfff0b0, alpha: 0.7 + 0.3 * pulse });
+			graphics.stroke({ width: SYMBOL_SIZE * 0.016, color: shine, alpha: 0.7 + 0.3 * pulse });
 		}
 	}}
 />
