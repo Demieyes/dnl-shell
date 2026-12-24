@@ -64,6 +64,12 @@ first = np.zeros((1280, 720, 3), np.float32)
 first[..., 1] = 1
 place(first, s, *at)
 cv2.imwrite(SRC + 'first-frame.png', (first * 255).round().astype(np.uint8))
+# the clips with big moves start from her drawn smaller, so arms, hat and broom stay in the picture (clipZoom 1.3 in game.js)
+small = np.zeros((1280, 720, 3), np.float32)
+small[..., 1] = 1
+q = scaled(k / 1.3)
+place(small, q, round(360 + (at[0] - 360) / 1.3), 1280 - 20 - q.shape[0])
+cv2.imwrite(SRC + 'first-frame-small.png', (small * 255).round().astype(np.uint8))
 still = np.zeros((1280, 720, 4), np.float32)
 place(still, s, *at)
 out = still.copy()

@@ -104,7 +104,7 @@
 	<div class="fx" bind:this={layer}></div>
 	{#if move && look}
 		{#key move.key}
-			<div class="card" class:portrait style:--s="{portrait ? size * 0.44 : Math.min(size * 0.62, rect.left / 5.4)}px" style:left="{portrait ? rect.left + rect.width * (game.character?.side === 'left' ? 0.67 : 0.33) : game.character?.side === 'left' ? (w + rect.left + rect.width) / 2 : rect.left / 2}px" style:top="{portrait ? rect.top + rect.height * 1.2 : rect.top + rect.height * 0.43}px">
+			<div class="card" class:portrait style:--s="{portrait ? size * 0.44 : Math.min(size * 0.62, rect.left / 5.4)}px" style:left="{portrait ? rect.left + rect.width * (game.character?.side === 'left' ? 0.67 : 0.33) : game.character?.side === 'left' ? (w + rect.left + rect.width) / 2 : rect.left / 2}px" style:top="{portrait ? rect.top + rect.height * (stateShell.scene === 'bonus' ? 1.31 : 1.2) : rect.top + rect.height * 0.43}px">
 				{#if icon && !portrait}<img src={icon} alt="" />{/if}
 				{#each lines as line}<b>{line}</b>{/each}
 				{#if (move.power ?? 1) > 1}<em>Power {move.power}</em>{/if}

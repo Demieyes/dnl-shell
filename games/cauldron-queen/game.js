@@ -21,9 +21,9 @@ export default {
 	// bubbles; at midnight the fire burns green and everything floats
 	sceneLife: {
 		wide: { pollen: true, glow: true, fires: [[0.853, 0.722, 0.135]], bubbles: { at: [0.859, 0.505, 0.05], color: [1, 0.42, 0.86] } },
-		tall: { pollen: true, glow: true },
+		tall: { pollen: true, glow: true, fires: [[0.306, 0.768, 0.085]], bubbles: { at: [0.306, 0.652, 0.032], color: [1, 0.42, 0.86] } },
 		bonusWide: { glow: true, float: true, fires: [[0.852, 0.738, 0.16]], fireColor: [0.35, 1, 0.12], bubbles: { at: [0.852, 0.52, 0.062], color: [0.72, 1, 0.3] } },
-		bonusTall: { glow: true, float: true },
+		bonusTall: { glow: true, float: true, fires: [[0.222, 0.808, 0.1]], fireColor: [0.35, 1, 0.12], bubbles: { at: [0.222, 0.715, 0.036], color: [0.72, 1, 0.3] } },
 	},
 
 	palette: { primary: '#7a2fd0', secondary: '#7cf0a4' },
@@ -47,7 +47,7 @@ export default {
 	},
 
 	// she stands on the right, turned to the board (studio rule: the mascot always faces it)
-	character: { side: 'right', scale: 0.86, shift: 0.135, canvas: [768, 1344], portrait: true, portraitScale: 1.8, clipMs: 5125, tap: true },
+	character: { side: 'right', scale: 0.86, shift: 0.135, canvas: [768, 1344], portrait: true, portraitScale: 1.7, clipMs: 5125, tap: true },
 
 	intro: {
 		volatility: 4,
