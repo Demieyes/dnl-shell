@@ -28,13 +28,15 @@ export default {
 
 	palette: { primary: '#7a2fd0', secondary: '#7cf0a4' },
 
-	frameArt: { size: [1512, 1272], window: [36, 36, 1440, 1200] },
+	logoWide: 272,
+	frameDye: false,
+	frameArt: { size: [1515, 1297], window: [37, 55, 1440, 1200] },
 	// Dylan, Dec 2026: the board as big as it can be. 6x5
 	placement: {
-		desktop: { x: 772, y: 390, scale: 0.94 },
-		landscape: { x: 772, y: 390, scale: 0.94 },
+		desktop: { x: 772, y: 396, scale: 0.94 },
+		landscape: { x: 772, y: 396, scale: 0.94 },
 		tablet: { x: 600, y: 510, scale: 0.97 },
-		portrait: { x: 450, y: 600, scale: 0.955 },
+		portrait: { x: 450, y: 600, scale: 0.938 },
 	},
 
 	// her spells: each makes or lifts the wilds (maths: SPELL_POWER; scene: shell/Moves.svelte, drawn by shell/witchFx.ts)
@@ -73,7 +75,7 @@ export default {
 	symbolScale: 0.96,
 	board: { kind: 'reels', winFx: 'potion' },
 	hud: { skin: 'witch', skipGutter: true, buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
-	titleScreen: {},
+	titleScreen: { caps: 'bubble' },
 	// she strolls in and blows herself up as the game opens
 	entrance: { style: 'move', move: 'M5' },
 	// each symbol's own filmed win (as Goat and Vampire Husband, sharper)

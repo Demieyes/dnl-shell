@@ -23,7 +23,9 @@
 				<i class={look.air} style:left="{bit.x}%" style:top="{look.air === 'embers' ? 104 : bit.y}%" style:--s={bit.s} style:--dx="{bit.dx}vw" style:--r="{bit.r}deg" style:animation-duration="{bit.t}s" style:animation-delay="{bit.d}s"></i>
 			{/each}
 		{:else}
-			<div class="frame" style:left="{rect.left - edge}px" style:top="{rect.top - edge}px" style:width="{rect.width + edge * 2}px" style:height="{rect.height + edge * 2}px" style:border-width="{edge}px"></div>
+			{#if game.frameDye !== false}
+				<div class="frame" style:left="{rect.left - edge}px" style:top="{rect.top - edge}px" style:width="{rect.width + edge * 2}px" style:height="{rect.height + edge * 2}px" style:border-width="{edge}px"></div>
+			{/if}
 			<div class="glow" style:left="{rect.left - edge}px" style:top="{rect.top - edge}px" style:width="{rect.width + edge * 2}px" style:height="{rect.height + edge * 2}px"></div>
 		{/if}
 	</div>

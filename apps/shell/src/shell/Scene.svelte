@@ -13,6 +13,10 @@
 	const base = $derived(assetUrl(portrait ? 'background.base.portrait' : 'background.base'));
 	const bonus = $derived(assetUrl(portrait ? 'background.bonus.portrait' : 'background.bonus'));
 
+	// a slow phone can reach the bonus before its picture has: the base scene stays up until it is there, never black
+	let ready = $state('');
+	const night = $derived(stateShell.scene === 'bonus' && Boolean(bonus) && ready === bonus);
+
 	// The scene drifts a few pixels with the pointer.
 	let dx = $state(0);
 	let dy = $state(0);
@@ -27,8 +31,8 @@
 
 <!-- game.polish.backgroundBlur: the scene is softly blurred so the board stands out (Engine reviewer, Dec 2026) -->
 <div class="scene" style:transform="translate({dx}px, {dy}px) scale(1.03)" style:--soften={game.polish?.backgroundBlur ? `blur(${game.polish.backgroundBlur}vmin)` : 'none'}>
-	{#if base}<img src={base} alt="" class:show={stateShell.scene === 'base'} draggable="false" />{/if}
-	{#if bonus && stateShell.screen !== 'loading'}<img src={bonus} alt="" class:show={stateShell.scene === 'bonus'} draggable="false" />{/if}
+	{#if base}<img src={base} alt="" class:show={!night} draggable="false" />{/if}
+	{#if bonus && stateShell.screen !== 'loading'}<img src={bonus} alt="" class:show={night} onload={() => (ready = bonus)} draggable="false" />{/if}
 	{#if game.sceneLife && base}<SceneLife src={base} bonus={game.sceneLife.same ? undefined : bonus} {portrait} />{/if}
 	<Life layer="back" />
 </div>

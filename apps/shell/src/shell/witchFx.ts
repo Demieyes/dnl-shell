@@ -1,6 +1,7 @@
 // Cauldron Queen's five spells, drawn like the moves in moveFx.ts (which runs them): one piece of shader each for the
 // light, slime, goo and smoke, and the things that fly about in front (frogs, her broom, the cat's paw) painted in code.
 // Everything is a function of time alone, as there.
+import { fileUrl } from '../game/assets';
 import type { MoveScene } from './moveFx';
 
 /** shader pieces, put into moveFx's program after its shared part (same names: p, q, t, S, uB, uHand, uFrom, uCells, E, over) */
@@ -85,6 +86,21 @@ export const WITCH_GLSL: Record<string, string> = {
 };
 
 const art = new Map<string, HTMLCanvasElement>();
+// painted art of the game's own (assets/effects/<name>.webp) takes the place of the drawn stand-in, on the same canvas
+const load = (name: string, w: number, h: number) => {
+	const src = fileUrl(`effects/${name}.webp`);
+	if (!src) return;
+	const img = new Image();
+	img.onload = () => {
+		const s = document.createElement('canvas');
+		s.width = w;
+		s.height = h;
+		const k = Math.min(w / img.width, h / img.height);
+		s.getContext('2d')!.drawImage(img, (w - img.width * k) / 2, (h - img.height * k) / 2, img.width * k, img.height * k);
+		art.set(name, s);
+	};
+	img.src = src;
+};
 const sprite = (name: string, w: number, h: number, paint: (c: CanvasRenderingContext2D) => void) => {
 	let s = art.get(name);
 	if (!s) {
@@ -288,4 +304,7 @@ export const prepareWitch = () => {
 	for (let v = 0; v < 3; v += 1) frog(v);
 	broom();
 	paw();
+	for (let v = 0; v < 3; v += 1) load(`frog${v}`, 420, 450);
+	load('broom', 930, 330);
+	load('paw', 520, 1500);
 };

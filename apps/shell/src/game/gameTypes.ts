@@ -66,6 +66,8 @@ export type GameDefinition = {
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: {
+		/** the loading bar's ends: round shields unless 'bubble' (glossy potion bubbles) */
+		caps?: 'bubble';
 		maxWin?: boolean;
 		/** show the intro films (intro.callouts[].video) as two small framed cards on the title screen */
 		films?: boolean;
@@ -154,6 +156,10 @@ export type GameDefinition = {
 	/** Each symbol's own small movement at rest: tick, tip, bob, beat, flap, rock or breathe. */
 	/** 'tumble': a pay-anywhere board whose symbols drop in and tumble (no spinning reels). symbolScale draws a symbol smaller or larger than its cell. */
 	/** frame/reels.png drawn at any size: its pixel size and the board window inside it [x, y, width, height] */
+	/** how wide the corner logo is on wide screens, in layout units (300 when unset); less when the board leaves less room */
+	logoWide?: number;
+	/** false: a bonus lights the frame's edge in its colour but leaves the painted frame's own colours alone */
+	frameDye?: boolean;
 	frameArt?: { size: [number, number]; window: [number, number, number, number] };
 	/** The character's named moves (the maths' `move` event): move symbol -> its name card, colour and drawn effect */
 	moves?: Record<string, { name: string; color: string; effect: 'fire' | 'splash' | 'quake' | 'mow' | 'burp' | 'frogs' | 'broom' | 'claws' | 'goo' | 'poof';

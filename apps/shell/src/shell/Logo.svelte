@@ -9,7 +9,7 @@
 	const ratio = $derived(w && h ? w / h : 2);
 </script>
 
-<div class="logo" bind:clientWidth={w} bind:clientHeight={h} style:--ratio={ratio} data-corner={game.character.side === 'left' ? 'right' : 'left'}>
+<div class="logo" bind:clientWidth={w} bind:clientHeight={h} style:--ratio={ratio} style:--logo-wide={game.logoWide ?? 300} data-corner={game.character.side === 'left' ? 'right' : 'left'}>
 	<LogoArt />
 </div>
 
@@ -18,7 +18,7 @@
 		position: absolute;
 		/* clear of the clock and studio name in the top corners */
 		top: calc(14 * var(--u) + 22px);
-		width: calc(300 * var(--u));
+		width: calc(var(--logo-wide) * var(--u));
 		pointer-events: none;
 	}
 

@@ -153,12 +153,12 @@
 	{/if}
 
 	<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}>
-		<span class="cap left"></span>
+		<span class="cap left" class:bubble={game.titleScreen?.caps === 'bubble'}></span>
 		<div class="track">
 			<div class="fill" style:width="{percent}%"></div>
 			<span class="pct">{percent}%</span>
 		</div>
-		<span class="cap right"></span>
+		<span class="cap right" class:bubble={game.titleScreen?.caps === 'bubble'}></span>
 	</div>
 	{#if replay}
 		<div class="replayCard" use:socialText={social}>
@@ -438,6 +438,7 @@
 		background: radial-gradient(circle, #fff3c0 0 14%, #f2b53a 15% 26%, #8a4a12 27% 32%, #e7e2d6 33% 52%, #c0281e 53% 70%, #e7e2d6 71% 84%, #5a3418 85%);
 		box-shadow: 0 0 0 calc(0.4 * var(--t)) #2a1608, 0 calc(0.5 * var(--t)) calc(1.2 * var(--t)) rgba(0, 0, 0, 0.6);
 	}
+	.cap.bubble { background: radial-gradient(circle at 34% 28%, #fff 0 9%, transparent 16%), radial-gradient(circle at 66% 72%, rgba(255, 255, 255, 0.55) 0 5%, transparent 14%), radial-gradient(circle at 42% 38%, #ffb3ea 0, #ff4fc0 45%, #a3127e 78%, #ff8fdc 92%, #6d0a55 100%); }
 
 	.tap {
 		position: absolute;

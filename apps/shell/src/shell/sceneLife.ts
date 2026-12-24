@@ -141,12 +141,16 @@ export class SceneLife {
 		const k = Math.min(dpr, Math.sqrt((height > width ? 1_500_000 : 2_300_000) / Math.max(1, width * height))) * this.quality;
 		this.canvas.width = Math.max(1, Math.round(width * k));
 		this.canvas.height = Math.max(1, Math.round(height * k));
+		// a new size wipes the canvas black, and the scene may be on hold for a move: put its last frame straight back
+		if (this.last) this.draw(...this.last);
 	}
+	private last?: Parameters<SceneLife['draw']>;
 
 	/** `flare` 0 to 1: the grill flames up; `soft`: a gentle blur (the picture's own smaller copies), so the board stands out */
 	draw(t: number, look: LifeLook, flare = 0, soft = 0) {
 		const { gl, canvas } = this;
 		if (!gl || !this.ready) return;
+		this.last = [t, look, flare, soft];
 		const box = canvas.width / canvas.height;
 		gl.viewport(0, 0, canvas.width, canvas.height);
 		gl.uniform2f(this.at.uFit, Math.min(1, box / this.aspect), Math.min(1, this.aspect / box)); // object-fit: cover
