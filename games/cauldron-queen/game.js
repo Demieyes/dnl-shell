@@ -63,6 +63,8 @@ export default {
 	hud: { skin: 'witch', skipGutter: true, buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
 	titleScreen: {},
 	entrance: { style: 'rise' },
+	// each symbol's own filmed win (as Goat and Vampire Husband, sharper); one without a clip yet uses its `react` move
+	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H2: { frames: 36, ms: 1900 }, H3: { frames: 36, ms: 2000 } } },
 	react: { H1: 'nod', H2: 'pop', H3: 'jump', H4: 'unfold', L1: 'roll', L2: 'hop', L3: 'slap', L4: 'swing', L5: 'flip', W: 'flare', S: 'jump' },
 	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	labelFont: 'Titan One',

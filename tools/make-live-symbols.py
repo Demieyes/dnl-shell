@@ -10,18 +10,18 @@ Two steps, both from the game folder's symbols:
      Save each clip as source/live/<ID>.mp4.
 
   2. python3 tools/make-live-symbols.py sheets <game-id>
-     keys each clip off its green, trims the still tail, takes 30 frames and lays them out as one sheet
-     (assets/symbols/live/<ID>.webp: 6 columns x 5 rows of 320 px (160 was blurry on a big board, Dec 2026), as the shell reads them), and prints the
-     game.js entry: liveSymbols: { frame: 320, cols: 6, scale: 768 / 560, clips: { ...: { frames: 30, ms } } }.
+     keys each clip off its green, trims the still tail, takes 36 frames and lays them out as one sheet
+     (assets/symbols/live/<ID>.webp: 6 columns x 6 rows of 256 px; 160 was blurry on a big board, Dec 2026, as the shell reads them), and prints the
+     game.js entry: liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { ...: { frames: 36, ms } } }.
 
 The shell (game/liveSymbols.ts) loads the sheets at start and plays each symbol's clip over its place when it wins.
 """
 import json, os, subprocess, sys, tempfile
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FRAME, COLS, ROWS, CANVAS, SYMBOL = 320, 6, 5, 768, 560
+FRAME, COLS, ROWS, CANVAS, SYMBOL = 256, 6, 6, 768, 560
 
 
 def frames(game):
@@ -56,6 +56,9 @@ def key(rgb, screen='green'):
     else:
         a = np.clip(255 - (g - np.maximum(r, b) - 30) * 4, 0, 255)
         g = np.minimum(g, np.maximum(r, b) + 8)
+        # soft and blurred edges keep the screen's colour under that line and turn yellow-green: held lower there
+        rim = np.asarray(Image.fromarray(((a < 245) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0
+        g = np.where(rim, np.minimum(g, (0.66 * r + 0.34 * b + 6).astype(np.int16)), g)
     h, w = a.shape
     yy, xx = np.mgrid[0:h, 0:w]
     rr = np.hypot(xx - (w - 1) / 2, yy - (h - 1) / 2) / (w / 2)
@@ -88,6 +91,14 @@ def sheets(game):
             raw = raw[start:]
             if start:
                 print(sid, 'skips', start, 'opening frames')
+        # source/live/cuts.json, {"H2": [[0.2, 3.2], [4.6, 4.8]]}: only these seconds of a clip (a stray puff or a slow
+        # start is left out); join them where the pose is the same, a blend shows two of it
+        cuts = json.load(open(os.path.join(src, 'cuts.json'))).get(sid) if os.path.exists(os.path.join(src, 'cuts.json')) else None
+        if cuts:
+            whole, raw = raw, []
+            for x, y in cuts:
+                part = whole[round(x * 24):round(y * 24) + 1]
+                raw += part
         # trim the still tail: the clip ends a few frames after it last moves
         last = raw[-1].astype(np.int16)
         moving = [i for i, fr in enumerate(raw) if np.abs(fr.astype(np.int16) - last).mean() > 1.2]
@@ -99,8 +110,8 @@ def sheets(game):
             cell = Image.fromarray(key(fr, screens.get(sid, 'green')), 'RGBA').resize((FRAME, FRAME), Image.LANCZOS)
             sheet.paste(cell, ((i % COLS) * FRAME, (i // COLS) * FRAME))
         sheet.save(os.path.join(out, sid + '.webp'), quality=85, method=5)
-        # played a little faster than filmed (as Goat's), at most 1.8 s
-        clips[sid] = {'frames': COLS * ROWS, 'ms': int(min(1800, round(len(keep) / 24 * 1000 / 1.6)))}
+        # played a little faster than filmed (as Goat's), at most 2 s
+        clips[sid] = {'frames': COLS * ROWS, 'ms': int(min(2000, round(len(keep) / 24 * 1000 / 1.6)))}
         print(sid, len(raw), '->', len(keep), 'frames,', clips[sid]['ms'], 'ms')
     print('\nliveSymbols: { frame: %d, cols: %d, scale: 768 / 560, clips: %s },' % (FRAME, COLS, json.dumps(clips).replace('"', '')))
 
