@@ -22,6 +22,7 @@
 	import { hasAsset, fileUrl } from '../game/assets';
 	import { liveFrames, liveMs, liveScale, preloadLiveSymbols } from '../game/liveSymbols';
 	import { idleClock, idlePose } from '../game/idle.svelte';
+	import { reactPose } from '../game/react';
 	import SnowFx from './SnowFx.svelte';
 	import { boardMarks } from '../game/stateTumble.svelte';
 
@@ -152,12 +153,14 @@
 
 {#snippet cellView(cell: Cell)}
 	<!-- at rest each symbol makes its own small movement (game.idle), out of step with its neighbours, as on Goat's reels -->
+	<!-- a winner without a clip or a rig of its own makes its own move (game.react) -->
+	{@const move = reactPose(cell.wonAt && cell.clip === 'win' && !skeletonOf(cell) && !liveFrames(cell.symbol.name) ? game.react?.[cell.symbol.name] : undefined, (idleClock.now - (cell.wonAt ?? 0)) / 0.6)}
 	{@const pose = idlePose(!cell.lit && (cell.clip === 'idle' || cell.clip === 'land') ? game.idle?.[cell.symbol.name] : undefined, idleClock.now + cell.id * 1.37)}
 	<Container
-		x={cellX(cell.reel)}
-		y={cell.y + pose.y * SYMBOL_SIZE}
-		scale={{ x: cell.scaleX * pose.scaleX, y: cell.scaleY * pose.scaleY }}
-		rotation={cell.rotation + pose.rotation}
+		x={cellX(cell.reel) + move.x * SYMBOL_SIZE}
+		y={cell.y + (pose.y + move.y) * SYMBOL_SIZE}
+		scale={{ x: cell.scaleX * pose.scaleX * move.scaleX, y: cell.scaleY * pose.scaleY * move.scaleY }}
+		rotation={cell.rotation + pose.rotation + move.rotation}
 		alpha={cell.alpha}
 	>
 		{@const data = skeletonOf(cell)}

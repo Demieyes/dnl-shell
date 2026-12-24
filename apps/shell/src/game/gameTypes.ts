@@ -172,6 +172,8 @@ export type GameDefinition = {
 		tease?: boolean; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>; /** symbols drawn without their rig (new art, no rig yet) */ l2dSkip?: string[]; /** a plate behind each symbol: symbol name -> image (opt-in) */ tiles?: Record<string, string>; /** tile size as a share of a cell (default 0.96) */ tileSize?: number; /** the plate a winning (lit) symbol shows instead */ tileLit?: string;
 		/** a smooth fire strip over the bonus symbol's own fire: `at` its bottom centre and `w` its width, in parts of the symbol */
 		scatterFire?: Strip & { at: [number, number]; w: number; /** follow a bone of the symbol's skeleton, so the fire grows and moves with it: bone-space bottom centre [x, y up] and width, in skeleton units */ bone?: { name: string; at: [number, number]; w: number } } };
+	/** how each symbol reacts when it wins, drawn in code (game/react.ts); a symbol with its own clip plays that instead */
+	react?: Record<string, import('./react').ReactKind>;
 	idle?: Record<string, 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe'>;
 	/**
 	 * Living symbols: each symbol's hand-drawn win clip, a sheet of frames in a grid (symbols/live/<id>.webp).

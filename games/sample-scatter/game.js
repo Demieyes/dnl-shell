@@ -41,6 +41,8 @@ export default {
 		],
 	},
 
+	// each symbol's own move when it wins (apps/shell/src/game/react.ts); STAND-IN: pick the move that suits the new art
+	react: { H1: 'swing', H2: 'pop', H3: 'hop', H4: 'nod', S: 'jump', Z: 'jump', M: 'flare', L1: 'flip', L2: 'roll', L3: 'hop', L4: 'swing', L5: 'pop' },
 	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', S: 'rock', Z: 'rock', M: 'beat', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	ambient: {},
 

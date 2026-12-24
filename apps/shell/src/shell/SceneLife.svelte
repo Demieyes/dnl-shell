@@ -6,9 +6,38 @@
 	import { stateShell } from './stateShell.svelte';
 	import { SceneLife } from './sceneLife';
 
-	const { src, portrait }: { src: string; portrait: boolean } = $props();
+	// `bonus`: the bonus scene's own picture (with its own life map, backgrounds/life-bonus*.png, if it has one). It is put on
+	// the graphics card behind the title screen, so the change of scene is only a fade and never a stall.
+	const { src, bonus, portrait }: { src: string; bonus?: string; portrait: boolean } = $props();
 	const look = $derived(portrait ? game.sceneLife?.tall : game.sceneLife?.wide);
 	const map = $derived(fileUrl(portrait ? 'backgrounds/life.portrait.png' : 'backgrounds/life.png'));
+	const bonusMap = $derived(fileUrl(portrait ? 'backgrounds/life-bonus.portrait.png' : 'backgrounds/life-bonus.png') ?? map);
+	let scene = $state.raw<SceneLife>();
+	let hold = $state(false);
+	let second = $state(false);
+	$effect(() => {
+		if (!scene || !shown || !bonus || !bonusMap || second || stateShell.screen === 'loading') return;
+		const drawer = scene;
+		drawer.load(bonus, bonusMap, 1).then(() => scene === drawer && (second = true), () => undefined);
+	});
+	// the still pictures cross-fade underneath (Scene.svelte); the living one steps aside for it and comes back changed
+	let showing = 0;
+	$effect(() => {
+		const want = bonus && stateShell.scene === 'bonus' ? 1 : 0;
+		if (!scene || !shown || want === showing) return;
+		hold = true;
+		if (want && !second) return; // still on its way: the still picture stands in
+		const drawer = scene;
+		const timer = setTimeout(() => {
+			showing = want;
+			drawer.use(want);
+			hold = false;
+		}, 900);
+		return () => {
+			clearTimeout(timer);
+			if (drawer) hold = false;
+		};
+	});
 	let canvas = $state<HTMLCanvasElement>();
 	let shown = $state(false);
 	let struck = -1e9;
@@ -20,8 +49,9 @@
 	$effect(() => {
 		const [node, picture, life, now] = [canvas, src, map, look];
 		if (!node || !life || !now || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		const scene = new SceneLife(node);
-		const fit = () => scene.resize(node.clientWidth, node.clientHeight, window.devicePixelRatio);
+		const drawer = new SceneLife(node);
+		scene = drawer;
+		const fit = () => drawer.resize(node.clientWidth, node.clientHeight, window.devicePixelRatio);
 		let frame = 0;
 		let last = 0;
 		let before = 0;
@@ -34,30 +64,33 @@
 			if (gap < 200 && shown) lag = lag * 0.97 + gap * 0.03;
 			if (lag > 45) {
 				lag = 16;
-				scene.coarser();
+				drawer.coarser();
 			}
 			if (time - last < 32) return; // 30 a second is plenty behind the board
 			// while a move plays, the scene is dark behind it: hold its last frame and leave the graphics card to the move
-			if (scene.ready && shown && (stateShell.move?.phase === 'hit' || (game.winShow && stateShell.overlay?.type === 'banner'))) return;
+			if (drawer.ready && shown && (stateShell.move?.phase === 'hit' || (game.winShow && stateShell.overlay?.type === 'banner'))) return;
 			last = time;
 			const since = (time - struck) / 1000;
 			const flare = since < 0.05 ? since / 0.05 : Math.max(0, 1 - since / 2.2);
-			scene.draw((time / 1000) % 3600, now, Math.max(0, Math.min(1, flare)), (game.polish?.backgroundBlur ?? 0) * 3.4);
-			if (scene.ready) shown = true;
+			drawer.draw((time / 1000) % 3600, now, Math.max(0, Math.min(1, flare)), (game.polish?.backgroundBlur ?? 0) * 3.4);
+			if (drawer.ready) shown = true;
 		};
 		fit();
 		window.addEventListener('resize', fit);
-		scene.load(picture, life).then(() => (frame = requestAnimationFrame(tick)), () => undefined);
+		drawer.load(picture, life).then(() => (frame = requestAnimationFrame(tick)), () => undefined);
 		return () => {
 			shown = false;
+			second = false;
+			showing = 0;
+			scene = undefined;
 			cancelAnimationFrame(frame);
 			window.removeEventListener('resize', fit);
-			scene.destroy();
+			drawer.destroy();
 		};
 	});
 </script>
 
-{#key `${src}${portrait}`}<canvas bind:this={canvas} class:shown aria-hidden="true"></canvas>{/key}
+{#key `${src}${portrait}`}<canvas bind:this={canvas} class:shown={shown && !hold} aria-hidden="true"></canvas>{/key}
 
 <style>
 	canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 600ms ease; }

@@ -22,6 +22,8 @@ export type Cell = {
 	alpha: number;
 	/** drawn above the dimming while it wins */
 	lit: boolean;
+	/** when its win began, in seconds (its own move, game.react) */
+	wonAt?: number;
 	rotation: number;
 	/** the animated symbol's clip: static while falling, land, idle, win, trigger (scatter), boost (petrol can) */
 	clip: string;
@@ -298,7 +300,7 @@ const win = async (positions: Position[], amount: number) => {
 	const winners = positions.map(find).filter((cell): cell is Cell => Boolean(cell));
 	// an animated symbol's own win clip swells it; the cell is held a little smaller so a winner never
 	// grows over its neighbours or the amount
-	for (const cell of winners) Object.assign(cell, { lit: true, clip: 'win' }, stateTumble.animated ? { scaleX: 0.86, scaleY: 0.86 } : {});
+	for (const cell of winners) Object.assign(cell, { lit: true, clip: 'win', wonAt: performance.now() / 1000 }, stateTumble.animated ? { scaleX: 0.86, scaleY: 0.86 } : {});
 	stateTumble.amount = amount;
 	stateTumble.amountAt = {
 		x: winners.reduce((sum, cell) => sum + cellX(cell.reel), 0) / Math.max(1, winners.length),

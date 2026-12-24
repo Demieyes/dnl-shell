@@ -30,10 +30,13 @@
 	const times = (value: number) => `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}x`;
 	import { audio } from './audio';
 	import LogoArt from './LogoArt.svelte';
+	import { noAlphaVideo, openLater } from './preload';
 
 	const context = getContext();
 	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
 	const scene = $derived(assetUrl(portrait ? 'background.base.portrait' : 'background.base') ?? assetUrl('background.base'));
+	// iPhones and Safari draw a see-through clip in a solid box: there he is a moving picture, as beside the board
+	const picture = noAlphaVideo ? fileUrl('character/idle.webp') : undefined;
 	const idle = assetUrl('character.idle');
 	const poster = assetUrl('character.poster');
 
@@ -41,6 +44,7 @@
 	let percent = $state(0);
 	const done = $derived(percent >= 100);
 	onMount(() => {
+		openLater(); // everything the first spin does not need
 		const startAt = performance.now();
 		let frame = 0;
 		const tick = (now: number) => {
@@ -127,7 +131,9 @@
 
 	{#if idle || poster}
 		<div class="hero" class:left={game.character?.side === 'left'} class:cropped={game.character?.cropped} class:flip={Boolean(game.character?.flip)}>
-			{#if idle}
+			{#if picture}
+				<img src={picture} alt="" draggable="false" />
+			{:else if idle}
 				<video src={idle} {poster} autoplay muted playsinline loop></video>
 			{:else}
 				<img src={poster} alt="" draggable="false" />
@@ -186,7 +192,9 @@
 <style>
 	/* the replay panel (Engine's example): a navy card with a gold rim, centred over the scene, sized to fit Popout S */
 	.replayCard {
-		--r: min(1.12vh, 1.9vw);
+		/* never wider than the screen: it ran off both sides of every phone (DNL, Dec 2026) */
+		--r: min(1.12vh, 1.44vw);
+		box-sizing: border-box;
 		position: absolute;
 		left: 50%;
 		top: 50%;

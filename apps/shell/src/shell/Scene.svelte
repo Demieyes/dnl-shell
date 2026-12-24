@@ -28,8 +28,8 @@
 <!-- game.polish.backgroundBlur: the scene is softly blurred so the board stands out (Engine reviewer, Dec 2026) -->
 <div class="scene" style:transform="translate({dx}px, {dy}px) scale(1.03)" style:--soften={game.polish?.backgroundBlur ? `blur(${game.polish.backgroundBlur}vmin)` : 'none'}>
 	{#if base}<img src={base} alt="" class:show={stateShell.scene === 'base'} draggable="false" />{/if}
-	{#if bonus}<img src={bonus} alt="" class:show={stateShell.scene === 'bonus'} draggable="false" />{/if}
-	{#if game.sceneLife && (stateShell.scene === 'bonus' ? bonus : base)}<SceneLife src={(stateShell.scene === 'bonus' && !game.sceneLife.same ? bonus : base)!} {portrait} />{/if}
+	{#if bonus && stateShell.screen !== 'loading'}<img src={bonus} alt="" class:show={stateShell.scene === 'bonus'} draggable="false" />{/if}
+	{#if game.sceneLife && base}<SceneLife src={base} bonus={game.sceneLife.same ? undefined : bonus} {portrait} />{/if}
 	<Life layer="back" />
 </div>
 

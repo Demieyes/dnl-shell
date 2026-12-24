@@ -5,7 +5,8 @@
 // Writes release/<id>/<Name>-frontend.zip (index.html at the top of the zip: Engine refuses a
 // zip whose index.html sits inside a folder) and, when the library dir is given,
 // release/<id>/<Name>-math.zip (index.json, the lookup tables and the compressed books at the top).
-// Run tools/check-maths.py and the screen checks first; this only builds and packs.
+// The build makes its own small copies of the art (tools/shrink-assets.mjs) and must pass tools/check-weight.mjs, or
+// nothing is packed (--unchecked packs anyway, for a test). Run tools/check-maths.py and the screen checks first.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -31,6 +32,8 @@ const build = path.join(root, 'apps', 'shell', 'build', id);
 const index = path.join(build, 'index.html');
 if (!fs.existsSync(index) || fs.statSync(index).size === 0) throw new Error('The build has no index.html');
 const leaked = fs.readdirSync(build, { recursive: true }).filter((file) => /dev-books|\.map$/.test(String(file)));
+// too heavy for a phone, one picture for both scenes, symbols that do not move, a replay card off the screen: not packed
+if (!process.argv.includes('--unchecked')) run('node', [path.join(root, 'tools', 'check-weight.mjs'), id]);
 if (leaked.length) throw new Error(`Dev files in the build: ${leaked.slice(0, 5).join(', ')}`);
 zip(build, path.join(out, `${name}-frontend.zip`));
 console.log(`release/${id}/${name}-frontend.zip  (version ${game.version})`);

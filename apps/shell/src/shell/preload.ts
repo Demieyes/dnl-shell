@@ -11,3 +11,34 @@ export const ready = (url: string | undefined): Promise<void> => {
 	}
 	return decoded.get(url)!;
 };
+
+// What the first spin does not need waits here until the title screen is up, then comes two files at a time.
+const waiting: string[] = [];
+let open = false;
+let busy = 0;
+const next = () => {
+	while (open && busy < 2 && waiting.length) {
+		busy += 1;
+		ready(waiting.shift()).finally(() => {
+			busy -= 1;
+			next();
+		});
+	}
+};
+/** Pictures wanted soon, not now. */
+export const later = (urls: (string | undefined)[]) => {
+	for (const url of urls) if (url && !waiting.includes(url)) waiting.push(url);
+	next();
+};
+/** The title screen is up: let them come. */
+export const openLater = () => {
+	open = true;
+	next();
+};
+
+/** Safari and every iPhone browser draw a see-through clip in a solid box, so they get moving pictures instead (shell/Character.svelte). */
+const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
+export const noAlphaVideo =
+	/iPhone|iPad|iPod/.test(ua) ||
+	(/Safari\//.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Edg|Android/.test(ua)) ||
+	(typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

@@ -6,12 +6,14 @@
 	import { getContext } from '../game/context';
 	import { game, configProblems, features, numRows } from '../game/gameConfig';
 	import { bookAmountToMultiple } from './format';
-	import { missingRequired, assetUrl, fileUrl } from '../game/assets';
-	import { ready } from './preload';
+	import { missingRequired, fileUrl, htmlLaterUrls } from '../game/assets';
+	import { later, noAlphaVideo, openLater } from './preload';
 
-	// the win titles and the number sheet are decoded while the game loads, so a win never waits for them
-	for (const name of ['nice', 'amazing', 'epic', 'mega', 'insane', 'max']) ready(assetUrl(`banner.${name}`));
-	ready(assetUrl('ui.digits'));
+	// the bonus scene, win titles, cards and lettering come in behind the title screen, decoded before they are needed
+	later(htmlLaterUrls);
+	$effect(() => {
+		if (stateShell.screen !== 'loading') openLater();
+	});
 	import Game from '../components/Game.svelte';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { stateUrlDerived, stateBet } from 'state-shared';
@@ -140,15 +142,16 @@
 			{ duration: 620 * stateShellDerived.pace(), easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
 		);
 	});
+	// the clip he opens the game with is fetched behind the title screen too (the rest follow once he is on the board)
+	$effect(() => {
+		const clip = game.entrance?.style === 'move' && `character/${game.entrance.move}`;
+		const opening = clip && ((noAlphaVideo && fileUrl(`${clip}.webp`)) || fileUrl(`${clip}.webm`));
+		if (opening && stateShell.screen === 'intro') fetch(opening).catch(() => undefined);
+	});
 	// the moves' effects are built while the title screen is up (moveFx.ts), so the first one never stalls the game
 	$effect(() => {
 		if (game.moves && stateShell.screen !== 'loading') moveFx();
 		if (game.winShow && stateShell.screen !== 'loading') winShow(game.winShow.toss.flatMap((id) => fileUrl(`symbols/${id}.png`) ?? []));
-	});
-	// the clip he opens the game with is fetched behind the title screen too
-	$effect(() => {
-		const opening = game.entrance?.style === 'move' && fileUrl(`character/${game.entrance.move}.webm`);
-		if (opening && stateShell.screen === 'intro') fetch(opening).catch(() => undefined);
 	});
 </script>
 

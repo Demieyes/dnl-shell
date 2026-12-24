@@ -7,6 +7,7 @@
 	import { game } from '../game/gameConfig';
 	import { stateShell, stateShellDerived, characterThrow, moveClock, type MoveClip } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
+	import { later, noAlphaVideo } from './preload';
 
 	// on a phone held upright (game.character.portrait) he stands smaller, bottom-left, between the board and the bar
 	// room: the free width beside the board on his side (px), so a seat can shrink to it instead of covering symbols
@@ -40,6 +41,28 @@
 	// game.character.handOver: every other reaction waits loaded in the same way, so no clip is ever fetched as it is needed
 	const REACTIONS = ['win', 'bigwin', 'bonus', 'letdown', 'tease'];
 	const waitingClips = [...moveIds, ...(handOver ? REACTIONS : [])];
+	// They come in one after another once the title screen is up, his opening move first (DNL, Dec 2026: all of them at once,
+	// before the title screen, were half of what a phone had to fetch before the first spin). One wanted sooner loads there and then.
+	const opening = game.entrance?.style === 'move' ? game.entrance.move : undefined;
+	const clipOrder = [...waitingClips].sort((a, b) => Number(b === opening) - Number(a === opening));
+	let arrived = $state<Record<string, boolean>>({});
+	let turn = $state(0);
+	$effect(() => {
+		if (stateShell.screen === 'loading' || turn >= clipOrder.length) return;
+		const video = moveVideos[clipOrder[turn]];
+		const step = () => (turn += 1);
+		if (!video || video.readyState >= 3 || video.error) return void untrack(step);
+		video.preload = 'auto';
+		if (video.readyState === 0) video.load();
+		video.addEventListener('canplaythrough', step, { once: true });
+		video.addEventListener('error', step, { once: true });
+		const patience = setTimeout(step, 6000);
+		return () => {
+			clearTimeout(patience);
+			video.removeEventListener('canplaythrough', step);
+			video.removeEventListener('error', step);
+		};
+	});
 	/** the waiting clip for a reaction (a small win is his win, a look-up his lean-in) */
 	const clipFor = (clip: string) => (!handOver ? clip : clip === 'smallwin' ? 'win' : clip === 'anticipate' ? 'tease' : clip);
 	let moveVideos = $state<Partial<Record<string, HTMLVideoElement>>>({});
@@ -150,11 +173,6 @@
 	// Safari and every iPhone browser (all WebKit) play the clips but drop their see-through background, so
 	// they would show him in a solid box. There he plays the same moves as animated WebP pictures instead
 	// (character/<clip>.webp, made from the clips' own frames), which WebKit draws with transparency.
-	const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
-	const noAlphaVideo =
-		/iPhone|iPad|iPod/.test(ua) ||
-		(/Safari\//.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Edg|Android/.test(ua)) ||
-		(typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 	const pictures: Partial<Record<typeof stateShell.characterClip, string>> = {
 		...moveFiles('webp'),
 		idle: fileUrl('character/idle.webp'),
@@ -171,7 +189,7 @@
 	// the pictures of his moves only have to be in the browser's cache
 	$effect(() => {
 		if (llm2d || !usePictures) return;
-		for (const id of moveIds) if (pictures[id]) fetch(pictures[id]!).catch(() => undefined);
+		later([...clipOrder, 'win', 'bigwin', 'bonus', 'letdown', 'tease'].map((id) => pictures[id as MoveClip]));
 	});
 	// a small win or anticipation without its own picture plays the win or tease picture, at that clip's length
 	const usedPicture = (clip: string) =>
@@ -242,7 +260,7 @@
 	});
 
 	// while a move plays from its own waiting video, his rest clip runs on under it
-	const moving = $derived(!usePictures && waitingClips.includes(clipFor(stateShell.characterClip)) && Boolean(moveVideos[clipFor(stateShell.characterClip)]));
+	const moving = $derived(!usePictures && waitingClips.includes(clipFor(stateShell.characterClip)) && Boolean(moveVideos[clipFor(stateShell.characterClip)]) && Boolean(arrived[clipFor(stateShell.characterClip)]));
 	const rest = (node: HTMLVideoElement) => {
 		if (!handOver) return;
 		idleVideo = node;
@@ -356,7 +374,7 @@
 	{/if}
 	{#if !usePictures && !llm2d && !inOutfit}
 		{#each waitingClips as id (id)}
-			<video class="throwclip" class:handover={handOver} class:on={clipFor(stateShell.characterClip) === id} loop={id === 'tease'} style={`${game.character.clipZoom?.[id] ? `scale:${game.character.clipZoom[id]};transform-origin:50% 100%;` : ''}${game.character.clipShift?.[id] ? `translate:${game.character.clipShift[id] * 100}% 0` : ''}` || undefined} bind:this={moveVideos[id]} src={moveClips[id as MoveClip] ?? baseClips[id as 'win']} muted playsinline preload="auto" onended={() => clipFor(stateShell.characterClip) === id && backToIdle()}></video>
+			<video class="throwclip" class:handover={handOver} class:on={clipFor(stateShell.characterClip) === id} loop={id === 'tease'} style={`${game.character.clipZoom?.[id] ? `scale:${game.character.clipZoom[id]};transform-origin:50% 100%;` : ''}${game.character.clipShift?.[id] ? `translate:${game.character.clipShift[id] * 100}% 0` : ''}` || undefined} bind:this={moveVideos[id]} src={moveClips[id as MoveClip] ?? baseClips[id as 'win']} muted playsinline preload="none" onloadeddata={() => (arrived[id] = true)} onended={() => clipFor(stateShell.characterClip) === id && backToIdle()}></video>
 		{/each}
 	{/if}
 	{#if throwSrc && !usePictures && !llm2d && !inOutfit}

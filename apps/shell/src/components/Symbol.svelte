@@ -13,6 +13,7 @@
 	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 	import { game } from '../game/gameConfig';
 	import { idleClock, idlePose } from '../game/idle.svelte';
+	import { reactBits, reactPose } from '../game/react';
 	import { liveFrames, liveMs, liveScale } from '../game/liveSymbols';
 	import { stateGame } from '../game/stateGame.svelte';
 	import { coinLabel, COIN_TEXT } from '../game/coins';
@@ -46,6 +47,12 @@
 	const clip = new Tween(-1);
 	const frame = $derived(frames && clip.current >= 0 ? frames[Math.min(frames.length - 1, Math.floor(clip.current))] : undefined);
 
+	// Without a clip each symbol still has a move of its own (game.react)
+	const reacts = $derived(frames ? undefined : game.react?.[props.rawSymbol.name]);
+	const act = new Tween(0, { duration: 0 });
+	const move = $derived(reactPose(reacts, act.current));
+	const bits = $derived(reactBits(reacts, act.current, offset));
+
 	const playWin = async () => {
 		const pace = stateShell.special && !stateShell.hurry ? 1 : stateShellDerived.pace();
 		if (frames) {
@@ -55,6 +62,16 @@
 				pop.set(1, { duration: 200 * pace, easing: cubicOut }).then(() => pop.set(0, { duration: 900 * pace, easing: sineInOut })),
 			]);
 			clip.set(-1, { duration: 0 });
+			props.oncomplete?.();
+			return;
+		}
+		if (reacts) {
+			await act.set(0, { duration: 0 });
+			await Promise.all([
+				act.set(1, { duration: 980 * pace }),
+				pop.set(1, { duration: 180 * pace, easing: cubicOut }).then(() => pop.set(0, { duration: 780 * pace, easing: sineInOut })),
+			]);
+			act.set(0, { duration: 0 });
 			props.oncomplete?.();
 			return;
 		}
@@ -96,7 +113,7 @@
 
 	// Wilds and bonus symbols announce themselves with a short bump when they land.
 	const bump = new Tween(0);
-	const swell = $derived(1 + (frame ? 0 : 0.14 * pop.current) + 0.16 * bump.current);
+	const swell = $derived(1 + (frame || reacts ? 0 : 0.14 * pop.current) + 0.16 * bump.current);
 	const playLand = async () => {
 		// a symbol in game.liveOnLand plays its clip as it lands (Captain Squawk arriving on the reel)
 		if (game.liveOnLand?.includes(props.rawSymbol.name)) shine();
@@ -214,9 +231,10 @@
 {/if}
 
 <Container
-	scale={{ x: swell * pose.scaleX * (1 - 0.45 * c * c), y: swell * pose.scaleY * (1 - 0.45 * c * c) }}
-	rotation={pose.rotation + (c > 0 ? Math.sin(c * 40) * 0.12 * (1 - c) : 0)}
-	y={pose.y * SYMBOL_SIZE}
+	scale={{ x: swell * pose.scaleX * move.scaleX * (1 - 0.45 * c * c), y: swell * pose.scaleY * move.scaleY * (1 - 0.45 * c * c) }}
+	x={move.x * SYMBOL_SIZE}
+	rotation={pose.rotation + move.rotation + (c > 0 ? Math.sin(c * 40) * 0.12 * (1 - c) : 0)}
+	y={(pose.y + move.y) * SYMBOL_SIZE}
 	alpha={1 - Math.max(0, c - 0.55) / 0.45}
 >
 	<!-- both stay mounted: the clip's frame shows over the picture's place while it plays -->
@@ -259,3 +277,7 @@
 		/>
 	{/if}
 </Container>
+
+{#each bits as bit}
+	<Circle anchor={0.5} x={bit.x * SYMBOL_SIZE} y={bit.y * SYMBOL_SIZE} diameter={bit.size * SYMBOL_SIZE} backgroundColor={bit.color} backgroundAlpha={bit.alpha} />
+{/each}

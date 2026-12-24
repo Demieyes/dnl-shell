@@ -8,6 +8,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const game = process.env.DNL_GAME || 'sample-lines';
 const gameDir = path.join(root, 'games', game);
 const assetsDir = path.join(gameDir, 'assets');
+// a build serves the small copies tools/shrink-assets.mjs has just made (see svelte.config.js); the dev server the originals
+const namesFile = path.join(root, 'out', 'shrunk', game, 'names.json');
+const names = process.argv.includes('build') && fs.existsSync(namesFile) ? JSON.parse(fs.readFileSync(namesFile, 'utf8')) : { renamed: {}, phone: {} };
 
 const listFiles = (dir, base = dir) =>
 	fs.existsSync(dir)
@@ -26,7 +29,7 @@ const dnlAssets = () => ({
 	resolveId: (id) => (id === 'virtual:dnl-assets' ? '\0virtual:dnl-assets' : undefined),
 	load: (id) =>
 		id === '\0virtual:dnl-assets'
-			? `export const gameId = ${JSON.stringify(game)};\nexport const files = ${JSON.stringify(listFiles(assetsDir))};`
+			? `export const gameId = ${JSON.stringify(game)};\nexport const files = ${JSON.stringify(listFiles(assetsDir))};\nexport const renamed = ${JSON.stringify(names.renamed)};\nexport const phone = ${JSON.stringify(names.phone)};`
 			: undefined,
 });
 

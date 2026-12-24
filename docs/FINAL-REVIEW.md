@@ -46,3 +46,6 @@ python3 tools/check-wins.py <id> <maths folder>
 - After a bonus (played or skipped) every cell shows its symbol in full: nothing covers it (check-layout row "symbol plates always mounted"; bench: buy, skip, look).
 - A round left in a bonus resumes where it stopped: same spin, same total, bats where they stood (bench: vhresume.mjs, dev_resume_event).
 - A max-win chance shown on a feature card matches the maths (check-wins: "max-win chance shown").
+
+`node tools/check-weight.mjs <id>` (after a build): how much a phone fetches before the first spin, the bonus scene's own
+picture, a win move for every symbol, and the replay card at every size. Any FAIL stops the release.

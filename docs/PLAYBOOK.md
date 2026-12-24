@@ -200,3 +200,8 @@ Finish the media, put the game on Engine as an unsubmitted test version, and sto
 4. Wide tile: slide the character down and enlarge him so his legs reach the bottom edge.
 5. Publish in Files makes test version 1. Check the Math page says Ready, then Play Game and spin once.
 A full-screen game running as administrator (League of Legends) seemed to block clicks on his PC.
+
+### Weight (every game)
+
+`package-release.mjs` shrinks the art and runs `tools/check-weight.mjs`; see STUDIO-RULES, "Loading, bonus scene, symbols".
+Pick each symbol's `react` move once the symbols are drawn, and paint the bonus scene before the bonus is judged.

@@ -191,3 +191,19 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - The logo is whole on every screen, short phones included (check-layout "logo whole on the screen").
 - No lettering from another game: `labelFont` sets the title screen's lines and the buy coin (the default is Goat of Valhalla's).
 - The slow-spin tease is themed in every game, never the plain tint (`tease.style`); the bonus symbols already down stay lit.
+
+## Loading, bonus scene, symbols (Dylan, Dec 23 2026)
+Wicker Husband was submitted at 90 MB with one picture for both scenes, symbols that only swelled on a win and a replay
+card wider than a phone, because no check looked. Now the shell does the first two and `tools/check-weight.mjs` fails a
+game on any of them; `package-release.mjs` will not pack a game that fails.
+- A phone fetches at most 10 MB before "tap to continue", a desktop 15, and the whole build stays under 60. Art stays at
+  full quality in `games/<id>/assets`; every build makes its own small copies (`tools/shrink-assets.mjs`: WebP, lighter
+  clips, smaller phone copies).
+- Before the title screen only what it and the first spin show is loaded (`game/assets.ts` FIRST). Bonus scene, banners,
+  cards and lettering come behind the title screen, his clips one after another once he is on the board, the opening one first.
+- The bonus has a scene of its own: its own picture, at another time of day or place, never the main one under a tint.
+  It can be painted from the main scene for free (`games/wicker-husband/source/tools/dusk_yard.py`).
+- Every symbol that pays has a move of its own when it wins: a clip (`liveSymbols`) or one drawn in code (`game.react`).
+- The replay card fits every one of Engine's sizes.
+- After any clean-up of a clip's cut-out, look at every second frame: the burp clip lost part of his mouth for a few frames.
+

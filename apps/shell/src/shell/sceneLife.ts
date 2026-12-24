@@ -78,13 +78,14 @@ export class SceneLife {
 		for (const name of ['uPic', 'uMap', 'uFit', 'uT', 'uAsp', 'uFlare', 'uPollen', 'uSoft', 'uSmoke']) this.at[name] = gl.getUniformLocation(program, name);
 	}
 
-	async load(pictureUrl: string, mapUrl: string) {
+	/** Puts a picture and its life map on the graphics card. `set` 0 is the main scene, 1 the bonus scene. */
+	async load(pictureUrl: string, mapUrl: string, set = 0) {
 		const { gl } = this;
 		if (!gl) return;
 		const images = await Promise.all([picture(pictureUrl), picture(mapUrl)]);
 		if (gl.isContextLost()) return;
-		images.forEach((image, unit) => {
-			gl.activeTexture(gl.TEXTURE0 + unit);
+		images.forEach((image, i) => {
+			gl.activeTexture(gl.TEXTURE0 + set * 2 + i);
 			gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
 			gl.generateMipmap(gl.TEXTURE_2D);
@@ -92,10 +93,16 @@ export class SceneLife {
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 		});
-		gl.uniform1i(this.at.uPic, 0);
-		gl.uniform1i(this.at.uMap, 1);
+		if (set) return;
+		this.use(0);
 		this.aspect = images[0].naturalWidth / images[0].naturalHeight;
 		this.ready = true;
+	}
+
+	/** Which of the loaded scenes is drawn. */
+	use(set: number) {
+		this.gl?.uniform1i(this.at.uPic, set * 2);
+		this.gl?.uniform1i(this.at.uMap, set * 2 + 1);
 	}
 
 	/** 1, or less on a device that falls behind */

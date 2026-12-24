@@ -8,7 +8,7 @@
 export default {
 	id: 'wicker-husband',
 	title: 'Wicker Husband',
-	version: '0.1.0',
+	version: '0.9.0',
 
 	questionnaire: {
 		character: 'A laid-back wicker man in a trucker cap, mirrored shades and an open plaid shirt, red cup in hand',
@@ -19,7 +19,8 @@ export default {
 	},
 
 	// the backyard is alive: clouds, leaves, bulbs, and the grill smokes (and flames up with his Grill Flare)
-	sceneLife: { same: true, wide: { smoke: [0.926, 0.538, 0.085], pollen: true }, tall: { smoke: [0.839, 0.552, 0.062], pollen: true } },
+	// (the bonus is the same yard after sunset, source/tools/dusk_yard.py)
+	sceneLife: { wide: { smoke: [0.926, 0.538, 0.085], pollen: true }, tall: { smoke: [0.839, 0.552, 0.062], pollen: true } },
 
 	palette: { primary: '#d9762e', secondary: '#f2c25a' },
 
@@ -80,6 +81,8 @@ export default {
 	titleScreen: { films: true, filmsColumn: true },
 	// he strolls in and burps as the game opens (Dylan, Dec 2026)
 	entrance: { style: 'move', move: 'M5' },
+	// each symbol's own move when it wins (shell game/react.ts)
+	react: { H1: 'nod', H2: 'sizzle', H3: 'pop', H4: 'unfold', L1: 'roll', L2: 'hop', L3: 'slap', L4: 'swing', L5: 'flip', W: 'flare', S: 'jump' },
 	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 
 	// waiting on the last bonus symbol, the reels still turning catch fire like the grill
@@ -125,9 +128,9 @@ export default {
 		tiers: { 3: 'Sticky Wicker', 4: 'Super Sticky Wicker', 5: 'King of the Yard' },
 		// each bonus is its own time of day in the yard, with its own frame colour and big title (shell/BonusLook.svelte)
 		looks: {
-			3: { color: '#ffb52e', accent: '#ffe27a', air: 'straw', tag: 'Somebody lit the grill…', opens: 'Every wild sticks', light: 'linear-gradient(180deg, rgba(255,170,50,0.42), rgba(255,120,40,0.28) 55%, rgba(120,50,10,0.5))' },
-			4: { color: '#4ad0ff', accent: '#9be8ff', air: 'fireflies', stringLights: true, tag: 'The neighbors showed up…', opens: 'Opens with a Cup Toss', light: 'linear-gradient(180deg, rgba(8,14,60,0.82), rgba(18,40,100,0.62) 60%, rgba(6,40,40,0.72))' },
-			5: { color: '#ff4a26', accent: '#ffc42e', air: 'embers', tag: 'He owns this yard now…', opens: 'Opens with a whole reel of wilds', light: 'radial-gradient(ellipse at 50% 110%, rgba(255,120,20,0.75), rgba(180,20,10,0.62) 50%, rgba(40,0,10,0.85))' },
+			3: { color: '#ffb52e', accent: '#ffe27a', air: 'straw', tag: 'Somebody lit the grill…', opens: 'Every wild sticks', light: 'linear-gradient(180deg, rgba(255,150,60,0.16), rgba(255,130,50,0.08) 55%, rgba(60,20,10,0.12))' },
+			4: { color: '#4ad0ff', accent: '#9be8ff', air: 'fireflies', stringLights: true, tag: 'The neighbors showed up…', opens: 'Opens with a Cup Toss', light: 'linear-gradient(180deg, rgba(8,14,70,0.55), rgba(16,40,110,0.30) 60%, rgba(6,40,50,0.35))' },
+			5: { color: '#ff4a26', accent: '#ffc42e', air: 'embers', tag: 'He owns this yard now…', opens: 'Opens with a whole reel of wilds', light: 'radial-gradient(ellipse at 50% 110%, rgba(255,120,20,0.45), rgba(180,20,10,0.32) 50%, rgba(40,0,10,0.55))' },
 		},
 		// King of the Yard has no buy of its own, so its start card borrows Yard King's picture
 		tierSlots: { 3: 7, 4: 8, 5: 3 },

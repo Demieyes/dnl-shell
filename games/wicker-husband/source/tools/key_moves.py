@@ -61,6 +61,10 @@ def no_haze(im):
     n, lab = cv2.connectedComponents(grey.astype(np.uint8), connectivity=4)
     out = lab == lab[5, -1] if grey[5, -1] else np.zeros_like(grey)
     far = np.zeros_like(out); far[:, 8:] = True
+    # never deeper than the rim itself: where his lip is thin the search ran on into his open mouth and cut a hole in it
+    # for a few frames (found Dec 23 2026)
+    empty = (a < 60).astype(np.uint8); n, lab = cv2.connectedComponents(empty, connectivity=4); side = lab == lab[5, -1]
+    out &= cv2.distanceTransform((~side).astype(np.uint8), cv2.DIST_L2, 5) < 16
     cut = cv2.dilate((out & far).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32)
     part[..., 3] = (a * (1 - np.clip(cv2.GaussianBlur(cut, (0, 0), 1.0) * 1.1, 0, 1))).astype(np.uint8)
     im = im.copy(); im[y0:y1, x0:] = part
