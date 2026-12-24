@@ -94,7 +94,7 @@ export type GameDefinition = {
 		/** all his clips start and end in the same pose: each is played to its end and the next follows on, all kept loaded */
 		handOver?: boolean;
 		/** a clip's own length in ms when it is not clipMs long (the moves' clips too) (the iPhone pictures are sent back to idle after it) */
-		clipLengths?: Record<string, number>;
+		/** how far each frame of each clip is from their common pose (tools/make-clip-rest.py), for the hand-over */ clipRest?: Record<string, number[]>; clipLengths?: Record<string, number>;
 		/** a clip filmed with him smaller in the picture (room for wide arms): how much to grow it, about his feet, to his usual size */
 		clipZoom?: Record<string, number>;
 		/** a clip that leans over the reels is moved off them by this share of his picture's width (minus = left) */

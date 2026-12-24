@@ -1,7 +1,8 @@
 // Cauldron Queen on the DNL shell (Dec 2026): a loud, goofy witch whose potion shop keeps blowing up.
 // Play style after Wicker Husband, bigger and new: 6x5, 15,625 ways, five named spells that make the wilds, and a bonus
 // where every spell she casts makes the next one stronger. Big-win maths: maths/cauldron-queen.
-// ART IS PLACEHOLDER until the Layer set is made (the two witches in source/character are Dylan's to pick from).
+
+import clipRest from './clip-rest.js';
 
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
 export default {
@@ -59,7 +60,7 @@ export default {
 	},
 
 	// she stands on the right, turned to the board (studio rule: the mascot always faces it)
-	character: { side: 'right', scale: 0.86, shift: 0.135, canvas: [768, 1344], portrait: true, portraitScale: 1.7, clipMs: 2417, tap: true, handOver: true,
+	character: { side: 'right', scale: 0.86, shift: 0.135, canvas: [768, 1344], portrait: true, portraitScale: 1.7, clipMs: 2417, tap: true, handOver: true, clipRest,
 		// filmed smaller so nothing is cut off at the picture's side; shown at her own size
 		clipZoom: { M1: 1.3, M2: 1.3, M3: 1.3, M4: 1.3, M5: 1.3, win: 1.3, smallwin: 1.3, bigwin: 1.3, bonus: 1.3, letdown: 1.3, tease: 1.3, anticipate: 1.3 },
 		clipLengths: { M1: 3708, M2: 3667, M3: 4167, M4: 3958, M5: 3917, win: 2417, bigwin: 4667, bonus: 4292, letdown: 4125 } },
@@ -67,8 +68,8 @@ export default {
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: "Witch's Brew", line: 'Every spell makes the next one stronger', featureSlot: 7 },
-			{ title: 'Max Brew', line: 'A 3% chance at the 50,000x max win', featureSlot: 6 },
+			{ title: "Witch's Brew", line: 'Every spell makes the next one stronger', featureSlot: 7, video: 'cards/intro-1.mp4' },
+			{ title: 'Max Brew', line: 'A 3% chance at the 50,000x max win', featureSlot: 6, video: 'cards/intro-2.mp4' },
 		],
 	},
 
@@ -86,7 +87,7 @@ export default {
 	symbolScale: 0.96,
 	board: { kind: 'reels', winFx: 'potion' },
 	hud: { skin: 'witch', skipGutter: true, buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
-	titleScreen: { caps: 'bubble' },
+	titleScreen: { caps: 'bubble', films: true, filmsColumn: true },
 	// she strolls in and blows herself up as the game opens
 	entrance: { style: 'move', move: 'M5' },
 	// each symbol's own filmed win (as Goat and Vampire Husband, sharper)

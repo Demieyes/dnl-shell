@@ -48,6 +48,12 @@ export const stateShell = $state({
 	/** True while the board may be slam-stopped. */
 	canStop: false,
 	characterClip: 'idle' as CharacterClip,
+	/** ms the next clip takes to fade in, by how far apart the two poses are (handOver) */
+	clipFade: 220,
+	/** the time (performance.now) by which the clip playing should have ended; 0: at its own speed */
+	clipRush: 0,
+	/** the next spin of this round has a move in it */
+	moveNext: false,
 	/** how many bonus symbols started the bonus being played: it picks the bonus's look (game.bonus.looks) */
 	bonusTier: null as number | null,
 	/** the move the character is playing (game.moves): 'name' the card is up, 'wind' the camera is on him, 'hit' it strikes */
@@ -167,19 +173,64 @@ const setScene = (scene: 'base' | 'bonus') => {
 	audio.music(scene === 'bonus' ? 'music.bonus' : 'music.base');
 };
 
-/** game.character.handOver: the reaction that follows the clip playing now */
+// ---- one clip into the next (game.character.handOver) ----
+// His clips all start and end in one pose, so they join cleanly when one plays to its end. When something else is due
+// first (Dylan, Dec 2026: "flow into each other when overlapping events happen"):
+//   1. the clip playing is hurried to its end rather than cut (Character.svelte turns its speed up smoothly);
+//   2. if there is no time even for that, it is left at the moment coming up that is nearest that pose (clipRest);
+//   3. the fade between them is as long as the gap between the two poses needs;
+//   4. a small reaction that would run into a move about to come is not started.
+/** Where the clip on screen is, in ms, read off its own clock (set by Character.svelte). */
+export const clipClock: { now?: () => number | undefined; canHold?: boolean } = {};
+const REST_STEP = 1000 / 12;
+/** How far the clip is from the clips' common pose `ahead` ms from now (0 = the same). */
+const gapAt = (ahead = 0) => {
+	const rest = game.character?.clipRest?.[stateShell.characterClip === 'smallwin' ? 'win' : stateShell.characterClip === 'anticipate' ? 'tease' : stateShell.characterClip];
+	const now = clipClock.now?.();
+	if (!rest || now === undefined) return undefined;
+	const at = Math.round((now + ahead) / REST_STEP);
+	return rest[['idle', 'tease', 'anticipate'].includes(stateShell.characterClip) ? at % rest.length : Math.min(rest.length - 1, at)];
+};
+/** Puts a clip on, faded in over 120 ms when the poses match, up to 340 ms when they are far apart. */
+const show = (clip: CharacterClip) => {
+	// (a clip that starts in a pose of its own, as the tease does, counts that gap too)
+	const gap = Math.max(gapAt() ?? 14, clip === 'idle' ? 0 : (game.character?.clipRest?.[clip]?.[0] ?? 0));
+	stateShell.clipFade = Math.round(120 + 220 * Math.max(0, Math.min(1, (gap - 8) / 26)));
+	stateShell.clipRush = 0;
+	stateShell.characterClip = clip;
+};
+/** The reaction that follows the clip playing now. */
 let waiting: { clip: CharacterClip; at: number } | undefined;
+/** A move is about to take over: the clip that ends stands on its last frame for it instead of going back to idle first. */
+let holdFor = 0;
+let held = false;
 /** His clip has played to its end: on to the one that waited, unless its moment has long passed, else back to idle. */
 const clipEnded = () => {
+	if (clipClock.canHold && performance.now() < holdFor) {
+		held = true;
+		const clip = stateShell.characterClip;
+		setTimeout(() => held && stateShell.characterClip === clip && ((held = false), show('idle')), 1100);
+		return;
+	}
 	const next = waiting;
 	waiting = undefined;
-	stateShell.characterClip = next && performance.now() - next.at < 1900 ? next.clip : 'idle';
+	show(next && performance.now() - next.at < 1900 && !(stateShell.moveNext && CLIP_RANK[next.clip] <= 2) ? next.clip : 'idle');
 };
-/** Lets the clip he is playing finish, for at most `ms`, before a move starts. */
+/** Before a move starts: hurries the clip he is playing to its end within `ms`, or finds the best moment to leave it. */
 const clipFree = async (ms: number) => {
 	waiting = undefined;
+	held = false;
+	const free = () => held || ['idle', 'tease'].includes(stateShell.characterClip) || stateShell.hurry || stateShell.skipping;
+	if (free()) return;
 	const until = performance.now() + ms;
-	while (!['idle', 'tease'].includes(stateShell.characterClip) && performance.now() < until && !stateShell.hurry && !stateShell.skipping) await wait(16);
+	holdFor = until + 700;
+	stateShell.clipRush = until;
+	while (!free() && performance.now() < until) await wait(16);
+	if (free()) return;
+	let best = 0;
+	for (let ahead = REST_STEP; ahead <= 500; ahead += REST_STEP) if ((gapAt(ahead) ?? 99) < (gapAt(best) ?? 0) - 1) best = ahead;
+	const leave = performance.now() + best;
+	while (!free() && performance.now() < leave) await wait(16);
 };
 
 /** Plays a character reaction once; the Character component returns to idle. A reaction never cuts in on a
@@ -190,10 +241,18 @@ const react = (clip: Exclude<CharacterClip, 'idle'>) => {
 		// his clips all start and end in the same pose: one is played to its end and the next then follows on, so he never
 		// jumps out of a movement half-way (Dylan, Dec 2026). Only a move cuts in, as the board waits for it.
 		if (now === clip) return;
-		if (now === 'idle' || now === 'tease' || game.moves?.[clip]) {
+		if (now === 'idle' || now === 'tease' || held || game.moves?.[clip]) {
+			// a let-down or a look-up with a move due on the very next spin would only be in its way
+			if (stateShell.moveNext && (clip === 'letdown' || clip === 'anticipate')) return;
 			waiting = undefined;
-			stateShell.characterClip = clip;
-		} else if (clip !== 'tease' && (!waiting || CLIP_RANK[clip] >= CLIP_RANK[waiting.clip])) waiting = { clip, at: performance.now() };
+			held = false;
+			holdFor = 0;
+			show(clip);
+		} else if (clip !== 'tease' && (!waiting || CLIP_RANK[clip] >= CLIP_RANK[waiting.clip])) {
+			waiting = { clip, at: performance.now() };
+			// the bigger the moment waiting, the sooner he is done with this one
+			stateShell.clipRush = performance.now() + (CLIP_RANK[clip] >= 4 ? 650 : 1000);
+		}
 		return;
 	}
 	if (now !== 'tease' && CLIP_RANK[clip] < CLIP_RANK[now]) return;

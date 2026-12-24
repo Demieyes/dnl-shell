@@ -5,7 +5,7 @@
 	import { untrack } from 'svelte';
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
-	import { stateShell, stateShellDerived, characterThrow, moveClock, type MoveClip } from './stateShell.svelte';
+	import { stateShell, stateShellDerived, characterThrow, clipClock, moveClock, type MoveClip } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
 	import { later, noAlphaVideo } from './preload';
 
@@ -82,22 +82,58 @@
 		// (a waiting clip has already been wound back to its first frame, so it starts without a seek)
 		if (video.currentTime > 0.02) video.currentTime = 0;
 		video.play().catch(() => undefined);
-		if (!isMove) return () => windBack(id, video);
+		const hurrying = handOver && untrack(() => hurry(video, isMove ? (game.moves?.[id]?.windMs ?? 0) : 0));
+		if (!isMove)
+			return () => {
+				if (hurrying) hurrying();
+				windBack(id, video);
+			};
 		const now = () => (video.isConnected && !video.error ? video.currentTime * 1000 : undefined);
 		moveClock.now = now;
 		moveClock.id = id;
 		return () => {
 			if (moveClock.now === now) moveClock.now = undefined;
+			if (hurrying) hurrying();
 			windBack(id, video);
 		};
 	});
+	// stateShell.clipRush: something else is due, so the rest of this clip (a move only once its hit is past) is played
+	// faster, up to 2.4 times, eased in so it reads as him hurrying and not as a skip
+	const hurry = (video: HTMLVideoElement, from: number) => {
+		const base = video.playbackRate;
+		let rate = base;
+		let frame = 0;
+		const step = () => {
+			frame = requestAnimationFrame(step);
+			const left = (video.duration - video.currentTime) * 1000;
+			if (!stateShell.clipRush || !(left > 0) || video.currentTime * 1000 < from) return;
+			const need = Math.max(base, Math.min(2.4, left / Math.max(80, stateShell.clipRush - performance.now())));
+			rate += (need - rate) * 0.14;
+			const wanted = Math.round(rate * 8) / 8;
+			if (Math.abs(wanted - video.playbackRate) > 0.1) video.playbackRate = wanted;
+		};
+		frame = requestAnimationFrame(step);
+		return () => cancelAnimationFrame(frame);
+	};
+	// where the clip on screen is, for the hand-over (stateShell gapAt); a picture's own clock is the time it has shown
+	let shownAt = performance.now();
+	$effect(() => {
+		void stateShell.characterClip;
+		shownAt = performance.now();
+	});
+	clipClock.canHold = !(noAlphaVideo && Boolean(fileUrl('character/idle.webp')));
+	clipClock.now = () => {
+		if (!clipClock.canHold) return performance.now() - shownAt;
+		const video = moving ? moveVideos[clipFor(stateShell.characterClip)] : idleVideo;
+		return video && !video.error ? video.currentTime * 1000 : undefined;
+	};
 	// once a clip has faded out it stops and goes back to its first frame, ready for the next time
 	const windBack = (id: string, video: HTMLVideoElement) =>
 		void setTimeout(() => {
 			if (clipFor(stateShell.characterClip) === id) return;
 			video.pause();
 			video.currentTime = 0;
-		}, 400);
+		}, 760);
 	// hidden under another clip his rest clip stands still, and it starts from its first frame as he comes back to rest
 	$effect(() => {
 		if (!handOver || !idleVideo) return;
@@ -109,7 +145,7 @@
 		const timer = setTimeout(() => {
 			video.pause();
 			video.currentTime = 0;
-		}, 260);
+		}, 420);
 		return () => clearTimeout(timer);
 	});
 	const baseClips = {
@@ -350,7 +386,7 @@
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} class:cropped={Boolean(game.character.cropped)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--char-scale:{game.character.scale ?? 1};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
+<div onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} class:cropped={Boolean(game.character.cropped)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--char-scale:{game.character.scale ?? 1};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -363,7 +399,7 @@
 		<!-- the outfit above stands in -->
 	{:else if usePictures && picture}
 		{#key picture}
-			<img use:zoomClip class="moving" src={picture} alt="" draggable="false" in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }} />
+			<img use:zoomClip class="moving" src={picture} alt="" draggable="false" in:fadeIn={{ duration: handOver ? stateShell.clipFade : CROSS_MS }} out:holdOut={{ duration: handOver ? stateShell.clipFade : CROSS_MS }} />
 		{/key}
 	{:else if src}
 		{#key src}
@@ -428,14 +464,14 @@
 	/* game.character.handOver: the new clip fades in on top while the old one stays solid under it, then the old one goes,
 	   so he is never see-through and never jumps */
 	video.throwclip.handover {
-		transition: opacity 130ms linear 130ms;
+		transition: opacity 130ms linear var(--fade, 130ms);
 	}
 	video.throwclip.handover.on {
 		z-index: 4;
-		transition: opacity 130ms linear;
+		transition: opacity var(--fade, 130ms) linear;
 	}
 	video.away.slow {
-		transition: visibility 0s 140ms;
+		transition: visibility 0s calc(var(--fade, 130ms) + 10ms);
 	}
 
 	/* turned to face the board: mirrored about his own centre (the scale property sits on top of any

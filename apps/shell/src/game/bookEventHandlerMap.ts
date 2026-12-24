@@ -157,6 +157,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const after = bookEvents.slice(bookEvents.indexOf(bookEvent) + 1);
 		const next = after.findIndex((event) => event.type === 'reveal');
 		stateShell.moveSpin = (next < 0 ? after : after.slice(0, next)).some((event) => event.type === 'move');
+		const coming = next < 0 ? [] : after.slice(next + 1);
+		const second = coming.findIndex((event) => event.type === 'reveal');
+		stateShell.moveNext = (second < 0 ? coming : coming.slice(0, second)).some((event) => event.type === 'move');
 		stateShell.special = Boolean(game.character?.handOver) && (stateShell.moveSpin || armedPurchase()?.kind === 'spin');
 		if (game.polish?.spinZoom && !stateShell.skipping && !stateShell.moveSpin) stateShell.spinPulse += 1;
 		if (bookEvent.gameType === 'basegame') lastBats = [];
