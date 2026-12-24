@@ -39,15 +39,18 @@ export default {
 
 	// her spells: each makes or lifts the wilds (maths: SPELL_POWER; scene: shell/Moves.svelte, drawn by shell/witchFx.ts)
 	moves: {
-		M1: { name: 'Frog Rain', color: '#6be33a', effect: 'frogs' },
-		M2: { name: 'Broom Crash', color: '#c04bff', effect: 'broom' },
-		M3: { name: 'Cat Attack', color: '#ff4fb0', effect: 'claws' },
-		M4: { name: 'Boil Over', color: '#9be51e', effect: 'goo' },
-		M5: { name: 'Oops!', color: '#ff6ac0', effect: 'poof' },
+		M1: { name: 'Frog Rain', color: '#6be33a', effect: 'frogs', windMs: 1042, source: [0.4, 0.3] },
+		M2: { name: 'Broom Crash', color: '#c04bff', effect: 'broom', windMs: 1542, source: [0.1, 0.42] },
+		M3: { name: 'Cat Attack', color: '#ff4fb0', effect: 'claws', windMs: 1333, source: [0.15, 0.6] },
+		M4: { name: 'Boil Over', color: '#9be51e', effect: 'goo', windMs: 1375, source: [0.12, 0.72] },
+		M5: { name: 'Oops!', color: '#ff6ac0', effect: 'poof', windMs: 1042, source: [0.33, 0.53] },
 	},
 
 	// she stands on the right, turned to the board (studio rule: the mascot always faces it)
-	character: { side: 'right', scale: 0.86, shift: 0.135, canvas: [768, 1344], portrait: true, portraitScale: 1.7, clipMs: 5125, tap: true },
+	character: { side: 'right', scale: 0.86, shift: 0.135, canvas: [768, 1344], portrait: true, portraitScale: 1.7, clipMs: 2417, tap: true, handOver: true,
+		// filmed smaller so nothing is cut off at the picture's side; shown at her own size
+		clipZoom: { M1: 1.3, M2: 1.3, M3: 1.3, M4: 1.3, M5: 1.3, win: 1.3, smallwin: 1.3, bigwin: 1.3, bonus: 1.3, letdown: 1.3, tease: 1.3, anticipate: 1.3 },
+		clipLengths: { M1: 3708, M2: 3667, M3: 4167, M4: 3958, M5: 3917, win: 2417, bigwin: 4667, bonus: 4292, letdown: 4125 } },
 
 	intro: {
 		volatility: 4,
@@ -71,12 +74,15 @@ export default {
 	board: { kind: 'reels', winFx: 'potion' },
 	hud: { skin: 'witch', skipGutter: true, buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
 	titleScreen: {},
-	entrance: { style: 'rise' },
+	// she strolls in and blows herself up as the game opens
+	entrance: { style: 'move', move: 'M5' },
 	// each symbol's own filmed win (as Goat and Vampire Husband, sharper)
 	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: {H1: {frames: 36, ms: 1600}, H2: {frames: 36, ms: 1849}, H3: {frames: 36, ms: 2000}, H4: {frames: 36, ms: 2000}, L1: {frames: 36, ms: 2000}, L2: {frames: 36, ms: 2000}, L3: {frames: 36, ms: 2000}, L4: {frames: 36, ms: 2000}, L5: {frames: 36, ms: 2000}, S: {frames: 36, ms: 2000}, W: {frames: 36, ms: 2000}} },
 	react: { H1: 'nod', H2: 'pop', H3: 'jump', H4: 'unfold', L1: 'roll', L2: 'hop', L3: 'slap', L4: 'swing', L5: 'flip', W: 'flare', S: 'jump' },
 	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	labelFont: 'Titan One',
+	// big wins: the whole shop goes up in the air, with her dancing in the middle of the max win
+	winShow: { toss: ['L1', 'L2', 'L3', 'L4', 'L5', 'H3', 'H4'], hero: ['bigwin', 'bonus', 'M5'] },
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {

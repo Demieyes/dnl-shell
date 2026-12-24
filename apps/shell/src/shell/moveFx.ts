@@ -68,6 +68,7 @@ void main(){
 
   // the scene goes dark and takes the colour
   float dim = ss(0.,.12,t)*(1.-ss(1.05,1.9,t));
+  if(uFx>4) dim *= mix(1.,.38,ss(.1,1.5,outB)); // her spells: the board goes dark, she stays lit, she is the joke
   float vig = length((p-bc)/uRes);
   over(uTint*.10 + vec3(.012,.008,.02), dim*(.46+.34*ss(.2,.75,vig)));
 

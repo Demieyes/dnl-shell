@@ -30,6 +30,11 @@ def key(f):
     rim = cv2.dilate((a < .97).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
     lim = np.maximum(.57 * c[..., 2] + .43 * c[..., 0], .97 * c[..., 0] * (c[..., 0] > c[..., 2])) + 3
     c[..., 1] = np.where(rim, np.minimum(c[..., 1], lim), c[..., 1])
+    # hair and straw thrown about let the screen shine through and go yellow: near an edge, yellow turns back to orange
+    near = cv2.dilate((a < .97).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (33, 33))) > 0
+    yellow = near & (c[..., 2] > 120) & (c[..., 0] < .55 * c[..., 2]) & (c[..., 1] > .60 * c[..., 2])
+    soft = cv2.GaussianBlur(yellow.astype(np.float32), (0, 0), 1.2)
+    c[..., 1] = c[..., 1] * (1 - soft) + np.minimum(c[..., 1], .56 * c[..., 2] + .2 * c[..., 0]) * soft
     return np.dstack([c, a * 255]).astype(np.uint8)
 
 
@@ -39,13 +44,40 @@ def write(name, seq):
     os.makedirs(tmp)
     for i, im in enumerate(seq):
         cv2.imwrite(f'{tmp}/{i:04d}.png', im, [cv2.IMWRITE_PNG_COMPRESSION, 1])
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', f'{tmp}/%04d.png', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '37',
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', f'{tmp}/%04d.png', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '38',
                     '-deadline', 'good', '-cpu-used', '4', '-row-mt', '1', '-auto-alt-ref', '0', f'{OUT}/{name}.webm'], check=True)
     ims = [Image.open(f'{tmp}/{i:04d}.png').resize((384, 672), Image.LANCZOS) for i in range(0, len(seq), 2)]
     ims[0].save(f'{OUT}/{name}.webp', save_all=True, append_images=ims[1:], duration=83, loop=0, quality=80, method=3)
 
 
-for name in sys.argv[1:] or ['idle']:
+# [from, to, speed] in source seconds; HIT: the source second the spell lands (printed as windMs for game.js)
+SEG = {
+    'M1': ([[.25, .9, 1.5], [.9, 2.9, 1], [2.9, 3.8, 1.9], [3.8, 4.75, 1.3]], 1.45),
+    'M2': ([[.1, .7, 1.3], [.7, 2.5, 1], [2.5, 4.6, 1.6]], 1.72),
+    'M3': ([[.1, .6, 1.2], [.6, 3.6, 1], [3.6, 4.7, 1.5]], 1.50),
+    'M4': ([[.05, .8, 1.4], [.8, 3.0, 1], [3.0, 4.8, 1.5]], 1.60),
+    'M5': ([[.3, .8, 1.3], [.8, 3.0, 1], [3.0, 4.8, 1.4]], 1.40),
+    'win': ([[.05, 2.15, 1.15], [3.2, 3.75, 1]], 9),
+    'bigwin': ([[.1, 5.0, 1.05]], 9),
+    'bonus': ([[.05, 4.75, 1.1]], 9),
+    'letdown': ([[.05, 4.75, 1.15]], 9),
+}
+RAMP = np.clip(np.minimum(np.arange(768), 767 - np.arange(768)) / 16.0, 0, 1).astype(np.float32)  # nothing ends in a straight line at the picture's side
+
+
+def mix(x, y, t):  # cross-fade of two see-through frames
+    ax, ay = x[..., 3:].astype(np.float32) / 255 * (1 - t), y[..., 3:].astype(np.float32) / 255 * t
+    al = ax + ay
+    c = (x[..., :3] * ax + y[..., :3] * ay) / np.maximum(al, 1e-3)
+    return np.dstack([np.clip(c, 0, 255), np.clip(al * 255, 0, 255)]).astype(np.uint8)
+
+
+def side(im):
+    im[..., 3] = (im[..., 3] * RAMP[None]).astype(np.uint8)
+    return im
+
+
+for name in sys.argv[1:] or ['idle', 'tease', *SEG]:
     cap = cv2.VideoCapture(f'source/character/{name}-green.mp4')
     fs = []
     while True:
@@ -53,10 +85,32 @@ for name in sys.argv[1:] or ['idle']:
         if not ok:
             break
         fs.append(f)
-    first, last = fs[0].astype(int), fs[-1].astype(int)
-    print(name, len(fs), 'frames, seam', round(np.abs(first - last).mean(), 2), 'next', round(np.abs(first - fs[1]).mean(), 2))
-    seq = [key(f) for f in (fs[:-1] if name in ('idle', 'tease') else fs)]
-    write(name, seq)
-    print(name, round(len(seq) * 1000 / FPS), 'ms')
+    hit = None
     if name == 'idle':
+        seq = [key(f) for f in fs[:-1]]
         cv2.imwrite(f'{OUT}/poster.png', seq[0])
+    elif name == 'tease':  # she leans in and waits, there and back, for as long as the reels do
+        lean = [side(key(f)) for f in fs[26:82]]
+        seq = lean + lean[-2:0:-1]
+    else:
+        segs, at = SEG[name]
+        idx, joints = [], []
+        for n, (x, y, v) in enumerate(segs):
+            if n and abs(segs[n - 1][1] - x) > .05:
+                joints.append(len(idx))
+            t = x
+            while t < y - 1e-6:
+                if hit is None and t >= at:
+                    hit = round(len(idx) * 1000 / FPS)
+                idx.append(min(len(fs) - 1, round(t * FPS)))
+                t += v / FPS
+        done = {}
+        for k in idx:
+            if k not in done:
+                done[k] = side(key(fs[k]))
+        seq = [done[k] for k in idx]
+        for j in joints:
+            for n, w in enumerate((.25, .5, .75)):
+                seq[j - 1 + n] = mix(seq[j - 2], seq[min(len(seq) - 1, j + 2)], w)
+    write(name, seq)
+    print(name, len(seq), 'frames', round(len(seq) * 1000 / FPS), 'ms', '' if hit is None else f'windMs {hit}', flush=True)
