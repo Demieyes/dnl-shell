@@ -86,7 +86,7 @@
     },
     "symbols": [
         {
-            "M2": {
+            "M5": {
                 "paytable": null,
                 "special_properties": [
                     "spell"
@@ -94,37 +94,17 @@
             }
         },
         {
-            "M3": {
-                "paytable": null,
-                "special_properties": [
-                    "spell"
-                ]
-            }
-        },
-        {
-            "H3": {
+            "L4": {
                 "paytable": [
                     {
-                        "3": 0.2
+                        "4": 0.1
                     },
                     {
-                        "4": 0.2
+                        "5": 0.1
                     },
                     {
-                        "5": 0.3
-                    },
-                    {
-                        "6": 0.3
+                        "6": 0.1
                     }
-                ]
-            }
-        },
-        {
-            "W": {
-                "paytable": null,
-                "special_properties": [
-                    "wild",
-                    "multiplier"
                 ]
             }
         },
@@ -147,10 +127,20 @@
             }
         },
         {
-            "M4": {
-                "paytable": null,
-                "special_properties": [
-                    "spell"
+            "H3": {
+                "paytable": [
+                    {
+                        "3": 0.2
+                    },
+                    {
+                        "4": 0.2
+                    },
+                    {
+                        "5": 0.3
+                    },
+                    {
+                        "6": 0.3
+                    }
                 ]
             }
         },
@@ -168,6 +158,21 @@
                     },
                     {
                         "6": 0.2
+                    }
+                ]
+            }
+        },
+        {
+            "L3": {
+                "paytable": [
+                    {
+                        "4": 0.1
+                    },
+                    {
+                        "5": 0.1
+                    },
+                    {
+                        "6": 0.1
                     }
                 ]
             }
@@ -191,11 +196,8 @@
             }
         },
         {
-            "L1": {
+            "L5": {
                 "paytable": [
-                    {
-                        "3": 0.1
-                    },
                     {
                         "4": 0.1
                     },
@@ -205,6 +207,31 @@
                     {
                         "6": 0.1
                     }
+                ]
+            }
+        },
+        {
+            "M3": {
+                "paytable": null,
+                "special_properties": [
+                    "spell"
+                ]
+            }
+        },
+        {
+            "M4": {
+                "paytable": null,
+                "special_properties": [
+                    "spell"
+                ]
+            }
+        },
+        {
+            "W": {
+                "paytable": null,
+                "special_properties": [
+                    "wild",
+                    "multiplier"
                 ]
             }
         },
@@ -235,63 +262,36 @@
             }
         },
         {
+            "L1": {
+                "paytable": [
+                    {
+                        "3": 0.1
+                    },
+                    {
+                        "4": 0.1
+                    },
+                    {
+                        "5": 0.1
+                    },
+                    {
+                        "6": 0.1
+                    }
+                ]
+            }
+        },
+        {
+            "M2": {
+                "paytable": null,
+                "special_properties": [
+                    "spell"
+                ]
+            }
+        },
+        {
             "M1": {
                 "paytable": null,
                 "special_properties": [
                     "spell"
-                ]
-            }
-        },
-        {
-            "L3": {
-                "paytable": [
-                    {
-                        "4": 0.1
-                    },
-                    {
-                        "5": 0.1
-                    },
-                    {
-                        "6": 0.1
-                    }
-                ]
-            }
-        },
-        {
-            "L5": {
-                "paytable": [
-                    {
-                        "4": 0.1
-                    },
-                    {
-                        "5": 0.1
-                    },
-                    {
-                        "6": 0.1
-                    }
-                ]
-            }
-        },
-        {
-            "M5": {
-                "paytable": null,
-                "special_properties": [
-                    "spell"
-                ]
-            }
-        },
-        {
-            "L4": {
-                "paytable": [
-                    {
-                        "4": 0.1
-                    },
-                    {
-                        "5": 0.1
-                    },
-                    {
-                        "6": 0.1
-                    }
                 ]
             }
         }

@@ -80,7 +80,7 @@ export default {
 	},
 
 	features: [
-		{ slot: 1, mode: 'boost', name: 'Moonlit Brew', line: "Witch's Brew lands about three times as often.", rating: 2 },
+		{ slot: 1, mode: 'boost', name: 'Moonlit Brew', line: "Witch's Brew lands about four times as often.", rating: 2 },
 		{ slot: 2, mode: 'blood', name: 'Witching Hour', line: "Every bonus that lands is Bubbling Brew or Queen's Brew.", rating: 3 },
 		{ slot: 3, mode: 'crown', name: "Queen's Call", line: "Every bonus that lands is Queen's Brew.", rating: 4 },
 		{ slot: 4, mode: 'attack', name: 'Potion Splash', line: 'One spin with 2 spells guaranteed, at power 2 or 3.', rating: 4 },
@@ -103,7 +103,7 @@ export default {
 			line: "Always a bonus: Witch's Brew, Bubbling Brew or Queen's Brew.",
 			rating: 5,
 			// from the maths; tools/check-wins.py checks them
-			chances: [["Witch's Brew", 20.0], ['Bubbling Brew', 70.0], ["Queen's Brew", 10.0]],
+			chances: [["Witch's Brew", 14.3], ['Bubbling Brew', 74.6], ["Queen's Brew", 11.1]],
 		},
 	],
 

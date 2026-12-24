@@ -1,0 +1,59 @@
+{
+ "base": {
+  "huge": 6417.841,
+  "royal": 2264.214,
+  "tall": 2013.955,
+  "super": 165.675,
+  "freegame": 76.59,
+  "profit": 7.586,
+  "basegame": 0.42
+ },
+ "boost": {
+  "huge": 6456.665,
+  "royal": 2246.034,
+  "tall": 1984.86,
+  "super": 167.691,
+  "freegame": 78.593,
+  "profit": 17.422,
+  "basegame": 0.732
+ },
+ "blood": {
+  "huge": 6421.434,
+  "royal": 2253.168,
+  "tall": 2045.541,
+  "super": 161.836,
+  "profit": 31.313,
+  "basegame": 0.975
+ },
+ "crown": {
+  "huge": 6511.219,
+  "royal": 2259.09,
+  "basegame": 2.959
+ },
+ "attack": {
+  "basegame": 230.308
+ },
+ "spins": {
+  "basegame": 929.125
+ },
+ "maxh": {
+  "basegame": 430.906
+ },
+ "swarm": {
+  "huge": 5926.844,
+  "tall": 1910.382,
+  "freegame": 78.425
+ },
+ "super": {
+  "huge": 6224.002,
+  "tall": 2066.542,
+  "super": 161.821
+ },
+ "mystery": {
+  "huge": 6488.251,
+  "royal": 2265.06,
+  "tall": 2024.929,
+  "super": 160.831,
+  "freegame": 76.32
+ }
+}

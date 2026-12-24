@@ -24,6 +24,8 @@ for entry in json.load(open(os.path.join(root, "math", "config_fe.json")))["symb
             for kind, value in row.items():
                 pays[(sym, int(kind))] = value
 
+fe = json.load(open(os.path.join(root, "math", "config_fe.json")))
+cap = max(m["max_win"] for m in fe["betModes"].values()) * 100
 for file in sorted(os.listdir(os.path.join(root, "dev-books"))):
     mode = file[:-5]
     checked = 0
@@ -46,6 +48,7 @@ for file in sorted(os.listdir(os.path.join(root, "dev-books"))):
                     want = round(expected * meta.get("ways", 1) * max(meta.get("globalMult", 1), 1) * 100)  # ways already counts wild multipliers
                     if "lineIndex" in meta:  # a line win: the line's added-up wild multipliers
                         want = round(want * max(meta.get("multiplier", 1), 1))
+                want = min(want, cap)  # one win never shows more than the round can pay
                 if abs(want - win["win"]) > 1:
                     fails.append(f"{mode} book {book['id']}: {win['symbol']} x{kind} paid {win['win']/100}x, rules say {want/100}x")
             checked += 1

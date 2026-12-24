@@ -24,10 +24,11 @@ max_wins = {k: v["max_win"] for k, v in json.loads(fe.read_text())["betModes"].i
 def iter_books(path):
     """Yields books one at a time. A full run's books are too large to load whole. Reads the
     readable books file if the run wrote one, otherwise the compressed upload file."""
-    if not path.exists():
+    packed = lib / "publish_files" / (path.stem + ".jsonl.zst")
+    # the upload files first: a readable file can be left over from an earlier trial with other pays (Cauldron Queen, Dec 2026)
+    if packed.exists():
         import io, zstandard  # pip install zstandard (the Math SDK already needs it)
 
-        packed = lib / "publish_files" / (path.stem + ".jsonl.zst")
         with open(packed, "rb") as f:
             for line in io.TextIOWrapper(zstandard.ZstdDecompressor().stream_reader(f), encoding="utf-8"):
                 if line.strip():
