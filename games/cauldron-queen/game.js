@@ -58,13 +58,13 @@ export default {
 		glow: 0x5a2a8a,
 		sets: [{ symbols: ['L1', 'L2', 'L3', 'L4', 'L5'], fill: 0x14202a, rim: 0xb9c4cc, glow: 0x1f5a4a }],
 	},
-	symbolScale: 0.88,
+	symbolScale: 0.96,
 	board: { kind: 'reels', winFx: 'potion' },
 	hud: { skin: 'witch', skipGutter: true, buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
 	titleScreen: {},
 	entrance: { style: 'rise' },
-	// each symbol's own filmed win (as Goat and Vampire Husband, sharper); one without a clip yet uses its `react` move
-	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H2: { frames: 36, ms: 1900 }, H3: { frames: 36, ms: 2000 } } },
+	// each symbol's own filmed win (as Goat and Vampire Husband, sharper)
+	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: {H1: {frames: 36, ms: 1600}, H2: {frames: 36, ms: 1849}, H3: {frames: 36, ms: 2000}, H4: {frames: 36, ms: 2000}, L1: {frames: 36, ms: 2000}, L2: {frames: 36, ms: 2000}, L3: {frames: 36, ms: 2000}, L4: {frames: 36, ms: 2000}, L5: {frames: 36, ms: 2000}, S: {frames: 36, ms: 2000}, W: {frames: 36, ms: 2000}} },
 	react: { H1: 'nod', H2: 'pop', H3: 'jump', H4: 'unfold', L1: 'roll', L2: 'hop', L3: 'slap', L4: 'swing', L5: 'flip', W: 'flare', S: 'jump' },
 	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	labelFont: 'Titan One',

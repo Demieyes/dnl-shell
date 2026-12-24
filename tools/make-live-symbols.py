@@ -17,6 +17,7 @@ Two steps, both from the game folder's symbols:
 The shell (game/liveSymbols.ts) loads the sheets at start and plays each symbol's clip over its place when it wins.
 """
 import json, os, subprocess, sys, tempfile
+import cv2
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -51,14 +52,27 @@ def key(rgb, screen='green'):
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     if screen == 'magenta':
         a = np.clip(255 - (np.minimum(r, b) - g - 30) * 4, 0, 255)
-        lim = g + 8
-        r, b = np.minimum(r, np.maximum(lim, (r + b) // 2 - 40)), np.minimum(b, np.maximum(lim, (r + b) // 2 - 40))
+        spill = np.maximum(0, np.minimum(r, b) - g - 6)  # only what red and blue share over green: a red cap stays red
+        r, b = r - spill, b - spill
     else:
         a = np.clip(255 - (g - np.maximum(r, b) - 30) * 4, 0, 255)
+        # something green inside the symbol (the eyeball jar's green eye): closed in on all sides and not the screen's own green
+        over = g - np.maximum(r, b)
+        n, lab, st, _ = cv2.connectedComponentsWithStats((a < 250).astype(np.uint8))
+        own = np.zeros(a.shape, bool)
+        for k in range(1, n):
+            x, y, w_, h_, area = st[k]
+            if area < 0.01 * a.size and x > 0 and y > 0 and x + w_ < a.shape[1] and y + h_ < a.shape[0]:
+                m = lab == k
+                if over[m].mean() < 120 and np.percentile(over[m], 90) < 170:
+                    own |= m
+        own = cv2.dilate(own.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        green, a = g.copy(), np.where(own, 255, a)
         g = np.minimum(g, np.maximum(r, b) + 8)
         # soft and blurred edges keep the screen's colour under that line and turn yellow-green: held lower there
         rim = np.asarray(Image.fromarray(((a < 245) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0
         g = np.where(rim, np.minimum(g, (0.66 * r + 0.34 * b + 6).astype(np.int16)), g)
+        g = np.where(own, green, g)
     h, w = a.shape
     yy, xx = np.mgrid[0:h, 0:w]
     rr = np.hypot(xx - (w - 1) / 2, yy - (h - 1) / 2) / (w / 2)
