@@ -4,7 +4,7 @@
 	import './theme.css';
 
 	import { getContext } from '../game/context';
-	import { game, configProblems, features, numRows } from '../game/gameConfig';
+	import { game, configProblems, features, numRows, moveEffects } from '../game/gameConfig';
 	import { bookAmountToMultiple } from './format';
 	import { missingRequired, fileUrl, htmlLaterUrls } from '../game/assets';
 	import { later, noAlphaVideo, openLater } from './preload';
@@ -42,6 +42,7 @@
 	import EntranceBats from './EntranceBats.svelte';
 	import Throws from './Throws.svelte';
 	import Moves from './Moves.svelte';
+	import PowerMeter from './PowerMeter.svelte';
 	import BonusLook from './BonusLook.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import MessagePanel from './MessagePanel.svelte';
@@ -150,7 +151,7 @@
 	});
 	// the moves' effects are built while the title screen is up (moveFx.ts), so the first one never stalls the game
 	$effect(() => {
-		if (game.moves && stateShell.screen !== 'loading') moveFx();
+		if (game.moves && stateShell.screen !== 'loading') moveFx(moveEffects);
 		if (game.winShow && stateShell.screen !== 'loading') winShow(game.winShow.toss.flatMap((id) => fileUrl(`symbols/${id}.png`) ?? []));
 	});
 </script>
@@ -186,6 +187,7 @@
 			{/if}
 			{#if game.character?.throw}<Throws />{/if}
 			{#if game.moves}<Moves {rect} portrait={layoutType === 'portrait'} />{/if}
+			{#if stateShell.power}<PowerMeter {rect} />{/if}
 			<Logo />
 			<Ambient />
 			<Life layer="front" />

@@ -1,64 +1,20 @@
-"""Events specific to Cauldron Queen. Rows include the padding row when the board has one, as the reveal does."""
-
-CAULDRON_SYNC = "cauldronSync"
-BREW_SPIN = "brewSpin"
-BREW_END = "brewEnd"
+"""Events specific to Cauldron Queen."""
 
 
-def _pad(gamestate) -> int:
-    return 1 if gamestate.config.include_padding else 0
+def move_event(gamestate, name: str, origin: tuple, wilds: list, changes: list, power: int, cells: list) -> None:
+    """Sent after the reveal, before the wins: she casts a spell. `from` is the spell symbol that set it off (it turns
+    wild); `power` is how strong it is, 1 to 5; `wilds` are the wilds it made or raised, with the multiplier each now
+    has; `changes` are symbols turned into others (Oops!); `cells` are the whole rows or reels it swept."""
+    pad = 1 if gamestate.config.include_padding else 0
+    gamestate.book.add_event({
+        "index": len(gamestate.book.events), "type": "move", "move": name, "power": power,
+        "from": {"reel": origin[0], "row": origin[1] + pad},
+        "wilds": [{"reel": w["reel"], "row": w["row"] + pad, "multiplier": w["mult"]} for w in wilds],
+        "changes": [{"reel": r, "row": row + pad, "name": sym} for r, row, sym in changes],
+        "swept": cells,
+    })
 
 
-def cauldron_sync_event(gamestate, cauldron: tuple, value: int, potions: list) -> None:
-    """After a reveal with the Cauldron on it: every potion on the board becomes `value` (the highest one)."""
-    pad = _pad(gamestate)
-    gamestate.book.add_event(
-        {
-            "index": len(gamestate.book.events),
-            "type": CAULDRON_SYNC,
-            "cauldron": {"reel": cauldron[0], "row": cauldron[1] + pad},
-            "multiplier": value,
-            "potions": [{"reel": r, "row": c + pad} for r, c in potions],
-        }
-    )
-
-
-def brew_spin_event(gamestate, spin: int, total: int, potions: dict, new: set, ingredients: list, cauldron, pour: int) -> None:
-    """One Brewing spin: the shelf after it (every potion and its multiplier, `isNew` for ones that landed now), the
-    ingredients that landed (which potions each one boosted and by how much, or that it added a Pouring spin), the
-    Cauldron if one landed (it brought every potion up to the highest), and the Pouring spins earned so far."""
-    pad = _pad(gamestate)
-    gamestate.book.add_event(
-        {
-            "index": len(gamestate.book.events),
-            "type": BREW_SPIN,
-            "spin": spin,
-            "total": total,
-            "potions": [{"reel": r, "row": c + pad, "multiplier": m, "isNew": (r, c) in new} for (r, c), m in sorted(potions.items())],
-            "ingredients": [
-                {
-                    "reel": i["reel"],
-                    "row": i["row"] + pad,
-                    "boost": i["boost"],
-                    "boosted": [{"reel": r, "row": c + pad} for r, c in i["boosted"]],
-                    "extraSpin": i["extraSpin"],
-                }
-                for i in ingredients
-            ],
-            "cauldron": None if cauldron is None else {"reel": cauldron[0], "row": cauldron[1] + pad},
-            "pourSpins": pour,
-        }
-    )
-
-
-def brew_end_event(gamestate, pour: int, potions: dict) -> None:
-    """Brewing is over: the potions stay where they are as wilds for every Pouring spin."""
-    pad = _pad(gamestate)
-    gamestate.book.add_event(
-        {
-            "index": len(gamestate.book.events),
-            "type": BREW_END,
-            "totalFs": pour,
-            "potions": [{"reel": r, "row": c + pad, "multiplier": m} for (r, c), m in sorted(potions.items())],
-        }
-    )
+def power_event(gamestate, power: int, was: int) -> None:
+    """The bonus: how strong her next spell is. Sent as the bonus opens and after every spell cast in it."""
+    gamestate.book.add_event({"index": len(gamestate.book.events), "type": "power", "power": power, "was": was})

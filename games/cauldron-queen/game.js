@@ -1,42 +1,56 @@
-// Cauldron Queen on the DNL shell (Dec 2026): a sassy witch's potion shop. Play style after Dylan's pick (a collect-then-
-// pay wild bonus): 5x4, 10 paylines, potion wilds whose multipliers add up along a line, the Cauldron that brings every
-// potion up to the highest, and a bonus in two parts, Brewing (potions collected on an empty shelf) then Pouring
-// (paying symbols spin under them). Maths: maths/cauldron-queen. ART IS PLACEHOLDER until the Layer style test.
+// Cauldron Queen on the DNL shell (Dec 2026): a loud, goofy witch whose potion shop keeps blowing up.
+// Play style after Wicker Husband, bigger and new: 6x5, 15,625 ways, five named spells that make the wilds, and a bonus
+// where every spell she casts makes the next one stronger. Big-win maths: maths/cauldron-queen.
+// ART IS PLACEHOLDER until the Layer set is made (the two witches in source/character are Dylan's to pick from).
 
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
 export default {
 	id: 'cauldron-queen',
 	title: 'Cauldron Queen',
-	version: '0.1.0',
+	version: '0.2.0',
 
 	questionnaire: {
-		character: 'A sassy cartoon witch who runs a potion shop',
-		setting: 'Her cosy, cluttered potion shop: shelves of bottles, a bubbling cauldron, candles and a black cat',
-		mathsModel: '5x4, 10 paylines, left to right',
-		twist: 'Potion wilds with multipliers that add up; the Cauldron syncs them; Brewing then Pouring',
+		character: 'A loud, goofy cartoon witch who runs a potion shop and gets every spell slightly wrong',
+		setting: 'Her cluttered potion shop: shelves of bottles, a bubbling cauldron, candles and a grumpy black cat',
+		mathsModel: '6x5, 15,625 ways, left to right',
+		twist: 'Five named spells (Frog Rain, Broom Crash, Cat Attack, Boil Over, Oops!) that make the wilds; in the bonus each spell makes the next one stronger',
 		maxWin: 50000,
 	},
 
 	palette: { primary: '#7a2fd0', secondary: '#7cf0a4' },
 
-	// Dec 2026 remake in the studio's cartoon style (source/art-cartoon, cut by cut.py): the frame's window for the 5x4 board
-	frameArt: { size: [1400, 1333], window: [124, 232, 1153, 952] },
+	frameArt: { size: [1512, 1272], window: [36, 36, 1440, 1200] },
+	// Dylan, Dec 2026: the board as big as it can be. 6x5
+	placement: {
+		desktop: { x: 800, y: 390, scale: 0.94 },
+		landscape: { x: 800, y: 390, scale: 0.94 },
+		tablet: { x: 600, y: 510, scale: 0.97 },
+		portrait: { x: 450, y: 600, scale: 0.955 },
+	},
 
-	// she stands on the right; clips to come from the Layer style test
-	character: { side: 'right', scale: 0.86, canvas: [900, 1600], portrait: true, portraitScale: 1.6, clipMs: 6560, tap: true },
+	// her spells: each makes or lifts the wilds (maths: SPELL_POWER; scene: shell/Moves.svelte, drawn by shell/witchFx.ts)
+	moves: {
+		M1: { name: 'Frog Rain', color: '#6be33a', effect: 'frogs' },
+		M2: { name: 'Broom Crash', color: '#c04bff', effect: 'broom' },
+		M3: { name: 'Cat Attack', color: '#ff4fb0', effect: 'claws' },
+		M4: { name: 'Boil Over', color: '#9be51e', effect: 'goo' },
+		M5: { name: 'Oops!', color: '#ff6ac0', effect: 'poof' },
+	},
+
+	// she stands on the right, turned to the board (studio rule: the mascot always faces it)
+	character: { side: 'right', scale: 0.76, canvas: [720, 1280], portrait: true, portraitScale: 1.45, clipMs: 5000, tap: true },
 
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: 'Potion Splash', line: 'Reels 2 and 3 fill with potion wilds', featureSlot: 4, video: 'cards/intro-1.mp4' },
-			{ title: 'Max Brew', line: 'A 3% chance at the 50,000x max win', featureSlot: 6, video: 'cards/intro-2.mp4' },
+			{ title: "Witch's Brew", line: 'Every spell makes the next one stronger', featureSlot: 7 },
+			{ title: 'Max Brew', line: 'A 3% chance at the 50,000x max win', featureSlot: 6 },
 		],
 	},
 
-	// the studio polish every game gets (Engine reviewer, Dec 2026): a push-in on every spin, a soft blurred scene,
-	// her own small-win reaction
-	polish: { spinZoom: true, backgroundBlur: 0.35, smallWin: true, anticipation: true },
-	// every symbol on a plate (studio rule): highs gold-rimmed, lows silver-rimmed; plates stay inside their cells
+	// the studio polish every game gets (Engine reviewer, Dec 2026)
+	polish: { stillCamera: true, spinZoom: true, smallWin: true, anticipation: true },
+	// every symbol on a plate (studio rule): highs gold-rimmed, lows silver-rimmed
 	plates: {
 		symbols: ['H1', 'H2', 'H3', 'H4'],
 		fill: 0x24103a,
@@ -45,13 +59,13 @@ export default {
 		sets: [{ symbols: ['L1', 'L2', 'L3', 'L4', 'L5'], fill: 0x14202a, rim: 0xb9c4cc, glow: 0x1f5a4a }],
 	},
 	symbolScale: 0.88,
-	// potion splashes, ingredient sparkles and the Cauldron's green waves on the board (shell game/snowFx.ts potionFx)
 	board: { kind: 'reels', winFx: 'potion' },
-	// the DNL crest as the Buy Bonus coin, the studio's title screen
-	hud: { skin: 'witch', buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
-	titleScreen: { films: true, filmsColumn: true },
+	hud: { skin: 'witch', skipGutter: true, buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
+	titleScreen: {},
 	entrance: { style: 'rise' },
-	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', C: 'bob', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
+	react: { H1: 'nod', H2: 'pop', H3: 'jump', H4: 'unfold', L1: 'roll', L2: 'hop', L3: 'slap', L4: 'swing', L5: 'flip', W: 'flare', S: 'jump' },
+	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
+	labelFont: 'Titan One',
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {
@@ -66,30 +80,30 @@ export default {
 	},
 
 	features: [
-		{ slot: 1, mode: 'boost', name: 'Moonlit Brew', line: "Witch's Brew lands about five times as often.", rating: 2 },
+		{ slot: 1, mode: 'boost', name: 'Moonlit Brew', line: "Witch's Brew lands about three times as often.", rating: 2 },
 		{ slot: 2, mode: 'blood', name: 'Witching Hour', line: "Every bonus that lands is Bubbling Brew or Queen's Brew.", rating: 3 },
 		{ slot: 3, mode: 'crown', name: "Queen's Call", line: "Every bonus that lands is Queen's Brew.", rating: 4 },
-		{ slot: 4, mode: 'attack', name: 'Potion Splash', line: 'One spin: reels 2 and 3 fill with potion wilds, sometimes reel 4.', rating: 4 },
-		{ slot: 5, mode: 'spins', name: 'Potion Storm', line: 'One spin: reels 2, 3 and 4 fill with potion wilds, sometimes reel 5.', rating: 5 },
+		{ slot: 4, mode: 'attack', name: 'Potion Splash', line: 'One spin with 2 spells guaranteed, at power 2 or 3.', rating: 4 },
+		{ slot: 5, mode: 'spins', name: 'Potion Storm', line: 'One spin with 2 spells guaranteed, at power 4.', rating: 5 },
 		{
 			slot: 6,
 			mode: 'maxh',
 			name: 'Max Brew',
-			// a chance at max win, as on Max Husband; every other spin still pays (maths: 1 in 33)
-			line: 'A chance at the 50,000x max win. Every other spin still pays: high symbols with potion wilds.',
+			// a chance at max win, as on Max Husband; every other spin still has its spells (maths: 1 in 33)
+			line: 'A chance at the 50,000x max win. Every other spin is high symbols with 2 spells.',
 			rating: 5,
-			chances: [['50,000x max win', 3.0], ['High-symbol spin with potion wilds', 97.0]],
+			chances: [['50,000x max win', 3.0], ['High-symbol spin with 2 spells', 97.0]],
 		},
-		{ slot: 7, mode: 'swarm', name: "Witch's Brew", line: '5 Brewing spins with 1 potion to start, then 3 or more Pouring spins.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Bubbling Brew', line: '6 Brewing spins with 1 potion to start and more potions, then Pouring.', rating: 4 },
+		{ slot: 7, mode: 'swarm', name: "Witch's Brew", line: '8 free spins. Every spell she casts makes the next one stronger.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Bubbling Brew', line: '8 free spins. Starts at power 2, with more spells.', rating: 4 },
 		{
 			slot: 9,
 			mode: 'mystery',
 			name: 'Mystery Cauldron',
 			line: "Always a bonus: Witch's Brew, Bubbling Brew or Queen's Brew.",
 			rating: 5,
-			// from the maths targets; tools/check-wins.py checks them against the built maths
-			chances: [["Witch's Brew", 72.2], ['Bubbling Brew', 16.7], ["Queen's Brew", 11.1]],
+			// from the maths; tools/check-wins.py checks them
+			chances: [["Witch's Brew", 20.0], ['Bubbling Brew', 70.0], ["Queen's Brew", 10.0]],
 		},
 	],
 
@@ -100,29 +114,32 @@ export default {
 		triggerSymbol: 'S',
 		triggerCount: 3,
 		tiers: { 3: "Witch's Brew", 4: 'Bubbling Brew', 5: "Queen's Brew" },
+		looks: {
+			3: { color: '#7de04a', accent: '#d6ffa0', air: 'fireflies', tag: 'Something smells wrong…', opens: 'Every spell makes the next one stronger', light: 'linear-gradient(180deg, rgba(40,120,30,0.18), rgba(20,60,30,0.10) 55%, rgba(10,20,10,0.15))' },
+			4: { color: '#b06bff', accent: '#e2c4ff', air: 'fireflies', tag: 'Now it is bubbling…', opens: 'Starts at power 2', light: 'linear-gradient(180deg, rgba(60,20,120,0.42), rgba(50,20,100,0.24) 60%, rgba(20,8,40,0.35))' },
+			5: { color: '#ff5fb8', accent: '#ffd23e', air: 'embers', tag: 'Who gave her that bottle…', opens: 'Starts at power 3', light: 'radial-gradient(ellipse at 50% 110%, rgba(255,80,180,0.42), rgba(150,20,120,0.30) 50%, rgba(30,0,40,0.5))' },
+		},
 		// Queen's Brew has no buy of its own, so its start card borrows Queen's Call's picture
 		tierSlots: { 3: 7, 4: 8, 5: 3 },
-		// Brewing comes first: its spins are the count on the start card
-		tierSpins: { 3: 5, 4: 6, 5: 7 },
-		spinsLabel: 'Brewing spins',
 		tierLines: {
-			3: '5 Brewing spins · 1 potion to start · then 3+ Pouring spins',
-			4: '6 Brewing spins · 1 potion to start · more potions · then Pouring',
-			5: '7 Brewing spins · 2 potions to start · pays at least 1,000x',
+			3: '8 free spins · starts at power 1 · every spell makes the next one stronger',
+			4: '8 free spins · starts at power 2 · more spells',
+			5: '8 free spins · starts at power 3 · pays at least 1,000x',
 		},
 	},
 
 	rules: [
-		'Wins pay on 10 lines for 3, 4 or 5 of the same symbol on reels next to each other, starting from the first reel.',
-		'The potion is wild: it substitutes for every symbol except the bonus symbol and the Cauldron. In the main game potions land on reels 2 to 5; while Brewing they can land on any reel.',
-		'Every potion carries a multiplier from x2 to x12. The multipliers of all potions in a winning line are added together and multiply that line win.',
-		'The Cauldron lands on reels 2 to 5. When it lands, every potion on the board takes the highest multiplier showing.',
-		"3 bonus symbols start Witch's Brew, 4 start Bubbling Brew, and 5 start Queen's Brew.",
-		"The bonus has two parts. Brewing: the shelf spins empty; potions that land stay where they are. An ingredient raises every potion next to it by 1 to 3; an ingredient with no potion next to it adds a Pouring spin. A Cauldron brings every potion up to the highest.",
-		'Pouring: the paying symbols spin under the potions you kept, for 3 spins plus any spins the ingredients added (up to 10). Potions stay for every Pouring spin.',
+		'Wins pay for the same symbol on reels next to each other, starting from the first reel, in any row: 15,625 ways. The pay table shows how many reels each symbol needs.',
+		'The wild substitutes for every symbol except the bonus symbol. Wilds land on reels 2 to 6.',
+		'A wild can carry a multiplier. Its multiplier applies to every win it is part of; multipliers on different reels multiply each other.',
+		'When a spell symbol lands, she casts that spell and the symbol turns wild. Spells never replace bonus symbols. Every spell has a power from 1 to 5; the stronger it is, the more it does.',
+		'Frog Rain drops 3 to 7 frogs, and each one lands as a wild. Broom Crash turns cells of a row wild, from 4 cells up to 2 whole rows across reels 2 to 6. Boil Over fills a reel with wilds from the bottom, from 3 cells up to 2 whole reels.',
+		'Cat Attack raises the multiplier of every wild on the board by 1 to 3. Oops! turns 2 to 5 kinds of low symbols into high symbols.',
+		"3 bonus symbols start Witch's Brew, 4 start Bubbling Brew and 5 start Queen's Brew, each with 8 free spins.",
+		'The free spins start at spell power 1, 2 or 3 for those three bonuses. Every spell she casts makes the next one a step stronger, up to power 5. The power never drops during the bonus, and the first free spin always has a spell.',
 		"Queen's Brew always pays at least 1,000x the bet.",
-		'Potion Splash, Potion Storm and Max Brew are single spins: the reels named fill with potion wilds. They do not start the bonus.',
-		'Max Brew pays the 50,000x max win on about 1 in 33 rounds (3.0%). Every other round is a spin of high symbols with reels 2 and 3 full of potions, sometimes reel 4.',
+		'Potion Splash, Potion Storm and Max Brew are single spins with 2 spells guaranteed. They do not start free spins.',
+		'Max Brew pays the 50,000x max win on about 1 in 33 rounds (3.0%). Every other round is a spin of high symbols with 2 spells.',
 		'The most a round can pay is 50,000x the bet. The round ends if that is reached.',
 	],
 

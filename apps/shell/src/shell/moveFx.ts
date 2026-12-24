@@ -6,11 +6,15 @@
 //   the scene darkens and takes the move's colour; a white-hot source comes from him to the board; the energy runs along
 //   the grid lines; every cell that changed keeps burning/dripping edges for a while; smoke and debris pass in front.
 
+import { WITCH_GLSL, prepareWitch, witchFront } from './witchFx';
+
 export type MoveCell = { x: number; y: number; at: number }; // centre in px, the second it turns
 export type MoveScene = {
 	effect: string;
 	board: { left: number; top: number; width: number; height: number };
 	cell: number;
+	/** reels and rows, for the light that runs along the grid lines */
+	grid?: [number, number];
 	hand: { x: number; y: number };
 	from: { x: number; y: number };
 	cells: MoveCell[];
@@ -21,8 +25,8 @@ export const MOVE_FX_SECONDS = 2.3;
 /** ms: the hit lands, then `lead` later the first cell turns, then the rest; the scene is held for `hold` after them */
 export const MOVE_HIT = { lead: 380, hold: 650 };
 export const moveStep = (cells: number) => Math.min(100, 520 / Math.max(1, cells));
-const EFFECTS = ['fire', 'splash', 'quake', 'mow', 'burp'];
-const MAX_CELLS = 25;
+const EFFECTS = ['fire', 'splash', 'quake', 'mow', 'burp', ...Object.keys(WITCH_GLSL)];
+const MAX_CELLS = 30;
 
 const VERT = `#version 300 es
 in vec2 a; void main(){ gl_Position = vec4(a,0.,1.); }`;
@@ -32,7 +36,7 @@ const FRAG = (fx: number) => `#version 300 es
 #define uFx ${fx}
 precision highp float; precision highp sampler2D;
 out vec4 o;
-uniform vec2 uRes; uniform float uPix; uniform float uT; uniform vec4 uB; uniform float uS;
+uniform vec2 uRes; uniform float uPix; uniform float uT; uniform vec4 uB; uniform float uS; uniform vec2 uGrid;
 uniform vec2 uHand; uniform vec2 uFrom; uniform vec3 uTint; uniform vec3 uCells[${MAX_CELLS}]; uniform int uN;
 vec3 C = vec3(0.); float A = 0.;
 void over(vec3 c, float a){ a = clamp(a,0.,1.); C = C*(1.-a) + c*a; A = A*(1.-a) + a; }
@@ -58,7 +62,7 @@ void main(){
   vec2 p = vec2(gl_FragCoord.x, uRes.y*uPix - gl_FragCoord.y)/uPix;
   float t = uT, S = uS; vec2 q = p/S;
   float gone = 1.-ss(${(MOVE_FX_SECONDS - 0.55).toFixed(2)}, ${MOVE_FX_SECONDS.toFixed(2)}, t);
-  vec2 bc = uB.xy + uB.zw*.5; vec2 cellPx = uB.zw/5.;
+  vec2 bc = uB.xy + uB.zw*.5; vec2 cellPx = uB.zw/uGrid;
   vec2 g = (p-uB.xy)/cellPx; vec2 bd = abs(p-bc)-uB.zw*.5; float outB = max(bd.x,bd.y)/S; float inB = 1.-ss(-.02,.03,outB);
   vec3 E = vec3(0.);
 
@@ -162,7 +166,7 @@ void main(){
     E += vec3(.42,1.,.18)*run*(.62*exp(-length(vec2(x*.6,y))*.8)+.22*exp(-abs(x)*2.)*back); float stk=ridge(vec2(an*2.6-sp*.12,rr*.5)); E += vec3(.75,1.25,.4)*pow(stk,3.)*exp(-rr*.55)*ss(.8,1.2,rr)*.55*run;
     vec2 sm=puff(q*.9,vec2(x*-.4*t,t*1.1),vec2(0.,-.9)); float hz=ss(.40,.72,sm.x)*back*exp(-side*.85)*(1.-ss(.9,2.,t)); over(mix(vec3(.10,.17,.08),vec3(.68,.80,.45),sm.y),hz*.58);
   }
-  else { // BEER BURP: a rolling cloud of gas pours out of him over the whole board, glowing from inside
+  else if(uFx==4){ // BEER BURP: a rolling cloud of gas pours out of him over the whole board, glowing from inside
     vec2 d=(p-uHand)/S; vec2 aim=normalize(bc-uHand); float r=length(d), an=atan(dot(d,vec2(-aim.y,aim.x)),dot(d,aim)); float grow=1.-exp(-t*2.7); float push=grow*9.8;
     vec2 qq=d*(1.02/(.34+.95*grow))+aim*-t*.55+vec2(0.,11.); vec2 sm=puff(qq,aim*-t*.35+vec2(0.,t*.20),vec2(-.30,-.95)); vec2 s3=puff(qq*2.3+3.,vec2(t*.5,-t*.35),vec2(-.3,-.95)); sm=mix(sm,s3,.30);
     float open=ss(1.42,.75,abs(an)+(sm.x-.5)*1.5+.28*exp(-r*.6)); float wave=push-r+(sm.x-.5)*5.;
@@ -174,6 +178,8 @@ void main(){
     float ring=abs(r-push*.98+.2); E += vec3(.85,1.,.35)*(.035/(ring+.045))*exp(-t*2.8)*open*.9;
     E += vec3(1.,1.05,.5)*.10/(r*r+.10)*exp(-t*3.6)*1.2;
   }
+
+  ${WITCH_GLSL[EFFECTS[fx]] ?? ''}
 
   // smoke rolling in front, along the ground, lit by the move
   float gh=(p.y-(uB.y+uB.w-S*.35))/S; if(gh>-1.2 && uFx!=1){ vec2 fg=puff(q*.62+vec2(0.,4.),vec2(t*.45,-t*.18),vec2(0.,-1.)); float fa=ss(.40,.70,fg.x+gh*.09)*ss(-.9,1.1,gh)*ss(0.,.3,t)*(1.-ss(1.2,2.2,t));
@@ -198,7 +204,7 @@ ${stones ? `  vec2 i=floor(p), f=fract(p), mr=vec2(0.), mg=vec2(0.); float md=8.
   o = vec4(e, h1(mod(i+mg,16.)), 0., 1.);` : `  float v=0.,w=0.,u=0.,a=.5,k=1.,c=0.; for(int j=0;j<5;j++){ float m=n(p*k+c*5.3,16.*k,c); v+=a*m; if(j<3) w+=a*1.1*m; if(j<4){ float q=1.-abs(2.*n(p*k+c*3.7+2.,16.*k,c+7.)-1.); u+=a*q*q; } a*=.5; k*=2.; c+=1.; }
   o = vec4(v,w,u,n(p,16.,11.));`} }`;
 
-type Kind = 'spark' | 'drop' | 'rock' | 'blade' | 'straw' | 'bubble';
+type Kind = 'spark' | 'drop' | 'rock' | 'blade' | 'straw' | 'bubble' | 'slime' | 'star';
 type Bit = { k: Kind; x: number; y: number; vx: number; vy: number; g: number; drag: number; at: number; life: number; r: number; rot: number; vr: number; v: number; near: number };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -266,12 +272,23 @@ const paint = (kind: Kind, variant: number) => {
 		c.moveTo(-40, 5);
 		c.quadraticCurveTo(0, -12 + (variant % 3) * 9, 40, 3);
 		c.stroke();
-	} else if (kind === 'drop') {
+	} else if (kind === 'star') {
+		const tone = ['#ffb3e6', '#ffe48a', '#d3b0ff'][variant % 3];
+		const g = c.createRadialGradient(0, 0, 1, 0, 0, 44);
+		g.addColorStop(0, '#ffffff');
+		g.addColorStop(0.3, tone);
+		g.addColorStop(1, tone);
+		c.fillStyle = g;
+		c.beginPath();
+		for (let i = 0; i < 8; i += 1) {
+			const a = (i / 8) * Math.PI * 2;
+			const r = i % 2 ? 11 : 44;
+			c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+		}
+		c.fill();
+	} else if (kind === 'drop' || kind === 'slime') {
 		const g = c.createRadialGradient(-10, -14, 2, 0, 0, 40);
-		g.addColorStop(0, '#fffbe6');
-		g.addColorStop(0.22, '#ffd05a');
-		g.addColorStop(0.7, '#e08d12');
-		g.addColorStop(1, '#8a4a04');
+		(kind === 'drop' ? ['#fffbe6', '#ffd05a', '#e08d12', '#8a4a04'] : ['#fbffe0', '#b9ff4a', '#4fb81a', '#17560a']).forEach((tone, i) => g.addColorStop([0, 0.22, 0.7, 1][i], tone));
 		c.fillStyle = g;
 		c.beginPath();
 		c.arc(0, 0, 40, 0, 7);
@@ -349,6 +366,42 @@ const debris = (scene: MoveScene): Bit[] => {
 			return { k: 'bubble', x: hand.x, y: hand.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: -1.4 * s, drag: 1.9, at: rand(0, 0.45), life: rand(0.8, 1.7), r: rand(0.03, 0.15) * s, vr: 0, rot: 0 };
 		});
 		add(5, () => ({ k: 'bubble', x: hand.x, y: hand.y, vx: Math.cos(aim) * rand(7, 14) * s, vy: Math.sin(aim) * rand(7, 14) * s + rand(-4, 4) * s, g: -s, drag: 1.4, at: rand(0.05, 0.3), life: rand(1, 1.5), r: rand(0.28, 0.42) * s, vr: 0, rot: 0, near: 1 }));
+	} else if (effect === 'frogs') {
+		for (const cell of cells)
+			add(16, () => {
+				const a = rand(-Math.PI, 0);
+				const v = rand(2.5, 8) * s;
+				return { k: 'slime', x: cell.x, y: cell.y + s * 0.3, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s, g: 14 * s, drag: 0.7, at: cell.at + rand(0, 0.05), life: rand(0.5, 1), r: rand(0.014, 0.02 + 0.06 * Math.random() ** 2) * s, vr: 0 };
+			});
+	} else if (effect === 'broom') {
+		const last = cells[cells.length - 1] ?? from;
+		const run = Math.max(0.2, (last as MoveCell).at - (first?.at ?? 0.3) || 0.5);
+		const wall = dir < 0 ? b.left : b.left + b.width;
+		const rows = [...new Set((cells.length ? cells : [from]).map((cell) => cell.y))];
+		add(90, (i) => {
+			const p = Math.random();
+			return { k: i % 3 ? 'straw' : 'star', x: (first?.x ?? b.left + b.width) + (wall - (first?.x ?? b.left + b.width)) * p, y: rows[i % rows.length] + rand(-0.2, 0.2) * s, vx: -dir * rand(0.5, 5) * s, vy: rand(-6, 2) * s, g: 7 * s, drag: 1.6, at: (first?.at ?? 0.3) + p * run * 1.1 + rand(0, 0.08), life: rand(0.6, 1.2), r: rand(0.05, 0.14) * s, vr: rand(-16, 16) };
+		});
+		add(70, (i) => ({ k: i % 4 ? 'straw' : 'rock', x: wall, y: rows[i % rows.length], vx: -dir * rand(-2, 11) * s, vy: rand(-10, 2) * s, g: 13 * s, drag: 0.7, at: (first?.at ?? 0.3) + run * 1.15 + rand(0, 0.05), life: rand(0.7, 1.3), r: rand(0.05, 0.17) * s, vr: rand(-18, 18) }));
+	} else if (effect === 'claws') {
+		const L = Math.hypot(0.62, 1);
+		const [ax, ay] = [(dir * 0.62) / L, 1 / L];
+		const [mx, my] = [b.left + b.width / 2, b.top + b.height / 2];
+		add(130, (i) => {
+			const u = rand(-0.95, 0.95);
+			const k = (i % 4) - 1.5;
+			const side = Math.random() < 0.5 ? -1 : 1;
+			return { k: i % 5 ? 'spark' : 'star', x: mx + ax * u * b.height * 0.66 - ay * k * 1.22 * s, y: my + ay * u * b.height * 0.66 + ax * k * 1.22 * s, vx: (-ay * side * rand(1, 7) + ax * rand(2, 9)) * s, vy: (ax * side * rand(1, 7) + ay * rand(1, 7)) * s, g: 7 * s, drag: 1.7, at: 0.08 + ((u + 1) / 2) * 0.24 + rand(0, 0.05), life: rand(0.35, 0.9), r: rand(0.012, 0.03) * s * (i % 5 ? 1 : 4) };
+		});
+	} else if (effect === 'goo') {
+		for (const cell of cells)
+			add(9, () => ({ k: Math.random() < 0.45 ? 'bubble' : 'slime', x: cell.x + rand(-0.45, 0.45) * s, y: cell.y + rand(-0.3, 0.3) * s, vx: rand(-3, 3) * s, vy: rand(-6, -1.5) * s, g: 7 * s, drag: 1, at: cell.at + rand(-0.05, 0.5), life: rand(0.5, 1.1), r: rand(0.02, 0.1) * s, vr: 0, rot: 0 }));
+	} else if (effect === 'poof') {
+		add(120, () => {
+			const a = rand(-Math.PI, Math.PI);
+			const v = rand(1.5, 17) * s;
+			return { k: 'star', x: from.x, y: from.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1.6 * s, drag: 2.2, at: rand(0, 0.12), life: rand(0.8, 1.9), r: rand(0.04, 0.17) * s, vr: rand(-5, 5) };
+		});
 	}
 	return list.sort((x, y) => x.near - y.near);
 };
@@ -378,9 +431,13 @@ export class MoveFx {
 	/** Builds every effect ahead of time, behind the title screen, without ever holding the page up: the browser compiles
 	 *  in the background where it can, one effect at a time, and each is drawn once, tiny, so its first real use costs nothing.
 	 *  An effect that is not ready when a move lands goes without its light; the move itself never waits. */
-	async prepare() {
+	async prepare(used: string[] = EFFECTS) {
 		const { gl } = this;
 		for (const kind of ['rock', 'blade', 'straw', 'drop', 'bubble'] as const) for (let v = 0; v < 12; v += 1) paint(kind, v);
+		if (used.some((name) => name in WITCH_GLSL)) {
+			for (const kind of ['slime', 'star'] as const) for (let v = 0; v < 12; v += 1) paint(kind, v);
+			prepareWitch();
+		}
 		if (!gl) return;
 		const parallel = gl.getExtension('KHR_parallel_shader_compile');
 		const rest = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -427,9 +484,10 @@ export class MoveFx {
 			await rest();
 		}
 		for (let fx = 0; fx < EFFECTS.length; fx += 1) {
+			if (!used.includes(EFFECTS[fx])) continue; // only what this game plays
 			const program = await build(FRAG(fx));
 			if (!program) continue;
-			const at = Object.fromEntries(['uRes', 'uPix', 'uT', 'uB', 'uS', 'uHand', 'uFrom', 'uTint', 'uCells', 'uN', 'uNoise', 'uStones'].map((name) => [name, gl.getUniformLocation(program, name)]));
+			const at = Object.fromEntries(['uRes', 'uPix', 'uT', 'uB', 'uS', 'uGrid', 'uHand', 'uFrom', 'uTint', 'uCells', 'uN', 'uNoise', 'uStones'].map((name) => [name, gl.getUniformLocation(program, name)]));
 			gl.useProgram(program);
 			gl.uniform1i(at.uNoise, 0);
 			gl.uniform1i(at.uStones, 1);
@@ -518,6 +576,7 @@ export class MoveFx {
 				gl.uniform1f(at.uT, t);
 				gl.uniform4f(at.uB, b.left, b.top, b.width, b.height);
 				gl.uniform1f(at.uS, scene.cell);
+				gl.uniform2f(at.uGrid, ...(scene.grid ?? [5, 5]));
 				gl.uniform2f(at.uHand, scene.hand.x, scene.hand.y);
 				gl.uniform2f(at.uFrom, scene.from.x, scene.from.y);
 				gl.uniform3fv(at.uTint, hex(scene.color));
@@ -531,6 +590,7 @@ export class MoveFx {
 			for (const canvas of [this.light, this.front]) canvas.style.visibility = 'hidden';
 			return false;
 		}
+		if (scene!.effect in WITCH_GLSL) witchFront(c, scene!, t, height);
 		for (const b of this.bits) {
 			const a = t - b.at;
 			if (a < 0 || a > b.life) continue;
@@ -543,7 +603,7 @@ export class MoveFx {
 				const e = Math.exp(-b.drag * a);
 				const [dx, dy] = [b.vx * e, b.vy * e + b.g * a];
 				const tail = 0.03 * (1 - 0.6 * p);
-				const hot = scene!.effect === 'mow' ? ['#f4ffd0', '#9dff4a'] : ['#fff3c4', '#ff8a24'];
+				const hot = scene!.effect === 'mow' ? ['#f4ffd0', '#9dff4a'] : scene!.effect === 'claws' ? ['#fff0fb', '#ff4fc0'] : ['#fff3c4', '#ff8a24'];
 				c.globalCompositeOperation = 'lighter';
 				c.lineCap = 'round';
 				c.globalAlpha = fade * 0.55;
@@ -562,7 +622,7 @@ export class MoveFx {
 				c.save();
 				c.globalAlpha = fade * (b.k === 'bubble' ? 0.9 : 1);
 				c.translate(x, y);
-				if (b.k === 'drop') {
+				if (b.k === 'drop' || b.k === 'slime') {
 					const vy = b.vy * Math.exp(-b.drag * a) + b.g * a;
 					const vx = b.vx * Math.exp(-b.drag * a);
 					c.rotate(Math.atan2(vy, vx));
@@ -579,10 +639,10 @@ export class MoveFx {
 
 let shared: MoveFx | undefined;
 /** the one MoveFx of the game; the first call (the title screen) starts building it */
-export const moveFx = () => {
+export const moveFx = (used?: string[]) => {
 	if (!shared) {
 		shared = new MoveFx();
-		void shared.prepare();
+		void shared.prepare(used);
 	}
 	return shared;
 };

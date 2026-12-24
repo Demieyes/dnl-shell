@@ -434,6 +434,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateGame.grab = null;
 			stateShellDerived.setScene('base');
 			stateShell.bonusTier = null;
+			stateShell.power = null;
 		});
 		await waitForTimeout(300);
 	},
@@ -583,6 +584,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// Wicker Husband: the wilds already stuck stand still over the next spin's reels; new ones land with it
 		pourPotions = bookEvent.wilds.filter((wild) => !wild.isNew).map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
 	},
+	power: async (bookEvent: BookEventOfType<'power'>) => {
+		// Cauldron Queen: her next spell is a step stronger (shell/PowerMeter.svelte)
+		stateShell.power = { now: bookEvent.power, was: bookEvent.was, key: bookEvent.index + 1 };
+		if (bookEvent.power > bookEvent.was && !stateShell.skipping) await waitForTimeout(stateShell.turbo ? 200 : 420);
+	},
 	move: async (bookEvent: BookEventOfType<'move'>) => {
 		// The character's named move, played as a small scene: the symbol flares and the name card slams in
 		// as he winds up, then the move lands on the board cell by cell. The camera stays still.
@@ -615,11 +621,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			for (let left = ms * quick; left > 0 && !(stateShell.hurry && landed) && !stateShell.skipping; left -= 50) await waitForTimeout(Math.min(50, left));
 		};
 		// the effect runs across from his side, down the reel, or everywhere at once: the cells follow it
+		const rising = game.moves?.[bookEvent.move]?.effect === 'goo'; // it fills the reel from the bottom
 		const order = [...bookEvent.changes.map((change) => ({ ...change, raw: { name: change.name } as RawSymbol })), ...bookEvent.wilds.map((wild) => ({ ...wild, raw: wildOf(wild) }))].sort((a, b) =>
-			(b.reel - a.reel) * (game.character?.side === 'left' ? -1 : 1) || a.row - b.row,
+			(b.reel - a.reel) * (game.character?.side === 'left' ? -1 : 1) || (rising ? b.row - a.row : a.row - b.row),
 		);
 		const cells = order.map(({ reel, row }) => ({ reel, row }));
-		const scene = { id: bookEvent.move, key: ++moveKey, from: bookEvent.from, cells };
+		const scene = { id: bookEvent.move, power: bookEvent.power, key: ++moveKey, from: bookEvent.from, cells };
 		const from = cellOf(bookEvent.from);
 		if (from) from.symbolState = 'land';
 		// a game with a sound for each move (game.audio.fx, by the move's symbol) stays quiet until the move lands
@@ -767,6 +774,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			pourPotions = brewed.potions.map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
 			stateShell.freeSpins = { current: 0, total: brewed.totalFs, label: 'POURING' };
 		}
+		const strength = findLast('power');
+		if (strength && trigger) await playBookEvent({ ...strength, was: strength.power }, { bookEvents });
 		if (update) await playBookEvent(update, { bookEvents });
 		if (total) await playBookEvent(total, { bookEvents });
 		// Captain Squawk: his grab level comes from the bonus size and every parrot seen so far, and the coins

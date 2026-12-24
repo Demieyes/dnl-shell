@@ -11,8 +11,8 @@ Two steps, both from the game folder's symbols:
 
   2. python3 tools/make-live-symbols.py sheets <game-id>
      keys each clip off its green, trims the still tail, takes 30 frames and lays them out as one sheet
-     (assets/symbols/live/<ID>.webp: 6 columns x 5 rows of 160 px, as the shell reads them), and prints the
-     game.js entry: liveSymbols: { frame: 160, cols: 6, scale: 768 / 560, clips: { ...: { frames: 30, ms } } }.
+     (assets/symbols/live/<ID>.webp: 6 columns x 5 rows of 320 px (160 was blurry on a big board, Dec 2026), as the shell reads them), and prints the
+     game.js entry: liveSymbols: { frame: 320, cols: 6, scale: 768 / 560, clips: { ...: { frames: 30, ms } } }.
 
 The shell (game/liveSymbols.ts) loads the sheets at start and plays each symbol's clip over its place when it wins.
 """
@@ -21,7 +21,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FRAME, COLS, ROWS, CANVAS, SYMBOL = 160, 6, 5, 768, 560
+FRAME, COLS, ROWS, CANVAS, SYMBOL = 320, 6, 5, 768, 560
 
 
 def frames(game):
@@ -75,14 +75,14 @@ def sheets(game):
             continue
         sid = f[:-4]
         with tempfile.TemporaryDirectory() as tmp:
-            subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(src, f), '-vf', 'fps=24,scale=256:256:flags=lanczos',
+            subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(src, f), '-vf', 'fps=24,scale=512:512:flags=lanczos',
                             os.path.join(tmp, '%03d.png')], check=True)
             raw = [np.asarray(Image.open(os.path.join(tmp, p)).convert('RGB')) for p in sorted(os.listdir(tmp))]
         # skip an opening that does not match the symbol (a chest clip that starts closed): start on the first frame
         # within the first second that looks like the symbol as it rests on the reels
         ref_path = os.path.join(src, sid + '_first.png')
         if os.path.exists(ref_path):
-            ref = np.asarray(Image.open(ref_path).convert('RGB').resize((256, 256), Image.LANCZOS), dtype=np.int16)
+            ref = np.asarray(Image.open(ref_path).convert('RGB').resize((512, 512), Image.LANCZOS), dtype=np.int16)
             d = [np.abs(fr.astype(np.int16) - ref).mean() for fr in raw[:24]]
             start = next(i for i, v in enumerate(d) if v <= min(d) + 3)
             raw = raw[start:]

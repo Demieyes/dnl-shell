@@ -2,6 +2,7 @@
 
 import random
 from game_override import GameStateOverride
+from game_events import power_event
 from src.calculations.statistics import get_random_outcome
 from src.events.events import reveal_event
 
@@ -16,19 +17,25 @@ class GameState(GameStateOverride):
             if self.betmode in self.config.feature_spins:
                 self.run_feature_spin()
             else:
-                self.draw_board(emit_event=True)
-                self.apply_cauldron()
-                self.evaluate_lines_board()
+                self.draw_board(emit_event=False)
+                spell = None
+                if self.count_special_symbols("scatter") < 3 and random.random() < self.config.base_spell_chance:
+                    spell = self.put_spell()
+                reveal_event(self)
+                # now and then one gets away from her: a main game spell at power 2 or 3
+                self.cast(spell, random.choices([1, 2, 3], [80, 15, 5])[0], {1: 88, 2: 12})
+                self.evaluate_ways_board()
                 self.win_manager.update_gametype_wins(self.gametype)
                 if self.check_fs_condition() and self.check_freespin_entry():
                     self.run_freespin_from_base()
                 elif self.win_manager.running_bet_win > self.get_current_betmode().get_cost():
-                    # A plain spin that pays more than it cost (game_optimization.py, "profit").
+                    # A plain spin that pays more than it cost. Marked so the optimiser can set
+                    # how often these come up (game_optimization.py, "profit").
                     self.record({"profit": "1", "gametype": self.gametype})
             self.evaluate_finalwin()
             self.check_repeat()
-            # House rule: the 5-symbol bonus never pays less than 1,000x the bet, nor less than twice the price of the
-            # mode it landed in. A round that falls short is drawn again.
+            # House rule: the 5-symbol bonus (5 bonus symbols) never pays less than 1,000x the bet,
+            # nor less than twice the price of the mode it landed in. A round that falls short is drawn again.
             if not self.repeat and self.criteria == "royal":
                 floor = max(self.config.royal_floor, 2 * self.get_current_betmode().get_cost())
                 if self.final_win < floor:
@@ -36,41 +43,49 @@ class GameState(GameStateOverride):
         self.imprint_wins()
 
     def run_feature_spin(self) -> None:
-        """The one-spin features: the listed reels fill with potions, sometimes one more reel, maybe a Cauldron."""
+        """The one-spin features: one spin with her spells guaranteed, at the power the feature names."""
         spec = self.config.feature_spins[self.betmode]
-        cond = self.get_current_distribution_conditions()
+        conditions = self.get_current_distribution_conditions()
         self.draw_board(emit_event=False)
-        reels = list(spec["reels"])
-        if cond.get("all_reels"):
-            reels = [0, 1, 2, 3, 4]
-        elif spec["extra_reel"] is not None and random.random() < spec["extra_chance"]:
-            reels.append(spec["extra_reel"])
-        # each chosen reel fills with potions top to bottom, every one with its own multiplier
-        placed = set()
-        for reel in reels:
-            for row in range(self.config.num_rows[reel]):
-                self.put_potion(reel, row, get_random_outcome(cond["potion_mults"]))
-                placed.add((reel, row))
-        if cond.get("all_reels") or random.random() < spec["cauldron"]:
-            self.put_cauldron_on_free_cell(placed)
-        self.get_special_symbols_on_board()
+        names = conditions.get("spells")
+        if names is None:
+            # Oops! alone makes few wilds and Cat Attack needs wilds to claw, so the first spell always fills the board
+            names = [get_random_outcome({"M1": 45, "M2": 28, "M4": 27})]
+            names += [n for n in random.sample(list(self.config.spells), 5) if n not in names][: spec["spells"] - 1]
+        # Cat Attack goes last: it claws everything the others made
+        spells = [self.put_spell(n) for n in sorted(names, key=lambda n: n == "M3")]
         reveal_event(self)
-        self.apply_cauldron()
-        self.evaluate_lines_board()
+        power = conditions.get("power") or get_random_outcome(spec["power"])
+        for spell in spells:
+            self.cast(spell, power, {1: 1})
+        self.evaluate_ways_board()
         self.win_manager.update_gametype_wins(self.gametype)
+        if self.win_manager.running_bet_win >= 5000:
+            # Marked so the optimiser can hold these under Stake's 5% cap (game_optimization.py, "big").
+            self.record({"big": "1", "gametype": self.gametype})
 
     def run_freespin(self) -> None:
-        """The bonus: Brewing (potions collected on an empty shelf), then Pouring (paying symbols spin under them)."""
+        """The bonus: every spell she casts makes the next one a step stronger. The board is fresh on every spin; what
+        grows is her power."""
         self.reset_fs_spin()
         tier = self.config.bonus_tiers[min(max(self.count_special_symbols("scatter"), 3), 5)]
-        potions, pour = self.brew(tier)
-        self.tot_fs = pour
+        conditions = self.get_current_distribution_conditions()
+        power = conditions.get("power", tier["power"])
+        chance = conditions.get("chance", tier["chance"])
+        power_event(self, power, power)
         while self.fs < self.tot_fs and not self.wincap_triggered:
             self.update_freespin()
             self.draw_board(emit_event=False)
-            self.place_potions(potions)
-            self.get_special_symbols_on_board()
+            # her first spin always has a spell, so a bonus never opens quietly
+            spell = self.put_spell() if self.fs == 1 or random.random() < chance else None
             reveal_event(self)
-            self.evaluate_lines_board()
+            self.cast(spell, power, tier["mults"])
+            if spell and power < 5:
+                power += 1
+                power_event(self, power, power - 1)
+            self.evaluate_ways_board()
             self.win_manager.update_gametype_wins(self.gametype)
+        if self.win_manager.running_bet_win >= 1000:
+            # Marked so the optimiser can set how often a bonus pays 1,000x (tall) and 5,000x (huge).
+            self.record({"huge" if self.win_manager.running_bet_win >= 5000 else "tall": "1"})
         self.end_freespin()

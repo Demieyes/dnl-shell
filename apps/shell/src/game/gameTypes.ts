@@ -153,7 +153,7 @@ export type GameDefinition = {
 	/** frame/reels.png drawn at any size: its pixel size and the board window inside it [x, y, width, height] */
 	frameArt?: { size: [number, number]; window: [number, number, number, number] };
 	/** The character's named moves (the maths' `move` event): move symbol -> its name card, colour and drawn effect */
-	moves?: Record<string, { name: string; color: string; effect: 'fire' | 'splash' | 'quake' | 'mow' | 'burp';
+	moves?: Record<string, { name: string; color: string; effect: 'fire' | 'splash' | 'quake' | 'mow' | 'burp' | 'frogs' | 'broom' | 'claws' | 'goo' | 'poof';
 		/** his own clip for it, character/<move>.webm + .webp: ms into it the move lands (the effect starts there) */
 		windMs?: number;
 		/** where on that clip's picture it comes from (his mouth, his cup), as fractions of its width and height */

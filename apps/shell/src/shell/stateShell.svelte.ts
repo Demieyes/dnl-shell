@@ -51,9 +51,11 @@ export const stateShell = $state({
 	/** how many bonus symbols started the bonus being played: it picks the bonus's look (game.bonus.looks) */
 	bonusTier: null as number | null,
 	/** the move the character is playing (game.moves): 'name' the card is up, 'wind' the camera is on him, 'hit' it strikes */
+	/** Cauldron Queen's bonus: how strong her next spell is, 1 to 5 */
+	power: null as null | { now: number; was: number; key: number },
 	/** a move's effect with no spin behind it: he burps as the game opens (game.entrance 'move') */
 	flourish: null as null | { id: string; key: number },
-	move: null as null | { id: string; key: number; phase: 'name' | 'wind' | 'hit'; from: { reel: number; row: number }; cells: { reel: number; row: number }[] },
+	move: null as null | { id: string; key: number; /** how strong it is, where moves grow (Cauldron Queen) */ power?: number; phase: 'name' | 'wind' | 'hit'; from: { reel: number; row: number }; cells: { reel: number; row: number }[] },
 	/** snowballs (or whatever he throws) in flight from his hand to a spot on the screen, screen pixels */
 	throws: [] as { id: number; x0: number; y0: number; x1: number; y1: number; ms: number }[],
 	/** Main-game spins in a row that paid nothing. */

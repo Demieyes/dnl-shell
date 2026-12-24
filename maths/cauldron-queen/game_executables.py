@@ -1,95 +1,93 @@
-"""Potions, the Cauldron, the Brewing shelf and line wins."""
+"""Her five spells, and the ways evaluation."""
 
 import random
 from game_calculations import GameCalculations
-from game_events import cauldron_sync_event, brew_spin_event, brew_end_event
-from src.calculations.lines import Lines
+from game_events import move_event
+from src.calculations.ways import Ways
 from src.calculations.statistics import get_random_outcome
-from src.events.events import reveal_event
 
 
 class GameExecutables(GameCalculations):
 
-    def evaluate_lines_board(self):
-        self.win_data = Lines.get_lines(self.board, self.config, multiplier_method="symbol")
+    def evaluate_ways_board(self):
+        self.win_data = Ways.get_ways_data(self.config, self.board)
         if self.win_data["totalWin"] > 0:
-            Lines.record_lines_wins(self)
+            Ways.record_ways_wins(self)
             self.win_manager.update_spinwin(self.win_data["totalWin"])
-        Lines.emit_linewin_events(self)
+        Ways.emit_wayswin_events(self)
 
-    # ---- potions and the Cauldron ------------------------------------------
-    def put_potion(self, reel: int, row: int, mult: int) -> None:
+    def wild_mult(self, default: dict) -> int:
+        return get_random_outcome(self.get_current_distribution_conditions().get("wild_mults", default))
+
+    def put_spell(self, name: str = None):
+        """A spell symbol on a free cell of reels 2 to 6 (never on a wild, a bonus symbol or another spell)."""
+        name = name or get_random_outcome(self.config.spells)
+        taken = ("W", "S", *self.config.spells)
+        free = [(r, row) for r in self.config.wild_reels for row in range(self.config.num_rows[r]) if self.board[r][row].name not in taken]
+        if not free:
+            return None
+        reel, row = random.choice(free)
+        self.board[reel][row] = self.create_symbol(name)
+        return name, (reel, row)
+
+    def cast(self, spell, power: int, mults: dict) -> None:
+        """Casts a spell on the board as it stands and tells the front end. Bonus symbols and spells still waiting to be
+        cast are never covered. A wild caught by Frog Rain, Broom Crash or Boil Over keeps the higher multiplier."""
+        if spell is None:
+            return
+        name, origin = spell
+        reels, rows, power = self.config.wild_reels, self.config.num_rows, max(1, min(5, power))
+        level = self.config.spell_power[name][power - 1]
+        safe = ("S", *self.config.spells)
+        open_cell = lambda r, row: (r, row) == origin or self.board[r][row].name not in safe
+        cells, changes, swept = [origin], [], []
+        if name == "M1":  # Frog Rain
+            low, high = level
+            pool = [(r, row) for r in reels for row in range(rows[r]) if (r, row) != origin and open_cell(r, row) and self.board[r][row].name != "W"]
+            cells += random.sample(pool, min(len(pool), random.randint(low, high)))
+        elif name == "M2":  # Broom Crash
+            # her row first; at low power she only gets part of the way across, always through the spell itself
+            other = random.sample([row for row in range(rows[0]) if row != origin[1]], 1)[0]
+            for row, wide in ((origin[1], min(level, len(reels))), (other, level - len(reels))):
+                if wide <= 0:
+                    continue
+                lefts = [i for i in range(len(reels) - wide + 1) if row == other or origin[0] in reels[i : i + wide]]
+                left = random.choice(lefts)
+                swept.append(row)
+                cells += [(r, row) for r in reels[left : left + wide] if (r, row) != origin and open_cell(r, row)]
+        elif name == "M4":  # Boil Over
+            # the goo rises from the bottom of the reel; the spell itself always turns wild
+            other = random.choice([r for r in reels if r != origin[0]])
+            for r, tall in ((origin[0], min(level, rows[origin[0]])), (other, level - rows[origin[0]])):
+                if tall <= 0:
+                    continue
+                swept.append(r)
+                cells += [(r, row) for row in range(rows[r] - tall, rows[r]) if (r, row) != origin and open_cell(r, row)]
+        elif name == "M5":  # Oops!
+            high = get_random_outcome({"H1": 10, "H2": 20, "H3": 30, "H4": 40})
+            lows = random.sample(["L1", "L2", "L3", "L4", "L5"], level)
+            for r in range(self.config.num_reels):
+                for row in range(rows[r]):
+                    if self.board[r][row].name in lows:
+                        self.board[r][row] = self.create_symbol(high)
+                        changes.append((r, row, high))
+        touched = []
+        for r, row in cells:
+            mult = 1 if name == "M3" else self.wild_mult(mults)
+            if self.board[r][row].name == "W":
+                mult = max(mult, self.board[r][row].multiplier)
+            touched.append(self.set_wild(r, row, mult))
+        if name == "M3":  # Cat Attack: every wild on the board, the spell's own included
+            touched = [
+                self.set_wild(r, row, self.board[r][row].multiplier + level)
+                for r in reels for row in range(rows[r]) if self.board[r][row].name == "W"
+            ]
+        if name == "M2":
+            swept = [row + (1 if self.config.include_padding else 0) for row in swept]
+        move_event(self, name, origin, touched, changes, power, swept)
+
+    def set_wild(self, reel: int, row: int, mult: int) -> dict:
+        mult = min(int(mult), self.config.max_wild_mult)
         self.board[reel][row] = self.create_symbol("W")
         self.board[reel][row].assign_attribute({"multiplier": mult})
-
-    def cells_with(self, name: str) -> list:
-        return [(r, c) for r in range(self.config.num_reels) for c in range(self.config.num_rows[r]) if self.board[r][c].name == name]
-
-    def apply_cauldron(self) -> None:
-        """A Cauldron on the board brings every potion up to the highest multiplier showing."""
-        cauldrons = self.cells_with("C")
-        potions = self.cells_with("W")
-        if not cauldrons or len(potions) < 2:
-            return
-        top = max(self.board[r][c].get_attribute("multiplier") for r, c in potions)
-        for r, c in potions:
-            self.board[r][c].assign_attribute({"multiplier": top})
-        cauldron_sync_event(self, cauldrons[0], top, potions)
-
-    def put_cauldron_on_free_cell(self, avoid: set) -> None:
-        free = [(r, c) for r in range(self.config.num_reels) for c in range(self.config.num_rows[r]) if (r, c) not in avoid and self.board[r][c].name != "S"]
-        if free:
-            r, c = random.choice(free)
-            self.board[r][c] = self.create_symbol("C")
-
-    # ---- the bonus: Brewing, then Pouring ----------------------------------
-    def brew(self, tier: dict) -> tuple:
-        """Brewing: an empty shelf; potions that land stay; ingredients boost the potions beside them (or add a Pouring
-        spin when none is beside them); a Cauldron brings every potion up to the highest. Returns (potions, pour)."""
-        cond = self.get_current_distribution_conditions()
-        p_potion = cond.get("brew_potion", tier["potion"])
-        p_cauldron = cond.get("brew_cauldron", tier["cauldron"])
-        mults = cond.get("brew_mults", tier["mults"])
-        rows, reels = self.config.num_rows[0], self.config.num_reels
-        potions = {}
-        for r, c in random.sample([(r, c) for r in range(reels) for c in range(rows)], tier["start"]):
-            potions[(r, c)] = get_random_outcome(mults)
-        pour = self.config.pour_spins
-        total = tier["brew"]
-        for spin in range(1, total + 1):
-            new, ingredients = set(), []
-            empty = [(r, c) for r in range(reels) for c in range(rows) if (r, c) not in potions]
-            random.shuffle(empty)
-            landed_ing = []
-            for cell in empty:
-                if len(potions) < self.config.max_potions and random.random() < p_potion:
-                    potions[cell] = get_random_outcome(mults)
-                    new.add(cell)
-                elif random.random() < tier["ingredient"]:
-                    landed_ing.append(cell)
-            for r, c in landed_ing:
-                beside = [(r + dr, c + dc) for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (r + dr, c + dc) in potions]
-                boost = get_random_outcome(self.config.boosts)
-                if beside:
-                    for cell in beside:
-                        potions[cell] = min(potions[cell] + boost, 100)
-                    ingredients.append({"reel": r, "row": c, "boost": boost, "boosted": beside, "extraSpin": False})
-                else:
-                    extra = pour < self.config.max_pour
-                    pour += 1 if extra else 0
-                    ingredients.append({"reel": r, "row": c, "boost": 0, "boosted": [], "extraSpin": extra})
-            cauldron = None
-            if len(potions) >= 2 and random.random() < p_cauldron:
-                free = [(r, c) for r in range(reels) for c in range(rows) if (r, c) not in potions and (r, c) not in landed_ing]
-                if free:
-                    cauldron = random.choice(free)
-                    top = max(potions.values())
-                    for cell in potions:
-                        potions[cell] = top
-            brew_spin_event(self, spin, total, potions, new, ingredients, cauldron, pour)
-        brew_end_event(self, pour, potions)
-        return potions, pour
-
-    def place_potions(self, potions: dict) -> None:
-        for (r, c), m in potions.items():
-            self.put_potion(r, c, m)
+        return {"reel": reel, "row": row, "mult": mult}

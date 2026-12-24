@@ -143,3 +143,6 @@ export const spinPadding = (gameType: 'basegame' | 'freegame') =>
 export const maxWin = game.questionnaire.maxWin;
 
 export { game };
+
+/** the drawn effects this game's moves use: only these are built */
+export const moveEffects = Object.values(game.moves ?? {}).map((move) => move.effect as string);

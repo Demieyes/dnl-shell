@@ -7,6 +7,7 @@
 	import { fileUrl } from '../game/assets';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { MOVE_HIT, moveStep, moveFx } from './moveFx';
+	import { moveEffects } from '../game/gameConfig';
 
 	type Rect = { left: number; top: number; width: number; height: number };
 	const { rect, portrait = false }: { rect: Rect; portrait?: boolean } = $props();
@@ -16,7 +17,7 @@
 	const lines = $derived(look?.name.split(' ') ?? []);
 
 	let layer = $state<HTMLDivElement>();
-	const fx = moveFx(); // built behind the title screen, so a first move never waits for it
+	const fx = moveFx(moveEffects); // built behind the title screen, so a first move never waits for it
 	let frame = 0;
 	let began = 0;
 
@@ -56,6 +57,7 @@
 			color: look.color,
 			board: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
 			cell: size,
+			grid: [numReels, numRows],
 			hand: hand(),
 			from: at(move.from),
 			cells: move.cells.map((cell, i) => ({ ...at(cell), at: ((MOVE_HIT.lead + i * moveStep(move.cells.length)) * pace) / 1000 })),
@@ -77,7 +79,7 @@
 		if (!opening || !own || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		fx.resize(w, h, window.devicePixelRatio);
 		const middle = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-		fx.start({ effect: own.effect, color: own.color, board: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, cell: size, hand: hand(opening.id), from: middle, cells: [] });
+		fx.start({ effect: own.effect, color: own.color, board: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, cell: size, grid: [numReels, numRows], hand: hand(opening.id), from: middle, cells: [] });
 		began = performance.now();
 		cancelAnimationFrame(frame);
 		frame = requestAnimationFrame(run);
@@ -105,6 +107,7 @@
 			<div class="card" class:portrait style:--s="{portrait ? size * 0.44 : Math.min(size * 0.62, rect.left / 5.4)}px" style:left="{portrait ? rect.left + rect.width * (game.character?.side === 'left' ? 0.67 : 0.33) : game.character?.side === 'left' ? (w + rect.left + rect.width) / 2 : rect.left / 2}px" style:top="{portrait ? rect.top + rect.height * 1.2 : rect.top + rect.height * 0.43}px">
 				{#if icon && !portrait}<img src={icon} alt="" />{/if}
 				{#each lines as line}<b>{line}</b>{/each}
+				{#if (move.power ?? 1) > 1}<em>Power {move.power}</em>{/if}
 			</div>
 		{/key}
 	{/if}
@@ -123,6 +126,8 @@
 	.card img { width: calc(var(--s) * 2.3); height: auto; margin-bottom: calc(var(--s) * -0.1); filter: drop-shadow(0 0 14px var(--c)); }
 	.card b { font-weight: 400; color: #fff; -webkit-text-stroke: calc(var(--s) * 0.16) #1c0d05; paint-order: stroke fill; text-shadow: 0 calc(var(--s) * 0.09) 0 #1c0d05, 0 0 calc(var(--s) * 0.5) var(--c); }
 	.card b + b { color: var(--c); font-size: 1.12em; }
+	.card em { margin-top: calc(var(--s) * 0.16); padding: 0.18em 0.6em 0.14em; border-radius: 999px; background: #1c0d05; color: #fff3cf; font-style: normal; font-size: 0.42em; line-height: 1; }
+	.card.portrait em { align-self: center; margin: 0; }
 	.card.portrait { display: flex; gap: 0.3em; white-space: nowrap; }
 	@keyframes in { from { opacity: 0; } }
 	@keyframes pulse { from { opacity: 0.6; } to { opacity: 1; } }
