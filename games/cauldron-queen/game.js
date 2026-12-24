@@ -87,6 +87,7 @@ export default {
 	symbolScale: 0.96,
 	board: { kind: 'reels', winFx: 'potion' },
 	hud: { skin: 'witch', skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
+	wildBadge: true,
 	cardScene: { glow: '#7de04a' },
 	titleScreen: { caps: 'bubble', films: true, filmsColumn: true },
 	// she strolls in and blows herself up as the game opens
@@ -137,7 +138,7 @@ export default {
 			line: "Always a bonus: Witch's Brew, Bubbling Brew or Queen's Brew.",
 			rating: 5,
 			// from the maths; tools/check-wins.py checks them
-			chances: [["Witch's Brew", 14.3], ['Bubbling Brew', 74.6], ["Queen's Brew", 11.1]],
+			chances: [["Witch's Brew", 36.4], ['Bubbling Brew', 53.2], ["Queen's Brew", 10.4]],
 		},
 	],
 

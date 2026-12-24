@@ -86,35 +86,27 @@
     },
     "symbols": [
         {
-            "M5": {
-                "paytable": null,
-                "special_properties": [
-                    "spell"
-                ]
-            }
-        },
-        {
-            "L4": {
-                "paytable": [
-                    {
-                        "4": 0.1
-                    },
-                    {
-                        "5": 0.1
-                    },
-                    {
-                        "6": 0.1
-                    }
-                ]
-            }
-        },
-        {
-            "L2": {
+            "H4": {
                 "paytable": [
                     {
                         "3": 0.1
                     },
                     {
+                        "4": 0.2
+                    },
+                    {
+                        "5": 0.2
+                    },
+                    {
+                        "6": 0.2
+                    }
+                ]
+            }
+        },
+        {
+            "L5": {
+                "paytable": [
+                    {
                         "4": 0.1
                     },
                     {
@@ -123,6 +115,14 @@
                     {
                         "6": 0.1
                     }
+                ]
+            }
+        },
+        {
+            "S": {
+                "paytable": null,
+                "special_properties": [
+                    "scatter"
                 ]
             }
         },
@@ -145,26 +145,42 @@
             }
         },
         {
-            "H4": {
+            "M1": {
+                "paytable": null,
+                "special_properties": [
+                    "spell"
+                ]
+            }
+        },
+        {
+            "L4": {
                 "paytable": [
                     {
-                        "3": 0.1
+                        "4": 0.1
                     },
                     {
-                        "4": 0.2
+                        "5": 0.1
                     },
                     {
-                        "5": 0.2
-                    },
-                    {
-                        "6": 0.2
+                        "6": 0.1
                     }
                 ]
             }
         },
         {
-            "L3": {
+            "M3": {
+                "paytable": null,
+                "special_properties": [
+                    "spell"
+                ]
+            }
+        },
+        {
+            "L1": {
                 "paytable": [
+                    {
+                        "3": 0.1
+                    },
                     {
                         "4": 0.1
                     },
@@ -196,8 +212,19 @@
             }
         },
         {
-            "L5": {
+            "M5": {
+                "paytable": null,
+                "special_properties": [
+                    "spell"
+                ]
+            }
+        },
+        {
+            "L2": {
                 "paytable": [
+                    {
+                        "3": 0.1
+                    },
                     {
                         "4": 0.1
                     },
@@ -211,14 +238,6 @@
             }
         },
         {
-            "M3": {
-                "paytable": null,
-                "special_properties": [
-                    "spell"
-                ]
-            }
-        },
-        {
             "M4": {
                 "paytable": null,
                 "special_properties": [
@@ -227,19 +246,10 @@
             }
         },
         {
-            "W": {
+            "M2": {
                 "paytable": null,
                 "special_properties": [
-                    "wild",
-                    "multiplier"
-                ]
-            }
-        },
-        {
-            "S": {
-                "paytable": null,
-                "special_properties": [
-                    "scatter"
+                    "spell"
                 ]
             }
         },
@@ -262,11 +272,17 @@
             }
         },
         {
-            "L1": {
+            "W": {
+                "paytable": null,
+                "special_properties": [
+                    "wild",
+                    "multiplier"
+                ]
+            }
+        },
+        {
+            "L3": {
                 "paytable": [
-                    {
-                        "3": 0.1
-                    },
                     {
                         "4": 0.1
                     },
@@ -276,22 +292,6 @@
                     {
                         "6": 0.1
                     }
-                ]
-            }
-        },
-        {
-            "M2": {
-                "paytable": null,
-                "special_properties": [
-                    "spell"
-                ]
-            }
-        },
-        {
-            "M1": {
-                "paytable": null,
-                "special_properties": [
-                    "spell"
                 ]
             }
         }

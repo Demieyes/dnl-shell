@@ -55,6 +55,8 @@ export type GameDefinition = {
 	hud?: { skin?: 'viking' | 'pirate' | 'snow' | 'witch'; buyCoin?: boolean; /** a white-on-clear mark (e.g. 'ui/dnl-mark.png') struck in gold into the buy coin */ buyMark?: string; /** a round picture (e.g. 'ui/dnl-emblem.png', the DNL crest) used as the whole coin face */ buyFace?: string; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean; /** skip button in the gutter left of the board on wide screens, and smaller on phones */ skipGutter?: boolean; /** a picture of a ship's wheel (e.g. 'fx/wheel.png', hub open in the middle) set round the spin button in place of the drawn one */ wheel?: string };
 	/** how the bonus opens: 'storm' strikes lightning across the screen and lands a bigger, rimmed start card */
 	/** 'broadside' (a sea game): three cannons fire across the screen, then the card lands in an oak-and-gold panel */
+	/** a wild's multiplier on a bold round badge in its corner, in place of plain lettering across it */
+	wildBadge?: boolean;
 	/** the bonus's start and total cards show the bonus scene in full colour with the character in it (decor/card-start.webp, card-end.webp) */
 	cardScene?: { /** colour of the light behind the words */ glow: string };
 	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' };

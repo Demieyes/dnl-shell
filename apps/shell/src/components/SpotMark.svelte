@@ -29,12 +29,12 @@
 
 {#if !covered}
 	<Container x={getSymbolX(spot.reel)} y={(spot.row - 0.5) * S}>
-		<Rectangle x={-size / 2} y={-size / 2} width={size} height={size} borderRadius={S * 0.16} backgroundColor={color} backgroundAlpha={0.13} />
-		<Rectangle x={-size / 2} y={-size / 2} width={size} height={size} borderRadius={S * 0.16} backgroundAlpha={0} borderColor={color} borderWidth={6} />
+		<Rectangle x={-size / 2} y={-size / 2} width={size} height={size} borderRadius={S * 0.16} backgroundColor={color} backgroundAlpha={spot.multiplier > 1 ? 0.12 : 0.05} />
+		<Rectangle x={-size / 2} y={-size / 2} width={size} height={size} borderRadius={S * 0.16} backgroundAlpha={0} borderColor={color} borderWidth={spot.multiplier > 1 ? 7 : 4} alpha={spot.multiplier > 1 ? 1 : 0.4} />
 		{#if spot.multiplier > 1}
 			<Container x={S * 0.29} y={-S * 0.29} scale={0.4 + 0.6 * pop.current}>
-				<Circle anchor={0.5} diameter={S * 0.44} backgroundColor={0x250a33} borderColor={color} borderWidth={6} />
-				<Text anchor={0.5} text={`x${spot.multiplier}`} style={{ fontFamily: 'Titan One', fontSize: S * (spot.multiplier > 9 ? 0.19 : 0.24), fill: color }} />
+				<Circle anchor={0.5} diameter={S * 0.48} backgroundColor={0x250a33} borderColor={color} borderWidth={6} />
+				<Text anchor={0.5} text={`x${spot.multiplier}`} style={{ fontFamily: 'Titan One', fontSize: S * (spot.multiplier > 9 ? 0.21 : 0.27), fill: color }} />
 			</Container>
 		{/if}
 	</Container>

@@ -107,9 +107,15 @@
 	<BoardContainer>
 		<Rectangle isMask x={-SYMBOL_SIZE} width={layout.width + SYMBOL_SIZE * 2} height={layout.height} />
 		{@render symbols()}
-		{#each context.stateGame.spots as spot (`${spot.reel}:${spot.row}`)}<SpotMark {spot} />{/each}
 	</BoardContainer>
 </BoardContext>
+
+<!-- Cauldron Queen's bonus: what each spot remembers. A layer of its own, or every new symbol would be drawn over it -->
+<Container visible={context.stateGame.spots.length > 0}>
+	<BoardContainer>
+		{#each context.stateGame.spots as spot (`${spot.reel}:${spot.row}`)}<SpotMark {spot} />{/each}
+	</BoardContainer>
+</Container>
 
 <!-- game.frameOnTop: the carved frame over the resting and spinning symbols (its bars hide them as they
      pass the edge, like a real reel window), under the winning ones and the effects -->
