@@ -89,7 +89,7 @@ export default {
 	winShow: { toss: ['L1', 'L2', 'L3', 'L4', 'L5', 'H2', 'H3'], hero: ['bigwin', 'bonus', 'M5'] },
 
 	features: [
-		{ slot: 1, mode: 'boost', name: 'Cookout Boost', line: 'Sticky Wicker lands about five times as often.', rating: 2 },
+		{ slot: 1, mode: 'boost', name: 'Cookout Boost', line: 'Sticky Wicker lands about three times as often.', rating: 2 },
 		{ slot: 2, mode: 'blood', name: 'Backyard Legend', line: 'Every bonus that lands is Super Sticky Wicker or King of the Yard.', rating: 3 },
 		{ slot: 3, mode: 'crown', name: 'Yard King', line: 'Every bonus that lands is King of the Yard.', rating: 4 },
 		{ slot: 4, mode: 'attack', name: 'Wicker Drop', line: 'One spin with a wicker wild on reels 2 and 3, sometimes reel 4.', rating: 4 },

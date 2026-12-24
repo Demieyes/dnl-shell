@@ -103,5 +103,29 @@ if library:
         if round(float(c.group(2)), 1) != actual:
             fails.append(f"{mode} shows a {c.group(2)}% max-win chance but the maths gives {actual}%")
 
+# 4. "lands about five times as often" on a chance feature must be what the maths does (Wicker Husband said five, the maths
+# gives three: found while submitting, Dec 2026). The first bonus size is the one the line names.
+WORDS = {"twice": 2, "two times": 2, "three times": 3, "four times": 4, "five times": 5, "six times": 6, "ten times": 10}
+if library:
+    import zstandard
+    def first_bonus(mode):
+        weights = {int(r[0]): int(r[1]) for r in csv.reader(open(os.path.join(pub, f"lookUpTable_{mode}_0.csv")))}
+        got, least = {}, None
+        with open(os.path.join(pub, f"books_{mode}.jsonl.zst"), "rb") as f:
+            for line in io.TextIOWrapper(zstandard.ZstdDecompressor().stream_reader(f)):
+                if "freeSpinTrigger" not in line:
+                    continue
+                book = json.loads(line)
+                n = len(next(e for e in book["events"] if e["type"] == "freeSpinTrigger")["positions"])
+                got[n] = got.get(n, 0) + weights.get(book["id"], 0)
+        return got[min(got)] / sum(weights.values())
+    for mode, line in re.findall(r"mode:\s*'(\w+)'[^\n]*?line:\s*[\"']([^\n]*?as often)", text):
+        said = next((v for k, v in WORDS.items() if k in line), None)
+        if said:
+            real = first_bonus(mode) / first_bonus("base")
+            print(f"{mode}: says {said} times as often, maths {real:.1f} times")
+            if abs(real - said) > 0.5:
+                fails.append(f'{mode} says "{line}" but the maths gives {real:.1f} times')
+
 print("\n".join(fails) if fails else "PASS")
 sys.exit(1 if fails else 0)
