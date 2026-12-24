@@ -69,7 +69,7 @@ def wilds(a, f, born):
                 cv2.circle(a, (int(px), int(py)), max(1, int(s)), (70, 190, 30), -1, cv2.LINE_AA); cv2.circle(a, (int(px - s * .3), int(py - s * .3)), max(1, int(s * .4)), (215, 255, 150), -1, cv2.LINE_AA)
     return a
 def encode(name, seq):
-    p = subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart assets/cards/{name}.mp4'.split(), stdin=subprocess.PIPE); n = 10
+    p = subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r {FPS} -i - -vf scale=640:400:flags=lanczos -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -movflags +faststart assets/cards/{name}.mp4'.split(), stdin=subprocess.PIPE); n = 10
     for i in range(n): k = (i + 1) / (n + 1); seq[-n + i] = cv2.addWeighted(seq[-n + i], 1 - k, seq[0], k, 0)  # the end melts into the start: no jump
     for f in seq: p.stdin.write(f.tobytes())
     p.stdin.close(); p.wait(); mc.Image.fromarray(np.vstack([np.hstack([cv2.resize(seq[int(len(seq) * k / 16)], (384, 240)) for k in range(r * 4, r * 4 + 4)]) for r in range(4)])).save(f'/tmp/fxh/{name}.jpg', quality=88); print(name, len(seq))

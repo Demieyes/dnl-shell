@@ -145,7 +145,8 @@
 		<div class="films" class:column={game.titleScreen?.filmsColumn}>
 			{#each films as film}
 				<figure class="film">
-					<video src={film.src} poster={film.poster} autoplay muted loop playsinline disablepictureinpicture preload="auto"></video>
+					<!-- (the film is fetched once the game itself is in: until then its still stands there) -->
+					<video src={percent >= 100 ? film.src : undefined} poster={film.poster} autoplay muted loop playsinline disablepictureinpicture preload="auto"></video>
 					<figcaption>{film.title}</figcaption>
 				</figure>
 			{/each}

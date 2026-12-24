@@ -60,10 +60,25 @@ for (const [name, viewport, mobile, limit] of [['phone', { width: 375, height: 6
 		if (request.url().startsWith('http://localhost') && fs.existsSync(file) && fs.statSync(file).isFile()) seen.set(path.relative(build, file), fs.statSync(file).size);
 	});
 	const sum = () => [...seen.values()].reduce((a, b) => a + b, 0);
+	// the page itself notes the moment the title appears: seen from here, a slow computer notices it seconds late and counted
+	// what only starts behind it (Cauldron Queen, Dec 2026)
+	await page.addInitScript(() => {
+		performance.setResourceTimingBufferSize(1000);
+		const watch = new MutationObserver(() => { if (document.querySelector('.title, .intro')) { window.__titleAt = performance.now(); watch.disconnect(); } });
+		watch.observe(document, { childList: true, subtree: true });
+	});
 	await page.goto(address);
 	await page.waitForSelector('.title, .intro', { timeout: 60000 });
-	const first = sum();
-	const heavy = [...seen].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([file, size]) => `${file} ${(size / MB).toFixed(1)}`).join(', ');
+	const started = await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.startTime > window.__titleAt).map((e) => new URL(e.name).pathname.slice(1)));
+	const after = new Set(started.map((file) => decodeURIComponent(file)));
+	// (a request still under way has no entry yet: only what is known to have finished before, or to have begun before, counts)
+	const before = new Set(await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.startTime <= window.__titleAt).map((e) => decodeURIComponent(new URL(e.name).pathname.slice(1)))));
+	await page.waitForTimeout(9000);
+	for (const file of await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.startTime <= window.__titleAt).map((e) => decodeURIComponent(new URL(e.name).pathname.slice(1))))) before.add(file);
+	before.add('index.html');
+	const early = [...seen].filter(([file]) => before.has(file) && !after.has(file));
+	const first = early.reduce((a, [, size]) => a + size, 0);
+	const heavy = early.sort((a, b) => b[1] - a[1]).slice(0, 6).map(([file, size]) => `${file} ${(size / MB).toFixed(1)}`).join(', ');
 	await page.waitForTimeout(12000);
 	check(`${name}: before the title screen`, first <= limit * MB, `${(first / MB).toFixed(1)} MB (limit ${limit}), ${(sum() / MB).toFixed(1)} MB once everything is in. Heaviest: ${heavy}`);
 	await context.close();
