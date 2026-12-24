@@ -2,11 +2,18 @@
 	// Behind the bonus start card and the total-win card, as in Vampire Bride: the game's
 	// own scene, blurred and dimmed, with a few slow motes of light.
 	import { getContext } from '../game/context';
-	import { assetUrl } from '../game/assets';
+	import { assetUrl, fileUrl } from '../game/assets';
+	import { game } from '../game/gameConfig';
+
+	// game.cardScene: the scene stays bright and in the game's colours, and the character stands in it, celebrating
+	// (reviewer, Dec 2026: the bonus's start and total cards were text on black, the dullest screens in the game)
+	const { figure, bonus = false }: { figure?: 'start' | 'end'; bonus?: boolean } = $props();
+	const lively = game.cardScene;
+	const figureUrl = figure && lively ? fileUrl(`decor/card-${figure}.webp`) : undefined;
 
 	const context = getContext();
 	const upright = $derived(['portrait', 'tablet'].includes(context.stateLayoutDerived.layoutType()));
-	const picture = $derived(assetUrl(upright ? 'background.base.portrait' : 'background.base'));
+	const picture = $derived(assetUrl(`background.${lively && bonus ? 'bonus' : 'base'}${upright ? '.portrait' : ''}`));
 	const motes = Array.from({ length: 14 }, (_, index) => ({
 		left: (index * 43 + 9) % 100,
 		top: (index * 67 + 13) % 100,
@@ -17,7 +24,9 @@
 </script>
 
 <div class="backdrop" aria-hidden="true">
-	{#if picture}<div class="picture" style:background-image="url({picture})"></div>{/if}
+	{#if picture}<div class="picture" class:lively style:background-image="url({picture})"></div>{/if}
+	{#if lively}<div class="vignette" style:--glow={lively.glow}></div>{/if}
+	{#if figureUrl}<img class="figure" class:upright src={figureUrl} alt="" draggable="false" />{/if}
 	{#each motes as mote}
 		<i
 			style:left="{mote.left}%"
@@ -43,6 +52,25 @@
 		background: center / cover no-repeat;
 		filter: blur(max(1.6vmin, 10px)) brightness(0.3) saturate(0.4);
 	}
+
+	.picture.lively { filter: blur(max(0.7vmin, 4px)) brightness(0.62) saturate(1.05); }
+	.vignette {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(ellipse 52% 62% at 42% 46%, color-mix(in srgb, var(--glow) 34%, transparent), transparent 72%), radial-gradient(ellipse 80% 80% at 45% 48%, rgba(10, 2, 18, 0.28), rgba(10, 2, 18, 0.72));
+	}
+	.figure {
+		position: absolute;
+		right: 3vw;
+		bottom: -14vh;
+		height: 92vh;
+		transform-origin: 50% 100%;
+		filter: drop-shadow(0 1.2vh 2vh rgba(0, 0, 0, 0.55));
+		animation: enter 560ms 160ms cubic-bezier(0.25, 1.5, 0.45, 1) both, sway 3.4s 800ms ease-in-out infinite;
+	}
+	.figure.upright { right: -4vw; bottom: -5vh; height: 42vh; }
+	@keyframes enter { from { translate: 40vw 0; } }
+	@keyframes sway { 0%, 100% { rotate: -1.4deg; scale: 1 1; } 50% { rotate: 1.4deg; scale: 0.985 1.015; } }
 
 	i {
 		position: absolute;

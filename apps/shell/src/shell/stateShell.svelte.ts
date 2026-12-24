@@ -49,7 +49,9 @@ export const stateShell = $state({
 	canStop: false,
 	characterClip: 'idle' as CharacterClip,
 	/** ms the next clip takes to fade in, by how far apart the two poses are (handOver) */
-	clipFade: 220,
+	clipFade: 130,
+	/** counts the swaps between two poses that do not match: each gets a squash and bounce */
+	clipSquash: 0,
 	/** the time (performance.now) by which the clip playing should have ended; 0: at its own speed */
 	clipRush: 0,
 	/** the next spin of this round has a move in it */
@@ -178,7 +180,8 @@ const setScene = (scene: 'base' | 'bonus') => {
 // first (Dylan, Dec 2026: "flow into each other when overlapping events happen"):
 //   1. the clip playing is hurried to its end rather than cut (Character.svelte turns its speed up smoothly);
 //   2. if there is no time even for that, it is left at the moment coming up that is nearest that pose (clipRest);
-//   3. the fade between them is as long as the gap between the two poses needs;
+//   3. two poses that match fade into each other; two that do not are swapped fast under a quick squash and bounce (a long
+//      fade between them showed him double, as a ghost);
 //   4. a small reaction that would run into a move about to come is not started.
 /** Where the clip on screen is, in ms, read off its own clock (set by Character.svelte). */
 export const clipClock: { now?: () => number | undefined; canHold?: boolean } = {};
@@ -191,11 +194,12 @@ const gapAt = (ahead = 0) => {
 	const at = Math.round((now + ahead) / REST_STEP);
 	return rest[['idle', 'tease', 'anticipate'].includes(stateShell.characterClip) ? at % rest.length : Math.min(rest.length - 1, at)];
 };
-/** Puts a clip on, faded in over 120 ms when the poses match, up to 340 ms when they are far apart. */
+/** Puts a clip on: a 130 ms fade when the poses match, a fast swap under a squash when they are far apart. */
 const show = (clip: CharacterClip) => {
 	// (a clip that starts in a pose of its own, as the tease does, counts that gap too)
 	const gap = Math.max(gapAt() ?? 14, clip === 'idle' ? 0 : (game.character?.clipRest?.[clip]?.[0] ?? 0));
-	stateShell.clipFade = Math.round(120 + 220 * Math.max(0, Math.min(1, (gap - 8) / 26)));
+	stateShell.clipFade = gap > 18 ? 70 : 130;
+	if (gap > 18) stateShell.clipSquash += 1;
 	stateShell.clipRush = 0;
 	stateShell.characterClip = clip;
 };

@@ -27,9 +27,12 @@
 	const moveFiles = (kind: 'webm' | 'webp') => Object.fromEntries(moveIds.map((id) => [id, fileUrl(`character/${id}.${kind}`)])) as Partial<Record<MoveClip, string>>;
 	const moveClips = moveFiles('webm');
 	const handOver = Boolean(game.character.handOver);
-	const zoomClip = (node: HTMLElement) => {
-		const zoom = game.character.clipZoom?.[stateShell.characterClip];
-		const shift = game.character.clipShift?.[stateShell.characterClip];
+	// a clip's own zoom and shift. A video goes by the clip it holds: his rest video, mounted while a move played, kept that
+	// move's zoom for good and stood 30% bigger than in every reaction (Cauldron Queen, Dec 2026)
+	const zoomClip = (node: HTMLElement, holds?: string) => {
+		const clip = holds ?? stateShell.characterClip;
+		const zoom = game.character.clipZoom?.[clip];
+		const shift = game.character.clipShift?.[clip];
 		if (shift) node.style.translate = `${shift * 100}% 0`;
 		if (zoom) node.style.cssText += `;scale:${zoom};transform-origin:50% 100%`;
 	};
@@ -115,6 +118,12 @@
 		frame = requestAnimationFrame(step);
 		return () => cancelAnimationFrame(frame);
 	};
+	// a swap between two poses that do not match happens inside a squash and bounce, as a cartoon does it
+	let figure = $state<HTMLElement>();
+	$effect(() => {
+		if (!stateShell.clipSquash || !figure) return;
+		untrack(() => figure)?.animate([{ transform: 'scale(1.07, 0.9)' }, { transform: 'scale(0.965, 1.045)', offset: 0.45 }, { transform: 'scale(1.012, 0.988)', offset: 0.75 }, { transform: 'scale(1, 1)' }], { duration: 300, easing: 'ease-out', composite: 'add' });
+	});
 	// where the clip on screen is, for the hand-over (stateShell gapAt); a picture's own clock is the time it has shown
 	let shownAt = performance.now();
 	$effect(() => {
@@ -302,7 +311,9 @@
 		idleVideo = node;
 		return { destroy: () => idleVideo === node && (idleVideo = undefined) };
 	};
-	const src = $derived((moving ? undefined : clips[stateShell.characterClip]) ?? clips.idle);
+	// (handOver: a clip still on its way never takes the rest clip's place: he was gone from the screen until it came, and the
+	// rest clip came back with that clip's zoom. He rests until it is there)
+	const src = $derived((moving || (handOver && waitingClips.includes(clipFor(stateShell.characterClip))) ? undefined : clips[stateShell.characterClip]) ?? clips.idle);
 	const looping = $derived(['idle', 'tease'].includes(stateShell.characterClip) || src === clips.idle);
 	// one clip hands over to the next with a short cross-fade, so a reaction that cuts in on another never jumps
 	// A clip change is a true cross-fade: the new clip fades in on top while the old one stays solid underneath
@@ -386,7 +397,7 @@
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} class:cropped={Boolean(game.character.cropped)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--char-scale:{game.character.scale ?? 1};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
+<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} class:cropped={Boolean(game.character.cropped)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -403,7 +414,7 @@
 		{/key}
 	{:else if src}
 		{#key src}
-			<video use:zoomClip use:rest class:away={throwing || moving} class:slow={handOver} {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
+			<video use:zoomClip={src === clips.idle ? 'idle' : undefined} use:rest class:away={throwing || moving} class:slow={handOver} {src} {poster} autoplay muted playsinline loop={looping} onended={endedFor(src)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
 		{/key}
 	{:else if poster}
 		<img src={poster} alt="" draggable="false" />
@@ -464,14 +475,14 @@
 	/* game.character.handOver: the new clip fades in on top while the old one stays solid under it, then the old one goes,
 	   so he is never see-through and never jumps */
 	video.throwclip.handover {
-		transition: opacity 130ms linear var(--fade, 130ms);
+		transition: opacity 50ms linear var(--leave, 140ms);
 	}
 	video.throwclip.handover.on {
 		z-index: 4;
 		transition: opacity var(--fade, 130ms) linear;
 	}
 	video.away.slow {
-		transition: visibility 0s calc(var(--fade, 130ms) + 10ms);
+		transition: visibility 0s var(--leave, 140ms);
 	}
 
 	/* turned to face the board: mirrored about his own centre (the scale property sits on top of any

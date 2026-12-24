@@ -62,6 +62,8 @@ SEG = {
     'bonus': ([[.05, 4.75, 1.1]], 9),
     'letdown': ([[.05, 4.75, 1.15]], 9),
 }
+# frames of the finished clip left out: the film smeared her whole face away in them
+DROP = {'bonus': (20, 21, 53, 54)}
 soft = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
 RAMP = soft(np.minimum(np.arange(768), 767 - np.arange(768)) / 52.0).astype(np.float32)[None] * soft(np.arange(1344) / 84.0).astype(np.float32)[:, None]  # what she throws melts away towards the picture's sides and top
 
@@ -105,6 +107,7 @@ for name in sys.argv[1:] or ['idle', 'tease', *SEG]:
                     hit = round(len(idx) * 1000 / FPS)
                 idx.append(min(len(fs) - 1, round(t * FPS)))
                 t += v / FPS
+        idx = [k for n, k in enumerate(idx) if n not in DROP.get(name, ())]
         done = {}
         for k in idx:
             if k not in done:

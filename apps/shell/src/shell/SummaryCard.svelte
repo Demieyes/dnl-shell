@@ -26,8 +26,8 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="card" onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
-	<Backdrop />
+<button class="card" class:cast={Boolean(game.cardScene)} onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
+	<Backdrop figure="end" bonus />
 	<div class="inner">
 		{#if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}
 		<strong class="amount"><PaintedNumber text={formatMoney(bookAmountToMoney(props.overlay.amount))} height="calc({game.digits ? 23 : 34} * var(--c))" /></strong>
@@ -36,6 +36,10 @@
 </button>
 
 <style>
+	/* game.cardScene: she stands on the right (below, on a phone), and the win is as big as it deserves */
+	.cast .inner { --c: calc(min(84vw, 74vh, 860px) / 100); }
+	@media (orientation: landscape) { .cast .inner, .cast .tap { translate: -11vw 0; } }
+	@media (orientation: portrait) { .cast .inner { margin-top: -26vh; } .cast .tap { bottom: 3vh; } }
 	.card {
 		position: absolute;
 		inset: 0;
