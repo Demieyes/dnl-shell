@@ -24,8 +24,8 @@ export default {
 	palette: { primary: '#c8161f', secondary: '#ffb52e' },
 
 	// the highway and the truck (shell/Road.svelte) stand where other games have a scene and a character
-	road: { day: 'decor/road-day.jpg', night: 'decor/road-night.jpg', roadside: 'decor/roadside.webp', cab: 'decor/cab-empty.webp', cabSolo: 'decor/cab-solo-empty.webp', driver: 'decor/trucker.webp', driverBox: [0, 0, 1, 1] },
-	character: { side: 'right', canvas: [900, 1600], handOver: true, extras: ['honk'], clipLengths: { honk: 2833, smallwin: 1042, win: 2333, bigwin: 3708, bonus: 3500, tease: 4292, letdown: 3417 } },
+	road: { day: 'decor/road-day.jpg', night: 'decor/road-night.jpg', roadside: 'decor/roadside.webp', cab: 'decor/cab-empty.webp', cabSolo: 'decor/cab-solo-empty.webp', driver: 'decor/trucker.webp', driverBox: [690 / 1170, 0, 480 / 1170, 480 / 867] },
+	character: { side: 'right', canvas: [900, 1600], handOver: true, extras: ['honk'], clipLengths: { honk: 3250, smallwin: 1208, win: 2375, bigwin: 3708, bonus: 3083, tease: 4000, letdown: 3083 } },
 
 	// the trailer: its window is the 6 x 5 board
 	frameArt: { size: [984, 869], window: [47, 79, 890, 752] },

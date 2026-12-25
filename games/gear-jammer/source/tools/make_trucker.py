@@ -1,13 +1,13 @@
-"""The trucker in his window, cut from source/clips/*.mp4 (480 x 480: the cab's 480..960 across, -10..470 down, on magenta).
-Only what moves is kept: the truck round him stays the still picture, with a hole where he moves in any clip (decor/cab-empty*.webp).
-    python3 source/tools/make_trucker.py          (from the game folder)"""
+"""The trucker hanging out of his side window, from source/clips/*.mp4 (480 x 480: the truck picture's 690..1170 across, 0..480
+down, on magenta, first and last frame source/clips/window.png). The truck itself is masked off, so he is always behind its pipe.
+    python3 source/tools/make_trucker.py          (from the game folder, after make_assets.py)"""
 import os, subprocess, sys, tempfile, cv2, numpy as np
 from PIL import Image
 SRC, OUT, N = 'source/clips/', 'assets/character/', 480
 # clip: source, seconds used, how much faster it plays. All of them start and end in the same pose.
-CLIPS = {'idle': ('idle', 0, 4.6, 1), 'honk': ('honk', 0, 4.3, 1.5), 'smallwin': ('win', 0, 1.05, 1), 'win': ('win', 1.05, 4.0, 1.25),
-         'bigwin': ('bigwin', 0, 3.7, 1), 'bonus': ('bonus', 0, 4.2, 1.2), 'tease': ('tease', 0, 4.3, 1), 'letdown': ('letdown', 0, 4.3, 1.25)}
-ref = cv2.resize(cv2.imread(SRC + 'first.png'), (N, N), interpolation=cv2.INTER_AREA)
+CLIPS = {'idle': ('idle', 0, 4.6, 1), 'honk': ('honk', 0, 4.4, 1.35), 'smallwin': ('win', 0, 1.2, 1), 'win': ('win', 1.2, 4.2, 1.25),
+         'bigwin': ('bigwin', 0, 3.7, 1), 'bonus': ('bonus', .5, 4.1, 1.15), 'tease': ('tease', 0, 4.0, 1), 'letdown': ('letdown', .8, 4.2, 1.1)}
+ref = cv2.resize(cv2.imread(SRC + 'window.png'), (N, N), interpolation=cv2.INTER_AREA)
 def read(name):
     cap = cv2.VideoCapture(f'{SRC}{name}.mp4'); out = []
     while True:
@@ -22,25 +22,10 @@ def sky(f):
     near = cv2.dilate((m > .15).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0; spill = np.where(near, np.clip(np.minimum(r, b) - g, 0, None), 0)
     return a, cv2.merge([np.clip(b - spill, 0, 255), g, np.clip(r - spill, 0, 255)])
 raw = {n: read(n) for n in {c[0] for c in CLIPS.values()}}
-moves = np.zeros((N, N), np.uint8); soft = cv2.GaussianBlur(ref, (5, 5), 0).astype(np.int16)
-for fs in raw.values():
-    for f in fs[::2]:
-        d = np.abs(cv2.GaussianBlur(f, (5, 5), 0).astype(np.int16) - soft).max(2); moves |= cv2.morphologyEx((d > 42).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-moves[:64, :230] = 0  # (the roof lamps glow in one clip: the picture has its own lamps)
-n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(moves, np.ones((9, 9), np.uint8))); moves = np.isin(lab, [k for k in range(1, n) if st[k, 4] > 1500]).astype(np.uint8)
-moves = cv2.morphologyEx(cv2.copyMakeBorder(moves, 40, 40, 40, 40, cv2.BORDER_REPLICATE), cv2.MORPH_CLOSE, np.ones((41, 41), np.uint8))[40:-40, 40:-40]
-moves = cv2.dilate(moves, np.ones((7, 7), np.uint8)); keep = cv2.GaussianBlur(moves.astype(np.float32), (0, 0), 3); keep = np.clip((keep - .25) * 2, 0, 1)
-hole = (keep > .995).astype(np.uint8); hole = cv2.GaussianBlur(cv2.erode(hole, np.ones((3, 3), np.uint8)).astype(np.float32), (3, 3), 0)
-e = np.minimum(np.arange(N), N - 1 - np.arange(N)); edge = np.clip(e / 14, 0, 1).astype(np.float32); edge = np.minimum(edge[None], 1) * edge[:, None]
-hole *= cv2.erode((edge >= 1).astype(np.uint8), np.ones((3, 3), np.uint8))
-print('he moves over', round(moves.mean() * 100), '% of the picture')
-drawn, _ = sky(ref)
-for a_, b_ in (('cab.webp', 'cab-empty.webp'), ('cab-solo.webp', 'cab-solo-empty.webp')):
-    c = np.array(Image.open('assets/decor/' + a_).convert('RGBA')); cut = np.zeros((867, 900 + 60), np.float32); cut[0:470, 480:960] = hole[10:480] * (drawn[10:480] > .02 if 'solo' not in b_ else 1)
-    c[..., 3] = (c[..., 3] * (1 - cut[:, :900])).astype(np.uint8); Image.fromarray(c, 'RGBA').save('assets/decor/' + b_, quality=88, method=6)
+truck = np.array(Image.open('assets/decor/cab-solo-empty.webp').convert('RGBA'))[:N, 690:1170, 3]; keep = 1 - cv2.GaussianBlur(cv2.dilate(truck, np.ones((3, 3), np.uint8)).astype(np.float32) / 255, (3, 3), 0); keep[:, :108] = 0
+e = np.minimum(np.arange(N), N - 1 - np.arange(N)); edge = np.clip(e / 14, 0, 1).astype(np.float32); edge = np.minimum(edge[None], edge[:, None])
 def cell(f): a, q = sky(f); return np.dstack([q, a * keep * edge * 255]).clip(0, 255).astype(np.uint8)
 os.makedirs(OUT, exist_ok=True)
-Image.fromarray(cv2.cvtColor(cell(ref), cv2.COLOR_BGRA2RGBA)).save('assets/decor/trucker.webp', quality=88, method=6)
 for name, (src, t0, t1, fast) in CLIPS.items():
     fs = raw[src][round(t0 * 24):round(t1 * 24)]; fs = [fs[min(len(fs) - 1, round(i * fast))] for i in range(int(len(fs) / fast))]; cells = [cell(f) for f in fs]
     with tempfile.TemporaryDirectory() as t:

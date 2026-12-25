@@ -1,11 +1,12 @@
 """The truck with its whole windshield and the trucker out of the driver's side window (Dylan, 25 Dec 2026: "should be out the side
 windows not the windshield"). The clean left half of the painted cab is mirrored; he is cut from source/clips/first.png and stands
-leaning out behind the exhaust stack, the door shut (from the front its side is not seen). Called by make_assets.py. Writes decor/cab.webp and cab-solo.webp with him in them, the same two empty, and him alone (all 1170 x 867)."""
+leaning out behind the exhaust stack, the door shut (from the front its side is not seen). Called by make_assets.py. Writes decor/cab.webp and cab-solo.webp with him in them, the same two empty, and him alone (its right 480 x 480)."""
 import cv2, numpy as np
 from PIL import Image
 W, H, AX, MAN, AT, LEAN = 1170, 867, 449, 590, (630, -10), -24
 def whole(src):
     c = np.array(src.convert('RGBA'))[:, :AX].astype(np.float32); y, x = np.mgrid[0:H, 0:AX].astype(np.float32)
+    cv2.fillPoly(c, [np.array([(168, 0), (124, 0), (131, 8), (139, 18), (146, 30), (168, 30)], np.int32)], (0, 0, 0, 0))  # scraps of the trailer beside the pipe
     # the two panes meet in the middle: the left one is drawn wider and its pillar halved on the axis
     k = np.clip((x - 186) / (AX - 186), 0, 1); mx = np.where((y > 128) & (y < 324), np.where(x > 186, 186 + k * (420 - 186), x), x)
     c = cv2.remap(c, mx, y, cv2.INTER_LINEAR); o = np.zeros((H, W, 4), np.float32); o[:, :AX] = c; o[:, AX:AX * 2] = c[:, ::-1]; return o
@@ -26,8 +27,8 @@ def paste(q, at): o = np.zeros((H, W, 4), np.float32); q = np.array(q).astype(np
 def under(top, below): a = top[..., 3:] / 255; b = below[..., 3:] / 255 * (1 - a); al = a + b; return np.dstack([(top[..., :3] * a + below[..., :3] * b) / np.maximum(al, 1e-3), al * 255])
 def build(solo_src, up_src, out='assets/decor/'):
     plain, up = whole(solo_src), whole(up_src); m = trucker(); L = paste(m, (AT[0] - (m.width - MAN) // 2, AT[1] - (m.height - MAN) // 2))
-    for q in (plain, up): q[130:366, 803:, 3] = 0  # his mirror would stand in front of his face
+    for q in (plain, up): q[130:366, 799:, 3] = 0  # his mirror would stand in front of his face
     L[..., 3] *= 1 - plain[..., 3] / 255; L[:, :745, 3] = 0
     pic = lambda q: Image.fromarray(q.clip(0, 255).astype(np.uint8), 'RGBA')
     for q, n in ((plain, 'cab-solo'), (up, 'cab')): pic(q).save(f'{out}{n}-empty.webp', quality=88, method=6); pic(under(L, q)).save(f'{out}{n}.webp', quality=88, method=6)
-    pic(L).save(out + 'trucker.webp', quality=88, method=6); print('truck', W, H)
+    pic(L[:480, 690:]).save(out + 'trucker.webp', quality=88, method=6); print('truck', W, H)
