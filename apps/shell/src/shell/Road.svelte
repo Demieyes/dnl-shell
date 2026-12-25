@@ -23,27 +23,29 @@
 	const upright = $derived(type === 'portrait' || type === 'tablet');
 	const frame = game.frameArt!;
 	const rail = $derived(((frame.size[1] - frame.window[1] - frame.window[3]) / frame.window[3]) * rect.height);
-	const ASPECT = 900 / 867;
+	// the picture is 1170 x 867: the truck is its left 898, the trucker leans out of the side window on the right
+	const ASPECT = 1170 / 867;
+	const TRUCK = 449 / 1170; // the truck's own middle
 
 	/** where the cab stands, in screen pixels */
 	const cab = $derived.by(() => {
 		if (upright) {
-			const width = rect.width * (type === 'tablet' ? 0.6 : 0.86);
+			const width = rect.width * (type === 'tablet' ? 0.74 : 1.03);
 			return { width, height: width / ASPECT, left: rect.left + (rect.width - width) / 2, top: rect.top + rect.height + rail - 2 };
 		}
 		const from = rect.left + rect.width * 1.055;
 		const room = size.width - from;
-		const width = Math.min(room * 0.97, size.height * 0.64 * ASPECT);
+		const width = Math.min(room * 0.93, size.height * 0.64 * ASPECT);
 		return { width, height: width / ASPECT, left: from + (room - width) * 0.5, top: size.height * 0.9 - width / ASPECT };
 	});
 	/** the horizon and the point everything runs to */
 	const horizon = $derived(upright ? rect.top + rect.height * 1.0 : size.height * 0.5);
-	const middle = $derived(upright ? rect.left + rect.width / 2 : cab.left + cab.width / 2);
+	const middle = $derived(cab.left + cab.width * TRUCK);
 
 	// the roof of the cab in the board's own pixels: horn blasts and chains start there
 	$effect(() => {
 		const k = (SYMBOL_SIZE * numReels) / rect.width;
-		boardMarks.cab = { x: (cab.left + cab.width / 2 - rect.left) * k, y: (cab.top + cab.height * 0.06 - rect.top) * k };
+		boardMarks.cab = { x: (middle - rect.left) * k, y: (cab.top + cab.height * 0.06 - rect.top) * k };
 	});
 
 	let canvas = $state<HTMLCanvasElement>();
@@ -243,7 +245,7 @@ void main(){
 				const nitro = now < stateRoad.nitroUntil;
 				if (dark > 0.05 || nitro)
 					for (const side of [-1, 1]) {
-						const [x, y] = [cab.left + cab.width * (side < 0 ? 0.108 : 0.892), cab.top + cab.height * 0.024];
+						const [x, y] = [cab.left + cab.width * (side < 0 ? 0.083 : 0.685), cab.top + cab.height * 0.024];
 						const reach = cab.width * (nitro ? 0.34 : 0.21) * (nitro ? 1 : dark);
 						for (let q = 0; q < 16; q += 1) {
 							const e = ((now / 1000) * 3.2 + q / 16) % 1;
@@ -279,7 +281,7 @@ void main(){
 			for (let i = puffs.length - 1; i >= 0; i -= 1) if (puffs[i].k <= 0) puffs.splice(i, 1);
 			for (const side of [-1, 1])
 				if (puffs.length < 40 && Math.random() < (0.35 + speed / 60) * frames && dark < 0.5)
-					puffs.push({ x: cab.left + cab.width * (side < 0 ? 0.1 : 0.9), y: cab.top + cab.height * 0.03, r: cab.width * 0.02, dx: side * cab.width * (0.004 + Math.random() * 0.003), dy: cab.width * (upright ? 0.0012 : -0.004) * Math.random() * 2, k: 1, cold: 0 });
+					puffs.push({ x: cab.left + cab.width * (side < 0 ? 0.08 : 0.69), y: cab.top + cab.height * 0.03, r: cab.width * 0.02, dx: side * cab.width * (0.004 + Math.random() * 0.003), dy: cab.width * (upright ? 0.0012 : -0.004) * Math.random() * 2, k: 1, cold: 0 });
 			if (!calm && lines.length < 24 && Math.random() < (speed / 45) * frames) lines.push({ a: Math.random() * 6.283, r: Math.max(size.width, size.height) * 1.1 });
 			for (const line of lines) line.r /= (1 + speed / 190) ** frames;
 			for (let i = lines.length - 1; i >= 0; i -= 1) if (lines[i].r < Math.min(size.width, size.height) * 0.12) lines.splice(i, 1);
@@ -325,8 +327,13 @@ void main(){
 	let turn = 0;
 	const loops = (id: Clip) => id === 'idle' || id === 'tease';
 	$effect(() => {
-		if (!has) return;
 		const id = clip;
+		if (!has) {
+			// a still of him: each reaction is a bounce of its own (.still.<clip>), then back to rest
+			if (loops(id)) return;
+			const over = setTimeout(() => stateShellDerived.clipEnded(), Math.min(1600, game.character.clipLengths?.[id] ?? 1200));
+			return () => clearTimeout(over);
+		}
 		const mine = ++turn;
 		const ends = () => mine === turn && !loops(id) && stateShellDerived.clipEnded();
 		if (noAlphaVideo) {
@@ -391,7 +398,7 @@ void main(){
 		<div class="body" bind:this={body}>
 			<img src={cabArt} alt="" draggable="false" />
 			{#if road.driver}
-				<div class="driver" style={boxStyle}>
+				<div class="driver {has ? '' : `still ${clip}`}" style={boxStyle}>
 					{#if picture}{#key picture.key}<img src={picture.url} alt="" draggable="false" />{/key}
 					{:else}
 						{#if !shown}<img src={fileUrl(road.driver)} alt="" draggable="false" />{/if}
@@ -403,8 +410,8 @@ void main(){
 					{/if}
 				</div>
 			{/if}
-			<span class="lamp" class:flash style:left="16.8%"></span>
-			<span class="lamp" class:flash style:left="82.2%"></span>
+			<span class="lamp" class:flash style:left="12.9%"></span>
+			<span class="lamp" class:flash style:left="63.8%"></span>
 		</div>
 	</div>
 </div>
@@ -414,15 +421,22 @@ void main(){
 	canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 300ms; }
 	.working canvas { opacity: 1; }
 	.cab { position: absolute; }
-	.body { position: absolute; inset: 0; transform-origin: 50% 100%; will-change: transform; }
+	.body { position: absolute; inset: 0; transform-origin: 38.4% 100%; will-change: transform; }
 	.body > img, .driver img { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter 700ms; }
 	.night .body > img { filter: brightness(0.74) saturate(1.05) hue-rotate(-6deg); }
 	.driver { position: absolute; }
+	/* until his clips for this window are made: he breathes, laughs and bounces on the sill */
+	.still { transform-origin: 74% 41%; animation: breathe 1500ms ease-in-out infinite alternate; }
+	.still:global(.honk), .still:global(.win), .still:global(.smallwin) { animation: laugh 300ms ease-in-out infinite alternate; }
+	.still:global(.bigwin), .still:global(.bonus) { animation: laugh 210ms ease-in-out infinite alternate; }
+	.still:global(.tease) { animation: laugh 90ms linear infinite alternate; }
+	@keyframes breathe { to { transform: rotate(0.7deg) scaleY(1.012); } }
+	@keyframes laugh { from { transform: rotate(-0.6deg) scaleY(0.99); } to { transform: rotate(1.5deg) scaleY(1.035); } }
 	.driver video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 	.driver video.on { opacity: 1; }
 	.night .driver { filter: brightness(0.74) saturate(1.05) hue-rotate(-6deg); }
-	.shadow { position: absolute; left: 4%; right: 4%; bottom: -3%; height: 11%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), transparent); }
-	.lamp { position: absolute; top: 67.5%; width: 34%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(255, 244, 200, 0.95), rgba(255, 224, 130, 0.5) 32%, rgba(255, 190, 80, 0.14) 62%, transparent); opacity: 0.35; transition: opacity 700ms, scale 700ms; }
+	.shadow { position: absolute; left: 3%; right: 26%; bottom: -3%; height: 11%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), transparent); }
+	.lamp { position: absolute; top: 67.5%; width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(255, 244, 200, 0.95), rgba(255, 224, 130, 0.5) 32%, rgba(255, 190, 80, 0.14) 62%, transparent); opacity: 0.35; transition: opacity 700ms, scale 700ms; }
 	.night .lamp { opacity: 1; scale: 1.9; }
 	.lamp.flash { animation: flash 300ms 3; }
 	@keyframes flash { 40% { opacity: 1; scale: 2.8; } }

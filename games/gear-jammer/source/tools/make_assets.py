@@ -48,14 +48,14 @@ back = Image.new('RGB', (900, 750), (7, 9, 38)); d = ImageDraw.Draw(back, 'RGBA'
 for x in range(6): d.rectangle((x * 150 + 2, 0, x * 150 + 147, 750), fill=(255, 255, 255, 7 if x % 2 else 14))
 save(back.convert('RGBA'), 'frame/backing.png')
 # ---- the cab, on its own so it can bounce, and the roadside
-cab = tr.crop((60, 669, 960, 1536)); save(cab, 'decor/cab.webp')
+cab = tr.crop((60, 669, 960, 1536)); raw = cab.copy()
 c = np.array(cab)  # the cab standing on its own (wide screens, title, cards): without the trailer's grey struts over its roof
 keep = np.zeros(c.shape[:2], np.uint8); cv2.fillPoly(keep, [np.array([(0, 120), (157, 112), (170, 96), (196, 84), (218, 71), (252, 57), (320, 50), (450, 46), (580, 50), (652, 57), (690, 71), (722, 85), (747, 104), (899, 120), (899, 866), (0, 866)])], 1)
 for x0, x1, y0 in ((265, 334, 22), (350, 404, 29), (416, 486, 21), (499, 553, 29), (567, 637, 22)): cv2.ellipse(keep, ((x0 + x1) // 2, 60), ((x1 - x0) // 2, 60 - y0), 0, 180, 360, 1, -1); cv2.rectangle(keep, (x0, y0 + 14), (x1, 62), 1, -1)
 keep[:, :157] = 1; keep[:, 748:] = 1; keep[:26, 142:160] = 0; keep[:26, 742:762] = 0; keep[:26, :72] = 0; keep[:26, 835:] = 0; keep[:12, :160] = 0; keep[:12, 740:] = 0; cv2.ellipse(keep, (107, 17), (36, 16), 0, 180, 360, 1, -1); cv2.ellipse(keep, (795, 17), (36, 16), 0, 180, 360, 1, -1)
 c[..., 3] = (c[..., 3] * cv2.GaussianBlur(keep.astype(np.float32), (0, 0), .7)).astype(np.uint8)
 c[:3, :, 3] = 0; n_, lab, st, _ = cv2.connectedComponentsWithStats((c[..., 3] > 60).astype(np.uint8)); c[..., 3] = np.where((lab == 1 + st[1:, 4].argmax()) | (c[..., 3] <= 60), c[..., 3], 0); c[..., 3] = np.where(cv2.dilate((lab == 1 + st[1:, 4].argmax()).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0, c[..., 3], 0)
-cab = Image.fromarray(c, 'RGBA'); save(cab, 'decor/cab-solo.webp')
+import sys; sys.path.insert(0, 'source/tools'); import make_truck; make_truck.build(Image.fromarray(c, 'RGBA'), raw); cab = rgba(A + 'decor/cab-solo.webp')
 sheet = Image.new('RGBA', (768, 512)); [sheet.alpha_composite(centred(q, (256, 512), 250, 506, 0), (i * 256, 0)) for i, q in enumerate((POLE, CACT))]; r = fit(ROCK, 250, 506); sheet.alpha_composite(r, (512 + (256 - r.width) // 2, 512 - r.height - 3)); save(sheet, 'decor/roadside.webp')
 for n in ('day', 'night'): Image.open(f'{ART}highway-{n}.png').convert('RGB').save(f'{A}decor/road-{n}.jpg', quality=88)
 # ---- scenes: the still backgrounds (title, cards; the game itself draws its own road, shell/Road.svelte)

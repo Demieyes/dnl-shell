@@ -36,8 +36,9 @@
 	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
 	const scene = $derived(assetUrl(portrait ? 'background.base.portrait' : 'background.base') ?? assetUrl('background.base'));
 	// iPhones and Safari draw a see-through clip in a solid box: there he is a moving picture, as beside the board
-	const picture = noAlphaVideo ? fileUrl('character/idle.webp') : undefined;
-	const idle = assetUrl('character.idle');
+	// (a road game's clips are the trucker alone: the title shows the whole truck)
+	const picture = noAlphaVideo && !game.road ? fileUrl('character/idle.webp') : undefined;
+	const idle = game.road ? undefined : assetUrl('character.idle');
 	const poster = assetUrl('character.poster');
 	// titleScreen.caps 'symbol:<id>': one of the game's own round symbols at each end of the loading bar
 	const capArt = game.titleScreen?.caps?.startsWith('symbol:') ? assetUrl(`symbol.${game.titleScreen.caps.slice(7)}`) : undefined;
@@ -473,6 +474,8 @@
 		50% { transform: scale(1.06); }
 	}
 	/* Gear Jammer: the whole truck, in the middle of the road on a phone */
-	.title.portrait .hero.truck { left: 50%; right: auto; bottom: 17vh; width: 92vw; height: auto; transform: translateX(-50%); }
+	.title:not(.portrait) .hero.truck { right: 0; bottom: 4vh; width: min(31vw, 80vh); height: auto; }
+	.title:not(.portrait) .hero.truck img { position: static; display: block; width: 100%; height: auto; }
+	.title.portrait .hero.truck { left: 50%; right: auto; bottom: 17vh; width: 99vw; height: auto; transform: translateX(-50%); }
 	.title.portrait .hero.truck img { position: static; display: block; width: 100%; height: auto; }
 </style>
