@@ -25,9 +25,10 @@ const books = JSON.parse(fs.readFileSync(new URL(`../games/${gameId}/dev-books/$
 const payingIn = (book) => {
 	const paying = new Set();
 	let spin = -1;
+	const first = Math.min(1, book.events.find((e) => e.type === 'updateFreeSpin')?.amount ?? 0); // the first one shows as 1 whichever way the maths counts
 	for (const e of book.events) {
-		if (e.type === 'updateFreeSpin') spin = (e.amount ?? spin) + 1; // the counter shows amount + 1 (FREE SPINS 1 / 10 is amount 0)
-		if ((e.type === 'winInfo' || e.type === 'move' || (e.type === 'setWin' && e.amount > 0)) && spin >= 0) paying.add(spin); // a coin grab (setWin) pays too
+		if (e.type === 'updateFreeSpin') spin = (e.amount ?? spin) - first + 1; // the counter shows amount + 1 (FREE SPINS 1 / 10 is amount 0)
+		if ((e.type === 'winInfo' || e.type === 'move' || e.type === 'airHorn' || (e.type === 'setWin' && e.amount > 0)) && spin >= 0) paying.add(spin); // a coin grab (setWin) pays too
 	}
 	return paying;
 };

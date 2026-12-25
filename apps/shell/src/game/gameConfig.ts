@@ -99,7 +99,7 @@ export const features = game.features
 	.sort((a, b) => a.slot - b.slot)
 	.map((feature) => ({
 		...feature,
-		kind: (ladderBySlot.get(feature.slot) as LadderSlot).kind,
+		kind: feature.kind ?? (ladderBySlot.get(feature.slot) as LadderSlot).kind,
 		ladderCost: (ladderBySlot.get(feature.slot) as LadderSlot).cost,
 		cost: getMode(feature.mode).cost,
 	}));

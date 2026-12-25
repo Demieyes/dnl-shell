@@ -19,10 +19,28 @@
             "weights": "lookUpTable_attack_0.csv"
         },
         {
+            "name": "spins",
+            "cost": 1000.0,
+            "events": "books_spins.jsonl.zst",
+            "weights": "lookUpTable_spins_0.csv"
+        },
+        {
             "name": "swarm",
-            "cost": 85.0,
+            "cost": 100.0,
             "events": "books_swarm.jsonl.zst",
             "weights": "lookUpTable_swarm_0.csv"
+        },
+        {
+            "name": "super",
+            "cost": 300.0,
+            "events": "books_super.jsonl.zst",
+            "weights": "lookUpTable_super_0.csv"
+        },
+        {
+            "name": "ultra",
+            "cost": 500.0,
+            "events": "books_ultra.jsonl.zst",
+            "weights": "lookUpTable_ultra_0.csv"
         }
     ]
 }

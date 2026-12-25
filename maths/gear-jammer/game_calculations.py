@@ -7,17 +7,17 @@ class GameCalculations(Executables):
         return [(r, w) for r, col in enumerate(self.board) for w, sym in enumerate(col) if test(sym.name)]
 
     def multiplier_now(self) -> int:
-        """What a win is multiplied by: the Big Rig's number, or without one the loaded wilds' numbers added up."""
-        return self.rig or max(1, sum(self.board[r][w].multiplier for r, w in self.cells(lambda n: n == "W")))
+        """What a win is multiplied by: the Big Rigs' numbers added up, or without one the loaded wilds' numbers."""
+        return sum(rig["value"] for rig in self.rigs) or max(1, sum(self.board[r][w].multiplier for r, w in self.cells(lambda n: n == "W")))
 
     def eight_anywhere(self) -> dict:
-        """8 or more of a kind anywhere, wilds counting for every kind. A 2x2 Big Rig counts as two wilds. The rig is never cleared."""
-        rig = self.cells(lambda n: n == "R")
-        if len(rig) == 4:
-            rig = [c for c in rig if c[1] == self.config.num_rows[0] - 1]
+        """8 or more of a kind anywhere, wilds counting for every kind. A Big Rig is one wild at any size. It is never cleared."""
+        rig = [c for each in self.rigs for c in each["cells"][:1]]
         wild = self.cells(lambda n: n in ("W", "P")) + rig
         mult, wins = self.multiplier_now(), []
         names = sorted({s.name for col in self.board for s in col} & self.config.paying)
+        if not names and len(wild) >= 8:  # PEDAL DOWN: nothing but wilds and blanks, so the wilds are their own win
+            names = ["H1"]
         for name in names:
             at = self.cells(lambda n: n == name) + wild
             if (len(at), name) not in self.config.paytable:

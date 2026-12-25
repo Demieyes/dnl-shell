@@ -30,7 +30,7 @@ class GameState(GameStateOverride):
         self.imprint_wins()
 
     def run_freespin(self):
-        """NIGHT HAUL: the Big Rig is there from the first spin, parks somewhere new each spin and never loses its number."""
+        """The bonuses: a Big Rig that has landed stays to the end, parks somewhere new each spin and never loses its number."""
         self.reset_fs_spin()
         while self.fs < self.tot_fs and not self.wincap_triggered:
             self.update_freespin()

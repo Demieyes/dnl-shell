@@ -5,7 +5,7 @@ PY=${PY:-python}
 G=games/dnl_gear_jammer
 $PY $G/run.py publish noopt notest || exit 1
 $PY $G/measure_all.py || exit 1
-for mode in base boost attack swarm; do
+for mode in base boost attack spins swarm super ultra; do
   ok=0
   for try in 1 2 3; do
     if $PY $G/run.py nosims only=$mode; then ok=1; break; fi

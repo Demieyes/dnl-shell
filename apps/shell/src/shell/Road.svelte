@@ -7,7 +7,9 @@
 	import { onMount, untrack } from 'svelte';
 
 	import { getContext } from '../game/context';
-	import { game } from '../game/gameConfig';
+	import { game, numReels } from '../game/gameConfig';
+	import { boardMarks } from '../game/stateTumble.svelte';
+	import { SYMBOL_SIZE } from '../game/constants';
 	import { fileUrl } from '../game/assets';
 	import { stateRoad, roadGoal } from '../game/road.svelte';
 	import { stateShell } from './stateShell.svelte';
@@ -36,6 +38,12 @@
 	/** the horizon and the point everything runs to */
 	const horizon = $derived(upright ? rect.top + rect.height * 1.0 : size.height * 0.5);
 	const middle = $derived(upright ? rect.left + rect.width / 2 : cab.left + cab.width / 2);
+
+	// the roof of the cab in the board's own pixels: horn blasts and chains start there
+	$effect(() => {
+		const k = (SYMBOL_SIZE * numReels) / rect.width;
+		boardMarks.cab = { x: (cab.left + cab.width / 2 - rect.left) * k, y: (cab.top + cab.height * 0.06 - rect.top) * k };
+	});
 
 	let canvas = $state<HTMLCanvasElement>();
 	let body = $state<HTMLDivElement>();
@@ -281,7 +289,16 @@ void main(){
 				const horn = now < stateRoad.hornUntil ? Math.sin(t * 90) * 0.5 : 0;
 				const shake = calm ? 0 : Math.sin(t * 13) * (0.15 + speed * 0.008) + Math.sin(t * 31) * speed * 0.0045;
 				const roll = calm ? 0 : Math.sin(t * 9) * speed * 0.011 + jump * 1.4 * (kicked % 2 ? 1 : -1);
-				body.style.transform = `translate(${horn}%, ${shake * 0.42 - jump * 4.5}%) rotate(${roll}deg) scale(${1 + jump * 0.02}, ${1 - jump * 0.015})`;
+				// a special spin, acted out: the horn rears it up, nitro throws it at you, the tow hook heaves it over, a full load sits it down
+				const act = stateRoad.act;
+				const k = act ? (now - act.at) / 1000 : 9;
+				const does = (kind: string) => act?.kind === kind || act?.kind === 'convoy';
+				const rear = does('horn') && k < 0.95 ? Math.sin((k / 0.95) * Math.PI) : 0;
+				const lunge = does('nitro') && k < 1.3 ? Math.sin(Math.min(1, k / 1.3) ** 0.6 * Math.PI) : 0;
+				const heave = act?.kind === 'hook' && k < 0.9 ? Math.sin((k / 0.9) * Math.PI) : 0;
+				const sit = act?.kind === 'load' && k < 1.1 ? Math.abs(Math.sin((k / 1.1) * Math.PI * 3)) * (1 - k / 1.1) : 0;
+				const buzz = calm ? 0 : rear * Math.sin(t * 95) * 0.9;
+				body.style.transform = `translate(${horn + buzz}%, ${shake * 0.42 - jump * 4.5 - rear * 7 + lunge * 5 + sit * 3}%) rotate(${roll + heave * 6}deg) scale(${1 + jump * 0.02 + rear * 0.07 + lunge * 0.24 + sit * 0.05}, ${1 - jump * 0.015 + rear * 0.1 + lunge * 0.24 - sit * 0.1})`;
 			}
 			// a sharp picture where it can afford one, never more than 1.5 pixels to a point: it is a moving background
 			draw?.(now, Math.min(1.5, window.devicePixelRatio || 1) * (size.width * size.height > 1.6e6 ? 0.8 : 1));
@@ -309,6 +326,14 @@ void main(){
 		};
 	});
 	const cabArt = $derived(fileUrl(upright ? road.cab : road.cabSolo));
+	// the headlamps flash as a special starts
+	let flash = $state(false);
+	$effect(() => {
+		if (!stateRoad.act) return;
+		flash = true;
+		const off = setTimeout(() => (flash = false), 900);
+		return () => clearTimeout(off);
+	});
 	const night = $derived(stateShell.scene === 'bonus');
 </script>
 
@@ -318,8 +343,8 @@ void main(){
 		<span class="shadow"></span>
 		<div class="body" bind:this={body}>
 			<img src={cabArt} alt="" draggable="false" />
-			<span class="lamp" style:left="16.8%"></span>
-			<span class="lamp" style:left="82.2%"></span>
+			<span class="lamp" class:flash style:left="16.8%"></span>
+			<span class="lamp" class:flash style:left="82.2%"></span>
 		</div>
 	</div>
 </div>
@@ -335,4 +360,6 @@ void main(){
 	.shadow { position: absolute; left: 4%; right: 4%; bottom: -3%; height: 11%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), transparent); }
 	.lamp { position: absolute; top: 67.5%; width: 34%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(255, 244, 200, 0.95), rgba(255, 224, 130, 0.5) 32%, rgba(255, 190, 80, 0.14) 62%, transparent); opacity: 0.35; transition: opacity 700ms, scale 700ms; }
 	.night .lamp { opacity: 1; scale: 1.9; }
+	.lamp.flash { animation: flash 300ms 3; }
+	@keyframes flash { 40% { opacity: 1; scale: 2.8; } }
 </style>

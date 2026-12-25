@@ -2,6 +2,8 @@ import type { LifeLook } from '../shell/sceneLife';
 export type FeatureKind = 'chance' | 'spin' | 'buy' | 'mystery';
 
 export type FeatureDefinition = {
+	/** what the menu treats it as, when it is not what its ladder slot is (King of the Road: a straight buy in the mystery slot) */
+	kind?: FeatureKind;
 	/** Slot in the DNL feature ladder (manifest/ladder.js), 1 to 9. Fixes the kind, the cost and the card art. */
 	slot: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 	/** Bet mode name in the maths. */
@@ -99,7 +101,7 @@ export type GameDefinition = {
 		handOver?: boolean;
 		/** clips of his own beyond the usual set (character/<id>.webm + .webp; needs handOver): grab as he takes the coins, max for
 		 *  the max win, idle2 and idle3 to pass the time between spins */
-		extras?: ('grab' | 'max' | 'idle2' | 'idle3')[];
+		extras?: ('grab' | 'max' | 'idle2' | 'idle3' | 'honk')[];
 		/** a clip's own length in ms when it is not clipMs long (the moves' clips too) (the iPhone pictures are sent back to idle after it) */
 		/** how far each frame of each clip is from their common pose (tools/make-clip-rest.py), for the hand-over */ clipRest?: Record<string, number[]>; clipLengths?: Record<string, number>;
 		/** a clip filmed with him smaller in the picture (room for wide arms): how much to grow it, about his feet, to his usual size */
@@ -180,14 +182,14 @@ export type GameDefinition = {
 	 *  character. Files in the game folder: the day and night paintings (1536 x 1024, vanishing point at the middle, 519 down), a
 	 *  sheet of three roadside things (768 x 512: pole, cactus, rocks) and the cab, under the trailer and on its own. */
 	road?: { day: string; night: string; roadside: string; cab: string; cabSolo: string };
-	board?: { kind: 'reels' | 'tumble'; /** loaded wilds (W) carry numbers and the Big Rig (R) hitches them to its own; P is a wild whose load is gone */ hitch?: boolean; symbolScale?: Record<string, number>;
+	board?: { kind: 'reels' | 'tumble'; /** loaded wilds (W) carry numbers and the Big Rig (R) hitches them to its own; P is a wild whose load is gone */ hitch?: boolean; /** the columns turn, always full, from the press until they land; `blanksIn`: the mode whose reels hold only wilds and blanks */ roll?: { blanksIn?: string }; symbolScale?: Record<string, number>;
 		/** the scatter template's multiplier bombs: M symbols show `x<value>`, light up when a winning sequence ends and fly
 		 *  into the win, which multiplies; the sign over the board shows the bomb total in free spins only. `label` names it
 		 *  (default 'TOTAL MULTI'). `superSymbol`: the super bonus symbol (pays a prize when a bonus starts). */
 		bombs?: { label?: string; superSymbol?: string };
 		/** 'snow': a win throws a frost ring off each winner and the winners hop; as they clear they burst into lumps of
 		 *  snow (Snowball Brawl: reviewers marked plain win animations down) */
-		winFx?: 'snow' | 'potion' | 'straw';
+		winFx?: 'snow' | 'potion' | 'straw' | 'fire';
 		/** one bonus symbol short of the trigger with columns still to fall: the rest drops slowly with the camera zoom */
 		tease?: boolean; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>; /** symbols drawn without their rig (new art, no rig yet) */ l2dSkip?: string[]; /** a plate behind each symbol: symbol name -> image (opt-in) */ tiles?: Record<string, string>; /** tile size as a share of a cell (default 0.96) */ tileSize?: number; /** the plate a winning (lit) symbol shows instead */ tileLit?: string;
 		/** a smooth fire strip over the bonus symbol's own fire: `at` its bottom centre and `w` its width, in parts of the symbol */

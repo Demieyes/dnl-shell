@@ -13,15 +13,16 @@ NAT = json.load(open(_f)) if os.path.exists(_f) else {}
 # (bonuses of 500x and up, and of 1,000x and up, have groups of their own, 1 in BIG and 1 in HUGE spins, or the optimiser trades them away)
 BIG = {"base": 11000, "boost": 4200}
 HUGE = {"base": 30000, "boost": 10000}
-PLAN = {"base": (1, .01, 300, 11.5), "boost": (3, .01, 110, 10), "attack": (100, .005, None, None), "swarm": (85, .01, None, None)}
-M2M = {"base": (3, 12), "boost": (3, 12), "attack": (2.2, 6), "swarm": (2.8, 7)}
+PLAN = {"base": (1, .01, 320, 12.5), "boost": (3, .01, 100, 10.5), "attack": (100, .005, None, None), "spins": (1000, .02, None, None),
+        "swarm": (100, .01, None, None), "super": (300, .01, None, None), "ultra": (500, .01, None, None)}
+M2M = {"base": (3, 12), "boost": (3, 12), "attack": (2.2, 6), "spins": (1.6, 6), "swarm": (2.2, 7), "super": (1.5, 6), "ultra": (1.2, 6)}
 
 
 def groups(mode):
     cost, cap, fs, pr = PLAN[mode]
     c = {"wincap": ConstructConditions(rtp=cap, av_win=WINCAP, search_conditions=WINCAP).return_dict()}
     if fs is None:
-        c["freegame" if mode == "swarm" else "basegame"] = ConstructConditions(rtp=round(RTP - cap, 6), hr="x").return_dict()
+        c["freegame" if mode in ("swarm", "super", "ultra") else "basegame"] = ConstructConditions(rtp=round(RTP - cap, 6), hr="x").return_dict()
         return c
     c["0"] = ConstructConditions(rtp=0, av_win=0, search_conditions=0).return_dict()
     n = NAT.get(mode, {"huge": 1600, "big": 700, "freegame": 60, "profit": 6, "basegame": .4})
@@ -43,9 +44,11 @@ class OptimizationSetup:
             scaling = [{"criteria": last, "scale_factor": 1.3, "win_range": (cost * .5, cost * 2), "probability": 1.0}]
             # keep the big ones: left alone the optimiser trades 500x-and-up rounds for middling ones (Dylan wants to see big wins)
             top = "freegame" if "freegame" in c else last
-            if cost >= 20:
+            if 20 <= cost < 300:
                 scaling += [{"criteria": top, "scale_factor": 4.0, "win_range": (300, 1000), "probability": 1.0},
                             {"criteria": top, "scale_factor": 8.0, "win_range": (1000, 9999), "probability": 1.0}]
+            elif cost >= 300:
+                scaling += [{"criteria": top, "scale_factor": 1.5 if mode == "spins" else 3.0, "win_range": (cost * 3, 4900 if mode == "spins" else 9999), "probability": 1.0}]
             params[mode] = {"conditions": c, "scaling": ConstructScaling(scaling).return_dict(), "parameters": ConstructParameters(
                 num_show=5000, num_per_fence=10000, min_m2m=M2M[mode][0], max_m2m=M2M[mode][1], pmb_rtp=1.0, sim_trials=5000,
                 test_spins=[50, 100, 200] if cost < 20 else [10, 20, 50], test_weights=[.3, .4, .3] if cost < 20 else [.6, .2, .2], score_type="rtp").return_dict()}

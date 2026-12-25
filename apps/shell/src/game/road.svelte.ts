@@ -1,4 +1,4 @@
-// Gear Jammer's road (game.road): how fast it runs, and what the trucker is calling out. The road never stops; it speeds up as
+// Gear Jammer's road (game.road): how fast it runs, and what the truck is up to. The road never stops; it speeds up as
 // the reels spin and as the Big Rig's number grows (stateTumble.mult), and in the bonus. Drawn by shell/Road.svelte.
 import { stateTumble } from './stateTumble.svelte';
 import { stateShell } from '../shell/stateShell.svelte';
@@ -6,8 +6,8 @@ import { stateShell } from '../shell/stateShell.svelte';
 export type SpecialKind = 'horn' | 'nitro' | 'hook' | 'load' | 'convoy';
 
 export const stateRoad = $state({
-	/** the special spin being called, while its card is up (shell/RoadCall.svelte) */
-	call: null as null | { kind: SpecialKind; key: number },
+	/** the special spin that is starting: the truck acts it out (shell/Road.svelte) */
+	act: null as null | { kind: SpecialKind; at: number },
 	/** counts the bumps: the cab jumps on each one */
 	kick: 0,
 	/** blue flame from the stacks and a rush of speed until this time (performance.now) */

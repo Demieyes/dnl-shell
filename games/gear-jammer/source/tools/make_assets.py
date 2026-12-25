@@ -31,6 +31,10 @@ def plate(k, c0, c1, edge, art, grow, dy=0):
 hook, truck = sym('HOOK'), sym('TRUCK')
 save(plate(512, (150, 74, 24), (66, 26, 10), (255, 190, 60, 255), hook, .66, -58), 'symbols/W.png'); save(plate(512, (150, 74, 24), (66, 26, 10), (255, 190, 60, 255), hook, .8), 'symbols/P.png')
 save(plate(1024, (46, 130, 255), (18, 28, 130), (165, 230, 255, 255), truck, .8, -26), 'symbols/R.png')
+save(Image.eval(plate(512, (30, 34, 62), (14, 16, 34), (70, 78, 112, 255), Image.new('RGBA', (8, 8)), .1), lambda v: v), 'symbols/X.png'); x = rgba(A + 'symbols/X.png'); x.putalpha(x.getchannel('A').point(lambda v: v * 6 // 10)); save(x, 'symbols/X.png')
+# every symbol smeared by its speed, for the turning reels (board.roll)
+for n in ('H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5', 'W', 'P', 'S', 'X'):
+    q = np.array(rgba(A + f'symbols/{n}.png').resize((192, 192), Image.LANCZOS)).astype(np.float32); q[..., :3] *= q[..., 3:] / 255; q = cv2.copyMakeBorder(q, 24, 24, 0, 0, cv2.BORDER_CONSTANT); q = cv2.blur(q, (1, 43)); al_ = q[..., 3:]; q[..., :3] = np.where(al_ > 1, q[..., :3] * 255 / np.maximum(al_, 1), 0); save(Image.fromarray(q.clip(0, 255).astype(np.uint8), 'RGBA'), f'symbols/blur/{n}.webp')
 # ---- the trailer as the board's frame: its rails made taller by repeating a stretch of them, the panel cut out
 tr = rgba(ART + 'truck.png'); t = np.array(tr); a, b, bl = 265, 485, 24; ramp = np.linspace(0, 1, bl)[:, None, None]; mix = (t[b - bl:b] * (1 - ramp) + t[a - bl:a] * ramp).astype(np.uint8)
 f = np.vstack([t[:b][:-bl], mix, t[a:]])[:669 + b - a]; f = f[20:, 20:1004]; win = [48, 80, 888, 750]  # the window inside the cut, 6 x 5
@@ -50,11 +54,6 @@ c[:3, :, 3] = 0; n_, lab, st, _ = cv2.connectedComponentsWithStats((c[..., 3] > 
 cab = Image.fromarray(c, 'RGBA'); save(cab, 'decor/cab-solo.webp')
 sheet = Image.new('RGBA', (768, 512)); [sheet.alpha_composite(centred(q, (256, 512), 250, 506, 0), (i * 256, 0)) for i, q in enumerate((POLE, CACT))]; r = fit(ROCK, 250, 506); sheet.alpha_composite(r, (512 + (256 - r.width) // 2, 512 - r.height - 3)); save(sheet, 'decor/roadside.webp')
 for n in ('day', 'night'): Image.open(f'{ART}highway-{n}.png').convert('RGB').save(f'{A}decor/road-{n}.jpg', quality=88)
-for n, q in {'horn': HORN, 'nitro': NITRO, 'hook': hook, 'convoy': truck}.items(): save(centred(q, (420, 420), 410, 410), f'decor/call-{n}.webp')
-crate = Image.new('RGBA', (420, 420)); d = ImageDraw.Draw(crate); d.rounded_rectangle((22, 40, 398, 400), 20, fill=(166, 96, 38, 255), outline=(40, 18, 8, 255), width=14)
-for x in range(4): d.rectangle((50 + x * 84, 70, 118 + x * 84, 370), fill=(196 - 12 * (x % 2), 122 - 8 * (x % 2), 54, 255), outline=(84, 42, 16, 255), width=6)
-d.line((50, 366, 370, 74), fill=(84, 42, 16, 255), width=52); d.line((50, 366, 370, 74), fill=(214, 140, 66, 255), width=38); [d.rectangle(q, fill=(196, 202, 214, 255), outline=(40, 18, 8, 255), width=8) for q in ((14, 30, 406, 78), (14, 362, 406, 408))]
-save(crate, 'decor/call-load.webp')
 # ---- scenes: the still backgrounds (title, cards; the game itself draws its own road, shell/Road.svelte)
 def scene(n, W, H, hor, sy, sx): im = np.array(Image.open(f'{ART}highway-{n}.png').convert('RGB')); return Image.fromarray(cv2.warpAffine(im, np.float32([[sx, 0, W / 2 - 768 * sx], [0, sy, hor - 519 * sy]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT))
 for n, k in (('day', 'base'), ('night', 'bonus')): save(scene(n, 2560, 1440, 760, 1.5, 1.7), f'backgrounds/{k}.jpg'); save(scene(n, 1440, 2560, 1310, 2.55, 1.6), f'backgrounds/{k}.portrait.jpg')
@@ -63,10 +62,14 @@ def word(txt, px, top=(255, 246, 180), low=(255, 140, 24), edge=(70, 12, 6), rim
     fo = ImageFont.truetype(RYE, px); w = int(fo.getlength(txt)) + px; h = int(px * 1.9); m, o1, o2 = (Image.new('L', (w, h)) for _ in range(3)); at = (px // 2, px // 4)
     ImageDraw.Draw(m).text(at, txt, 255, fo); ImageDraw.Draw(o1).text(at, txt, 255, fo, stroke_width=px // 12, stroke_fill=255); ImageDraw.Draw(o2).text(at, txt, 255, fo, stroke_width=px // 7, stroke_fill=255)
     bb = m.getbbox(); tt = np.clip((np.arange(h) - bb[1]) / (bb[3] - bb[1]), 0, 1)[:, None, None]; col = np.repeat((np.array(top) * (1 - tt) + np.array(low) * tt).astype(np.uint8), w, 1); o = Image.new('RGBA', (w, h)); o.paste(rim + (255,), (0, 0), o2); o.paste(edge + (255,), (0, 0), o1); o.paste(Image.fromarray(col, 'RGB'), (0, 0), m); return trim(o)
+def words(lines, px, **c):
+    q = [word(t, px, **c) for t in lines]; o = Image.new('RGBA', (max(i.width for i in q), sum(i.height for i in q) - px // 10 * (len(q) - 1))); y = 0
+    for i in q: o.alpha_composite(i, ((o.width - i.width) // 2, y)); y += i.height - px // 10
+    return o
 ICE = dict(top=(236, 250, 255), low=(96, 170, 255), edge=(10, 18, 70)); RED = dict(top=(255, 120, 96), low=(206, 16, 24), edge=(50, 6, 6))
-FEAT = {1: ('CB RADIO', {}), 4: ('CONVOY', RED), 7: ('NIGHT HAUL', ICE)}
+FEAT = {1: ('CB RADIO', {}), 4: ('LOADED UP', {}), 5: ('PEDAL DOWN', RED), 7: ('NIGHT HAUL', ICE), 8: ('LONG HAUL', {}), 9: ('KING OF THE ROAD', RED)}
 for n, (w, c) in FEAT.items(): save(centred(word(w, 200, **c), (1000, 300), 960, 270), f'titles/feature-{n}.png')
-save(centred(word('NIGHT HAUL', 260, **ICE), (1000, 460), 960, 420), 'titles/tier-4.png'); save(centred(word('TOTAL WIN', 200), (1000, 300), 960, 270), 'titles/total-win.png')
+[save(centred(words(w.split('|'), 260, **c), (1000, 460), 960, 440), f'titles/tier-{n}.png') for n, w, c in ((4, 'NIGHT HAUL', ICE), (5, 'LONG HAUL', {}), (6, 'KING OF|THE ROAD', RED))]; save(centred(word('TOTAL WIN', 200), (1000, 300), 960, 270), 'titles/total-win.png')
 for n, w, c in (('nice', 'NICE HAUL', {}), ('amazing', 'BIG HAUL', {}), ('epic', 'EPIC HAUL', {}), ('mega', 'MEGA HAUL', RED), ('insane', 'INSANE HAUL', RED), ('max', 'MAX WIN', ICE)): save(centred(word(w, 260, **c), (1400, 500), 1320, 440), f'banners/{n}.png')
 logo = trim(rgba(ART + 'logo.png')); save(fit(logo, 1100, 1100), 'titles/logo.png')
 # ---- cards: small scenes made of the game's own pieces
@@ -75,10 +78,12 @@ def card(n, bits, size=(640, 400)):
     for q, x, y, h in bits: q = fit(q, 9999, h); im.alpha_composite(q, (round(x - q.width / 2), max(0, round(y - q.height / 2)))) if x - q.width / 2 >= 0 else im.paste(q, (round(x - q.width / 2), round(y - q.height / 2)), q)
     return im
 R, W = rgba(A + 'symbols/R.png'), rgba(A + 'symbols/W.png'); man = trim(tr.crop((566, 750, 960, 1052)))
-save(card('day', [(cab, 320, 250, 400), (HORN, 110, 110, 150)]), 'cards/feature-1.jpg'); save(card('day', [(cab, 110, 250, 250), (cab, 530, 250, 250), (cab, 320, 250, 360)]), 'cards/feature-4.jpg'); save(card('night', [(cab, 320, 250, 390)]), 'cards/feature-7.jpg')
+save(card('day', [(cab, 320, 250, 400), (HORN, 110, 110, 150)]), 'cards/feature-1.jpg'); save(card('night', [(cab, 320, 250, 390)]), 'cards/feature-7.jpg')
 def numbered(q, v): q = q.copy(); w = fit(word(v, 150, rim=(60, 20, 8)), 400, 190); q.alpha_composite(w, ((q.width - w.width) // 2, round(q.height * .56))); return q
+save(card('day', [(numbered(W, 'x10'), 120, 215, 190), (numbered(W, 'x50'), 520, 215, 190), (numbered(W, 'x25'), 320, 200, 240)]), 'cards/feature-4.jpg'); save(card('night', [(numbered(W, 'x50'), 110, 130, 150), (numbered(W, 'x100'), 530, 130, 150), (cab, 320, 250, 330)]), 'cards/feature-5.jpg')
+save(card('night', [(R, 520, 130, 170), (cab, 270, 250, 360)]), 'cards/feature-8.jpg'); save(card('night', [(R, 170, 200, 280), (R, 470, 200, 280)]), 'cards/feature-9.jpg')
 save(card('day', [(numbered(W, 'x10'), 100, 110, 150), (numbered(W, 'x25'), 540, 110, 150), (R, 320, 235, 270)]), 'cards/callout-1.jpg'); save(card('night', [(R, 320, 210, 320)]), 'cards/callout-2.jpg')
-for i in (2, 3, 5, 6, 8, 9):
+for i in (2, 3, 6):
     for p in (f'cards/feature-{i}.jpg', f'titles/feature-{i}.png'):
         if os.path.exists(A + p): os.remove(A + p)
 save(centred(cab, (900, 1600), 880, 1200, 330), 'character/poster.png'); save(fit(cab, 1000, 1000), 'decor/card-start.webp'); save(fit(cab, 1000, 1000), 'decor/card-end.webp')

@@ -42,7 +42,6 @@
 	import EntranceBats from './EntranceBats.svelte';
 	import Throws from './Throws.svelte';
 	import Road from './Road.svelte';
-	import RoadCall from './RoadCall.svelte';
 	import Moves from './Moves.svelte';
 	import PowerMeter from './PowerMeter.svelte';
 	import BonusLook from './BonusLook.svelte';
@@ -183,7 +182,7 @@
 		<div class="canvas" bind:this={canvasBox}><Game />{#if game.bonus.looks}<BonusLook layer="front" {rect} />{/if}</div>
 
 		{#if stateShell.screen === 'game'}
-			{#if game.road}<RoadCall {rect} />
+			{#if game.road}<!-- the truck is his place (Road.svelte) -->
 			{:else if layoutType === 'desktop' || layoutType === 'landscape'}
 				<Character room={game.character?.side === 'left' ? rect.left - rect.width / 12 : size.width - (rect.left + rect.width + rect.width / 12)} />
 			{:else if layoutType === 'portrait' && game.character?.portrait}

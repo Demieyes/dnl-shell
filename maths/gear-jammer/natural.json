@@ -1,16 +1,16 @@
 {
  "base": {
-  "huge": 1473.982,
-  "big": 677.539,
-  "freegame": 60.199,
-  "profit": 6.234,
-  "basegame": 0.376
+  "huge": 1748.737,
+  "big": 672.522,
+  "freegame": 89.659,
+  "profit": 5.565,
+  "basegame": 0.377
  },
  "boost": {
-  "huge": 1625.605,
-  "big": 686.268,
-  "freegame": 61.073,
-  "profit": 15.92,
-  "basegame": 0.94
+  "huge": 1780.864,
+  "big": 671.775,
+  "freegame": 92.925,
+  "profit": 13.225,
+  "basegame": 0.817
  }
 }

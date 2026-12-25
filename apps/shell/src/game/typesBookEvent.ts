@@ -138,11 +138,13 @@ type RoadSpecial = { index: number; type: 'roadSpecial'; kind: 'horn' | 'nitro' 
 type FullLoad = { index: number; type: 'fullLoad'; symbol: string; positions: Position[] };
 type TowHook = { index: number; type: 'towHook'; positions: (Position & { value: number })[] };
 type AirHorn = { index: number; type: 'airHorn'; symbols: string[]; positions: Position[] };
-type Hitch = { index: number; type: 'hitch'; loads: (Position & { value: number })[]; rig: Position[]; start: number; total: number; nitro: boolean };
+type Rigs = { index: number; type: 'rigs'; rigs: { id: number; cells: Position[]; value: number }[] };
+type Hitch = { index: number; type: 'hitch'; loads: (Position & { value: number; rig: number })[]; rigs: { id: number; start: number; total: number; cells: Position[] }[]; nitro: boolean };
 type CreateBonusSnapshot = { index: number; type: 'createBonusSnapshot'; bookEvents: BookEvent[] };
 
 export type BookEvent =
 	| RoadSpecial
+	| Rigs
 	| FullLoad
 	| TowHook
 	| AirHorn

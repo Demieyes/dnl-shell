@@ -18,7 +18,7 @@ if __name__ == "__main__":
     publish = "publish" in sys.argv
     skip_sims = "nosims" in sys.argv
     num_threads = 2
-    sims = {"base": 100000, "boost": 100000, "attack": 50000, "swarm": 50000}
+    sims = {"base": 100000, "boost": 100000, "attack": 50000, "spins": 50000, "swarm": 50000, "super": 50000, "ultra": 50000}
 
     config = GameConfig()
     gamestate = GameState(config)

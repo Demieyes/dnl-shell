@@ -2,12 +2,12 @@
 // the rest and swells the winners; winners burst; what is left falls and new symbols drop in.
 // The board is held as cells that move, not as reel strips. Rows here count the padding row,
 // as the Math SDK's events do: row 1 is the top visible row.
-import { numReels, numRows, game } from './gameConfig';
+import { numReels, numRows, game, paddingReels } from './gameConfig';
 import { audio } from '../shell/audio';
 import { SYMBOL_SIZE } from './constants';
 import type { RawSymbol, Position } from './types';
 import { stateShell, stateShellDerived, throwHits, characterThrow } from '../shell/stateShell.svelte';
-import { snowFx as fx } from './snowFx';
+import { snowFx as fx, roadFx } from './snowFx';
 
 export type Cell = {
 	id: number;
@@ -32,12 +32,12 @@ export type Cell = {
 	/** board.hitch: 2 when the Big Rig takes up 2x2 (this is its top left cell); its other three cells are ghosts */
 	span?: number;
 	ghost?: boolean;
-	/** the Big Rig between two free spins: it does not fall out with the rest */
-	stay?: boolean;
+	/** the Big Rig: which one (two can stand on the board), on the cell that draws it and on its ghosts */
+	rig?: number;
 };
 
 /** Gear Jammer: a loaded wild on its chain: `reach` 0..1 the chain runs out to it, `ride` 0..1 its number rides back to the rig */
-export type Link = { id: number; x: number; y: number; value: number; reach: number; ride: number };
+export type Link = { id: number; rx: number; ry: number; x: number; y: number; value: number; reach: number; ride: number };
 
 let nextId = 1;
 /** The symbol waiting above each column (the padding row): it is the first to fall in a tumble. */
@@ -64,7 +64,7 @@ export const stateTumble = $state({
 	/** the multiplier sign is shown (bomb games: in free spins only, where it holds the bomb total) */
 	plaque: !game.board?.bombs && !game.board?.hitch,
 	/** board.hitch: the Big Rig pulling in the loaded wilds (its place and the chains), and the number that slams up after */
-	hitch: null as { x: number; y: number; links: Link[]; bump: number } | null,
+	hitch: null as { links: Link[] } | null,
 	slam: null as { text: string; t: number; blue?: boolean } | null,
 	/** true once the animated symbols are loaded: the clips then do the squash, swell and shake */
 	animated: false,
@@ -75,7 +75,8 @@ export const cellY = (row: number) => SYMBOL_SIZE * (row - 0.5);
 /** Where the fire multiplier plaque sits: centred on the frame's top bar, where it is seen at a glance. */
 export const MULT_AT = { x: (SYMBOL_SIZE * numReels) / 2, y: -SYMBOL_SIZE * 0.5 };
 /** where the board draws things that move with the layout (the sign sits on the bottom bar when upright) */
-export const boardMarks = { multAt: { ...MULT_AT } };
+// (and, in Gear Jammer, the roof of the cab: horn blasts and chains come from there)
+export const boardMarks = { multAt: { ...MULT_AT }, cab: { x: (SYMBOL_SIZE * numReels) / 2, y: SYMBOL_SIZE * (numRows + 0.3) } };
 
 const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
 const pace = () => stateShellDerived.pace();
@@ -98,6 +99,8 @@ const easeBack = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
 
 // board.winFx 'snow': the snow effects (game/snowFx.ts), drawn by the board's SnowFx layer
 const snowFx = game.board?.winFx === 'snow';
+// board.winFx 'fire' (Gear Jammer): winners burn, wheels and chains throw sparks
+const sparks = game.board?.winFx === 'fire';
 
 const make = (symbol: RawSymbol, reel: number, row: number, y: number, clip = 'static'): Cell => ({
 	id: nextId++, symbol, reel, row, y, scaleX: 1, scaleY: 1, alpha: 1, lit: false, rotation: 0, clip,
@@ -252,16 +255,27 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 	for (const cell of thrown) Object.assign(cell, { symbol: real.get(cell.id)!, alpha: 1 });
 };
 
-/** board.hitch: four Big Rig cells are one 2x2 truck. The top left one draws it; the others are ghosts that hold their places. */
-const joinRig = (cells: Cell[]) => {
-	const rig = cells.filter((cell) => cell.symbol.name === 'R');
-	if (rig.length < 4) return;
-	const [reel, row] = [Math.min(...rig.map((cell) => cell.reel)), Math.min(...rig.map((cell) => cell.row))];
-	for (const cell of rig) if (cell.reel === reel && cell.row === row) cell.span = 2;
-		else cell.ghost = true;
+export type RigSpot = { id: number; cells: Position[]; value: number };
+/** Gear Jammer: where the maths has parked the Big Rigs on the board that comes next (the `rigs` event, before its reveal) */
+let parked: RigSpot[] = [];
+const park = (rigs: RigSpot[]) => (parked = rigs);
+/** One cell draws a Big Rig (its top left one, at 2x2 when it holds four); the others are ghosts that hold its places. */
+const joinRigs = (cells: Cell[]) => {
+	const on = cells.filter((cell) => cell.symbol.name === 'R');
+	const spots = parked.length ? parked : on.map((cell, id) => ({ id, value: cell.symbol.multiplier ?? 1, cells: [{ reel: cell.reel, row: cell.row }] }));
+	parked = [];
+	for (const spot of spots) {
+		const [reel, row] = [Math.min(...spot.cells.map((cell) => cell.reel)), Math.min(...spot.cells.map((cell) => cell.row))];
+		for (const cell of on) {
+			if (!spot.cells.some((at) => at.reel === cell.reel && at.row === cell.row)) continue;
+			cell.rig = spot.id;
+			cell.span = spot.cells.length === 4 ? 2 : 1;
+			cell.ghost = !(cell.reel === reel && cell.row === row);
+		}
+	}
 };
-/** the cell that draws the Big Rig, if it is on the board, and its middle in board pixels */
-const rigCell = () => (game.board?.hitch ? stateTumble.cells.find((cell) => cell.symbol.name === 'R' && !cell.ghost) : undefined);
+/** the cells that draw the Big Rigs on the board, and the middle of one in board pixels */
+const rigCells = () => (game.board?.hitch ? stateTumble.cells.filter((cell) => cell.symbol.name === 'R' && !cell.ghost) : []);
 const rigAt = (cell: Cell) => ({ x: cellX(cell.reel) + (cell.dx ?? 0) + ((cell.span ?? 1) - 1) * SYMBOL_SIZE * 0.5, y: cell.y + ((cell.span ?? 1) - 1) * SYMBOL_SIZE * 0.5 });
 
 /** Puts a board on show at once (a skipped spin, a resumed round, the first screen). */
@@ -271,7 +285,8 @@ const settle = (board: RawSymbol[][]) => {
 	stateTumble.cells = board.flatMap((column, reel) =>
 		column.slice(1, numRows + 1).map((symbol, index) => make(symbol, reel, index + 1, cellY(index + 1), 'idle')),
 	);
-	joinRig(stateTumble.cells);
+	rolls = [];
+	joinRigs(stateTumble.cells);
 	Object.assign(stateTumble, { dim: 0, amount: null, boosts: [], hitch: null, slam: null });
 };
 
@@ -280,7 +295,8 @@ let cleared: Cell[] = [];
 
 /** The board drops out of the bottom. Done as soon as a spin is pressed, while the result is still on its way. */
 const clear = async () => {
-	const old = stateTumble.cells.filter((cell) => !cell.stay);
+	if (game.board?.roll) return startRoll();
+	const old = stateTumble.cells;
 	if (!old.length) return;
 	const oldIds = new Set(old.map((cell) => cell.id));
 	cleared = old.map((cell) => ({ ...cell }));
@@ -298,63 +314,243 @@ const clear = async () => {
 
 /** The spin request failed: the board that was cleared comes back as it was. */
 const restore = () => {
+	if (rolls.length) {
+		rolls = [];
+		stateTumble.cells = cleared.map((cell) => ({ ...cell, clip: 'idle' }));
+	}
 	if (!stateTumble.cells.length && cleared.length) stateTumble.cells = cleared.map((cell) => ({ ...cell, clip: 'idle' }));
 	cleared = [];
 };
 
-const stateGameIsFree = () => stateShell.scene === 'bonus';
-/** The Big Rig drives from where it stood to its own cell in a low hop, growing on the way if it has just reached 2x2. */
+// ---- board.roll: reels that never stop turning until they land (Gear Jammer; Dylan, Dec 2026: "I can see behind it") ----
+// From the press every column rolls down in a loop, always full, blurred by its speed (symbols/blur); when the result is in the
+// columns stop one after the other, each on its own symbols. The Big Rig is not on the reels: it slides over them.
+type Roll = { reel: number; cells: Cell[]; from: number; left: RawSymbol[] | null; placed: Cell[]; bounce: number; done: boolean };
+let rolls: Roll[] = [];
+let rolledAt = 0;
+const ROW_MS = 40;
+const weighted = (free: boolean) => {
+	const strip = (free ? paddingReels.freegame : paddingReels.basegame).flat().map((symbol) => symbol.name).filter((name) => /^[HL]/.test(name));
+	return strip.length ? strip : ['L1', 'L2', 'L3', 'L4', 'L5'];
+};
+let fillers: Record<string, string[]> = {};
+/** what rolls by before the result: this mode's own symbols, never a bonus symbol (it would promise one) */
+const filler = (above?: string): RawSymbol => {
+	if (stateShell.armedMode === game.board?.roll?.blanksIn) return Math.random() < 0.34 ? { name: 'P', wild: true } : { name: 'X' };
+	const free = stateShell.scene === 'bonus';
+	const names = (fillers[String(free)] ??= weighted(free));
+	let name = names[Math.floor(Math.random() * names.length)];
+	if (name === above) name = names[Math.floor(Math.random() * names.length)];
+	if (Math.random() < 0.05) name = 'P';
+	return { name };
+};
+/** Moves a column on by `rows`; what leaves at the bottom comes back in at the top as the next symbol. True once it stands on its result. */
+const turn = (roll: Roll, rows: number) => {
+	let step = rows * SYMBOL_SIZE;
+	const first = roll.placed.at(-1);
+	if (roll.left && !roll.left.length && first) step = Math.min(step, cellY(1) - first.y);
+	for (const cell of roll.cells) cell.y += step;
+	if (roll.left && !roll.left.length && first && first.y >= cellY(1) - 0.5) return true;
+	const below = cellY(numRows + 1);
+	for (const cell of [...roll.cells].sort((a, b) => b.y - a.y)) {
+		if (cell.y < below) break;
+		const top = roll.cells.reduce((high, each) => (each.y < high.y ? each : high));
+		cell.y = top.y - SYMBOL_SIZE;
+		const next = roll.left?.shift();
+		cell.symbol = next ?? filler(top.symbol.name);
+		cell.row = 0;
+		if (next) roll.placed.push(cell);
+	}
+	return false;
+};
+let turning = 0;
+const keepTurning = async () => {
+	const run = ++turning;
+	let last = performance.now();
+	while (rolls.length && run === turning) {
+		const now = await frame();
+		const dt = Math.min(90, now - last);
+		last = now;
+		const pressed = stateShell.hurry ? 0.62 : 1;
+		for (const roll of rolls) {
+			if (roll.done) continue;
+			// a small pull up, then away
+			const age = now - roll.from;
+			const pull = age < 90 ? -1.2 : Math.min(1, (age - 90) / 150);
+			if (age > 90 && roll.cells[0].clip !== 'roll') for (const cell of roll.cells) cell.clip = 'roll';
+			if (age > 0 && turn(roll, (dt / (ROW_MS * pressed)) * (pull < 0 ? pull * 0.12 : pull))) roll.done = true;
+		}
+	}
+};
+const startRoll = () => {
+	if (rolls.length) return;
+	cleared = stateTumble.cells.map((cell) => ({ ...cell }));
+	const free = stateShell.scene === 'bonus';
+	// in the main game the Big Rig of the last spin goes round with the reels; in a bonus it stays and they turn under it
+	const kept = free ? rigCells() : [];
+	const keepIds = new Set(kept.map((cell) => cell.id));
+	const now = performance.now();
+	rolledAt = now;
+	const all: Cell[] = [];
+	const plan: { reel: number; ids: number[] }[] = [];
+	for (let reel = 0; reel < numReels; reel += 1) {
+		const column = Array.from({ length: numRows + 1 }, (_, row) => {
+			const old = stateTumble.cells.find((cell) => cell.reel === reel && cell.row === row && !keepIds.has(cell.id));
+			const cell = make(old && old.symbol.name !== 'R' ? old.symbol : filler(), reel, row, cellY(row));
+			return cell;
+		});
+		plan.push({ reel, ids: column.map((cell) => cell.id) });
+		all.push(...column);
+	}
+	stateTumble.cells = [...all, ...kept.map((cell) => ({ ...cell, clip: 'idle' }))];
+	Object.assign(stateTumble, { dim: 0, amount: null });
+	rolls = plan.map(({ reel, ids }) => ({ reel, cells: stateTumble.cells.filter((cell) => ids.includes(cell.id)), from: now + reel * 22, left: null, placed: [], bounce: 0, done: false }));
+	keepTurning();
+};
+
+/** The Big Rig drives over the turning reels to its next place: straight at it, leaning into the move, sparks off its wheels. */
 const drive = async (id: number) => {
 	const cell = stateTumble.cells.find((each) => each.id === id);
 	if (!cell) return;
 	const [dx, y, scale, home] = [cell.dx ?? 0, cell.y, cell.scaleX, cellY(cell.row)];
-	await animate(620, (t) => {
-		const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+	const far = Math.hypot(dx, home - y) / SYMBOL_SIZE;
+	let spark = 0;
+	await animate(420 + Math.min(260, far * 70), (t) => {
+		const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 		cell.dx = dx * (1 - e);
-		cell.y = y + (home - y) * e - Math.sin(e * Math.PI) * SYMBOL_SIZE * 0.35;
-		cell.scaleX = cell.scaleY = scale + (1 - scale) * e;
-		cell.rotation = Math.sign(-dx) * 0.12 * Math.sin(e * Math.PI);
+		cell.y = y + (home - y) * e;
+		cell.scaleX = cell.scaleY = scale + (1 - scale) * e + 0.08 * Math.sin(e * Math.PI);
+		cell.rotation = -Math.sign(dx) * 0.13 * Math.sin(e * Math.PI);
+		if (sparks && far > 0.4 && t > spark && t < 0.9) {
+			spark = t + 0.09;
+			const at = rigAt(cell);
+			roadFx.sparks(at.x, at.y + SYMBOL_SIZE * 0.4 * (cell.span ?? 1), 4, SYMBOL_SIZE);
+		}
 	});
 	Object.assign(cell, { dx: 0, y: home, scaleX: 1, scaleY: 1, rotation: 0 });
 };
 
+/** The result is in: the columns stop on it one after the other, and the Big Rigs slide over them to their places. */
+const land = async (board: RawSymbol[][]) => {
+	if (!rolls.length) startRoll();
+	const mine = rolls;
+	topPad = board.map((column) => column[0]);
+	const target = board.flatMap((column, reel) => column.slice(1, numRows + 1).map((symbol, index) => make(symbol, reel, index + 1, cellY(index + 1), 'idle')));
+	joinRigs(target);
+	// the Big Rigs of this board stand in at once where the last ones stood (or come up from the cab, below) and drive over
+	const before = rigCells().map((cell) => ({ id: cell.id, rig: cell.rig, at: rigAt(cell), span: cell.span ?? 1 }));
+	const heads = target.filter((cell) => cell.symbol.name === 'R' && !cell.ghost);
+	for (const head of heads) {
+		const old = before.find((each) => each.rig === head.rig);
+		const to = rigAt(head);
+		const from = old?.at ?? { x: to.x + (boardMarks.cab.x - to.x) * 0.4, y: cellY(numRows + 2) };
+		Object.assign(head, { dx: from.x - to.x, y: head.y + from.y - to.y });
+		if (old) head.scaleX = head.scaleY = old.span / (head.span ?? 1);
+	}
+	const olds = new Set(before.map((each) => each.id));
+	stateTumble.cells = [...stateTumble.cells.filter((cell) => !olds.has(cell.id)), ...heads];
+	const quick = () => (stateShell.hurry ? 0.25 : pace());
+	// the reels are seen to turn, however fast the result came
+	while (performance.now() - rolledAt < 430 * quick()) await frame();
+	const driving = (async () => {
+		await Promise.all(heads.map((head) => drive(head.id)));
+	})();
+	if (heads.length && !stateShell.skipping) audio.fx('drive');
+	// one bonus symbol short of the trigger with columns still to come (board.tease): the rest hold out, turning
+	const bonusIn = (reel: number) => board[reel].slice(1, numRows + 1).filter((symbol) => symbol.name === game.bonus.triggerSymbol).length;
+	let count = 0;
+	let coming = 0;
+	let teasing = false;
+	const landed: Promise<unknown>[] = [];
+	/** one column has stopped: it runs a little past and settles back; its bonus symbols and loaded wilds pop */
+	const stopped = async (roll: Roll) => {
+		while (!roll.done && rolls === mine) await frame();
+		if (rolls !== mine) return;
+		roll.placed.forEach((cell, i) => Object.assign(cell, { row: numRows - i, y: cellY(numRows - i), clip: 'land' }));
+		const keep = new Set(roll.placed.map((cell) => cell.id));
+		const gone = new Set(roll.cells.filter((cell) => !keep.has(cell.id)).map((cell) => cell.id));
+		stateTumble.cells = stateTumble.cells.filter((cell) => !gone.has(cell.id));
+		if (!stateShell.skipping && !audio.fx('land', 0.94 + Math.random() * 0.12)) audio.play('sfx.reelstop', 0.94 + Math.random() * 0.12);
+		const bonus = roll.placed.filter(isBonus);
+		count += bonus.length;
+		const now = count;
+		if (bonus.length && !stateShell.skipping) {
+			if (!audio.fxAt('scatter', now)) audio.play('sfx.bonusland', 1 + 0.12 * (now - 1));
+			if (now === game.bonus.triggerCount - 1) audio.fx('anticipation');
+			if (game.polish?.anticipation && !teasing && now === game.bonus.triggerCount - 2) stateShellDerived.react('anticipate');
+		}
+		if (sparks) for (const cell of roll.placed) if (cell.symbol.name === 'W') roadFx.sparks(cellX(cell.reel), cellY(cell.row), 7, SYMBOL_SIZE);
+		await animate(bonus.length ? 380 : 230, (t) => {
+			const over = Math.sin(Math.min(1, t * (bonus.length ? 1.6 : 1)) * Math.PI) * (1 - t) * SYMBOL_SIZE * 0.13;
+			for (const cell of roll.placed) {
+				cell.y = cellY(cell.row) + over;
+				if (isBonus(cell)) cell.scaleX = cell.scaleY = 1 + Math.sin(t * Math.PI) * (0.3 + 0.06 * now);
+				else if (cell.symbol.name === 'W') cell.scaleX = cell.scaleY = 1 + Math.sin(t * Math.PI) * 0.16;
+			}
+			if (bonus.length) stateTumble.shake = (1 - t) * 10 * Math.min(3, now);
+		});
+	};
+	for (const roll of mine) {
+		if (game.board?.tease && stateShell.scene !== 'bonus' && coming === game.bonus.triggerCount - 1 && !stateShell.skipping) {
+			await Promise.all(landed);
+			if (!teasing) {
+				teasing = true;
+				stateShell.zoom = true;
+				audio.fx('tease');
+				stateShellDerived.react('tease');
+			}
+			stateTumble.frost = mine.filter((each) => each.reel >= roll.reel).map((each) => each.reel);
+			const until = performance.now() + 1050;
+			while (performance.now() < until && !stateShell.hurry) await frame();
+		}
+		coming += bonusIn(roll.reel);
+		// a Big Rig's place on this column rolls in as an ordinary symbol: the truck covers it
+		roll.left = Array.from({ length: numRows }, (_, i) => board[roll.reel][numRows - i]).map((symbol) => (symbol.name === 'R' ? { name: 'L5' } : symbol));
+		landed.push(stopped(roll));
+		const until = performance.now() + 120 * quick();
+		while (performance.now() < until) await frame();
+	}
+	await Promise.all([...landed, driving]);
+	if (rolls !== mine) return;
+	rolls = [];
+	Object.assign(stateTumble, { shake: 0, frost: null });
+	if (teasing && count < game.bonus.triggerCount) {
+		stateShell.zoom = false;
+		stateShellDerived.endTeaseClip();
+	}
+	// the truck stands on its own cells now
+	const under = target.filter((cell) => cell.symbol.name === 'R' && cell.ghost);
+	const covered = (cell: Cell) => cell.symbol.name !== 'R' && target.some((each) => each.symbol.name === 'R' && each.reel === cell.reel && each.row === cell.row);
+	stateTumble.cells = [...stateTumble.cells.filter((cell) => !covered(cell)), ...under];
+	for (const cell of stateTumble.cells) if (cell.symbol.name !== 'R') Object.assign(cell, { y: cellY(cell.row), scaleX: 1, scaleY: 1 });
+	cleared = [];
+};
+
 /** A new spin: what is on the board (if still there) drops out of the bottom and the new board drops in. */
 const drop = async (board: RawSymbol[][]) => {
+	if (game.board?.roll) return land(board);
 	fx.fadeOut(['glaze', 'crack', 'halo'], 120);
 	if (!stateShell.skipping) audio.fx('drop', 1, 0.7);
 	const height = SYMBOL_SIZE * (numRows + 1);
 	// the old board drops out and, a beat later, the new one follows it in, so the reels never stand empty
-	// NIGHT HAUL: the Big Rig does not drop out with the rest; it drives to its new place while the others fall
-	const before = stateGameIsFree() ? rigCell() : undefined;
-	if (before) for (const cell of stateTumble.cells) if (cell.symbol.name === 'R') cell.stay = true;
 	const clearing = clear();
 	if (stateTumble.cells.length) await wait(110);
 	topPad = board.map((column) => column[0]);
 	const fresh = board.flatMap((column, reel) =>
 		column.slice(1, numRows + 1).map((symbol, index) => make(symbol, reel, index + 1, cellY(index + 1) - height)),
 	);
-	joinRig(fresh);
-	const parked = before ? fresh.find((cell) => cell.symbol.name === 'R' && !cell.ghost) : undefined;
-	if (before && parked) {
-		const [from, span] = [rigAt(before), parked.span ?? 1];
-		stateTumble.cells = stateTumble.cells.filter((cell) => !cell.stay);
-		for (const cell of fresh) if (cell.symbol.name === 'R') Object.assign(cell, { y: cellY(cell.row), clip: 'idle' });
-		const to = rigAt(parked);
-		Object.assign(parked, { dx: from.x - to.x, y: parked.y + from.y - to.y, scaleX: (before.span ?? 1) / span, scaleY: (before.span ?? 1) / span });
-	}
-	const freshIds = new Set(fresh.filter((cell) => !(parked && cell.symbol.name === 'R')).map((cell) => cell.id));
+	const freshIds = new Set(fresh.map((cell) => cell.id));
 	stateTumble.cells = [...stateTumble.cells, ...fresh];
 	// the cells are read back through the state so the moves below are seen by the canvas
-	await Promise.all([clearing, fall(stateTumble.cells.filter((cell) => freshIds.has(cell.id)), 55), parked ? drive(parked.id) : undefined]);
+	await Promise.all([clearing, fall(stateTumble.cells.filter((cell) => freshIds.has(cell.id)), 55)]);
 	cleared = [];
 };
 
 /** Dims the board, swells the winning symbols and shows the amount on them. */
 const win = async (positions: Position[], amount: number) => {
 	// the Big Rig's hidden cells stand for the truck itself, which lights up with the win but keeps still
-	const winners = [...new Set(positions.map(find).flatMap((cell) => (cell?.ghost ? (rigCell() ?? []) : (cell ?? []))))].filter((cell) => cell.symbol.name !== 'R');
-	const rig = positions.some((position) => find(position)?.symbol.name === 'R') ? rigCell() : undefined;
-	if (rig) rig.lit = true;
+	const winners = [...new Set(positions.map(find).flatMap((cell) => cell ?? []))].filter((cell) => cell.symbol.name !== 'R');
+	if (positions.some((position) => find(position)?.symbol.name === 'R')) for (const rig of rigCells()) rig.lit = true;
 	// an animated symbol's own win clip swells it; the cell is held a little smaller so a winner never
 	// grows over its neighbours or the amount
 	for (const cell of winners) Object.assign(cell, { lit: true, clip: 'win', wonAt: performance.now() / 1000 }, stateTumble.animated ? { scaleX: 0.86, scaleY: 0.86 } : {});
@@ -375,12 +571,13 @@ const win = async (positions: Position[], amount: number) => {
 			fx.crack(x, y, SYMBOL_SIZE * 0.9, 200 + i * 18, 6000);
 			fx.glitter(x, y, 2, SYMBOL_SIZE, 240 + i * 18);
 		});
+	if (sparks) winners.forEach((cell, i) => roadFx.fire(cellX(cell.reel), cell.y, SYMBOL_SIZE, i * 14));
 	const homes = new Map(winners.map((cell) => [cell.id, cell.y]));
 	await animate(snowFx ? 260 : 180, (t) => {
 		stateTumble.dim = easeOut(t);
-		stateTumble.amountPop = snowFx ? easeBack(t) : easeOut(t);
+		stateTumble.amountPop = snowFx || sparks ? easeBack(t) : easeOut(t);
 		// the winners hop up and land (board.winFx)
-		if (snowFx) for (const cell of winners) cell.y = homes.get(cell.id)! - Math.sin(t * Math.PI) * SYMBOL_SIZE * 0.14;
+		if (snowFx || sparks) for (const cell of winners) cell.y = homes.get(cell.id)! - Math.sin(t * Math.PI) * SYMBOL_SIZE * 0.14;
 		if (!stateTumble.animated) for (const cell of winners) cell.scaleX = cell.scaleY = 1 + 0.2 * easeOut(t);
 	});
 	await animate(520, (t) => {
@@ -398,8 +595,8 @@ const win = async (positions: Position[], amount: number) => {
 const burst = async (positions: Position[]) => {
 	// (Gear Jammer: the Big Rig is part of the win but never cleared by it)
 	const winners = positions.map(find).filter((cell): cell is Cell => Boolean(cell) && cell!.symbol.name !== 'R');
-	const rig = rigCell();
-	if (rig) rig.lit = false;
+	for (const rig of rigCells()) rig.lit = false;
+	if (sparks) for (const cell of winners) roadFx.burst(cellX(cell.reel), cell.y, SYMBOL_SIZE);
 	// the shatter (vfx/cluster-win): the frost goes and each frozen winner breaks into its own pieces of ice, which
 	// spin out and fall (game/iceShatter.ts), with a flash, a few lumps of snow and glitter drifting down after. A big
 	// cluster breaks into fewer, bigger pieces and throws fewer lumps so the board stays readable. A symbol that cannot
@@ -445,11 +642,13 @@ const tumble = async (newSymbols: RawSymbol[][]) => {
 	for (let reel = 0; reel < numReels; reel += 1) {
 		const incoming = newSymbols[reel] ?? [];
 		if (!incoming.length) continue;
-		const survivors = stateTumble.cells.filter((cell) => cell.reel === reel).sort((a, b) => a.row - b.row);
+		const survivors = stateTumble.cells.filter((cell) => cell.reel === reel && cell.symbol.name !== 'R').sort((a, b) => a.row - b.row);
+		// (the Big Rigs stand still: the others fall past behind them)
+		const slots = Array.from({ length: numRows }, (_, i) => i + 1).filter((row) => !stateTumble.cells.some((cell) => cell.reel === reel && cell.row === row && cell.symbol.name === 'R'));
 		const entering = [...incoming.slice(1), topPad[reel]];
 		topPad[reel] = incoming[0];
-		const fresh = entering.map((symbol, index) => make(symbol, reel, index + 1, cellY(index + 1 - entering.length)));
-		survivors.forEach((cell, index) => (cell.row = entering.length + index + 1));
+		const fresh = entering.map((symbol, index) => make(symbol, reel, slots[index] ?? index + 1, cellY(index + 1 - entering.length)));
+		survivors.forEach((cell, index) => (cell.row = slots[entering.length + index] ?? cell.row));
 		for (const cell of survivors) moved.add(cell.id);
 		stateTumble.cells.push(...fresh);
 	}
@@ -704,34 +903,77 @@ const slam = async (text: string, blue = false) => {
 	Object.assign(stateTumble, { slam: null, dim: 0 });
 };
 
-/** The Big Rig throws a chain to every loaded wild, their numbers ride back along the chains and add up on it, and NITRO
- *  then doubles it. The loaded wilds stay behind as plain wilds. */
-const hitch = async (event: { loads: (Position & { value: number })[]; start: number; total: number; nitro: boolean }, tick: (total: number) => void) => {
-	const rig = rigCell();
-	const cells = event.loads.map((load) => ({ load, cell: find(load) })).filter((entry): entry is { load: (typeof event.loads)[number]; cell: Cell } => Boolean(entry.cell));
-	const show = (total: number) => {
-		if (rig) rig.symbol = { ...rig.symbol, multiplier: total };
-		tick(total);
-	};
-	if (!rig || stateShell.skipping) {
-		for (const { cell } of cells) cell.symbol = { name: 'P', wild: true };
-		return show(event.total);
+type HitchEvent = { loads: (Position & { value: number; rig: number })[]; rigs: { id: number; start: number; total: number; cells: Position[] }[]; nitro: boolean };
+/** A Big Rig that has reached 2x2 swells up where it stands, over its neighbours (its number stays on it). */
+const grow = async (cell: Cell, spots: Position[]) => {
+	const from = rigAt(cell);
+	const [reel, row] = [Math.min(...spots.map((spot) => spot.reel)), Math.min(...spots.map((spot) => spot.row))];
+	const inside = (each: Cell) => spots.some((spot) => spot.reel === each.reel && spot.row === each.row);
+	const under = stateTumble.cells.filter((each) => each.symbol.name !== 'R' && inside(each));
+	Object.assign(cell, { reel, row, span: 2, dx: 0, y: cellY(row) });
+	const to = rigAt(cell);
+	const quiet = stateShell.skipping;
+	if (!quiet) {
+		if (!audio.fx('grow')) audio.play('sfx.wildland', 0.8);
+		await animate(380, (t) => {
+			const e = Math.max(0, easeBack(t));
+			cell.dx = (from.x - to.x) * (1 - Math.min(1, e));
+			cell.y = cellY(row) + (from.y - to.y) * (1 - Math.min(1, e));
+			cell.scaleX = cell.scaleY = 0.5 + 0.5 * e;
+			for (const each of under) each.scaleX = each.scaleY = 1 - 0.7 * Math.min(1, t * 1.4);
+			stateTumble.shake = 16 * Math.sin(t * Math.PI);
+		});
+		if (sparks) {
+			roadFx.flash(to.x, to.y, SYMBOL_SIZE * 2.4);
+			roadFx.sparks(to.x, to.y, 22, SYMBOL_SIZE * 1.4);
+		}
 	}
-	rig.lit = true;
-	const at = rigAt(rig);
-	let total = event.start;
+	stateTumble.shake = 0;
+	Object.assign(cell, { dx: 0, y: cellY(row), scaleX: 1, scaleY: 1 });
+	const gone = new Set(under.map((each) => each.id));
+	const ghosts = spots.filter((spot) => spot.reel !== reel || spot.row !== row).map((spot) => ({ ...make({ name: 'R', wild: true }, spot.reel, spot.row, cellY(spot.row), 'idle'), ghost: true, span: 2, rig: cell.rig }));
+	stateTumble.cells = [...stateTumble.cells.filter((each) => !gone.has(each.id)), ...ghosts];
+};
+
+/** Each Big Rig throws a chain to the loaded wilds nearest to it, their numbers ride back along the chains and add up on it,
+ *  and NITRO then doubles it. The loaded wilds stay behind as plain wilds; a rig that reaches x20 takes up 2x2 at once. */
+const hitch = async (event: HitchEvent, tick: (total: number) => void) => {
+	const rigs = event.rigs.map((rig) => ({ rig, total: rig.start, cell: rigCells().find((cell) => cell.rig === rig.id) })).filter((entry): entry is { rig: HitchEvent['rigs'][number]; total: number; cell: Cell } => Boolean(entry.cell));
+	const cells = event.loads.map((load) => ({ load, cell: find(load) })).filter((entry): entry is { load: HitchEvent['loads'][number]; cell: Cell } => Boolean(entry.cell));
+	const show = () => {
+		for (const { cell, total } of rigs) cell.symbol = { ...cell.symbol, multiplier: total };
+		tick(rigs.reduce((sum, { total }) => sum + total, 0));
+	};
+	const finish = async () => {
+		for (const entry of rigs) entry.total = entry.rig.total;
+		show();
+		for (const { cell, rig } of rigs) if (rig.cells.length === 4 && (cell.span ?? 1) === 1) await grow(cell, rig.cells);
+	};
+	// (a press this spin goes straight to the sum: the chains are not thrown)
+	if (!rigs.length || stateShell.skipping || stateShell.hurry) {
+		for (const { cell } of cells) cell.symbol = { name: 'P', wild: true };
+		return finish();
+	}
+	for (const { cell } of rigs) cell.lit = true;
 	if (cells.length) {
 		for (const { cell } of cells) cell.lit = true;
-		stateTumble.hitch = { ...at, bump: 0, links: cells.map(({ load, cell }) => ({ id: cell.id, x: cellX(cell.reel), y: cell.y, value: load.value, reach: 0, ride: 0 })) };
+		stateTumble.hitch = {
+			links: cells.map(({ load, cell }) => {
+				const home = rigAt(rigs.find(({ rig }) => rig.id === load.rig)!.cell);
+				return { id: cell.id, rx: home.x, ry: home.y, x: cellX(cell.reel), y: cell.y, value: load.value, reach: 0, ride: 0 };
+			}),
+		};
+		if (!stateShell.skipping) audio.fx('chain');
 		await animate(260, (t) => {
 			stateTumble.dim = easeOut(t);
 			for (const link of stateTumble.hitch!.links) link.reach = easeOut(t);
 		});
+		if (sparks) for (const { cell } of cells) roadFx.sparks(cellX(cell.reel), cell.y, 5, SYMBOL_SIZE);
 		// one after another, closer together the more there are, so a full board never drags
 		const [ride, gap] = [300, Math.min(230, 900 / cells.length)];
 		const home = new Set<number>();
 		const length = ride + gap * (cells.length - 1) + 260;
-		let bumpAt = -1e4;
+		const bumps = new Map<number, number>();
 		await animate(length, (t) => {
 			const now = t * length;
 			stateTumble.hitch!.links.forEach((link, i) => {
@@ -739,29 +981,66 @@ const hitch = async (event: { loads: (Position & { value: number })[]; start: nu
 				if (link.ride > 0 && cells[i].cell.symbol.name === 'W') cells[i].cell.symbol = { name: 'P', wild: true };
 				if (link.ride < 1 || home.has(link.id)) return;
 				home.add(link.id);
-				bumpAt = now;
-				total += link.value;
-				show(total);
+				const mine = rigs.find(({ rig }) => rig.id === cells[i].load.rig)!;
+				bumps.set(mine.rig.id, now);
+				mine.total += link.value;
+				show();
+				if (sparks) roadFx.sparks(link.rx, link.ry, 6, SYMBOL_SIZE);
 				audio.play('sfx.click', Math.min(1.7, 1 + 0.08 * home.size));
 			});
-			stateTumble.hitch!.bump = Math.max(0, 1 - (now - bumpAt) / 220);
-			rig.scaleX = rig.scaleY = 1 + 0.16 * stateTumble.hitch!.bump;
+			for (const { rig, cell } of rigs) cell.scaleX = cell.scaleY = 1 + 0.16 * Math.max(0, 1 - (now - (bumps.get(rig.id) ?? -1e4)) / 220);
 		});
 		for (const { cell } of cells) Object.assign(cell, { lit: false, symbol: { name: 'P', wild: true } });
 		stateTumble.hitch = null;
 	}
 	if (event.nitro) {
 		await animate(420, (t) => {
-			rig.rotation = 0.07 * Math.sin(t * Math.PI * 10) * (1 - t * 0.4);
-			rig.scaleX = rig.scaleY = 1 + 0.3 * t;
+			for (const { cell } of rigs) {
+				cell.rotation = 0.07 * Math.sin(t * Math.PI * 10) * (1 - t * 0.4);
+				cell.scaleX = cell.scaleY = 1 + 0.3 * t;
+			}
 		});
-		show(event.total);
-		await animate(180, (t) => (rig.scaleX = rig.scaleY = 1.3 - 0.3 * easeOut(t)));
+		for (const entry of rigs) entry.total = entry.rig.total;
+		show();
+		await animate(180, (t) => {
+			for (const { cell } of rigs) cell.scaleX = cell.scaleY = 1.3 - 0.3 * easeOut(t);
+		});
 	}
-	show(event.total);
-	Object.assign(rig, { lit: false, scaleX: 1, scaleY: 1, rotation: 0 });
+	for (const { cell } of rigs) Object.assign(cell, { lit: false, scaleX: 1, scaleY: 1, rotation: 0 });
 	stateTumble.dim = 0;
-	if (event.total >= 10) await slam(`x${event.total}`, event.nitro);
+	await finish();
+	const total = rigs.reduce((sum, entry) => sum + entry.total, 0);
+	if (total >= 10) await slam(`x${total}`, event.nitro);
+};
+
+/** TOW HOOK: chains fly up out of the cab to these cells, each turns into a loaded wild as the hook bites, and the chains reel back in. */
+const tow = async (loads: (Position & { value: number })[]) => {
+	const as = (value: number): RawSymbol => ({ name: 'W', wild: true, multiplier: value });
+	const cells = loads.map((load) => ({ load, cell: find(load) })).filter((entry) => entry.cell);
+	if (stateShell.skipping || stateShell.hurry) return cells.forEach(({ load, cell }) => (cell!.symbol = as(load.value)));
+	const { x, y } = boardMarks.cab;
+	stateTumble.hitch = { links: cells.map(({ load, cell }) => ({ id: cell!.id, rx: x, ry: y, x: cellX(cell!.reel), y: cell!.y, value: load.value, reach: 0, ride: 0 })) };
+	await animate(300, (t) => {
+		for (const link of stateTumble.hitch!.links) link.reach = easeOut(t);
+	});
+	audio.play('sfx.wildland');
+	for (const { load, cell } of cells) {
+		cell!.symbol = as(load.value);
+		if (sparks) roadFx.flash(cellX(cell!.reel), cell!.y, SYMBOL_SIZE * 1.3), roadFx.sparks(cellX(cell!.reel), cell!.y, 10, SYMBOL_SIZE);
+	}
+	await animate(320, (t) => {
+		for (const link of stateTumble.hitch!.links) link.reach = 1 - easeIn(t);
+		for (const { cell } of cells) cell!.scaleX = cell!.scaleY = 1 + 0.35 * Math.sin(t * Math.PI);
+	});
+	for (const { cell } of cells) cell!.scaleX = cell!.scaleY = 1;
+	stateTumble.hitch = null;
+};
+
+/** The blast of the horn runs out from the cab across the board. */
+const honkWaves = () => {
+	if (!sparks) return;
+	const { x, y } = boardMarks.cab;
+	for (let i = 0; i < 4; i += 1) roadFx.wave(x, y, SYMBOL_SIZE * numReels * 2.1, i * 130);
 };
 
 /** TOW HOOK and FULL LOAD: these cells become something else, one after the other. */
@@ -806,4 +1085,4 @@ const rattle = async (positions: Position[]) => {
 /** The super bonus symbols light up on their own before their prize is shown. */
 const superFlash = (positions: Position[]) => flash(positions);
 
-export const tumbleBoard = { settle, clear, restore, drop, win, burst, tumble, setMult, boost, flash, wait, blast, superFlash, hitch, change, rattle, slam };
+export const tumbleBoard = { settle, clear, restore, drop, win, burst, tumble, setMult, boost, flash, wait, blast, superFlash, hitch, change, rattle, slam, park, tow, honk: honkWaves };

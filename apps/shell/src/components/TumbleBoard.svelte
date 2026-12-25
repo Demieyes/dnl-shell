@@ -11,7 +11,7 @@
 	let winFaceReady = $state(!game.winFont);
 	if (game.winFont && typeof document !== 'undefined') document.fonts.load(`700 64px "${game.winFont}"`).finally(() => (winFaceReady = true));
 	import { formatMoney, bookAmountToMoney } from '../shell/format';
-	import { game, numRows } from '../game/gameConfig';
+	import { game, numRows, symbols } from '../game/gameConfig';
 	import BoardContainer from './BoardContainer.svelte';
 	import TeaseFrost from './TeaseFrost.svelte';
 	import TeaseFire from './TeaseFire.svelte';
@@ -66,6 +66,13 @@
 		for (const src of new Set(Object.values(tileSpec))) {
 			const url = fileUrl(src);
 			if (url) Assets.load<Texture>(url).then((t) => (tileTex = { ...tileTex, [src]: t })).catch(() => {});
+		}
+	// board.roll: each symbol smeared by its speed (symbols/blur/<ID>.webp), drawn while its column turns
+	let blurTex = $state.raw<Record<string, Texture>>({});
+	if (game.board?.roll)
+		for (const { name } of symbols) {
+			const url = fileUrl(`symbols/blur/${name}.webp`);
+			if (url) Assets.load<Texture>(url).then((t) => (blurTex = { ...blurTex, [name]: t })).catch(() => {});
 		}
 	const tileLit = game.board?.tileLit;
 	if (tileLit) {
@@ -138,13 +145,13 @@
 	const drawChains = (g: PixiGraphics, h: NonNullable<typeof stateTumble.hitch>) => {
 		for (const link of h.links) {
 			if (link.ride >= 1) continue;
-			const [ex, ey] = link.ride > 0 ? [link.x + (h.x - link.x) * link.ride, link.y + (h.y - link.y) * link.ride] : [h.x + (link.x - h.x) * link.reach, h.y + (link.y - h.y) * link.reach];
-			const [dx, dy] = [ex - h.x, ey - h.y];
+			const [ex, ey] = link.ride > 0 ? [link.x + (link.rx - link.x) * link.ride, link.y + (link.ry - link.y) * link.ride] : [link.rx + (link.x - link.rx) * link.reach, link.ry + (link.y - link.ry) * link.reach];
+			const [dx, dy] = [ex - link.rx, ey - link.ry];
 			const far = Math.hypot(dx, dy);
 			const [ux, uy] = [dx / (far || 1), dy / (far || 1)];
 			for (let i = 0, at = SYMBOL_SIZE * 0.2; at < far; i += 1, at += 21) {
 				const sag = Math.sin((at / far) * Math.PI) * 14 * (1 - link.reach * 0.5);
-				const [x, y, l, w] = [h.x + ux * at, h.y + uy * at + sag, 15, i % 2 ? 8 : 3.5];
+				const [x, y, l, w] = [link.rx + ux * at, link.ry + uy * at + sag, 15, i % 2 ? 8 : 3.5];
 				const ring = [x - ux * l - uy * w * 0.5, y - uy * l + ux * w * 0.5, x - ux * l * 0.4 - uy * w, y - uy * l * 0.4 + ux * w, x + ux * l * 0.4 - uy * w, y + uy * l * 0.4 + ux * w, x + ux * l - uy * w * 0.5, y + uy * l + ux * w * 0.5, x + ux * l + uy * w * 0.5, y + uy * l - ux * w * 0.5, x + ux * l * 0.4 + uy * w, y + uy * l * 0.4 - ux * w, x - ux * l * 0.4 + uy * w, y - uy * l * 0.4 - ux * w, x - ux * l + uy * w * 0.5, y - uy * l - ux * w * 0.5];
 				g.poly(ring).stroke({ width: 12, color: 0x1a1016 });
 				g.poly(ring).stroke({ width: 5.5, color: i % 2 ? 0xe8edf6 : 0xb4bdce });
@@ -216,6 +223,8 @@
 				{#key cell.clip}
 					<AnimatedSprite textures={frames} anchor={0.5} width={sizeOf(cell) * liveScale()} height={sizeOf(cell) * liveScale()} animationSpeed={liveSpeed(cell, frames.length)} loop={false} play />
 				{/key}
+			{:else if cell.clip === 'roll' && blurTex[cell.symbol.name]}
+				<BaseSprite texture={blurTex[cell.symbol.name]} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell) * 1.25} />
 			{:else}
 				<Sprite key={`symbol.${cell.symbol.name}`} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} />
 			{/if}
@@ -235,7 +244,7 @@
 			/>
 		{/if}
 		{#if game.board?.hitch}
-			{#if cell.symbol.multiplier && !cell.ghost}
+			{#if cell.symbol.multiplier && !cell.ghost && cell.clip !== 'roll'}
 				{@const span = cell.span ?? 1}
 				{@const label = `x${cell.symbol.multiplier}`}
 				<Text
@@ -266,9 +275,12 @@
 			{/each}
 		</Container>
 	{/if}
-	{#each stateTumble.cells as cell (cell.id)}
-		{#if !cell.lit && cell.symbol.name !== 'R'}{@render cellView(cell)}{/if}
-	{/each}
+	<!-- in their own layer: cells that come in later must still draw under the Big Rig -->
+	<Container>
+		{#each stateTumble.cells as cell (cell.id)}
+			{#if !cell.lit && cell.symbol.name !== 'R'}{@render cellView(cell)}{/if}
+		{/each}
+	</Container>
 	<!-- (Gear Jammer) the Big Rig drives over its neighbours -->
 	{#if game.board?.hitch}
 		<Container>
@@ -315,8 +327,8 @@
 			{#if link.ride > 0 && link.ride < 1}
 				<Text
 					anchor={0.5}
-					x={link.x + (h.x - link.x) * link.ride}
-					y={link.y + (h.y - link.y) * link.ride}
+					x={link.x + (link.rx - link.x) * link.ride}
+					y={link.y + (link.ry - link.y) * link.ride}
 					scale={1 + 0.35 * Math.sin(link.ride * Math.PI)}
 					text={`x${link.value}`}
 					style={{ fontFamily: game.winFont ?? 'Titan One', fontSize: SYMBOL_SIZE * 0.5 * phoneUp, fontWeight: '700', fill: 0xffe27a, stroke: { color: 0x3a1206, width: 14, join: 'round' } }}
@@ -342,7 +354,7 @@
 		/>
 	{/if}
 	<!-- board.winFx: frost, cracks, lumps of snow, glitter, splats and ribbons, from one pool of sprites -->
-	{#if game.board?.winFx === 'snow'}<SnowFx />{/if}
+	{#if game.board?.winFx === 'snow' || game.board?.winFx === 'fire'}<SnowFx />{/if}
 	{#if stateTumble.amount}
 		<Text
 			anchor={0.5}

@@ -34,6 +34,13 @@ def horn_event(gamestate, names, cells):
     _add(gamestate, type="airHorn", symbols=names, positions=_at(gamestate, cells))
 
 
-def hitch_event(gamestate, cells, rig, start, nitro):
-    """The Big Rig chains up these loaded wilds and adds their numbers to its own; NITRO then doubles it. They stay as plain wilds (P)."""
-    _add(gamestate, type="hitch", loads=_loads(gamestate, cells), rig=_at(gamestate, rig), start=start, total=gamestate.rig, nitro=nitro)
+def rigs_event(gamestate):
+    """Before a reveal that has the Big Rig on it: every rig, its cells (one, or four at 2x2) and its number. The reveal's board has them too, as R."""
+    _add(gamestate, type="rigs", rigs=[{"id": rig["id"], "cells": _at(gamestate, rig["cells"]), "value": rig["value"]} for rig in gamestate.rigs])
+
+
+def hitch_event(gamestate, cells, hooked, before, nitro):
+    """Every Big Rig chains up the loaded wilds nearest to it and adds their numbers to its own; NITRO then doubles it. The loads stay as plain wilds (P); `rig` says who hooked each.
+    A rig that reaches 20 takes up 2x2 there and then: `cells` is where it stands afterwards."""
+    _add(gamestate, type="hitch", loads=[{**load, "rig": k} for load, k in zip(_loads(gamestate, cells), hooked)], nitro=nitro, rigs=[
+        {"id": rig["id"], "start": start, "total": rig["value"], "cells": _at(gamestate, rig["cells"])} for rig, start in zip(gamestate.rigs, before)])

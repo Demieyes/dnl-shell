@@ -15,14 +15,14 @@ export type TurboLevel = 0 | 1 | 2;
 
 export type CharacterClip = 'idle' | 'win' | 'smallwin' | 'anticipate' | 'bonus' | 'bigwin' | 'letdown' | 'tease' | 'throw' | ExtraClip | MoveClip;
 /** Clips only some games have (game.character.extras): his own grab, his max-win dance, and what he does to pass the time. */
-export type ExtraClip = 'grab' | 'max' | 'idle2' | 'idle3';
+export type ExtraClip = 'grab' | 'max' | 'idle2' | 'idle3' | 'honk';
 export const moveClock: { /** true once the clip for this move can play through (undefined: no such video) */ ready?: (id: string) => boolean | undefined; /** ms into the move clip he is playing, or undefined where pictures stand in for video */ now?: () => number | undefined; /** which move that clock belongs to: the last one's clip may still be fading out */ id?: string } = {};
 /** his own clip for a named move (game.moves with `windMs`) */
 export type MoveClip = 'M1' | 'M2' | 'M3' | 'M4' | 'M5';
 
 /** Which reaction wins when one is asked for while another is still playing: a bigger moment takes over
  *  (a big win cuts in on a win), a smaller one waits its turn and is dropped (a win never cuts a bonus short). */
-const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, idle2: 0, idle3: 0, grab: 3, max: 6, letdown: 1, smallwin: 2, anticipate: 2, win: 2, throw: 2, tease: 3, bonus: 4, bigwin: 4, M1: 5, M2: 5, M3: 5, M4: 5, M5: 5 };
+const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, idle2: 0, idle3: 0, grab: 3, honk: 3, max: 6, letdown: 1, smallwin: 2, anticipate: 2, win: 2, throw: 2, tease: 3, bonus: 4, bigwin: 4, M1: 5, M2: 5, M3: 5, M4: 5, M5: 5 };
 
 export const stateShell = $state({
 	screen: 'loading' as 'loading' | 'intro' | 'game',

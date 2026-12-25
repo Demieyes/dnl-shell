@@ -55,4 +55,29 @@ attack rtp 0.9670 win 1 in 1.00 profit 19.9% {10: 1, 50: 4, 100: 5, 500: 23, 100
 swarm rtp 0.9670 win 1 in 1.00 profit 19.0% {10: 1, 50: 5, 100: 6, 500: 36, 1000: 317, 5000: 11642, 10000: 11765}
 ```
 
+## Ghost Moto's six options and the truck that grows on the spot (25 Dec 2026, later)
+
+Dylan: "copy the same bonuses and such from moto. Same thing with the bigger wilds too. Dont make a screen for the special spins".
+
+| option | mode | price | what it is |
+|---|---|---|---|
+| CB Radio | boost | 3x | bonuses about 3 times as often, 2 in 5 spins special |
+| Loaded Up | attack | 100x | one spin, at least 3 loaded wilds |
+| Pedal Down | spins | 1,000x | one spin, only loaded wilds, Big Rigs and blanks (X); 8 wilds pay as H1; always wins |
+| Night Haul | swarm | 100x | 8 free spins, more loaded wilds; a rig that comes in stays |
+| Long Haul | super | 300x | starts with one Big Rig |
+| King of the Road | ultra | 500x | starts with two; each hooks the loads nearest to it, their numbers add up |
+
+4, 5 or 6 bonus symbols start the three bonuses. A rig is one wild at any size and never falls: the others drop past behind it. At x20 it takes up 2x2 at once, over its neighbours, before the win is counted. No bonus symbols in a bonus. 6 of 6 risk checks, up to $500 a spin; 0 wrong in the replay. Each bonus has strips of its own (FR4 to FR6). Odds:
+
+```
+base rtp 0.9670 win 1 in 2.63 profit 8.3% {10: 85, 50: 267, 100: 671, 500: 7985, 1000: 29126, 5000: 542143, 10000: 1000000}
+boost rtp 0.9670 win 1 in 1.90 profit 10.6% {10: 30, 50: 86, 100: 187, 500: 2572, 1000: 9709, 5000: 311868, 10000: 333333}
+attack rtp 0.9670 win 1 in 1.00 profit 20.2% {10: 1, 50: 4, 100: 5, 500: 25, 1000: 239, 5000: 18517, 10000: 20000}
+spins rtp 0.9670 win 1 in 1.00 profit 23.7% {10: 1, 50: 1, 100: 1, 500: 3, 1000: 4, 5000: 30, 10000: 500}
+swarm rtp 0.9670 win 1 in 1.00 profit 19.7% {10: 1, 50: 5, 100: 5, 500: 28, 1000: 296, 5000: 9965, 10000: 10000}
+super rtp 0.9670 win 1 in 1.00 profit 17.3% {10: 1, 50: 1, 100: 1, 500: 6, 1000: 15, 5000: 2402, 10000: 3333}
+ultra rtp 0.9670 win 1 in 1.00 profit 34.4% {10: 1, 50: 1, 100: 1, 500: 3, 1000: 6, 5000: 1644, 10000: 2000}
+```
+
 **Still to do in the game:** a top symbol of its own (H1 is the air horn as a stand-in), clips for the trucker and the symbols, sounds and music (his audition first), intro films, full guideline check, Engine name check. Private demo page: claude.ai artifact 3224325f-3d27-4a14-b4d3-52bbbc1dd0bf.

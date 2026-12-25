@@ -72,6 +72,10 @@ let revealsThisRound = 0;
 export const newRound = () => {
 	revealsThisRound = 0;
 };
+/** Gear Jammer: the Big Rigs' numbers added up, for the reveal that follows */
+let rigTotal = 0;
+/** Gear Jammer: the refill that follows is the horn's, not a win's */
+let hornBlown = false;
 let pendingZap: { reel: number; row: number; multiplier: number }[] = [];
 // what lands in a zapped cell before the goat burns it away: an ordinary paying symbol
 /** In a game whose free spins have no bonus symbols, the ones that started the bonus are gone from the board once the
@@ -178,14 +182,15 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			// a bomb game's sign holds the bomb total, so it is only up in free spins
 			if (bombs) stateTumble.plaque = bookEvent.gameType === 'freegame';
 			// Gear Jammer: the Big Rig's number, if it is on this board (in the bonus it carries over)
-			const rig = game.board?.hitch ? bookEvent.board.flat().find((symbol) => symbol?.name === 'R')?.multiplier : undefined;
-			if (rig) tumbleBoard.setMult(rig, true);
+			if (rigTotal) tumbleBoard.setMult(rigTotal, true);
+			rigTotal = 0;
 			if (stateShell.skipping) return tumbleBoard.settle(bookEvent.board);
 			stateShell.canStop = !stateShellDerived.jurisdiction().disabledSlamstop;
 			await tumbleBoard.drop(bookEvent.board);
 			stateShell.canStop = false;
 			// a press hurries only the motion it lands in: the next connection plays at its own pace
-			stateShell.hurry = false;
+			// (Gear Jammer: the horn, the hook and the chains belong to the same spin, so there it lasts until something wins)
+			if (!game.board?.hitch) stateShell.hurry = false;
 			return;
 		}
 		if (stateShell.skipping) {
@@ -271,6 +276,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
 		if (tumbling) {
+			if (game.board?.hitch) stateShell.hurry = false;
+			hornBlown = false;
 			lastWinPositions = _.uniqBy(bookEvent.wins.flatMap((win) => win.positions), (position) => `${position.reel}:${position.row}`);
 			if (stateShell.skipping) return;
 			audio.play('sfx.win');
@@ -299,7 +306,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await tumbleBoard.burst(bookEvent.explodingSymbols);
 		await tumbleBoard.tumble(bookEvent.newSymbols);
 		// a press during a connection finishes that connection (its win, burst and refill), not the whole round
-		stateShell.hurry = false;
+		if (!hornBlown) stateShell.hurry = false;
+		hornBlown = false;
 	},
 	updateTumbleWin: async (bookEvent: BookEventOfType<'updateTumbleWin'>) => {
 		stateShell.spinWin = bookEvent.amount;
@@ -354,6 +362,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
 		stateBet.winBookEventAmount = bookEvent.amount;
+		if (game.board?.hitch) stateShell.hurry = false;
 	},
 	wincap: async (bookEvent: BookEventOfType<'wincap'>) => {
 		// The round hit the max win. The maths sends this INSTEAD of a setWin (never both), so the banner is raised here:
@@ -422,10 +431,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		});
 		if (stateShell.freeSpins) stateShell.freeSpins.total = bookEvent.totalFs;
 	},
-	updateFreeSpin: async (bookEvent: BookEventOfType<'updateFreeSpin'>) => {
+	updateFreeSpin: async (bookEvent: BookEventOfType<'updateFreeSpin'>, { bookEvents }: BookEventContext) => {
 		// each free spin plays at its own pace until the player presses again
 		stateShell.hurry = false;
-		stateShell.freeSpins = { current: bookEvent.amount + 1, total: bookEvent.total, label: stateShell.freeSpins?.label };
+		// some games' maths counts its free spins from 0 and some from 1: the first one always shows as 1 (Dec 2026: 2 / 8 on the first)
+		const first = bookEvents.find((event): event is BookEventOfType<'updateFreeSpin'> => event.type === 'updateFreeSpin')?.amount ?? 0;
+		stateShell.freeSpins = { current: bookEvent.amount - Math.min(1, first) + 1, total: bookEvent.total, label: stateShell.freeSpins?.label };
 	},
 	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {
 		pourPotions = [];
@@ -763,30 +774,41 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 	},
 	roadSpecial: async (bookEvent: BookEventOfType<'roadSpecial'>) => {
-		// Gear Jammer: the trucker calls it before the reels land (shell/RoadCall.svelte), and the cab answers
+		// Gear Jammer: no card. The reels are already turning; the truck itself shows what is coming (shell/Road.svelte)
 		if (stateShell.skipping) return;
 		const now = performance.now();
 		const pace = Math.max(0.45, stateShellDerived.pace());
-		stateRoad.call = { kind: bookEvent.kind, key: bookEvent.index + now };
-		stateRoad.kick += 1;
-		if (bookEvent.kind === 'nitro' || bookEvent.kind === 'convoy') stateRoad.nitroUntil = now + 3200 * pace;
-		if (bookEvent.kind === 'horn' || bookEvent.kind === 'convoy') stateRoad.hornUntil = now + 700;
-		if (!audio.fx(`call-${bookEvent.kind}`)) audio.play('sfx.bonusland');
-		await waitForTimeout(1050 * pace);
-		stateRoad.call = null;
+		const { kind } = bookEvent;
+		stateRoad.act = { kind, at: now };
+		if (kind === 'nitro' || kind === 'convoy') stateRoad.nitroUntil = now + 3200 * pace;
+		if (kind === 'horn' || kind === 'convoy') {
+			stateRoad.hornUntil = now + 900;
+			tumbleBoard.honk();
+		}
+		if (!audio.fx(`call-${kind}`)) audio.play('sfx.bonusland');
+		stateShellDerived.react(kind === 'horn' && game.character?.extras?.includes('honk') ? 'honk' : 'smallwin');
+		// a press goes straight on to the reels
+		for (let waited = 0; waited < 700 * pace && !stateShell.hurry; waited += 40) await waitForTimeout(40);
+	},
+	rigs: async (bookEvent: BookEventOfType<'rigs'>) => {
+		// where the Big Rigs stand on the board that follows
+		rigTotal = bookEvent.rigs.reduce((sum, rig) => sum + rig.value, 0);
+		tumbleBoard.park(bookEvent.rigs);
 	},
 	fullLoad: async (bookEvent: BookEventOfType<'fullLoad'>) => {
 		stateRoad.kick += 1;
 		await tumbleBoard.change(bookEvent.positions, () => ({ name: bookEvent.symbol }));
 	},
 	towHook: async (bookEvent: BookEventOfType<'towHook'>) => {
-		if (!stateShell.skipping) audio.play('sfx.wildland');
-		await tumbleBoard.change(bookEvent.positions, (_position, index) => ({ name: 'W', wild: true, multiplier: bookEvent.positions[index].value }));
+		stateRoad.kick += 1;
+		await tumbleBoard.tow(bookEvent.positions);
 	},
 	airHorn: async (bookEvent: BookEventOfType<'airHorn'>) => {
 		if (stateShell.skipping) return;
+		hornBlown = true;
 		stateRoad.hornUntil = performance.now() + 650;
 		stateRoad.kick += 1;
+		tumbleBoard.honk();
 		if (!audio.fx('horn')) audio.play('sfx.bonusland', 0.7);
 		await tumbleBoard.rattle(bookEvent.positions);
 	},

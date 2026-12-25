@@ -331,3 +331,32 @@ export const potionFx = {
 	},
 };
 
+
+// board.winFx 'fire' (Gear Jammer): the same pool, tinted: winners burn, metal throws sparks
+export const roadFx = {
+	flash: (x: number, y: number, size: number) => {
+		spawn('flash', { x, y, size, life: 260, s0: 0.5, s1: 1.3, alpha: 0.85, add: true, tint: 0xffd890 });
+		spawn('ring', { x, y, size, life: 520, s0: 0.4, s1: 1.25, alpha: 0.9, tint: 0xffb040, add: true });
+	},
+	/** one wave of a horn blast */
+	wave: (x: number, y: number, size: number, delay: number) => spawn('ring', { x, y, size, delay, life: 620, s0: 0.06, s1: 1, alpha: 0.34, tint: 0xffe2a0, add: true }),
+	/** sparks off steel: thrown up and out, bright, gone quickly */
+	sparks: (x: number, y: number, n: number, size: number) => {
+		for (let i = 0; i < n; i += 1) {
+			const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.5;
+			const v = rand(260, 760);
+			spawn('glitter', { x, y, size: size * rand(0.08, 0.17), vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1500, drag: 0.5, life: rand(320, 620), s0: 1, s1: 0.3, rot: rand(0, 3), vr: rand(-9, 9), add: true, tint: Math.random() < 0.4 ? 0xfff2c0 : 0xffa030 });
+		}
+	},
+	/** a winning symbol on fire: flames lick up round it until it bursts */
+	fire: (x: number, y: number, size: number, delay = 0) => {
+		for (let i = 0; i < 9; i += 1) {
+			const across = (i / 8 - 0.5) * size * 0.86;
+			spawn('halo', { x: x + across, y: y + size * rand(0.22, 0.42), size: size * rand(0.36, 0.56), vx: -across * 0.5, vy: -rand(150, 330), delay: delay + i * 52 + rand(0, 60), life: rand(420, 640), s0: 1, s1: 0.25, alpha: 0.75, add: true, tint: i % 3 ? 0xff7a1e : 0xffc84a });
+		}
+	},
+	burst: (x: number, y: number, size: number) => {
+		spawn('flash', { x, y, size: size * 1.15, life: 220, s0: 0.5, s1: 1.25, alpha: 0.75, add: true, tint: 0xffc070 });
+		roadFx.sparks(x, y, 5, size);
+	},
+};
