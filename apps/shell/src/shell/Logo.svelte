@@ -9,7 +9,7 @@
 	const ratio = $derived(w && h ? w / h : 2);
 </script>
 
-<div class="logo" bind:clientWidth={w} bind:clientHeight={h} style:--ratio={ratio} style:--logo-wide={game.logoWide ?? 300} data-corner={game.character.side === 'left' ? 'right' : 'left'}>
+<div class="logo" bind:clientWidth={w} bind:clientHeight={h} style:--ratio={ratio} style:--logo-wide={game.logoWide ?? 300} data-corner={game.road ? 'cab' : game.character.side === 'left' ? 'right' : 'left'}>
 	<LogoArt />
 </div>
 
@@ -24,6 +24,13 @@
 
 	.logo[data-corner='left'] {
 		left: calc(22 * var(--u));
+	}
+
+	/* Gear Jammer: over the truck beside the board */
+	.logo[data-corner='cab'] {
+		top: calc(8 * var(--u) + 18px);
+		left: calc((var(--board-left) + var(--board-width) * 1.05 + 100vw) / 2);
+		transform: translateX(-50%);
 	}
 
 	.logo[data-corner='right'] {

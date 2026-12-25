@@ -1,5 +1,4 @@
 from game_override import GameStateOverride
-from src.events.events import update_global_mult_event
 
 
 class GameState(GameStateOverride):
@@ -22,6 +21,8 @@ class GameState(GameStateOverride):
                     self.repeat = True
                 elif self.trigger_count and self.final_win < 5:  # house rule: the bonus never fizzles out completely
                     self.repeat = True
+                elif self.trigger_count and self.final_win >= 1000:
+                    self.record({"huge": "1", "gametype": self.gametype})
                 elif self.trigger_count and self.final_win >= 500:
                     self.record({"big": "1", "gametype": self.gametype})
                 elif not self.trigger_count and self.final_win > self.get_current_betmode().get_cost():
@@ -29,9 +30,8 @@ class GameState(GameStateOverride):
         self.imprint_wins()
 
     def run_freespin(self):
-        """NIGHT HAUL: the gear carries from spin to spin and never drops back."""
+        """NIGHT HAUL: the Big Rig is there from the first spin, parks somewhere new each spin and never loses its number."""
         self.reset_fs_spin()
-        update_global_mult_event(self)
         while self.fs < self.tot_fs and not self.wincap_triggered:
             self.update_freespin()
             self.spin()

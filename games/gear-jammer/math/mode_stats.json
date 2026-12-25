@@ -1,0 +1,26 @@
+{
+ "base": {
+  "profitChance": 0.09041509749479382,
+  "anyBonusOneIn": 289.1,
+  "maxWinOneIn": 1000000.0,
+  "rounds": 100000
+ },
+ "boost": {
+  "profitChance": 0.10943200432328605,
+  "anyBonusOneIn": 106.0,
+  "maxWinOneIn": 333333.3,
+  "rounds": 100000
+ },
+ "attack": {
+  "profitChance": 0.19893768811936316,
+  "anyBonusOneIn": null,
+  "maxWinOneIn": 20000.0,
+  "rounds": 50000
+ },
+ "swarm": {
+  "profitChance": 0.19025503648283196,
+  "anyBonusOneIn": 1.0,
+  "maxWinOneIn": 11764.7,
+  "rounds": 50000
+ }
+}

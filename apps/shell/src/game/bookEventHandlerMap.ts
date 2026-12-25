@@ -32,6 +32,7 @@ import type { Position } from './types';
 import { stateShell, stateShellDerived, moveClock, type MoveClip } from '../shell/stateShell.svelte';
 import { bookAmountToMultiple } from '../shell/format';
 import { audio } from '../shell/audio';
+import { stateRoad } from './road.svelte';
 import { potionFx, fxPalette } from './snowFx';
 import { getSymbolX } from './utils';
 import { SYMBOL_SIZE } from './constants';
@@ -76,6 +77,12 @@ let pendingZap: { reel: number; row: number; multiplier: number }[] = [];
 /** In a game whose free spins have no bonus symbols, the ones that started the bonus are gone from the board once the
  *  bonus scene opens, so none is ever seen in it (Dylan, Dec 2026). */
 const clearBonusSymbols = () => {
+	if (game.board?.hitch) {
+		// (each on a different low symbol, the ones least seen first, so the swap never looks like a win)
+		const seen = (name: string) => stateTumble.cells.filter((cell) => cell.symbol.name === name).length;
+		for (const cell of stateTumble.cells) if (cell.symbol.name === game.bonus.triggerSymbol) cell.symbol = { name: [...lowSymbols].sort((a, b) => seen(a) - seen(b))[0] };
+		return;
+	}
 	if (tumbling || paddingReels.freegame.some((reel) => reel.some((symbol) => symbol.name === game.bonus.triggerSymbol))) return;
 	for (const reel of stateGame.board)
 		reel.reelState.symbols.forEach((symbol, row) => {
@@ -170,6 +177,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			if (bookEvent.gameType === 'basegame') tumbleBoard.setMult(bombs ? 0 : 1, true);
 			// a bomb game's sign holds the bomb total, so it is only up in free spins
 			if (bombs) stateTumble.plaque = bookEvent.gameType === 'freegame';
+			// Gear Jammer: the Big Rig's number, if it is on this board (in the bonus it carries over)
+			const rig = game.board?.hitch ? bookEvent.board.flat().find((symbol) => symbol?.name === 'R')?.multiplier : undefined;
+			if (rig) tumbleBoard.setMult(rig, true);
 			if (stateShell.skipping) return tumbleBoard.settle(bookEvent.board);
 			stateShell.canStop = !stateShellDerived.jurisdiction().disabledSlamstop;
 			await tumbleBoard.drop(bookEvent.board);
@@ -751,6 +761,40 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			audio.play('sfx.wildland');
 			await waitForTimeout(500 * pace);
 		}
+	},
+	roadSpecial: async (bookEvent: BookEventOfType<'roadSpecial'>) => {
+		// Gear Jammer: the trucker calls it before the reels land (shell/RoadCall.svelte), and the cab answers
+		if (stateShell.skipping) return;
+		const now = performance.now();
+		const pace = Math.max(0.45, stateShellDerived.pace());
+		stateRoad.call = { kind: bookEvent.kind, key: bookEvent.index + now };
+		stateRoad.kick += 1;
+		if (bookEvent.kind === 'nitro' || bookEvent.kind === 'convoy') stateRoad.nitroUntil = now + 3200 * pace;
+		if (bookEvent.kind === 'horn' || bookEvent.kind === 'convoy') stateRoad.hornUntil = now + 700;
+		if (!audio.fx(`call-${bookEvent.kind}`)) audio.play('sfx.bonusland');
+		await waitForTimeout(1050 * pace);
+		stateRoad.call = null;
+	},
+	fullLoad: async (bookEvent: BookEventOfType<'fullLoad'>) => {
+		stateRoad.kick += 1;
+		await tumbleBoard.change(bookEvent.positions, () => ({ name: bookEvent.symbol }));
+	},
+	towHook: async (bookEvent: BookEventOfType<'towHook'>) => {
+		if (!stateShell.skipping) audio.play('sfx.wildland');
+		await tumbleBoard.change(bookEvent.positions, (_position, index) => ({ name: 'W', wild: true, multiplier: bookEvent.positions[index].value }));
+	},
+	airHorn: async (bookEvent: BookEventOfType<'airHorn'>) => {
+		if (stateShell.skipping) return;
+		stateRoad.hornUntil = performance.now() + 650;
+		stateRoad.kick += 1;
+		if (!audio.fx('horn')) audio.play('sfx.bonusland', 0.7);
+		await tumbleBoard.rattle(bookEvent.positions);
+	},
+	hitch: async (bookEvent: BookEventOfType<'hitch'>) => {
+		if (!stateShell.skipping) stateShellDerived.react('smallwin');
+		if (bookEvent.nitro && !stateShell.skipping) stateRoad.nitroUntil = performance.now() + 2200;
+		await tumbleBoard.hitch(bookEvent, (total) => tumbleBoard.setMult(total, true));
+		stateRoad.kick += 1;
 	},
 	brewEnd: async (bookEvent: BookEventOfType<'brewEnd'>) => {
 		// Cauldron Queen: Brewing is over; the potions stay put for every Pouring spin

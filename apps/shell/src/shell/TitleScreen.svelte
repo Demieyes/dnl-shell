@@ -132,7 +132,7 @@
 	{/if}
 
 	{#if idle || poster}
-		<div class="hero" class:left={game.character?.side === 'left'} class:cropped={game.character?.cropped} class:flip={Boolean(game.character?.flip)}>
+		<div class="hero" class:left={game.character?.side === 'left'} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:flip={Boolean(game.character?.flip)}>
 			{#if picture}
 				<img src={picture} alt="" draggable="false" />
 			{:else if idle}
@@ -472,4 +472,7 @@
 	@keyframes pulse {
 		50% { transform: scale(1.06); }
 	}
+	/* Gear Jammer: the whole truck, in the middle of the road on a phone */
+	.title.portrait .hero.truck { left: 50%; right: auto; bottom: 17vh; width: 92vw; height: auto; transform: translateX(-50%); }
+	.title.portrait .hero.truck img { position: static; display: block; width: 100%; height: auto; }
 </style>

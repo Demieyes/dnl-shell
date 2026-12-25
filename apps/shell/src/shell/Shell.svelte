@@ -41,6 +41,8 @@
 	import EntranceFire from './EntranceFire.svelte';
 	import EntranceBats from './EntranceBats.svelte';
 	import Throws from './Throws.svelte';
+	import Road from './Road.svelte';
+	import RoadCall from './RoadCall.svelte';
 	import Moves from './Moves.svelte';
 	import PowerMeter from './PowerMeter.svelte';
 	import BonusLook from './BonusLook.svelte';
@@ -173,6 +175,7 @@
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div class="stage" class:zoom={stateShell.zoom && !game.polish?.stillCamera} onclick={hurry}>
 		<Scene />
+		{#if game.road && stateShell.screen === 'game'}<Road {rect} />{/if}
 		{#if stateShell.screen === 'game' && (game.ambient?.clouds || game.ambient?.glints)}<Ambient back avoid={rect} />{/if}
 
 		{#if game.bonus.looks}<BonusLook layer="back" {rect} />{/if}
@@ -180,7 +183,8 @@
 		<div class="canvas" bind:this={canvasBox}><Game />{#if game.bonus.looks}<BonusLook layer="front" {rect} />{/if}</div>
 
 		{#if stateShell.screen === 'game'}
-			{#if layoutType === 'desktop' || layoutType === 'landscape'}
+			{#if game.road}<RoadCall {rect} />
+			{:else if layoutType === 'desktop' || layoutType === 'landscape'}
 				<Character room={game.character?.side === 'left' ? rect.left - rect.width / 12 : size.width - (rect.left + rect.width + rect.width / 12)} />
 			{:else if layoutType === 'portrait' && game.character?.portrait}
 				<Character portrait />

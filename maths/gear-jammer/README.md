@@ -42,10 +42,17 @@ convoy: 1 in 399, wins 100%, avg 31.05x
 drops: 0:67.96% 1:23.14% 2:6.29% 3:1.88% 4:0.55% 5:0.14% 6:0.03% 7:0.01% 
 ```
 
-## Second rules: hitching wilds (25 Dec 2026, awaiting his yes)
+## The rules now: hitching wilds (25 Dec 2026, "Yea")
 
-Dylan, after his Ghost Moto recording: "can we copy the same type of wild mechanic that moto was". What the recording shows there: gold wilds land with numbers, a purple one pulls every number into its own (x2 + x7 + x4 + x3 = x16) and the gold ones stay as plain wilds; in free spins the purple one stays, moves each spin, keeps its total and grows to 2x2.
+The gear ladder above is gone. After his Ghost Moto recording ("can we copy the same type of wild mechanic that moto was"): **loaded wilds** (W, tow hooks, x2 to x100) and the **Big Rig** (R, starts on x2 to x5), which chains up every loaded wild and adds its number; they stay as plain wilds (P). The rig is never cleared by a win. Its number multiplies the win and speeds up the road. NIGHT HAUL has it from the first spin, keeps its number, moves it each spin, 2x2 from x20 (counts as two wilds; as four the drops never ended). NITRO brings the rig and doubles it, TOW HOOK drags in 1 or 2 loads of up to x10.
 
-Ours, in `proto2.c` (the Python above is still the old gear ladder): **loaded wilds** (tow hooks, x2 to x100) and the **Big Rig wild**, which chains up every loaded wild and adds its number. It is not cleared by a win, so it goes on hooking what drops in. The number multiplies the win and replaces the gear ladder; the road speeds up with it. NIGHT HAUL has the rig from the first spin, keeps its number, moves it each spin, 2x2 from x20 (counts as two wilds; as four the drops never ended). Specials: NITRO brings the rig and doubles it, TOW HOOK drags in 1 or 2 small loads (up to x10). The Big Rig takes the truck picture, so the top symbol needs a new one.
+Prices: CB RADIO 3x, CONVOY 100x, NIGHT HAUL 85x. `proto2.c` is the fast model, the Python the release build (`run_all.sh`), `replay_check.py` plays the published rounds as the shell does (120,000 rounds, 690,083 wins, 0 wrong). Engine's risk checks 6 of 6, up to $1,000 a spin. Odds (`odds.py`):
 
-Setting to build from: `/tmp/gj2 30 .6 .5 .06 .2 8 2.2 2 10 .01 2` (30 million spins): return .933 before tuning to .967, win 1 in 2.81, rig 1 in 18, bonus 1 in 282 worth 73x, 500x 1 in 8,165, 1,000x 1 in 38,265; in the bonus 500x 1 in 59, 1,000x 1 in 252.
+```
+base rtp 0.9670 win 1 in 2.73 profit 9.0% {10: 56, 50: 307, 100: 1661, 500: 7961, 1000: 29065, 5000: 1000000, 10000: 1000000}
+boost rtp 0.9670 win 1 in 1.88 profit 10.9% {10: 22, 50: 89, 100: 397, 500: 2914, 1000: 9683, 5000: 333333, 10000: 333333}
+attack rtp 0.9670 win 1 in 1.00 profit 19.9% {10: 1, 50: 4, 100: 5, 500: 23, 1000: 245, 5000: 19126, 10000: 20000}
+swarm rtp 0.9670 win 1 in 1.00 profit 19.0% {10: 1, 50: 5, 100: 6, 500: 36, 1000: 317, 5000: 11642, 10000: 11765}
+```
+
+**Still to do in the game:** a top symbol of its own (H1 is the air horn as a stand-in), clips for the trucker and the symbols, sounds and music (his audition first), intro films, full guideline check, Engine name check. Private demo page: claude.ai artifact 3224325f-3d27-4a14-b4d3-52bbbc1dd0bf.

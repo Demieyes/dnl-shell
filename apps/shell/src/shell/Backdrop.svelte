@@ -26,7 +26,7 @@
 <div class="backdrop" aria-hidden="true">
 	{#if picture}<div class="picture" class:lively class:bright={lively?.bright} style:background-image="url({picture})"></div>{/if}
 	{#if lively}<div class="vignette" class:bright={lively.bright} style:--glow={lively.glow}></div>{/if}
-	{#if figureUrl}<img class="figure" class:upright src={figureUrl} alt="" draggable="false" />{/if}
+	{#if figureUrl}<img class="figure" class:upright class:truck={Boolean(game.road)} src={figureUrl} alt="" draggable="false" />{/if}
 	{#each motes as mote}
 		<i
 			style:left="{mote.left}%"
@@ -71,6 +71,9 @@
 		animation: enter 560ms 160ms cubic-bezier(0.25, 1.5, 0.45, 1) both, sway 3.4s 800ms ease-in-out infinite;
 	}
 	.figure.upright { right: -4vw; bottom: -5vh; height: 42vh; }
+	/* Gear Jammer: the whole truck, over the line that says to press */
+	.figure.upright.truck { right: calc(50vw - 15.6vh); bottom: 14.5vh; height: 30vh; }
+	.figure.truck:not(.upright) { bottom: -4vh; height: 74vh; }
 	@keyframes enter { from { translate: 40vw 0; } }
 	@keyframes sway { 0%, 100% { rotate: -1.4deg; scale: 1 1; } 50% { rotate: 1.4deg; scale: 0.985 1.015; } }
 

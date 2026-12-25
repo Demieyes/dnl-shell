@@ -132,9 +132,21 @@ type BrewSpin = {
 };
 // Brewing is over: the potions stay as wilds for every Pouring spin
 type BrewEnd = { index: number; type: 'brewEnd'; totalFs: number; potions: (Position & { multiplier: number })[] };
+// Gear Jammer. roadSpecial comes before the reveal of a special spin; fullLoad, towHook and airHorn as each one works; hitch as
+// the Big Rig (R, one cell or 2x2) adds the numbers of the loaded wilds (W) to its own: they are plain wilds (P) from then on.
+type RoadSpecial = { index: number; type: 'roadSpecial'; kind: 'horn' | 'nitro' | 'hook' | 'load' | 'convoy' };
+type FullLoad = { index: number; type: 'fullLoad'; symbol: string; positions: Position[] };
+type TowHook = { index: number; type: 'towHook'; positions: (Position & { value: number })[] };
+type AirHorn = { index: number; type: 'airHorn'; symbols: string[]; positions: Position[] };
+type Hitch = { index: number; type: 'hitch'; loads: (Position & { value: number })[]; rig: Position[]; start: number; total: number; nitro: boolean };
 type CreateBonusSnapshot = { index: number; type: 'createBonusSnapshot'; bookEvents: BookEvent[] };
 
 export type BookEvent =
+	| RoadSpecial
+	| FullLoad
+	| TowHook
+	| AirHorn
+	| Hitch
 	| StickyWilds
 	| Power
 	| Spots

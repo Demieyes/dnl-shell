@@ -10,9 +10,10 @@ PROFIT = {"profit": "1"}
 _f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "natural.json")
 NAT = json.load(open(_f)) if os.path.exists(_f) else {}
 # mode: cost, share of the return in the max win, bonus 1 in N, spins that profit 1 in N (None: the mode is one group)
-# (big: bonuses of 500x and up have their own group, 1 in BIG spins, or the optimiser trades them away)
-BIG = {"base": 8000, "boost": 3000}
-PLAN = {"base": (1, .01, 165, 9.4), "boost": (3, .01, 60, 7.6), "attack": (30, .005, None, None), "swarm": (65, .01, None, None)}
+# (bonuses of 500x and up, and of 1,000x and up, have groups of their own, 1 in BIG and 1 in HUGE spins, or the optimiser trades them away)
+BIG = {"base": 11000, "boost": 4200}
+HUGE = {"base": 30000, "boost": 10000}
+PLAN = {"base": (1, .01, 300, 11.5), "boost": (3, .01, 110, 10), "attack": (100, .005, None, None), "swarm": (85, .01, None, None)}
 M2M = {"base": (3, 12), "boost": (3, 12), "attack": (2.2, 6), "swarm": (2.8, 7)}
 
 
@@ -23,9 +24,9 @@ def groups(mode):
         c["freegame" if mode == "swarm" else "basegame"] = ConstructConditions(rtp=round(RTP - cap, 6), hr="x").return_dict()
         return c
     c["0"] = ConstructConditions(rtp=0, av_win=0, search_conditions=0).return_dict()
-    n = NAT.get(mode, {"big": 750, "freegame": 60, "profit": 4, "basegame": .4})
+    n = NAT.get(mode, {"huge": 1600, "big": 700, "freegame": 60, "profit": 6, "basegame": .4})
     left = RTP - cap
-    for name, hr, search in (("big", BIG[mode], {"big": "1"}), ("freegame", fs, {"symbol": "scatter"}), ("profit", pr, PROFIT)):
+    for name, hr, search in (("huge", HUGE[mode], {"huge": "1"}), ("big", BIG[mode], {"big": "1"}), ("freegame", fs, {"symbol": "scatter"}), ("profit", pr, PROFIT)):
         rtp = round(n[name] / (hr * cost), 6); left -= rtp
         c[name] = ConstructConditions(rtp=rtp, hr=hr, search_conditions=search).return_dict()
     assert left > 0.02, (mode, left)

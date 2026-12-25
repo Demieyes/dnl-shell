@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The tumbling board: every symbol is a cell with its own position, size and light.
-	import { Container, Sprite, BaseSprite, Text, Rectangle, AnimatedSprite, Circle } from 'pixi-svelte';
+	import { Container, Sprite, BaseSprite, Text, Rectangle, AnimatedSprite, Circle, Graphics } from 'pixi-svelte';
+	import type { Graphics as PixiGraphics } from 'pixi.js';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE, INITIAL_BOARD } from '../game/constants';
@@ -31,7 +32,7 @@
 	if (!stateTumble.cells.length) tumbleBoard.settle(INITIAL_BOARD);
 
 	// low symbols are drawn smaller so the high symbols carry the board
-	const sizeOf = (cell: Cell) => SYMBOL_SIZE * (game.board?.symbolScale?.[cell.symbol.name] ?? 1);
+	const sizeOf = (cell: Cell) => SYMBOL_SIZE * (cell.span ?? 1) * (game.board?.symbolScale?.[cell.symbol.name] ?? 1);
 	// Animated symbols (LLM2D): loaded once; until then, and if they fail, the still pictures are drawn.
 	let skeletons = $state<Record<string, SkeletonData> | null>(null);
 	const setName = typeof location !== 'undefined' && location.search.includes('nol2d') ? undefined : game.board?.l2d;
@@ -133,6 +134,23 @@
 		timer = setTimeout(tick, 2500);
 		return () => clearTimeout(timer);
 	});
+	/** Gear Jammer: a steel chain from the Big Rig to each load, link by link; it shortens as the number rides home */
+	const drawChains = (g: PixiGraphics, h: NonNullable<typeof stateTumble.hitch>) => {
+		for (const link of h.links) {
+			if (link.ride >= 1) continue;
+			const [ex, ey] = link.ride > 0 ? [link.x + (h.x - link.x) * link.ride, link.y + (h.y - link.y) * link.ride] : [h.x + (link.x - h.x) * link.reach, h.y + (link.y - h.y) * link.reach];
+			const [dx, dy] = [ex - h.x, ey - h.y];
+			const far = Math.hypot(dx, dy);
+			const [ux, uy] = [dx / (far || 1), dy / (far || 1)];
+			for (let i = 0, at = SYMBOL_SIZE * 0.2; at < far; i += 1, at += 21) {
+				const sag = Math.sin((at / far) * Math.PI) * 14 * (1 - link.reach * 0.5);
+				const [x, y, l, w] = [h.x + ux * at, h.y + uy * at + sag, 15, i % 2 ? 8 : 3.5];
+				const ring = [x - ux * l - uy * w * 0.5, y - uy * l + ux * w * 0.5, x - ux * l * 0.4 - uy * w, y - uy * l * 0.4 + ux * w, x + ux * l * 0.4 - uy * w, y + uy * l * 0.4 + ux * w, x + ux * l - uy * w * 0.5, y + uy * l + ux * w * 0.5, x + ux * l + uy * w * 0.5, y + uy * l - ux * w * 0.5, x + ux * l * 0.4 + uy * w, y + uy * l * 0.4 - ux * w, x - ux * l * 0.4 + uy * w, y - uy * l * 0.4 - ux * w, x - ux * l + uy * w * 0.5, y - uy * l - ux * w * 0.5];
+				g.poly(ring).stroke({ width: 12, color: 0x1a1016 });
+				g.poly(ring).stroke({ width: 5.5, color: i % 2 ? 0xe8edf6 : 0xb4bdce });
+			}
+		}
+	};
 	/** a win is over in well under a second on a tumbling board, so its clip plays faster to finish before the burst */
 	const liveSpeed = (cell: Cell, frames: number) => {
 		const ms = cell.clip === 'win' ? 900 : liveMs(cell.symbol.name) || 1800;
@@ -157,11 +175,11 @@
 	{@const move = reactPose(cell.wonAt && cell.clip === 'win' && !skeletonOf(cell) && !liveFrames(cell.symbol.name) ? game.react?.[cell.symbol.name] : undefined, (idleClock.now - (cell.wonAt ?? 0)) / 0.6)}
 	{@const pose = idlePose(!cell.lit && (cell.clip === 'idle' || cell.clip === 'land') ? game.idle?.[cell.symbol.name] : undefined, idleClock.now + cell.id * 1.37)}
 	<Container
-		x={cellX(cell.reel) + move.x * SYMBOL_SIZE}
-		y={cell.y + (pose.y + move.y) * SYMBOL_SIZE}
+		x={cellX(cell.reel) + (cell.dx ?? 0) + ((cell.span ?? 1) - 1) * SYMBOL_SIZE * 0.5 + move.x * SYMBOL_SIZE}
+		y={cell.y + ((cell.span ?? 1) - 1) * SYMBOL_SIZE * 0.5 + (pose.y + move.y) * SYMBOL_SIZE}
 		scale={{ x: cell.scaleX * pose.scaleX * move.scaleX, y: cell.scaleY * pose.scaleY * move.scaleY }}
 		rotation={cell.rotation + pose.rotation + move.rotation}
-		alpha={cell.alpha}
+		alpha={cell.ghost ? 0 : cell.alpha}
 	>
 		{@const data = skeletonOf(cell)}
 		{#if data}
@@ -216,7 +234,18 @@
 				height={(scatterFire.w * size * scatterFire.size[1]) / scatterFire.size[0]}
 			/>
 		{/if}
-		{#if cell.symbol.multiplier}
+		{#if game.board?.hitch}
+			{#if cell.symbol.multiplier && !cell.ghost}
+				{@const span = cell.span ?? 1}
+				{@const label = `x${cell.symbol.multiplier}`}
+				<Text
+					anchor={0.5}
+					y={SYMBOL_SIZE * 0.25 * span}
+					text={label}
+					style={{ fontFamily: game.winFont ?? 'Titan One', fontSize: SYMBOL_SIZE * span * (label.length > 4 ? 0.27 : label.length > 3 ? 0.33 : 0.39), fontWeight: '700', fill: cell.symbol.name === 'R' ? 0xffffff : 0xffe27a, stroke: { color: cell.symbol.name === 'R' ? 0x0a1a66 : 0x3a1206, width: 13 * span ** 0.6, join: 'round' } }}
+				/>
+			{/if}
+		{:else if cell.symbol.multiplier}
 			<Text
 				anchor={0.5}
 				y={SYMBOL_SIZE * 0.2}
@@ -238,8 +267,16 @@
 		</Container>
 	{/if}
 	{#each stateTumble.cells as cell (cell.id)}
-		{#if !cell.lit}{@render cellView(cell)}{/if}
+		{#if !cell.lit && cell.symbol.name !== 'R'}{@render cellView(cell)}{/if}
 	{/each}
+	<!-- (Gear Jammer) the Big Rig drives over its neighbours -->
+	{#if game.board?.hitch}
+		<Container>
+			{#each stateTumble.cells as cell (cell.id)}
+				{#if !cell.lit && !cell.ghost && cell.symbol.name === 'R'}{@render cellView(cell)}{/if}
+			{/each}
+		</Container>
+	{/if}
 </BoardContainer>
 
 <BoardContainer>
@@ -271,6 +308,39 @@
 			{#if cell.lit}{@render cellView(cell)}{/if}
 		{/each}
 	</Container>
+	{#if stateTumble.hitch}
+		{@const h = stateTumble.hitch}
+		<Graphics draw={(g) => drawChains(g, h)} />
+		{#each h.links as link (link.id)}
+			{#if link.ride > 0 && link.ride < 1}
+				<Text
+					anchor={0.5}
+					x={link.x + (h.x - link.x) * link.ride}
+					y={link.y + (h.y - link.y) * link.ride}
+					scale={1 + 0.35 * Math.sin(link.ride * Math.PI)}
+					text={`x${link.value}`}
+					style={{ fontFamily: game.winFont ?? 'Titan One', fontSize: SYMBOL_SIZE * 0.5 * phoneUp, fontWeight: '700', fill: 0xffe27a, stroke: { color: 0x3a1206, width: 14, join: 'round' } }}
+				/>
+			{/if}
+		{/each}
+		<!-- the Big Rig again, over the ends of its chains -->
+		{#each stateTumble.cells as cell (cell.id)}
+			{#if cell.lit && !cell.ghost && cell.symbol.name === 'R'}{@render cellView(cell)}{/if}
+		{/each}
+	{/if}
+	{#if stateTumble.slam}
+		{@const s = stateTumble.slam}
+		{@const pop = Math.min(1, s.t / 0.16)}
+		<Text
+			anchor={0.5}
+			x={layout.width / 2 + Math.sin(s.t * 70) * Math.max(0, 0.32 - s.t) * 46}
+			y={layout.height / 2}
+			scale={1.9 - 0.9 * (1 - (1 - pop) ** 3)}
+			alpha={Math.min(1, s.t * 14, (1 - s.t) * 7)}
+			text={s.text}
+			style={{ fontFamily: game.winFont ?? 'Titan One', fontSize: SYMBOL_SIZE * 2.3, fontWeight: '700', fill: s.blue ? 0x9fe0ff : 0xffcf3a, stroke: { color: s.blue ? 0x0a1a66 : 0x7a1206, width: 34, join: 'round' }, dropShadow: { color: 0x000000, alpha: 0.6, blur: 10, distance: 8, angle: Math.PI / 2 } }}
+		/>
+	{/if}
 	<!-- board.winFx: frost, cracks, lumps of snow, glitter, splats and ribbons, from one pool of sprites -->
 	{#if game.board?.winFx === 'snow'}<SnowFx />{/if}
 	{#if stateTumble.amount}
