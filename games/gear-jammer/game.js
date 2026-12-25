@@ -2,7 +2,8 @@
 // Made for people who spin (Dylan): any spin can turn special and the truck acts it out. Wild play style and the set of six
 // bonus options after Ghost Moto (Dylan, Dec 25); look, names and rules our own. Maths: maths/gear-jammer.
 //
-// Symbols: H1 air horn (STAND-IN until its own picture is made), H2 chrome rooster, H3 dented mug, H4 burger, L1-L5 lug nuts,
+// Symbols: H1 his co-driver, a bulldog, H2 train horns, H3 a spiked wheel, H4 a skull gear knob, L1 fuel can, L2 cone, L3 CB mic,
+// L4 fuzzy dice, L5 glove and wrench,
 // W a loaded wild (tow hook with a number), P a wild whose load is gone, R the Big Rig (one cell or 2x2), S the night motel sign,
 // X the blank of Pedal Down.
 
@@ -23,8 +24,8 @@ export default {
 	palette: { primary: '#c8161f', secondary: '#ffb52e' },
 
 	// the highway and the truck (shell/Road.svelte) stand where other games have a scene and a character
-	road: { day: 'decor/road-day.jpg', night: 'decor/road-night.jpg', roadside: 'decor/roadside.webp', cab: 'decor/cab.webp', cabSolo: 'decor/cab-solo.webp' },
-	character: { side: 'right', canvas: [900, 1600] },
+	road: { day: 'decor/road-day.jpg', night: 'decor/road-night.jpg', roadside: 'decor/roadside.webp', cab: 'decor/cab-empty.webp', cabSolo: 'decor/cab-solo-empty.webp', driver: 'decor/trucker.webp', driverBox: [480 / 900, -10 / 867, 480 / 900, 480 / 867] },
+	character: { side: 'right', canvas: [900, 1600], handOver: true, extras: ['honk'], clipLengths: { honk: 2833, smallwin: 1042, win: 2333, bigwin: 3708, bonus: 3500, tease: 4292, letdown: 3417 } },
 
 	// the trailer: its window is the 6 x 5 board
 	frameArt: { size: [984, 869], window: [47, 79, 890, 752] },
@@ -36,8 +37,9 @@ export default {
 	},
 	logoWide: 330,
 
-	board: { kind: 'tumble', hitch: true, roll: { blanksIn: 'spins' }, winFx: 'fire', tease: true, symbolScale: { H1: 1.1, H2: 1.1, H3: 1.06, H4: 1.06, S: 1.06, L1: 0.98, L2: 0.98, L3: 0.98, L4: 0.98, L5: 0.98, W: 0.98, P: 0.98, R: 1 } },
-	titleScreen: { caps: 'symbol:L2' },
+	board: { kind: 'tumble', hitch: true, roll: { blanksIn: 'spins' }, winFx: 'fire', winHold: 820, tease: true, symbolScale: { H1: 1.1, H2: 1.1, H3: 1.06, H4: 1.06, S: 1.06, L1: 0.98, L2: 0.98, L3: 0.98, L4: 0.98, L5: 0.98, W: 0.98, P: 0.98, R: 1 } },
+	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 36, ms: 1406 }, H2: { frames: 36, ms: 1150 }, H3: { frames: 36, ms: 1354 }, H4: { frames: 36, ms: 1484 }, R: { frames: 36, ms: 1302 }, S: { frames: 36, ms: 2000 }, L1: { frames: 36, ms: 1700 }, L2: { frames: 36, ms: 1700 }, L3: { frames: 36, ms: 1700 }, L4: { frames: 36, ms: 1800 }, L5: { frames: 36, ms: 1700 }, W: { frames: 36, ms: 1500 }, P: { frames: 36, ms: 1500 } } }, // source/live, tools/make_low_clips.py
+	titleScreen: { caps: 'symbol:L4' },
 	bonusStart: {},
 	hud: { skin: 'clean', tone: ['#1c0d12', '#d7dbe6', '#e0202a'], skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
 	cardScene: { glow: '#ff9a2e', bright: true },
@@ -53,7 +55,7 @@ export default {
 		],
 	},
 
-	polish: { stillCamera: true, spinZoom: false, smallWin: true },
+	polish: { stillCamera: true, spinZoom: false, smallWin: true, livingBoard: true, anticipation: false },
 	idle: { H1: 'rock', H2: 'bob', H3: 'tip', H4: 'beat', W: 'rock', P: 'breathe', R: 'beat', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	react: { H1: 'swing', H2: 'jump', H3: 'nod', H4: 'pop', L1: 'roll', L2: 'flip', L3: 'hop', L4: 'roll', L5: 'flip', W: 'swing', P: 'swing', S: 'jump' },
 
@@ -84,7 +86,7 @@ export default {
 		'4 bonus symbols start Night Haul, 5 start Long Haul and 6 or more start King of the Road, each with 8 free spins.',
 		'In free spins a Big Rig that is on the board stays until the bonus ends. It moves to a new place each spin and keeps its number. Night Haul starts without one, Long Haul with one and King of the Road with two.',
 		'No bonus symbols land in free spins. A bonus always pays at least 5x the bet.',
-		'CB Radio costs 3x the bet a spin. Loaded Up and Pedal Down are single spins and do not start free spins. In Pedal Down, 8 or more wilds pay as the air horn.',
+		'CB Radio costs 3x the bet a spin. Loaded Up and Pedal Down are single spins and do not start free spins. In Pedal Down, 8 or more wilds pay as the bulldog.',
 		'The most a round can pay is 10,000x the bet. The round ends if that is reached.',
 	],
 

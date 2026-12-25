@@ -181,7 +181,7 @@ export type GameDefinition = {
 	/** Gear Jammer: the running highway behind the board with the cab driving at the player (shell/Road.svelte), in place of a
 	 *  character. Files in the game folder: the day and night paintings (1536 x 1024, vanishing point at the middle, 519 down), a
 	 *  sheet of three roadside things (768 x 512: pole, cactus, rocks) and the cab, under the trailer and on its own. */
-	road?: { day: string; night: string; roadside: string; cab: string; cabSolo: string };
+	road?: { day: string; night: string; roadside: string; cab: string; cabSolo: string; /** him, cut out of the cab: a still and character/<clip>.webm|webp of the same square; `driverBox` is its left, top, width and height as shares of the cab */ driver?: string; driverBox?: [number, number, number, number] };
 	board?: { kind: 'reels' | 'tumble'; /** loaded wilds (W) carry numbers and the Big Rig (R) hitches them to its own; P is a wild whose load is gone */ hitch?: boolean; /** the columns turn, always full, from the press until they land; `blanksIn`: the mode whose reels hold only wilds and blanks */ roll?: { blanksIn?: string }; symbolScale?: Record<string, number>;
 		/** the scatter template's multiplier bombs: M symbols show `x<value>`, light up when a winning sequence ends and fly
 		 *  into the win, which multiplies; the sign over the board shows the bomb total in free spins only. `label` names it
@@ -189,6 +189,7 @@ export type GameDefinition = {
 		bombs?: { label?: string; superSymbol?: string };
 		/** 'snow': a win throws a frost ring off each winner and the winners hop; as they clear they burst into lumps of
 		 *  snow (Snowball Brawl: reviewers marked plain win animations down) */
+		/** how long a win stays lit before it bursts, ms (520): longer lets the symbols' own clips be seen */ winHold?: number;
 		winFx?: 'snow' | 'potion' | 'straw' | 'fire';
 		/** one bonus symbol short of the trigger with columns still to fall: the rest drops slowly with the camera zoom */
 		tease?: boolean; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>; /** symbols drawn without their rig (new art, no rig yet) */ l2dSkip?: string[]; /** a plate behind each symbol: symbol name -> image (opt-in) */ tiles?: Record<string, string>; /** tile size as a share of a cell (default 0.96) */ tileSize?: number; /** the plate a winning (lit) symbol shows instead */ tileLit?: string;

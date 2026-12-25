@@ -60,7 +60,8 @@ def key(rgb, screen='green'):
         over = g - np.maximum(r, b)
         n, lab, st, _ = cv2.connectedComponentsWithStats((a < 250).astype(np.uint8))
         own = np.zeros(a.shape, bool)
-        for k in range(1, n):
+        # screens.json 'green only': nothing in this symbol is green, so a green gap in its flames is always the screen
+        for k in range(1, n if screen != 'green only' else 1):
             x, y, w_, h_, area = st[k]
             if area < 0.01 * a.size and x > 0 and y > 0 and x + w_ < a.shape[1] and y + h_ < a.shape[0]:
                 m = lab == k

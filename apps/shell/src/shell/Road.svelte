@@ -12,7 +12,8 @@
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { fileUrl } from '../game/assets';
 	import { stateRoad, roadGoal } from '../game/road.svelte';
-	import { stateShell } from './stateShell.svelte';
+	import { stateShell, stateShellDerived } from './stateShell.svelte';
+	import { noAlphaVideo } from './preload';
 
 	const { rect }: { rect: { left: number; top: number; width: number; height: number } } = $props();
 	const road = game.road!;
@@ -310,16 +311,62 @@ void main(){
 		};
 	});
 
-	// he has no clips yet: every reaction is a jump of the whole cab, and he is ready for the next one a second later
+	// ---- the trucker (road.driver): his clips lie over the hole he was cut from, all of them starting and ending in one pose ----
+	const CLIPS = ['idle', 'honk', 'smallwin', 'win', 'bigwin', 'bonus', 'tease', 'letdown'] as const;
+	type Clip = (typeof CLIPS)[number];
+	const has = Boolean(road.driver && fileUrl('character/idle.webm'));
+	const clip = $derived((CLIPS as readonly string[]).includes(stateShell.characterClip) ? (stateShell.characterClip as Clip) : stateShell.characterClip === 'anticipate' ? 'tease' : 'win');
+	const box = road.driverBox ?? [0, 0, 1, 1];
+	const boxStyle = `left:${box[0] * 100}%;top:${box[1] * 100}%;width:${box[2] * 100}%;height:${box[3] * 100}%`;
+	const videos = $state<Partial<Record<Clip, HTMLVideoElement>>>({});
+	let shown = $state<Clip | null>(null);
+	/** Safari drops the see-through part of a video: there he plays as moving pictures (character/<clip>.webp) */
+	let picture = $state<{ url: string; key: number } | null>(null);
+	let turn = 0;
+	const loops = (id: Clip) => id === 'idle' || id === 'tease';
 	$effect(() => {
-		const clip = stateShell.characterClip;
-		if (clip === 'idle') return;
+		if (!has) return;
+		const id = clip;
+		const mine = ++turn;
+		const ends = () => mine === turn && !loops(id) && stateShellDerived.clipEnded();
+		if (noAlphaVideo) {
+			const url = fileUrl(`character/${id}.webp`) ?? fileUrl('character/idle.webp');
+			if (url) picture = { url: `${url}#${mine}`, key: mine };
+			if (loops(id)) return;
+			const timer = setTimeout(ends, game.character.clipLengths?.[id] ?? 3000);
+			return () => clearTimeout(timer);
+		}
+		const video = untrack(() => videos[id]);
+		if (!video) return;
+		video.currentTime = 0;
+		video.playbackRate = 1;
+		video.onended = ends;
+		const start = () => {
+			if (mine !== turn) return;
+			shown = id;
+			for (const other of CLIPS) if (other !== id) setTimeout(() => mine === turn && videos[other]?.pause(), 160);
+		};
+		video.play().then(start).catch(() => mine === turn && !loops(id) && setTimeout(ends, 900));
+		// never stuck on a clip that would not load
+		const timer = loops(id) ? undefined : setTimeout(ends, (game.character.clipLengths?.[id] ?? 3000) + 1500);
+		return () => clearTimeout(timer);
+	});
+	// something bigger is waiting: this clip is hurried to its end, never cut
+	$effect(() => {
+		const due = stateShell.clipRush;
+		const video = untrack(() => videos[clip]);
+		if (!due || !video || loops(clip)) return;
+		const left = (video.duration || 0) - video.currentTime;
+		video.playbackRate = Math.min(2.6, Math.max(1, left / Math.max(0.15, (due - performance.now()) / 1000)));
+	});
+	// the whole cab jumps with him on the big ones
+	$effect(() => {
+		const id = clip;
+		if (id === 'idle' || id === 'tease' || id === 'letdown') return;
 		untrack(() => (stateRoad.kick += 1));
-		const again = clip === 'bigwin' || clip === 'bonus' ? setInterval(() => (stateRoad.kick += 1), 560) : undefined;
-		const done = setTimeout(() => {
-			clearInterval(again);
-			if (stateShell.characterClip === clip) stateShell.characterClip = 'idle';
-		}, again ? 2400 : 900);
+		if (id !== 'bigwin' && id !== 'bonus') return;
+		const again = setInterval(() => (stateRoad.kick += 1), 560);
+		const done = setTimeout(() => clearInterval(again), 2400);
 		return () => {
 			clearInterval(again);
 			clearTimeout(done);
@@ -343,6 +390,19 @@ void main(){
 		<span class="shadow"></span>
 		<div class="body" bind:this={body}>
 			<img src={cabArt} alt="" draggable="false" />
+			{#if road.driver}
+				<div class="driver" style={boxStyle}>
+					{#if picture}{#key picture.key}<img src={picture.url} alt="" draggable="false" />{/key}
+					{:else}
+						{#if !shown}<img src={fileUrl(road.driver)} alt="" draggable="false" />{/if}
+						{#if has && !noAlphaVideo}
+							{#each CLIPS as id (id)}
+								<video bind:this={videos[id]} src={fileUrl(`character/${id}.webm`)} class:on={shown === id} muted playsinline preload="auto" loop={loops(id)}></video>
+							{/each}
+						{/if}
+					{/if}
+				</div>
+			{/if}
 			<span class="lamp" class:flash style:left="16.8%"></span>
 			<span class="lamp" class:flash style:left="82.2%"></span>
 		</div>
@@ -355,8 +415,12 @@ void main(){
 	.working canvas { opacity: 1; }
 	.cab { position: absolute; }
 	.body { position: absolute; inset: 0; transform-origin: 50% 100%; will-change: transform; }
-	.body img { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter 700ms; }
-	.night .body img { filter: brightness(0.74) saturate(1.05) hue-rotate(-6deg); }
+	.body > img, .driver img { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter 700ms; }
+	.night .body > img { filter: brightness(0.74) saturate(1.05) hue-rotate(-6deg); }
+	.driver { position: absolute; }
+	.driver video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+	.driver video.on { opacity: 1; }
+	.night .driver { filter: brightness(0.74) saturate(1.05) hue-rotate(-6deg); }
 	.shadow { position: absolute; left: 4%; right: 4%; bottom: -3%; height: 11%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), transparent); }
 	.lamp { position: absolute; top: 67.5%; width: 34%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(255, 244, 200, 0.95), rgba(255, 224, 130, 0.5) 32%, rgba(255, 190, 80, 0.14) 62%, transparent); opacity: 0.35; transition: opacity 700ms, scale 700ms; }
 	.night .lamp { opacity: 1; scale: 1.9; }

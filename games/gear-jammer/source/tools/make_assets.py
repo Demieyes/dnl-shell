@@ -1,6 +1,6 @@
 """Every picture the game needs, cut from source/art and source/style-test. Free: no generation. Run from the game folder:
     python3 source/tools/make_assets.py
-STAND-INS (13 Jan art list): H1 is the air horn until it has its own symbol; titles and banners are lettered in Rye."""
+Titles and banners are lettered in Rye."""
 import os, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 RYE = os.environ.get('RYE', '/tmp/fxh/rye.ttf'); A = 'assets/'; ART = 'source/art/'
@@ -20,8 +20,11 @@ def sym(n):
     q = trim(SY.crop(BOX[n]), 60)
     if n in TINT: v = np.array(q).astype(np.float32); v[..., :3] = np.clip(v[..., :3] * np.array(TINT[n]) / 255 * 1.08, 0, 255); q = Image.fromarray(v.astype(np.uint8), 'RGBA')
     return q
+def whole(im):  # its own pieces only, not a tip of the neighbour's
+    q = np.array(im); n, lab, st, _ = cv2.connectedComponentsWithStats((q[..., 3] > 30).astype(np.uint8)); big = st[1:, 4].max(); q[..., 3] = np.where(np.isin(lab, [k for k in range(1, n) if st[k, 4] > big * .02]), q[..., 3], 0); return trim(Image.fromarray(q, 'RGBA'))
+NS = rgba(ART + 'symbols.png'); NB = {n: whole(NS.crop(b)) for n, b in {'H1': (90, 0, 500, 362), 'H2': (550, 0, 975, 355), 'H3': (1050, 0, 1450, 356), 'H4': (150, 358, 455, 695), 'L1': (565, 366, 965, 692), 'L2': (1075, 358, 1415, 690), 'L3': (150, 696, 455, 1024), 'L4': (550, 692, 975, 1016), 'L5': (1020, 692, 1450, 1024)}.items()}  # the trucker set (25 Dec 2026)
 def shadowed(im): sh = Image.new('RGBA', im.size); sh.paste((0, 0, 10, 130), (6, 14), im.getchannel('A')); sh = sh.filter(ImageFilter.GaussianBlur(9)); sh.alpha_composite(im); return sh
-for n, q in {'H1': HORN, 'H2': ROO, **{k: sym(k) for k in ('H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5', 'S')}}.items(): save(shadowed(centred(q, (512, 512), 474 if n[0] != 'L' else 452, 474 if n[0] != 'L' else 452)), f'symbols/{n}.png')
+for n, q in {**NB, 'S': sym('S')}.items(): save(shadowed(centred(q, (512, 512), 474 if n[0] != 'L' else 452, 474 if n[0] != 'L' else 452)), f'symbols/{n}.png')
 def plate(k, c0, c1, edge, art, grow, dy=0):
     o = Image.new('RGBA', (k, k)); d = ImageDraw.Draw(o); t = np.linspace(0, 1, k)[:, None, None]; col = np.repeat((np.array(c0) * (1 - t) + np.array(c1) * t).astype(np.uint8), k, 1); m = Image.new('L', o.size); r = k // 7
     ImageDraw.Draw(m).rounded_rectangle((14, 14, k - 15, k - 15), r, fill=255); o.paste(Image.fromarray(col, 'RGB'), (0, 0), m); d.rounded_rectangle((14, 14, k - 15, k - 15), r, outline=(25, 10, 8, 255), width=k // 26); i = 14 + k // 34; d.rounded_rectangle((i, i, k - 1 - i, k - 1 - i), r - 8, outline=edge, width=k // 30)
@@ -29,6 +32,7 @@ def plate(k, c0, c1, edge, art, grow, dy=0):
         for y in (i + k // 13, k - i - k // 13): d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=edge, outline=(30, 12, 8, 255), width=3)
     q = fit(art, k * grow, k * grow); o.alpha_composite(q, ((k - q.width) // 2, (k - q.height) // 2 + dy)); return o
 hook, truck = sym('HOOK'), sym('TRUCK')
+NO = Image.new('RGBA', (8, 8)); save(plate(512, (150, 74, 24), (66, 26, 10), (255, 190, 60, 255), NO, .1), '../source/live/plate.png'); save(trim(hook), '../source/live/hook.png')
 save(plate(512, (150, 74, 24), (66, 26, 10), (255, 190, 60, 255), hook, .66, -58), 'symbols/W.png'); save(plate(512, (150, 74, 24), (66, 26, 10), (255, 190, 60, 255), hook, .8), 'symbols/P.png')
 save(plate(1024, (46, 130, 255), (18, 28, 130), (165, 230, 255, 255), truck, .8, -26), 'symbols/R.png')
 save(Image.eval(plate(512, (30, 34, 62), (14, 16, 34), (70, 78, 112, 255), Image.new('RGBA', (8, 8)), .1), lambda v: v), 'symbols/X.png'); x = rgba(A + 'symbols/X.png'); x.putalpha(x.getchannel('A').point(lambda v: v * 6 // 10)); save(x, 'symbols/X.png')
@@ -78,7 +82,7 @@ def card(n, bits, size=(640, 400)):
     for q, x, y, h in bits: q = fit(q, 9999, h); im.alpha_composite(q, (round(x - q.width / 2), max(0, round(y - q.height / 2)))) if x - q.width / 2 >= 0 else im.paste(q, (round(x - q.width / 2), round(y - q.height / 2)), q)
     return im
 R, W = rgba(A + 'symbols/R.png'), rgba(A + 'symbols/W.png'); man = trim(tr.crop((566, 750, 960, 1052)))
-save(card('day', [(cab, 320, 250, 400), (HORN, 110, 110, 150)]), 'cards/feature-1.jpg'); save(card('night', [(cab, 320, 250, 390)]), 'cards/feature-7.jpg')
+save(card('day', [(cab, 320, 250, 400), (NB['L3'], 100, 130, 190)]), 'cards/feature-1.jpg'); save(card('night', [(cab, 320, 250, 390)]), 'cards/feature-7.jpg')
 def numbered(q, v): q = q.copy(); w = fit(word(v, 150, rim=(60, 20, 8)), 400, 190); q.alpha_composite(w, ((q.width - w.width) // 2, round(q.height * .56))); return q
 save(card('day', [(numbered(W, 'x10'), 120, 215, 190), (numbered(W, 'x50'), 520, 215, 190), (numbered(W, 'x25'), 320, 200, 240)]), 'cards/feature-4.jpg'); save(card('night', [(numbered(W, 'x50'), 110, 130, 150), (numbered(W, 'x100'), 530, 130, 150), (cab, 320, 250, 330)]), 'cards/feature-5.jpg')
 save(card('night', [(R, 520, 130, 170), (cab, 270, 250, 360)]), 'cards/feature-8.jpg'); save(card('night', [(R, 170, 200, 280), (R, 470, 200, 280)]), 'cards/feature-9.jpg')

@@ -160,7 +160,7 @@
 	};
 	/** a win is over in well under a second on a tumbling board, so its clip plays faster to finish before the burst */
 	const liveSpeed = (cell: Cell, frames: number) => {
-		const ms = cell.clip === 'win' ? 900 : liveMs(cell.symbol.name) || 1800;
+		const ms = cell.clip === 'win' ? 380 + (game.board?.winHold ?? 520) : liveMs(cell.symbol.name) || 1800;
 		return frames / ((ms / 1000) * 60) / (stateShell.hurry ? stateShellDerived.pace() : 1);
 	};
 

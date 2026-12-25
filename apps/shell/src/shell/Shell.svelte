@@ -117,7 +117,9 @@
 			? rect.top + rect.height * (game.moves ? 0.72 : 0.5) - skipHeight / 2 // a game with moves keeps the middle for their name card
 			: wide
 			? Math.min(Math.max(windowBottom + 2, Math.min(frameBottom + (skipGap - skipHeight) / 2, barTop - skipHeight - 1)), barTop - skipHeight - 1)
-			: Math.max(frameBottom + Math.min(14, (skipGap - skipHeight) / 2), plaqueBottom + 10),
+			: game.road // the truck stands under the board: the button sits on its bumper, clear of the trucker
+				? barTop - skipHeight - 12
+				: Math.max(frameBottom + Math.min(14, (skipGap - skipHeight) / 2), plaqueBottom + 10),
 	);
 	const skip = () => {
 		asking = false;

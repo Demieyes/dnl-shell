@@ -5,3 +5,5 @@ highway-night 54442ef6-34cb-43a9-8b4a-21365f5305a5 (an edit of the day one)
 logo a84d2d05-7835-4659-b8cb-af25515046c5
 props (rooster, air horn, nitro, pole, cactus, rocks) 8832908a-1893-414e-88a6-28502c23e4f8
 style references: scene 7f845f19-6122-4e8b-b120-d23c5279e72f, symbols cc79819e-49c4-44da-b186-7d71e9d6424c
+
+25 Dec 2026, "All of it" (symbols on theme, all animated, character clips): symbols sheet 5b9c04fe-b2df-4a95-9b72-3fdbe5c9268d (10.2 CU); 13 MiniMax H3 Max clips at 2.184 CU (source/clips, source/live). First frames: trucker 65056f67-5804-4fc3-9f49-62ba19548bc4. 38.6 CU in all.

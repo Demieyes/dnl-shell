@@ -507,8 +507,9 @@ const land = async (board: RawSymbol[][]) => {
 		// a Big Rig's place on this column rolls in as an ordinary symbol: the truck covers it
 		roll.left = Array.from({ length: numRows }, (_, i) => board[roll.reel][numRows - i]).map((symbol) => (symbol.name === 'R' ? { name: 'L5' } : symbol));
 		landed.push(stopped(roll));
-		const until = performance.now() + 120 * quick();
-		while (performance.now() < until) await frame();
+		// (a press stops them all together)
+		const from = performance.now();
+		while (!stateShell.hurry && performance.now() < from + 120 * pace()) await frame();
 	}
 	await Promise.all([...landed, driving]);
 	if (rolls !== mine) return;
@@ -578,10 +579,10 @@ const win = async (positions: Position[], amount: number) => {
 		stateTumble.amountPop = snowFx || sparks ? easeBack(t) : easeOut(t);
 		// the winners hop up and land (board.winFx)
 		if (snowFx || sparks) for (const cell of winners) cell.y = homes.get(cell.id)! - Math.sin(t * Math.PI) * SYMBOL_SIZE * 0.14;
-		if (!stateTumble.animated) for (const cell of winners) cell.scaleX = cell.scaleY = 1 + 0.2 * easeOut(t);
+		if (!stateTumble.animated) for (const cell of winners) cell.scaleX = cell.scaleY = 1 + (game.liveSymbols ? 0.06 : 0.2) * easeOut(t);
 	});
-	await animate(520, (t) => {
-		if (stateTumble.animated) return;
+	await animate(game.board?.winHold ?? 520, (t) => {
+		if (stateTumble.animated || game.liveSymbols) return;
 		const beat = Math.sin(t * Math.PI * 2);
 		for (const cell of winners) {
 			cell.scaleX = cell.scaleY = 1.16 + 0.05 * beat;
@@ -954,7 +955,8 @@ const hitch = async (event: HitchEvent, tick: (total: number) => void) => {
 		for (const { cell } of cells) cell.symbol = { name: 'P', wild: true };
 		return finish();
 	}
-	for (const { cell } of rigs) cell.lit = true;
+	// it revs while it pulls (its own clip)
+	for (const { cell } of rigs) Object.assign(cell, { lit: true, clip: 'boost' });
 	if (cells.length) {
 		for (const { cell } of cells) cell.lit = true;
 		stateTumble.hitch = {
@@ -1006,7 +1008,7 @@ const hitch = async (event: HitchEvent, tick: (total: number) => void) => {
 			for (const { cell } of rigs) cell.scaleX = cell.scaleY = 1.3 - 0.3 * easeOut(t);
 		});
 	}
-	for (const { cell } of rigs) Object.assign(cell, { lit: false, scaleX: 1, scaleY: 1, rotation: 0 });
+	for (const { cell } of rigs) Object.assign(cell, { lit: false, clip: 'idle', scaleX: 1, scaleY: 1, rotation: 0 });
 	stateTumble.dim = 0;
 	await finish();
 	const total = rigs.reduce((sum, entry) => sum + entry.total, 0);

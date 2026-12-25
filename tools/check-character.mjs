@@ -21,7 +21,8 @@ if (game.character?.handOver) {
 	await page.waitForSelector('.hud .bar');
 	await page.waitForTimeout(6000);
 	const set = (clip) => page.evaluate(async (c) => { (await import('/src/shell/stateShell.svelte.ts')).stateShell.characterClip = c; }, clip);
-	const look = () => page.evaluate(() => [...document.querySelectorAll('.character video')].filter((v) => { const c = getComputedStyle(v); return c.visibility !== 'hidden' && +c.opacity > 0.5 && v.readyState >= (v.classList.contains("throwclip") ? 2 : 1); }).map((v) => [v.currentSrc.split('/').pop().replace('.webm', ''), +(getComputedStyle(v).scale === 'none' ? 1 : getComputedStyle(v).scale)]));
+	// (a road game's trucker, .driver, shows his still until his first clip runs)
+	const look = () => page.evaluate(() => document.querySelector('.driver > img') ? [['idle', 1]] : [...document.querySelectorAll('.character video, .driver video')].filter((v) => { const c = getComputedStyle(v); return c.visibility !== 'hidden' && +c.opacity > 0.5 && v.readyState >= (v.classList.contains("throwclip") ? 2 : 1); }).map((v) => [v.currentSrc.split('/').pop().replace('.webm', ''), +(getComputedStyle(v).scale === 'none' ? 1 : getComputedStyle(v).scale)]));
 	let blank = 0;
 	await set('tease');
 	for (let i = 0; i < 12; i += 1) { await page.waitForTimeout(150); if (!(await look()).length) { blank += 1; console.log('      nothing at look', i + 1, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('.character video')].map((v) => [v.currentSrc.split('/').pop(), v.className.replace(/s-\S+/, ''), getComputedStyle(v).opacity, getComputedStyle(v).visibility, v.readyState])))); } }
@@ -29,6 +30,7 @@ if (game.character?.handOver) {
 	say(!blank, `on screen while a clip is still loading: gone in ${blank} of 12 looks`);
 	await page.waitForTimeout(14000);
 	await page.waitForFunction(() => [...document.querySelectorAll('.throwclip')].every((v) => v.readyState >= 3 || v.error), null, { timeout: 90000 }).catch(() => undefined);
+	if (game.road) { await page.unrouteAll({ behavior: 'ignoreErrors' }); await page.waitForFunction(() => [...document.querySelectorAll('.driver video')].every((v) => v.readyState >= 3), null, { timeout: 60000 }).catch(() => undefined); }
 	const wrong = [];
 	for (const clip of ['win', 'bigwin', 'bonus', 'letdown', 'tease', ...Object.keys(game.moves ?? {}).slice(0, 2)]) {
 		// (waits for the picture itself: a computer with no graphics card is slow to draw it)
