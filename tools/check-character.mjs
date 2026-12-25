@@ -32,7 +32,7 @@ if (game.character?.handOver) {
 	const wrong = [];
 	for (const clip of ['win', 'bigwin', 'bonus', 'letdown', 'tease', ...Object.keys(game.moves ?? {}).slice(0, 2)]) {
 		// (waits for the picture itself: a computer with no graphics card is slow to draw it)
-		const see = async (name) => { for (let i = 0; i < 25; i += 1) { await page.waitForTimeout(120); const found = (await look()).find(([n]) => n === name); if (found) return found; } };
+		const see = async (name) => { for (let i = 0; i < 60; i += 1) { await page.waitForTimeout(120); const found = (await look()).find(([n]) => n === name); if (found) return found; } };
 		await set(clip);
 		const now = await see(clip);
 		if (!now || Math.abs(now[1] - (game.character.clipZoom?.[clip] ?? 1)) > 0.01) wrong.push(`${clip}:${now}`);

@@ -101,7 +101,7 @@
 	let flock = $state<Flyer[]>([]);
 	let flockId = 0;
 	$effect(() => {
-		if (!flyer || !game.ambient?.flocks) return;
+		if (!flyer || !game.ambient?.flocks || back !== (game.ambient.flocks === 'natural')) return;
 		let timer: ReturnType<typeof setTimeout>;
 		const send = () => {
 			const count = 2 + Math.floor(Math.random() * 3);
@@ -156,6 +156,20 @@
 	});
 </script>
 
+{#snippet birds()}
+{#each flock as bat (bat.id)}
+	<i
+		class="flyer"
+		class:natural={game.ambient?.flocks === 'natural'}
+		class:back={bat.back}
+		style:top="{bat.top}vh"
+		style:width="{bat.size}vmax"
+		style:animation-duration="{bat.time}s"
+		style:animation-delay="{bat.delay}s"
+	><b style:background-image="url({flyer})"></b></i>
+{/each}
+{/snippet}
+
 <div class="ambient" class:wide aria-hidden="true" bind:clientWidth={width} bind:clientHeight={height}>
 	<div class="clip" style:mask-image={skyMask ? `url(${skyMask})` : undefined} style:-webkit-mask-image={skyMask ? `url(${skyMask})` : undefined} style:mask-size={maskBox.size} style:-webkit-mask-size={maskBox.size} style:mask-position={maskBox.at} style:-webkit-mask-position={maskBox.at}>
 		{#each clouds as cloud}
@@ -167,23 +181,14 @@
 			<span class="glint" style:left="{glint.left}px" style:top="{glint.top}px" style:--g="{glint.size}vmin" style:animation-duration="{glint.time}s" style:animation-delay="{glint.delay}s"></span>
 		{/each}
 	</div>
+	<!-- natural birds belong to the sky: behind the board and the character (they flew over the reels, Dec 2026) -->
+	{#if back === (game.ambient?.flocks === 'natural')}{@render birds()}{/if}
 	{#if !back}
 	{#each rays as ray}
 		<span class="ray" style:left="{ray.left}%" style:animation-duration="{ray.pulse}s" style:animation-delay="{ray.delay}s"></span>
 	{/each}
 	{#each candles as candle}
 		<span class="warm" style:left="{candle.left}px" style:top="{candle.top}px"></span>
-	{/each}
-	{#each flock as bat (bat.id)}
-		<i
-			class="flyer"
-			class:natural={game.ambient?.flocks === 'natural'}
-			class:back={bat.back}
-			style:top="{bat.top}vh"
-			style:width="{bat.size}vmax"
-			style:animation-duration="{bat.time}s"
-			style:animation-delay="{bat.delay}s"
-		><b style:background-image="url({flyer})"></b></i>
 	{/each}
 	{#each petals as petal}
 		<span

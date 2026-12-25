@@ -61,7 +61,7 @@ export default {
 	// Dec 2026, after Engine's "poor bet UI bar": the clean glass bar in sea blue and gold, no ship's wheel; his chest on the Buy coin
 	hud: { skin: 'clean', tone: ['#0b2a3c', '#f2c14e', '#ffce54'], menuArt: 'top', buyCoin: true, buyFace: 'ui/buy-coin.webp', skipAside: true },
 	// the bonus's start and total cards: the treasure cave in full colour with him in it
-	cardScene: { glow: '#ffc94a' },
+	cardScene: { glow: '#ffc94a', bright: true },
 	// scene life (Goat has snow and lanterns): sunbeams on the deck, the ship's lanterns flicker, gulls cross the sky
 	ambient: {
 		rays: 3,
@@ -101,7 +101,7 @@ export default {
 	fx: { blast: 'fx/cannon-blast' },
 	// the Goat intro, pirate style: one full-scene title screen (logo, Squawk, loading bar, tap to continue), then the
 	// board rises out of the sea, a cannon fires, the logo swings down on its ropes and Squawk slides in
-	titleScreen: { films: true, filmsColumn: true, exit: { style: 'sail', mastAt: 0.52 } },
+	titleScreen: { caps: 'symbol:C', films: true, filmsColumn: true, exit: { style: 'sail', mastAt: 0.52 } },
 	entrance: { style: 'rise' },
 
 	// LLMdB sound (source/llmdb, imported by source/tools/import_llmdb.py): thumps, stomps and a jig; no chimes or
@@ -161,12 +161,20 @@ export default {
 	},
 	// the oak-and-gold frame (Layer, 15 Dec 2026), made slimmer for a bigger board (source/tools/make_frame.py, Dec 2026)
 	frameArt: { size: [1320, 1124], window: [85, 101, 1152, 922] },
+	frameDye: false,
 	strictLadder: true,
 
 	bonus: {
 		name: 'Treasure Spins',
 		triggerSymbol: 'S',
 		triggerCount: 3,
+		// each bonus in its own light, with its own big slammed-in title
+		boldTitles: true,
+		looks: {
+			3: { color: '#ffd23e', accent: '#7ff0ff', air: 'fireflies', tag: 'X marks the spot!', opens: 'Coins stay · every parrot grabs them all', light: 'linear-gradient(180deg, rgba(255,170,60,0.12), rgba(120,50,120,0.10) 60%, rgba(20,10,40,0.18))' },
+			4: { color: '#ffb02e', accent: '#fff1a8', air: 'embers', tag: 'Now we are talking…', opens: '6 coins down · the grab starts at x2', light: 'linear-gradient(180deg, rgba(255,140,20,0.30), rgba(200,80,20,0.20) 60%, rgba(60,20,10,0.32))' },
+			5: { color: '#ff5a4a', accent: '#ffd23e', air: 'embers', tag: 'All of it. Mine!', opens: 'The grab starts at x3 · at least 1,000x', light: 'radial-gradient(ellipse at 50% 110%, rgba(255,70,40,0.42), rgba(150,20,60,0.28) 50%, rgba(30,0,40,0.45))' },
+		},
 		tiers: { 3: 'Treasure Spins', 4: 'Golden Haul', 5: "Squawk's Fortune" },
 		// Squawk's Fortune has no buy of its own, so its start card borrows Squawk's Call's picture.
 		tierSlots: { 3: 7, 4: 8, 5: 3 },

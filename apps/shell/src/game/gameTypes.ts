@@ -58,7 +58,7 @@ export type GameDefinition = {
 	/** a wild's multiplier on a bold round badge in its corner, in place of plain lettering across it */
 	wildBadge?: boolean;
 	/** the bonus's start and total cards show the bonus scene in full colour with the character in it (decor/card-start.webp, card-end.webp) */
-	cardScene?: { /** colour of the light behind the words */ glow: string };
+	cardScene?: { /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean };
 	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' };
 	/** realistic effects: blast, a see-through cannon-blast clip (e.g. 'fx/cannon-blast', .webm with a .webp beside it), fire to the right,
 	 *  played in place of the drawn flash and smoke wherever a cannon fires */
@@ -71,7 +71,7 @@ export type GameDefinition = {
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: {
 		/** the loading bar's ends: round shields unless 'bubble' (glossy potion bubbles) */
-		caps?: 'bubble';
+		caps?: 'bubble' | `symbol:${string}`;
 		maxWin?: boolean;
 		/** show the intro films (intro.callouts[].video) as two small framed cards on the title screen */
 		films?: boolean;
@@ -285,6 +285,8 @@ export type GameDefinition = {
 		spinsLabel?: string;
 		/** Each bonus's own look, by number of bonus symbols: `light` is laid over the scene (any CSS background), `color`
 		 *  dyes the frame, `air` drifts about, and its start card is a big slammed-in title with `tag` over it and `opens` under it */
+		/** the start card writes the bonus's name in the same big slammed-in letters as the spins, not its lettering picture */
+		boldTitles?: boolean;
 		looks?: Record<number, { color: string; accent: string; light: string; air: 'straw' | 'fireflies' | 'embers'; stringLights?: boolean; tag: string; opens?: string }>;
 	};
 	rules: string[];

@@ -454,7 +454,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateGame.heldCoins = pendingCoins.map((coin) => ({ id: `coin:${coin.reel}:${coin.row}`, ...coin, isNew: true }));
 			pendingCoins = [];
 			audio.play('sfx.wildland');
-			await waitForTimeout(520 * stateShellDerived.pace());
+			// a tap as the coins drop in belongs to the spin that follows (it was forgotten, and that spin ran its full length)
+			stateShell.hurry = false;
+			for (let waited = 0; waited < 520 * stateShellDerived.pace() && !stateShell.hurry; waited += 40) await waitForTimeout(40);
+			hurryFromBats = stateShell.hurry;
 		}
 	},
 	squawkGrab: async (bookEvent: BookEventOfType<'squawkGrab'>) => {

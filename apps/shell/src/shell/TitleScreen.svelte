@@ -39,6 +39,8 @@
 	const picture = noAlphaVideo ? fileUrl('character/idle.webp') : undefined;
 	const idle = assetUrl('character.idle');
 	const poster = assetUrl('character.poster');
+	// titleScreen.caps 'symbol:<id>': one of the game's own round symbols at each end of the loading bar
+	const capArt = game.titleScreen?.caps?.startsWith('symbol:') ? assetUrl(`symbol.${game.titleScreen.caps.slice(7)}`) : undefined;
 
 	// The art is already in by now: the bar still runs up, so the screen reads as loading the game.
 	let percent = $state(0);
@@ -154,12 +156,12 @@
 	{/if}
 
 	<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}>
-		<span class="cap left" class:bubble={game.titleScreen?.caps === 'bubble'}></span>
+		<span class="cap left" class:bubble={game.titleScreen?.caps === 'bubble'} style:background={capArt ? `center / 100% no-repeat url("${capArt}")` : undefined} style:box-shadow={capArt ? 'none' : undefined}></span>
 		<div class="track">
 			<div class="fill" style:width="{percent}%"></div>
 			<span class="pct">{percent}%</span>
 		</div>
-		<span class="cap right" class:bubble={game.titleScreen?.caps === 'bubble'}></span>
+		<span class="cap right" class:bubble={game.titleScreen?.caps === 'bubble'} style:background={capArt ? `center / 100% no-repeat url("${capArt}")` : undefined} style:box-shadow={capArt ? 'none' : undefined}></span>
 	</div>
 	{#if replay}
 		<div class="replayCard" use:socialText={social}>

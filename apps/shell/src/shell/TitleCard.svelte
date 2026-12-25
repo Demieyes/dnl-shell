@@ -122,7 +122,7 @@
 		<div class="big" style:--col={look.color} style:--acc={look.accent}>
 			<span class="tag">{look.tag}</span>
 			<div class="slam"><b class="num">{props.overlay.spins}</b><span class="spinsword">{props.overlay.spinsLabel ?? 'free spins'}</span></div>
-			{#if props.overlay.lettering && lettering}<img class="carved" src={lettering} alt={props.overlay.name} draggable="false" />{:else}<div class="words">{#each props.overlay.name.split(' ') as word, index}<b style:animation-delay="{260 + index * 130}ms">{word}</b>{/each}</div>{/if}
+			{#if props.overlay.lettering && lettering && !game.bonus.boldTitles}<img class="carved" src={lettering} alt={props.overlay.name} draggable="false" />{:else}<div class="words">{#each props.overlay.name.split(' ') as word, index}<b style:animation-delay="{260 + index * 130}ms">{word}</b>{/each}</div>{/if}
 			{#if symbol && symbols}<div class="row">{#each Array(symbols) as _, index}<img src={symbol} alt="" draggable="false" style:animation-delay="{620 + index * 110}ms" />{/each}</div>{/if}
 			{#if look.opens}<span class="opens">{look.opens}</span>{/if}
 		</div>
@@ -172,7 +172,7 @@
 
 	/* game.cardScene: she stands on the right (below, on a phone), so the words make room for her */
 	@media (orientation: landscape) { .cast .big, .cast .box, .cast .tap { translate: -11vw 0; } }
-	@media (orientation: portrait) { .cast .big, .cast .box { margin-top: -30vh; } .cast .opens { max-width: 82vw; box-sizing: border-box; text-align: center; text-wrap: balance; } .cast .tap { left: 5vw; right: auto; width: 38vw; bottom: 7vh; line-height: 1.3; z-index: 2; } }
+	@media (orientation: portrait) { .cast .big { --g: min(1.85vw, 1.6vh); } .cast .big, .cast .box { margin-top: -30vh; } .cast .opens { max-width: 82vw; box-sizing: border-box; text-align: center; text-wrap: balance; } .cast .tap { left: 5vw; right: auto; width: 38vw; bottom: 7vh; line-height: 1.3; z-index: 2; } }
 	.start {
 		position: absolute;
 		inset: 0;

@@ -24,8 +24,8 @@
 </script>
 
 <div class="backdrop" aria-hidden="true">
-	{#if picture}<div class="picture" class:lively style:background-image="url({picture})"></div>{/if}
-	{#if lively}<div class="vignette" style:--glow={lively.glow}></div>{/if}
+	{#if picture}<div class="picture" class:lively class:bright={lively?.bright} style:background-image="url({picture})"></div>{/if}
+	{#if lively}<div class="vignette" class:bright={lively.bright} style:--glow={lively.glow}></div>{/if}
 	{#if figureUrl}<img class="figure" class:upright src={figureUrl} alt="" draggable="false" />{/if}
 	{#each motes as mote}
 		<i
@@ -54,6 +54,8 @@
 	}
 
 	.picture.lively { filter: blur(max(0.7vmin, 4px)) brightness(0.62) saturate(1.05); }
+	.picture.lively.bright { filter: blur(max(0.5vmin, 3px)) brightness(0.92) saturate(1.12); }
+	.vignette.bright { opacity: 0.55; }
 	.vignette {
 		position: absolute;
 		inset: 0;
