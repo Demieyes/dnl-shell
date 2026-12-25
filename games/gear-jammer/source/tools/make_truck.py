@@ -1,9 +1,9 @@
 """The truck with its whole windshield and the trucker out of the driver's side window (Dylan, 25 Dec 2026: "should be out the side
 windows not the windshield"). The clean left half of the painted cab is mirrored; he is cut from source/clips/first.png and stands
-behind the exhaust stack, over the mirror. Called by make_assets.py. Writes decor/cab.webp and cab-solo.webp with him in them, the same two empty, and him alone (all 1170 x 867)."""
+leaning out behind the exhaust stack, the door shut (from the front its side is not seen). Called by make_assets.py. Writes decor/cab.webp and cab-solo.webp with him in them, the same two empty, and him alone (all 1170 x 867)."""
 import cv2, numpy as np
 from PIL import Image
-W, H, AX, MAN, AT = 1170, 867, 449, 540, (686, -46)
+W, H, AX, MAN, AT, LEAN = 1170, 867, 449, 590, (630, -10), -24
 def whole(src):
     c = np.array(src.convert('RGBA'))[:, :AX].astype(np.float32); y, x = np.mgrid[0:H, 0:AX].astype(np.float32)
     # the two panes meet in the middle: the left one is drawn wider and its pillar halved on the axis
@@ -18,22 +18,16 @@ def trucker():
     dark = cv2.morphologyEx(((im.max(2) < 62) & (a > 0) & (im[..., 1].astype(int) - np.maximum(im[..., 0], im[..., 2]).astype(int) < 5)).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 17))); edge = cv2.dilate(1 - a, np.ones((9, 9), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(dark)
     for k in range(1, n):
         if (edge[lab == k] > 0).any(): a[cv2.dilate((lab == k).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0] = 0
-    a = cv2.GaussianBlur(a.astype(np.float32), (0, 0), 1.2)
-    return Image.fromarray(np.dstack([im[..., ::-1], (a * 255).astype(np.uint8)]), 'RGBA').resize((MAN, MAN), Image.LANCZOS)
+    a = cv2.morphologyEx(a, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))); n, lab, st, _ = cv2.connectedComponentsWithStats(a); a = (lab == 1 + st[1:, 4].argmax()).astype(np.uint8)
+    # a dark outline all round, as the rest of the drawing has: it also finishes the hem where the door used to cover him
+    wide = cv2.GaussianBlur(cv2.dilate(a, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))).astype(np.float32), (0, 0), 1.2); a = cv2.GaussianBlur(a.astype(np.float32), (0, 0), 1.2); im = (im * a[..., None] + np.array([12, 9, 26]) * (1 - a[..., None])).astype(np.uint8); a = wide
+    return Image.fromarray(np.dstack([im[..., ::-1], (a * 255).astype(np.uint8)]), 'RGBA').resize((MAN, MAN), Image.LANCZOS).rotate(LEAN, expand=True, resample=Image.BICUBIC)
 def paste(q, at): o = np.zeros((H, W, 4), np.float32); q = np.array(q).astype(np.float32); y0 = max(0, at[1]); x1 = min(W, at[0] + q.shape[1]); part = q[y0 - at[1]:, :x1 - at[0]]; o[y0:y0 + part.shape[0], at[0]:x1] = part[:H - y0]; return o
-def door(c):
-    """the open top of his door under him: the hood's own red and stripes, a chrome sill, a dark outline"""
-    out = np.float32([(790, 338), (1000, 338), (962, 478), (790, 505)]); src = np.float32([(162, 345), (246, 335), (246, 480), (162, 480)]); red = cv2.warpPerspective(c, cv2.getPerspectiveTransform(src[[1, 0, 3, 2]], out), (W, H), flags=cv2.INTER_CUBIC)
-    S = 4; big = np.zeros((H * S // 2, W * S // 2, 4), np.uint8); k = S // 2; pt = lambda q: np.int32(np.array(q) * k)
-    shape = [(788, 336), (1000, 336), (1006, 346), (968, 474), (952, 484), (788, 506)]; m = np.zeros(big.shape[:2], np.uint8); cv2.fillPoly(m, [pt(shape)], 255, cv2.LINE_AA); m = cv2.resize(m, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
-    o = red.copy(); shade = np.clip(1.08 - (np.mgrid[0:H, 0:W][1] - 790) / 420, .55, 1.1)[..., None]; o[..., :3] = np.clip(o[..., :3] * shade, 0, 255); o[..., 3] = 255
-    line = np.zeros(big.shape[:2], np.uint8); cv2.polylines(line, [pt(shape)], True, 255, 7 * k, cv2.LINE_AA); line = cv2.resize(line, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255
-    y = np.mgrid[0:H, 0:W][0]; sill = np.clip((362 - y) / 1.5, 0, 1)[..., None] * m[..., None]; t = np.clip((y - 338) / 24, 0, 1)[..., None]; chrome = np.array([236, 240, 250]) * (1 - t) + np.array([112, 118, 150]) * t; chrome = chrome + 40 * np.sin((np.mgrid[0:H, 0:W][1] / 22))[..., None]; o[..., :3] = o[..., :3] * (1 - sill) + np.clip(chrome, 0, 255) * sill
-    low = (np.abs(y - 363) < 2.5)[..., None] * m[..., None]; line = np.maximum(line, low); o[..., :3] = o[..., :3] * (1 - line) + np.array([24, 8, 10]) * line; o[..., 3] = np.maximum(m, line[..., 0]) * 255; return o
 def under(top, below): a = top[..., 3:] / 255; b = below[..., 3:] / 255 * (1 - a); al = a + b; return np.dstack([(top[..., :3] * a + below[..., :3] * b) / np.maximum(al, 1e-3), al * 255])
 def build(solo_src, up_src, out='assets/decor/'):
-    plain, up = whole(solo_src), whole(up_src); D = door(plain); solo, up = under(plain, D), under(up, D); L = paste(trucker(), AT)
-    front = np.zeros((H, W), np.float32); front[:366, :802] = 1; front[366:, :745] = 1; L[..., 3] *= 1 - front * (plain[..., 3] / 255); L[:, :745, 3] = 0
+    plain, up = whole(solo_src), whole(up_src); m = trucker(); L = paste(m, (AT[0] - (m.width - MAN) // 2, AT[1] - (m.height - MAN) // 2))
+    for q in (plain, up): q[130:366, 803:, 3] = 0  # his mirror would stand in front of his face
+    L[..., 3] *= 1 - plain[..., 3] / 255; L[:, :745, 3] = 0
     pic = lambda q: Image.fromarray(q.clip(0, 255).astype(np.uint8), 'RGBA')
-    for q, n in ((solo, 'cab-solo'), (up, 'cab')): pic(q).save(f'{out}{n}-empty.webp', quality=88, method=6); pic(under(L, q)).save(f'{out}{n}.webp', quality=88, method=6)
+    for q, n in ((plain, 'cab-solo'), (up, 'cab')): pic(q).save(f'{out}{n}-empty.webp', quality=88, method=6); pic(under(L, q)).save(f'{out}{n}.webp', quality=88, method=6)
     pic(L).save(out + 'trucker.webp', quality=88, method=6); print('truck', W, H)

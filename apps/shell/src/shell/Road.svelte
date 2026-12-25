@@ -426,7 +426,7 @@ void main(){
 	.night .body > img { filter: brightness(0.74) saturate(1.05) hue-rotate(-6deg); }
 	.driver { position: absolute; }
 	/* until his clips for this window are made: he breathes, laughs and bounces on the sill */
-	.still { transform-origin: 74% 41%; animation: breathe 1500ms ease-in-out infinite alternate; }
+	.still { transform-origin: 68% 46%; animation: breathe 1500ms ease-in-out infinite alternate; }
 	.still:global(.honk), .still:global(.win), .still:global(.smallwin) { animation: laugh 300ms ease-in-out infinite alternate; }
 	.still:global(.bigwin), .still:global(.bonus) { animation: laugh 210ms ease-in-out infinite alternate; }
 	.still:global(.tease) { animation: laugh 90ms linear infinite alternate; }
