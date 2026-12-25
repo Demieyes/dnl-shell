@@ -1,0 +1,7 @@
+25 Dec 2026, gpt-image-2.6-sunburst max, 51 CU (10.2 each). File IDs:
+truck 50b5ce4d-f55d-47fb-be3c-f701c4acb32b
+highway-day 8625e84e-e09b-4d5a-8942-21ffdbdf7db9
+highway-night 54442ef6-34cb-43a9-8b4a-21365f5305a5 (an edit of the day one)
+logo a84d2d05-7835-4659-b8cb-af25515046c5
+props (rooster, air horn, nitro, pole, cactus, rocks) 8832908a-1893-414e-88a6-28502c23e4f8
+style references: scene 7f845f19-6122-4e8b-b120-d23c5279e72f, symbols cc79819e-49c4-44da-b186-7d71e9d6424c

@@ -17,6 +17,8 @@ A slot for people who spin. Dylan: "less bonus options more random special spins
 
 **Style (25 Dec 2026, his picks):** the reels are the trailer; a big burly loudmouth trucker leans out of the cab looking back at them; the road rolls by. Reference for the moving screen only: Ghost Moto (Ignite Play).
 
+**Layout (25 Dec 2026, after his Ghost Moto recording):** the truck drives at the viewer, trailer on top as the board, cab below, trucker on the right looking up at the reels. The road never stops, only the low part of the screen moves much, and it speeds up with every gear. Night Haul turns it to night: headlights, flames from the stacks. Art in `games/gear-jammer/source/art/`; `preview.py` there makes the moving phone preview.
+
 The release maths is the Python here (run_all.sh, about 10 minutes): four modes at 96.70%, Engine's risk checks 6 of 6, up to $1,000 a spin. CONVOY is 30x and NIGHT HAUL 65x, what they are worth on their own. Odds of the last run:
 
 ```
