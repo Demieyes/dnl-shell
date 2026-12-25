@@ -86,7 +86,7 @@ export default {
 	},
 	symbolScale: 0.96,
 	board: { kind: 'reels', winFx: 'potion' },
-	hud: { skin: 'witch', skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
+	hud: { skin: 'clean', tone: ['#1d0f33', '#c98bff', '#a6f04a'], skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
 	wildBadge: true,
 	cardScene: { glow: '#7de04a' },
 	titleScreen: { caps: 'bubble', films: true, filmsColumn: true },
@@ -94,6 +94,9 @@ export default {
 	entrance: { style: 'move', move: 'M5' },
 	// each symbol's own filmed win (as Goat and Vampire Husband, sharper)
 	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: {H1: {frames: 36, ms: 1600}, H2: {frames: 36, ms: 1849}, H3: {frames: 36, ms: 2000}, H4: {frames: 36, ms: 2000}, L1: {frames: 36, ms: 2000}, L2: {frames: 36, ms: 2000}, L3: {frames: 36, ms: 2000}, L4: {frames: 36, ms: 2000}, L5: {frames: 36, ms: 2000}, S: {frames: 36, ms: 2000}, W: {frames: 36, ms: 2000}} },
+	// Engine's reviewers, Dec 2026 ("poor animations"): the symbols' own clips play now and then while they rest, and as the wild and the bonus land
+	liveAtRest: ['W', 'S', 'H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5'],
+	liveOnLand: ['W', 'S'],
 	react: { H1: 'nod', H2: 'pop', H3: 'jump', H4: 'unfold', L1: 'roll', L2: 'hop', L3: 'slap', L4: 'swing', L5: 'flip', W: 'flare', S: 'jump' },
 	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	labelFont: 'Titan One',
