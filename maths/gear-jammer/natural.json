@@ -1,0 +1,14 @@
+{
+ "base": {
+  "big": 854.23,
+  "freegame": 57.498,
+  "profit": 3.868,
+  "basegame": 0.455
+ },
+ "boost": {
+  "big": 832.139,
+  "freegame": 57.116,
+  "profit": 9.99,
+  "basegame": 1.006
+ }
+}

@@ -15,7 +15,18 @@ A slot for people who spin. Dylan: "less bonus options more random special spins
 - **Short menu, three cards:** CB RADIO (3x a spin, special spins far more often), CONVOY (one spin, about 40x), NIGHT HAUL (100x).
 - **Trucker:** stands on the right, faces the board, pulls the horn, shifts, throws the hook.
 
-`proto.c` is a fast model of these rules, not the release maths: the Math SDK build comes next and brings each mode to exactly 96.70%.
+**Style (25 Dec 2026, his picks):** the reels are the trailer; a big burly loudmouth trucker leans out of the cab looking back at them; the road rolls by. Reference for the moving screen only: Ghost Moto (Ignite Play).
+
+The release maths is the Python here (run_all.sh, about 10 minutes): four modes at 96.70%, Engine's risk checks 6 of 6, up to $1,000 a spin. CONVOY is 30x and NIGHT HAUL 65x, what they are worth on their own. Odds of the last run:
+
+```
+base rtp 0.9670 win 1 in 3.22 profit 11.3% {10: 68, 50: 211, 100: 1353, 500: 7937, 1000: 41389, 5000: 932903, 10000: 1000000}
+boost rtp 0.9670 win 1 in 2.11 profit 14.9% {10: 29, 50: 72, 100: 258, 500: 2973, 1000: 32516, 5000: 163696, 10000: 333333}
+attack rtp 0.9670 win 1 in 1.00 profit 37.8% {10: 1, 50: 5, 100: 47, 500: 51144, 1000: 66667, 5000: 66667, 10000: 66667}
+swarm rtp 0.9670 win 1 in 1.00 profit 15.8% {10: 1, 50: 6, 100: 7, 500: 79, 1000: 938, 5000: 14023, 10000: 15385}
+```
+
+`proto.c` is the fast model the rules were tuned with:
 
 ```
 rtp 1.0040  plain 0.179 special 0.425 bonus 0.400  sd 15.0
