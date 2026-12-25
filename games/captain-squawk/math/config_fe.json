@@ -17,172 +17,73 @@
             "feature": true,
             "buyBonus": false,
             "rtp": 0.967,
-            "max_win": 50000
+            "max_win": 25000
         },
         "boost": {
             "cost": 3.0,
             "feature": true,
             "buyBonus": false,
             "rtp": 0.967,
-            "max_win": 50000
+            "max_win": 25000
         },
         "blood": {
             "cost": 6.0,
             "feature": true,
             "buyBonus": false,
             "rtp": 0.967,
-            "max_win": 50000
+            "max_win": 25000
         },
         "crown": {
             "cost": 20.0,
             "feature": true,
             "buyBonus": false,
             "rtp": 0.967,
-            "max_win": 50000
+            "max_win": 25000
         },
         "attack": {
             "cost": 250.0,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.967,
-            "max_win": 50000
+            "max_win": 25000
         },
         "spins": {
             "cost": 1000.0,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.967,
-            "max_win": 50000
+            "max_win": 25000
         },
         "maxh": {
             "cost": 2000.0,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.967,
-            "max_win": 50000
+            "max_win": 25000
         },
         "swarm": {
             "cost": 100.0,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.967,
-            "max_win": 50000
+            "max_win": 25000
         },
         "super": {
             "cost": 300.0,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.967,
-            "max_win": 50000
+            "max_win": 25000
         },
         "mystery": {
             "cost": 500.0,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.967,
-            "max_win": 50000
+            "max_win": 25000
         }
     },
     "symbols": [
-        {
-            "H2": {
-                "paytable": [
-                    {
-                        "3": 0.3
-                    },
-                    {
-                        "4": 0.7
-                    },
-                    {
-                        "5": 2.0
-                    }
-                ]
-            }
-        },
-        {
-            "S": {
-                "paytable": null,
-                "special_properties": [
-                    "scatter"
-                ]
-            }
-        },
-        {
-            "L1": {
-                "paytable": [
-                    {
-                        "3": 0.1
-                    },
-                    {
-                        "4": 0.3
-                    },
-                    {
-                        "5": 0.6
-                    }
-                ]
-            }
-        },
-        {
-            "L3": {
-                "paytable": [
-                    {
-                        "3": 0.1
-                    },
-                    {
-                        "4": 0.2
-                    },
-                    {
-                        "5": 0.5
-                    }
-                ]
-            }
-        },
-        {
-            "C": {
-                "paytable": null,
-                "special_properties": [
-                    "prize"
-                ]
-            }
-        },
-        {
-            "P": {
-                "paytable": null,
-                "special_properties": [
-                    "collector"
-                ]
-            }
-        },
-        {
-            "L5": {
-                "paytable": [
-                    {
-                        "3": 0.1
-                    },
-                    {
-                        "4": 0.2
-                    },
-                    {
-                        "5": 0.4
-                    }
-                ]
-            }
-        },
-        {
-            "L2": {
-                "paytable": [
-                    {
-                        "3": 0.1
-                    },
-                    {
-                        "4": 0.3
-                    },
-                    {
-                        "5": 0.6
-                    }
-                ]
-            }
-        },
         {
             "H3": {
                 "paytable": [
@@ -194,36 +95,6 @@
                     },
                     {
                         "5": 1.5
-                    }
-                ]
-            }
-        },
-        {
-            "H1": {
-                "paytable": [
-                    {
-                        "3": 0.4
-                    },
-                    {
-                        "4": 1.0
-                    },
-                    {
-                        "5": 3.0
-                    }
-                ]
-            }
-        },
-        {
-            "L4": {
-                "paytable": [
-                    {
-                        "3": 0.1
-                    },
-                    {
-                        "4": 0.2
-                    },
-                    {
-                        "5": 0.4
                     }
                 ]
             }
@@ -244,10 +115,139 @@
             }
         },
         {
+            "L4": {
+                "paytable": [
+                    {
+                        "3": 0.1
+                    },
+                    {
+                        "4": 0.2
+                    },
+                    {
+                        "5": 0.4
+                    }
+                ]
+            }
+        },
+        {
+            "P": {
+                "paytable": null,
+                "special_properties": [
+                    "collector"
+                ]
+            }
+        },
+        {
+            "L1": {
+                "paytable": [
+                    {
+                        "3": 0.1
+                    },
+                    {
+                        "4": 0.3
+                    },
+                    {
+                        "5": 0.6
+                    }
+                ]
+            }
+        },
+        {
             "W": {
                 "paytable": null,
                 "special_properties": [
                     "wild"
+                ]
+            }
+        },
+        {
+            "L2": {
+                "paytable": [
+                    {
+                        "3": 0.1
+                    },
+                    {
+                        "4": 0.3
+                    },
+                    {
+                        "5": 0.6
+                    }
+                ]
+            }
+        },
+        {
+            "C": {
+                "paytable": null,
+                "special_properties": [
+                    "prize"
+                ]
+            }
+        },
+        {
+            "L5": {
+                "paytable": [
+                    {
+                        "3": 0.1
+                    },
+                    {
+                        "4": 0.2
+                    },
+                    {
+                        "5": 0.4
+                    }
+                ]
+            }
+        },
+        {
+            "H2": {
+                "paytable": [
+                    {
+                        "3": 0.3
+                    },
+                    {
+                        "4": 0.7
+                    },
+                    {
+                        "5": 2.0
+                    }
+                ]
+            }
+        },
+        {
+            "L3": {
+                "paytable": [
+                    {
+                        "3": 0.1
+                    },
+                    {
+                        "4": 0.2
+                    },
+                    {
+                        "5": 0.5
+                    }
+                ]
+            }
+        },
+        {
+            "H1": {
+                "paytable": [
+                    {
+                        "3": 0.4
+                    },
+                    {
+                        "4": 1.0
+                    },
+                    {
+                        "5": 3.0
+                    }
+                ]
+            }
+        },
+        {
+            "S": {
+                "paytable": null,
+                "special_properties": [
+                    "scatter"
                 ]
             }
         }

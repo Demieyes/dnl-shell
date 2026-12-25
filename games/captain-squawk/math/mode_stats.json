@@ -1,62 +1,62 @@
 {
  "base": {
-  "profitChance": 0.11273104752659426,
-  "anyBonusOneIn": 333.5,
-  "maxWinOneIn": 4000000.1,
+  "profitChance": 0.11273224976306931,
+  "anyBonusOneIn": 333.4,
+  "maxWinOneIn": 2000000.0,
   "rounds": 100000
  },
  "boost": {
-  "profitChance": 0.06227393624360489,
+  "profitChance": 0.06229719949006378,
   "anyBonusOneIn": 67.2,
-  "maxWinOneIn": 1501501.7,
+  "maxWinOneIn": 750750.8,
   "rounds": 100000
  },
  "blood": {
-  "profitChance": 0.04118171797975295,
+  "profitChance": 0.041161786684007017,
   "anyBonusOneIn": 75.3,
-  "maxWinOneIn": 2252252.4,
+  "maxWinOneIn": 1126126.2,
   "rounds": 100000
  },
  "crown": {
-  "profitChance": 0.03009665637048494,
-  "anyBonusOneIn": 104.6,
-  "maxWinOneIn": 357142.9,
+  "profitChance": 0.029322977552816806,
+  "anyBonusOneIn": 104.5,
+  "maxWinOneIn": 178571.4,
   "rounds": 100000
  },
  "attack": {
-  "profitChance": 0.2352282831319919,
+  "profitChance": 0.19435363320588964,
   "anyBonusOneIn": null,
-  "maxWinOneIn": 20000.0,
+  "maxWinOneIn": 10000.0,
   "rounds": 50000
  },
  "spins": {
-  "profitChance": 0.3114704821291122,
+  "profitChance": 0.29975535842742845,
   "anyBonusOneIn": null,
-  "maxWinOneIn": 5000.0,
+  "maxWinOneIn": 2500.0,
   "rounds": 50000
  },
  "maxh": {
-  "profitChance": 0.03030304000017082,
+  "profitChance": 0.06060608000032528,
   "anyBonusOneIn": null,
-  "maxWinOneIn": 33.0,
+  "maxWinOneIn": 16.5,
   "rounds": 50000
  },
  "swarm": {
-  "profitChance": 0.2693331895658954,
+  "profitChance": 0.2836093476256745,
   "anyBonusOneIn": 1.0,
-  "maxWinOneIn": 50000.0,
+  "maxWinOneIn": 25000.0,
   "rounds": 50000
  },
  "super": {
-  "profitChance": 0.2571225871499583,
+  "profitChance": 0.3292543988183642,
   "anyBonusOneIn": 1.0,
-  "maxWinOneIn": 16666.7,
+  "maxWinOneIn": 8333.3,
   "rounds": 50000
  },
  "mystery": {
-  "profitChance": 0.22765540577452442,
+  "profitChance": 0.22504906805585917,
   "anyBonusOneIn": 1.0,
-  "maxWinOneIn": 9803.9,
+  "maxWinOneIn": 4902.0,
   "rounds": 50000
  }
 }

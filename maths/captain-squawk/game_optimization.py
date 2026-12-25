@@ -16,7 +16,7 @@ from optimization_program.optimization_config import (
     verify_optimization_input,
 )
 
-WINCAP = 50000
+WINCAP = 25000  # must match game_config.wincap
 
 
 def cond(rtp, hr=None, search=None):
@@ -47,8 +47,8 @@ MODES = {
     "crown": {"wincap": wincap(0.007), "0": ZERO, "royal": cond(0.885, 104.6, tier(5)), "basegame": cond(0.075, 2.34)},
     "attack": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
     "spins": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
-    # Max Squawk (Dec 2026), like Max Husband: max win about 1 in 33 at its 2,000x ladder price
-    # (50,000x / 33 / 2,000 = 75.76% of the return); every other round pays. Fails Stake's big-win frequency check.
+    # Max Squawk (Dec 2026), like Max Husband: max win about 1 in 16.5 at its 2,000x ladder price
+    # (25,000x / 16.5 / 2,000 = 75.76% of the return: 6% of rounds); every other round pays. Fails Stake's big-win frequency check.
     "maxh": {"wincap": wincap(0.757576), "basegame": cond(0.209424, "x")},
     "swarm": {"wincap": wincap(0.01), "freegame": cond(0.957, "x")},
     "super": {"wincap": wincap(0.01), "super": cond(0.957, "x")},

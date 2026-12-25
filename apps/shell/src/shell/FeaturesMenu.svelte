@@ -10,6 +10,7 @@
 	// every price here moves with the bet.
 	import { stateBet, stateConfig } from 'state-shared';
 
+	import { game } from '../game/gameConfig';
 	import { getContext } from '../game/context';
 	import {
 		features,
@@ -106,7 +107,7 @@
 
 {#snippet art(slot: number)}
 	{@const url = assetUrl(`card.feature.${slot}`)}
-	<div class="art" style:background-image={url ? `url("${url}")` : undefined}></div>
+	<div class="art" class:up={game.hud?.menuArt === 'top'} style:background-image={url ? `url("${url}")` : undefined}></div>
 {/snippet}
 
 <svelte:window onkeydown={(event) => event.key === 'Escape' && close()} />
@@ -439,6 +440,9 @@
 	.port .card .go { height: calc(var(--t) * 2.3); font-size: calc(var(--t) * 1.05); }
 	.port .confirm { width: calc(var(--f) * 335); --t: calc(var(--f) * 15.5); }
 	.port .confirm .art { aspect-ratio: 16 / 10; }
+	/* pictures lettered along their foot: the small cards show the part above the lettering, not half of it */
+	.art.up { background-position: top; }
+	.port .card .art.up { aspect-ratio: 16 / 7.4; }
 	.port .dock { padding: calc(var(--f) * 10) 0 calc(var(--f) * 12 + env(safe-area-inset-bottom, 0px)); font-size: calc(var(--f) * 10.5); }
 	.port .wallet { gap: calc(var(--f) * 22); margin-top: calc(var(--f) * 6); }
 	.port .amount span { font-size: calc(var(--f) * 12); }

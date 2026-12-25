@@ -172,7 +172,7 @@
 
 	/* game.cardScene: she stands on the right (below, on a phone), so the words make room for her */
 	@media (orientation: landscape) { .cast .big, .cast .box, .cast .tap { translate: -11vw 0; } }
-	@media (orientation: portrait) { .cast .big, .cast .box { margin-top: -30vh; } .cast .opens { max-width: 82vw; box-sizing: border-box; text-align: center; text-wrap: balance; } .cast .tap { bottom: 3vh; } }
+	@media (orientation: portrait) { .cast .big, .cast .box { margin-top: -30vh; } .cast .opens { max-width: 82vw; box-sizing: border-box; text-align: center; text-wrap: balance; } .cast .tap { left: 5vw; right: auto; width: 38vw; bottom: 7vh; line-height: 1.3; z-index: 2; } }
 	.start {
 		position: absolute;
 		inset: 0;

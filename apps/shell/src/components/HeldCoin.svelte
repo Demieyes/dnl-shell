@@ -22,13 +22,16 @@
 
 	// it lives like the coins on the reels: a gentle bob, its glint clip now and then on its own timer,
 	// as it drops in, and at every grab
-	const frames = liveFrames('C');
+	const glint = liveFrames('C');
+	const spin = liveFrames('C2');
+	let frames = $state.raw(glint);
 	const clip = new Tween(-1);
 	const frame = $derived(frames && clip.current >= 0 ? frames[Math.min(frames.length - 1, Math.floor(clip.current))] : undefined);
-	const shine = async () => {
-		if (!frames || clip.current >= 0) return;
+	const shine = async (other = false) => {
+		if (!glint || clip.current >= 0) return;
+		frames = other && spin ? spin : glint;
 		await clip.set(0, { duration: 0 });
-		await clip.set(frames.length - 0.001, { duration: liveMs('C') * stateShellDerived.pace() });
+		await clip.set(frames.length - 0.001, { duration: liveMs(frames === spin && spin ? 'C2' : 'C') * stateShellDerived.pace() });
 		clip.set(-1, { duration: 0 });
 	};
 	const offset = Math.random() * 20;
@@ -41,11 +44,11 @@
 		shine();
 	});
 	onMount(() => {
-		if (props.coin.isNew) appear.set(1, { duration: 420 * stateShellDerived.pace(), easing: backOut }).then(shine);
+		if (props.coin.isNew) appear.set(1, { duration: 420 * stateShellDerived.pace(), easing: backOut }).then(() => shine(true));
 		let timer: ReturnType<typeof setTimeout>;
 		const next = () => {
 			timer = setTimeout(() => {
-				shine();
+				shine(Math.random() < 0.6);
 				next();
 			}, 4000 + Math.random() * 5000);
 		};
@@ -60,8 +63,8 @@
 	{x}
 	{y}
 	anchor={0.5}
-	width={SYMBOL_SIZE * 0.94}
-	height={SYMBOL_SIZE * 0.94}
+	width={SYMBOL_SIZE * 0.9}
+	height={SYMBOL_SIZE * 0.9}
 	borderRadius={SYMBOL_SIZE * 0.16}
 	backgroundColor={0x2a1606}
 	backgroundAlpha={Math.min(1, appear.current * 2) * 0.92}
@@ -74,5 +77,5 @@
 	{#if frames}
 		<BaseSprite texture={frame ?? frames[0]} anchor={0.5} width={SYMBOL_SIZE * liveScale()} height={SYMBOL_SIZE * liveScale()} alpha={frame ? 1 : 0} />
 	{/if}
-	<Text anchor={0.5} y={SYMBOL_SIZE * 0.3} text={coinLabel(props.coin.prize)} style={COIN_TEXT(SYMBOL_SIZE)} alpha={frame ? 0.35 : 1} />
+	<Text anchor={0.5} y={SYMBOL_SIZE * 0.3} text={coinLabel(props.coin.prize)} style={COIN_TEXT(SYMBOL_SIZE)} />
 </Container>

@@ -265,7 +265,7 @@
 		<button type="button" class="scrim-clear" aria-label="Close menu" onclick={() => (pop = null)}></button>
 	{/if}
 
-	<footer class="bar" class:wheelart={Boolean(wheelArt)} style:--wheel-art={wheelArt ? `url("${wheelArt}")` : undefined} class:viking={game.hud?.skin === 'viking'} class:pirate={game.hud?.skin === 'pirate'} class:snow={game.hud?.skin === 'snow'} class:witch={game.hud?.skin === 'witch'}>
+	<footer class="bar" class:wheelart={Boolean(wheelArt)} style:--wheel-art={wheelArt ? `url("${wheelArt}")` : undefined} style:--tone1={game.hud?.tone?.[0]} style:--tone2={game.hud?.tone?.[1]} style:--tone3={game.hud?.tone?.[2]} class:viking={game.hud?.skin === 'viking'} class:pirate={game.hud?.skin === 'pirate'} class:snow={game.hud?.skin === 'snow'} class:witch={game.hud?.skin === 'witch'} class:clean={game.hud?.skin === 'clean'} class:away={stateShell.panel === 'features'}>
 		<div class="rowbg r1"></div>
 		<div class="rowbg r2"></div>
 		<div class="spinbar"></div>
@@ -1011,6 +1011,110 @@
 		50% { box-shadow: 0 0 0 calc(var(--u) * 3) #14061f, 0 0 0 calc(var(--u) * 7) #f6d06a, 0 0 0 calc(var(--u) * 9) #14061f, 0 0 calc(var(--u) * 30) #7cf0a4, 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(0, 0, 0, 0.55); }
 	}
 	.port .bar.witch .ibtn, .port .bar.witch .betm, .port .bar.witch .betp { background: #2e1244; box-shadow: inset 0 0 0 1px #3fbf7a99; }
+	/* the bonus menu has its own balance and bet along the bottom: the bar steps aside for it (it printed through, Dec 2026) */
+	.bar.away { visibility: hidden; }
+
+	/* the clean bar (game.hud.skin 'clean', Dec 2026; Engine's reviewers: "poor bet UI bar"): one glass panel in the game's
+	   own dark colour with a thin gold line; round buttons of one size; the bet between its own - and +; the spin button
+	   closes the bar. Nothing hangs over anything. Colours from game.hud.tone: [panel, edge, button face] */
+	.bar.clean {
+		--panelC: var(--tone1, #0b2230);
+		--edge: var(--tone2, #f2c14e);
+		--face: var(--tone3, #ffd66b);
+		--soft: color-mix(in srgb, var(--panelC) 92%, transparent);
+		--dim: color-mix(in srgb, var(--edge) 72%, #fff);
+	}
+	.land .bar.clean::before {
+		border-radius: calc(var(--k) * 49);
+		background: linear-gradient(180deg, color-mix(in srgb, var(--panelC) 80%, #fff 8%), var(--panelC) 45%, color-mix(in srgb, var(--panelC) 70%, #000));
+		box-shadow: inset 0 0 0 calc(var(--k) * 2.5) var(--edge), inset 0 calc(var(--k) * 5) calc(var(--k) * 10) rgba(255, 255, 255, 0.12);
+		opacity: 0.96;
+		-webkit-mask: none;
+		mask: none;
+	}
+	.land .bar.clean .rowbg { display: none; }
+	.land .bar.clean .menu, .land .bar.clean .cell {
+		top: calc(var(--k) * 23);
+		width: calc(var(--k) * 52) !important;
+		height: calc(var(--k) * 52);
+		padding: 0;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.09);
+		box-shadow: inset 0 0 0 calc(var(--k) * 1.8) color-mix(in srgb, var(--edge) 62%, transparent);
+		color: #fff;
+		transition: background-color 0.15s, scale 0.12s;
+	}
+	.land .bar.clean .menu:hover:not(:disabled), .land .bar.clean .cell:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
+	.land .bar.clean .menu:active:not(:disabled), .land .bar.clean .cell:active:not(:disabled) { scale: 0.93; }
+	.land .bar.clean .menu :global(svg), .land .bar.clean .cell :global(svg) { width: calc(var(--k) * 27); height: calc(var(--k) * 27); transform: none; }
+	.land .bar.clean .menu { left: calc(var(--k) * 24); }
+	.land .bar.clean .sBal { left: calc(var(--k) * 98); top: calc(var(--k) * 26); width: calc(var(--k) * 190); }
+	.land .bar.clean .sWin { left: calc(var(--k) * 296); top: calc(var(--k) * 26); width: calc(var(--k) * 190); }
+	.land .bar.clean .sWin.is-win strong { color: var(--face); }
+	.land .bar.clean .amount strong { font-size: calc(var(--k) * 22); }
+	.land .bar.clean .amount span { font-size: calc(var(--k) * 13); letter-spacing: 0.08em; }
+	.land .bar.clean .betm { left: calc(var(--k) * 498); }
+	.land .bar.clean .betBtn { left: calc(var(--k) * 552); right: auto; top: calc(var(--k) * 26); width: calc(var(--k) * 124); min-width: 0; text-align: center; padding: 0; background: none; }
+	.land .bar.clean .betp { left: calc(var(--k) * 678); }
+	.land .bar.clean .betp .chev, .land .bar.clean .betm .chev { display: none; }
+	.land .bar.clean .betp .pplus, .land .bar.clean .betm .pmin { display: block; }
+	.land .bar.clean .auto { left: calc(var(--k) * 752); }
+	.land .bar.clean .turbo { left: calc(var(--k) * 813); }
+	.land .bar.clean .cell.auto.is-on { background: color-mix(in srgb, var(--edge) 35%, transparent); color: #fff; box-shadow: inset 0 0 0 calc(var(--k) * 2.5) var(--edge); }
+	.land .bar.clean .spin { left: calc(var(--k) * 880); top: calc(var(--k) * -17); width: calc(var(--k) * 132); height: calc(var(--k) * 132); }
+	.land .bar.clean ~ .pop, .land .bar.clean .betPop { right: auto; left: calc(var(--k) * 480); }
+	.bar.clean .spin {
+		background: radial-gradient(circle at 50% 24%, #fff 0, color-mix(in srgb, var(--face) 55%, #fff) 26%, var(--face) 62%, color-mix(in srgb, var(--face) 72%, #6a3000) 100%);
+		color: color-mix(in srgb, var(--panelC) 80%, #000);
+		box-shadow:
+			inset 0 calc(var(--spinD) * -0.05) calc(var(--spinD) * 0.09) rgba(90, 40, 0, 0.35),
+			0 0 0 calc(var(--spinD) * 0.045) var(--panelC),
+			0 0 0 calc(var(--spinD) * 0.066) var(--edge),
+			0 calc(var(--spinD) * 0.06) calc(var(--spinD) * 0.16) rgba(0, 0, 0, 0.5);
+		transition: scale 0.12s, filter 0.15s;
+	}
+	.bar.clean .spin:hover:not(:disabled) { filter: brightness(1.07); }
+	.bar.clean .spin:active:not(:disabled) { scale: 0.94; }
+	.bar.clean .spin :global(svg) { width: 58%; height: 58%; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.45)); }
+	.bar.clean .spin.turning :global(svg) { animation: clean-turn 0.7s linear infinite; opacity: 0.75; }
+	@keyframes clean-turn { to { rotate: 360deg; } }
+	.bar.clean .bonus-btn.coin {
+		box-shadow: 0 0 0 calc(var(--u) * 4) var(--panelC), 0 0 0 calc(var(--u) * 7) var(--edge), 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(0, 0, 0, 0.5);
+		animation: clean-coin 2.6s ease-in-out infinite;
+	}
+	@keyframes clean-coin { 50% { box-shadow: 0 0 0 calc(var(--u) * 4) var(--panelC), 0 0 0 calc(var(--u) * 7) #fff1bf, 0 0 calc(var(--u) * 26) var(--edge), 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(0, 0, 0, 0.5); } }
+	.bar.clean .bonus-btn.coin .coinlabel.ribbon { background: linear-gradient(180deg, var(--panelC), color-mix(in srgb, var(--panelC) 60%, #000)); box-shadow: inset 0 0 0 calc(var(--u) * 2) var(--edge), 0 calc(var(--u) * 3) calc(var(--u) * 6) rgba(0, 0, 0, 0.5); }
+	/* upright: the same round buttons, and one strip under them for balance, bet and win */
+	.port .bar.clean .spinbar { display: none; }
+	.port .bar.clean .ibtn, .port .bar.clean .betm, .port .bar.clean .betp {
+		width: calc(var(--pu) * 34);
+		height: calc(var(--pu) * 34);
+		border-radius: 50%;
+		background: var(--soft);
+		box-shadow: inset 0 0 0 calc(var(--pu) * 1.3) color-mix(in srgb, var(--edge) 70%, transparent), 0 2px 6px rgba(0, 0, 0, 0.35);
+	}
+	.port .bar.clean .turbo.is-on, .port .bar.clean .turbo.is-super { border-radius: 50%; }
+	.port .bar.clean .betm, .port .bar.clean .betp { top: calc(var(--pu) * 24); }
+	.port .bar.clean .betm { left: calc(var(--pu) * 102); }
+	.port .bar.clean .betp { left: calc(var(--pu) * 239); }
+	.port .bar.clean .betm :global(svg), .port .bar.clean .betp :global(svg) { width: calc(var(--pu) * 17); height: calc(var(--pu) * 17); }
+	.port .bar.clean:has(.coin) .auto { left: calc(var(--pu) * 288); top: calc(var(--pu) * 24); }
+	.port .bar.clean:has(.coin) .menu { left: calc(var(--pu) * 332); top: calc(var(--pu) * 2); }
+	.port .bar.clean:has(.coin) .turbo { left: calc(var(--pu) * 332); top: calc(var(--pu) * 42); }
+	.port .bar.clean .rowbg.r1 {
+		display: block;
+		left: calc(var(--pu) * 7);
+		top: calc(var(--pu) * 84);
+		width: calc(var(--pu) * 361);
+		height: calc(var(--pu) * 31);
+		border-radius: calc(var(--pu) * 16);
+		background: var(--soft);
+		box-shadow: inset 0 0 0 calc(var(--pu) * 1.2) color-mix(in srgb, var(--edge) 70%, transparent);
+	}
+	.port .bar.clean .pbox { background: none; box-shadow: none; top: calc(var(--pu) * 83.5); }
+	.port .bar.clean .sBal { left: calc(var(--pu) * 20); }
+	.port .bar.clean .sWin { right: calc(var(--pu) * 20); }
+	.port .bar.clean .sWin.is-win strong { color: var(--face); }
 	/* replay: the spin button replays the round, and says so */
 	.spin.is-replay::after {
 		content: 'REPLAY';

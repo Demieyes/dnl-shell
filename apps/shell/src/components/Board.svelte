@@ -210,38 +210,38 @@
 			</Container>
 		{/if}
 		{#if game.grab && context.stateGame.grab}
-			<!-- Captain Squawk: the grab level in the free spins, on a sign over the frame's top bar (the bottom
-			     is the bar's and the skip button's), with a pip for each parrot towards the next level -->
+			<!-- Captain Squawk: the grab level in the free spins, one slim sign lying on the frame's top beam (on an upright
+			     phone, where the logo hangs over that one, on the bottom beam), with a pip for each parrot towards the next level -->
 			{@const grab = context.stateGame.grab}
 			{@const top = grab.level >= game.grab.levels.length - 1}
-			{@const signW = SYMBOL_SIZE * 2.3}
-			{@const signH = SYMBOL_SIZE * 0.8}
-			<Container x={layout.width / 2} y={-SYMBOL_SIZE * 0.42}>
+			{@const beam = (game.frameArt ? game.frameArt.window[1] / game.frameArt.window[3] : 0.1) * SYMBOL_SIZE * numRows * 0.5}
+			{@const low = context.stateLayoutDerived.layoutType() === 'portrait'}
+			{@const signW = SYMBOL_SIZE * 3.1}
+			{@const signH = SYMBOL_SIZE * 0.5}
+			<Container x={layout.width / 2} y={low ? SYMBOL_SIZE * numRows + beam : -beam - SYMBOL_SIZE * 0.03}>
 				<Rectangle
 					x={-signW / 2}
 					y={-signH / 2}
 					width={signW}
 					height={signH}
-					borderRadius={signH * 0.3}
+					borderRadius={signH * 0.5}
 					backgroundColor={0x062a33}
-					backgroundAlpha={0.95}
+					backgroundAlpha={0.97}
 					borderColor={0xf2b53a}
-					borderWidth={7}
+					borderWidth={5}
 				/>
-				<Text anchor={0.5} y={-signH * 0.29} text="SQUAWK'S GRAB" style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.12, fill: 0xffe7a3, letterSpacing: 2 }} />
+				<Text anchor={{ x: 0, y: 0.5 }} x={-signW * 0.445} text="SQUAWK'S GRAB" style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.158, fill: 0xffe7a3, letterSpacing: 1 }} />
 				<Text
 					anchor={0.5}
-					x={-signW * 0.16}
-					y={signH * 0.1}
+					x={signW * 0.115}
 					text={`x${game.grab.levels[grab.level]}`}
-					style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.4, fill: 0x7ff0ff, stroke: { color: 0x053a44, width: 10 } }}
+					style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.39, fill: 0x7ff0ff, stroke: { color: 0x053a44, width: 9 } }}
 				/>
 				{#each Array(game.grab.perLevel) as _, i}
 					<Circle
-						x={signW * 0.12 + i * SYMBOL_SIZE * 0.2}
-						y={signH * 0.1}
+						x={signW * 0.265 + i * SYMBOL_SIZE * 0.2}
 						anchor={0.5}
-						diameter={SYMBOL_SIZE * 0.14}
+						diameter={SYMBOL_SIZE * 0.15}
 						backgroundColor={top || i < grab.seen ? 0xffc94a : 0x123c46}
 						borderColor={0xf2b53a}
 						borderWidth={3}

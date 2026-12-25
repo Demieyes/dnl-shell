@@ -1,6 +1,8 @@
 // Captain Squawk on the DNL shell. A cocky cartoon pirate parrot on his ship's deck; Squawk's Grab:
 // gold coins land with values and the parrot grabs every coin on the board.
-// Maths: maths/captain-squawk (5x4, 1,024 ways, 96.70% in every mode, 50,000x).
+// Maths: maths/captain-squawk (5x4, 1,024 ways, 96.70% in every mode, 25,000x).
+
+import clipRest from './clip-rest.js';
 
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
 export default {
@@ -13,7 +15,7 @@ export default {
 		setting: "A pirate ship's deck in a sunny tropical bay; the bonus in the treasure cave",
 		mathsModel: '5x4, 1,024 ways, left to right',
 		twist: "Squawk's Grab: gold coins with values; the parrot grabs every coin on the board",
-		maxWin: 50000,
+		maxWin: 25000,
 	},
 
 	// ocean teal and gold
@@ -23,25 +25,27 @@ export default {
 	// his clips are 6.6 s (158 frames at 24 a second; the iPhone pictures 79 at 12): clipMs keeps them whole
 	// Dec 2026: bigger on phones (seen above the bar) and he reacts when tapped, like Vampire Husband; clips shrunk to
 	// 0.88 inside their picture (source/tools/shrink_clips.py) so his wings never meet its edge, scale 1.0 makes up for it
-	character: { side: 'right', scale: 1.0, canvas: [900, 1600], portrait: true, portraitScale: 1.6, clipMs: 6550, crossMs: 450, tap: true, inset: 0.06 },
+	character: { side: 'right', scale: 0.94, shift: 0.09, canvas: [900, 1600], portrait: true, portraitScale: 1.6, clipMs: 6550, tap: true, handOver: true, clipRest, inset: 0.06,
+		// Dec 2026: he lunges for the coins, dances on the max win, and juggles his coin or gets his spyglass out between spins
+		extras: ['grab', 'max', 'idle2', 'idle3'], clipLengths: { grab: 3125, max: 5150, idle2: 5150, idle3: 5150 } },
 
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: 'Broadside', line: 'One spin with Squawk on reel 5 and rich gold coins', featureSlot: 4, video: 'cards/intro-1.mp4' },
-			{ title: 'Max Squawk', line: 'A 3% chance at the 50,000x max win', featureSlot: 6, video: 'cards/intro-2.mp4' },
+			{ title: 'Broadside', line: 'Squawk lands and grabs every coin', featureSlot: 4, video: 'cards/intro-1.mp4' },
+			{ title: 'Max Squawk', line: 'A 6% chance at the 25,000x max win', featureSlot: 6, video: 'cards/intro-2.mp4' },
 		],
 	},
 
 	// living symbols: win clips made from each symbol's own picture (tools/make-live-symbols.py, Dec 2026)
 	liveSymbols: {
-		frame: 160,
+		frame: 256,
 		cols: 6,
 		scale: 768 / 560,
 		clips: {
-			H1: { frames: 30, ms: 1800 }, H2: { frames: 30, ms: 1800 }, H3: { frames: 30, ms: 1800 }, H4: { frames: 30, ms: 1800 },
-			W: { frames: 30, ms: 1800 }, S: { frames: 30, ms: 1800 }, C: { frames: 30, ms: 1800 }, P: { frames: 30, ms: 1800 },
-			L1: { frames: 30, ms: 1800 }, L2: { frames: 30, ms: 1800 }, L3: { frames: 30, ms: 1800 }, L4: { frames: 30, ms: 1800 }, L5: { frames: 30, ms: 1800 },
+			H1: { frames: 36, ms: 2000 }, H2: { frames: 36, ms: 2000 }, H3: { frames: 36, ms: 2000 }, H4: { frames: 36, ms: 2000 }, W: { frames: 36, ms: 1800 }, S: { frames: 36, ms: 1800 }, C: { frames: 36, ms: 1800 }, P: { frames: 36, ms: 1800 }, L1: { frames: 36, ms: 2000 }, L2: { frames: 36, ms: 2000 }, L3: { frames: 36, ms: 2000 }, L4: { frames: 36, ms: 2000 }, L5: { frames: 36, ms: 2000 },
+			// second moves, for landing and resting: he snatches the coins, the chest bursts open, the coin spins
+			P2: { frames: 36, ms: 2300 }, S2: { frames: 36, ms: 2200 }, C2: { frames: 36, ms: 1900 },
 		},
 	},
 	// the sign sways on its ropes and gold glints catch the coins and letters (the shell also breathes and shines it)
@@ -54,8 +58,10 @@ export default {
 	grab: { levels: [1, 2, 3, 5, 10], perLevel: 3, startLevel: { 3: 0, 4: 1, 5: 2 } },
 
 	// the skip button stands under the first reels, clear of the Squawk's Grab sign under the board
-	// Dec 2026: a realistic oak ship's wheel (Layer) round the spin button
-	hud: { skin: 'pirate', buyCoin: true, skipAside: true, wheel: 'fx/wheel.png' },
+	// Dec 2026, after Engine's "poor bet UI bar": the clean glass bar in sea blue and gold, no ship's wheel; his chest on the Buy coin
+	hud: { skin: 'clean', tone: ['#0b2a3c', '#f2c14e', '#ffce54'], menuArt: 'top', buyCoin: true, buyFace: 'ui/buy-coin.webp', skipAside: true },
+	// the bonus's start and total cards: the treasure cave in full colour with him in it
+	cardScene: { glow: '#ffc94a' },
 	// scene life (Goat has snow and lanterns): sunbeams on the deck, the ship's lanterns flicker, gulls cross the sky
 	ambient: {
 		rays: 3,
@@ -83,10 +89,12 @@ export default {
 	// the win numbers in the logo's chunky face
 	winFont: 'Rye',
 	// the gold coins glint on their own now and then (and at every grab), on the reels and held in the bonus
-	liveAtRest: ['C', 'P'],
+	liveAtRest: ['C', 'P', 'W', 'S', 'H1', 'H2', 'H3', 'H4'],
 	// Squawk plays his clip as he lands and again as he grabs the coins
-	liveOnLand: ['P'],
+	liveOnLand: ['P', 'S', 'W'],
 	grabbers: ['P'],
+	// big wins: coins and gems thrown about, fireworks; he dances in the middle of the max win
+	winShow: { toss: ['C', 'L1', 'L2', 'L3', 'L4', 'L5', 'H1'], hero: ['max', 'bigwin', 'bonus'] },
 	// the bonus opens with a broadside: three cannons fire across the screen, then the card lands in oak and gold
 	bonusStart: { style: 'broadside' },
 	// Dec 2026: a filmed cannon blast (Layer, source/tools/make_fx.py) wherever a cannon fires
@@ -126,10 +134,10 @@ export default {
 			slot: 6,
 			mode: 'maxh',
 			name: 'Max Squawk',
-			// Dec 2026, like Max Husband: a chance at max win; every other spin still pays (maths: 1 in 33)
-			line: 'A chance at the 50,000x max win. Every other spin still pays: high symbols, Squawk and gold coins.',
+			// Dec 2026, like Max Husband: a chance at max win; every other spin still pays (maths: 1 in 16.5)
+			line: 'A chance at the 25,000x max win. Every other spin still pays: high symbols, Squawk and gold coins.',
 			rating: 5,
-			chances: [['50,000x max win', 3.0], ['High-symbol spin with Squawk and coins', 97.0]],
+			chances: [['25,000x max win', 6.1], ['High-symbol spin with Squawk and coins', 93.9]],
 		},
 		{ slot: 7, mode: 'swarm', name: 'Treasure Spins', line: '10 free spins. Coins stay; every parrot grabs them all.', rating: 3 },
 		{ slot: 8, mode: 'super', name: 'Golden Haul', line: '12 free spins. The grab starts at x2 with 6 coins down.', rating: 4 },
@@ -144,8 +152,15 @@ export default {
 		},
 	],
 
-	// the oak-and-gold frame (Layer, 15 Dec 2026): its window cut, so the board sits exactly inside it
-	frameArt: { size: [1432, 1258], window: [141, 169, 1152, 922] },
+	// a bigger board (Dec 2026): from the top of the screen to the bar on wide screens, edge to edge on a phone
+	placement: {
+		desktop: { x: 752, y: 403, scale: 1.035 },
+		landscape: { x: 752, y: 403, scale: 1.035 },
+		tablet: { x: 600, y: 510, scale: 1.13 },
+		portrait: { x: 450, y: 722, scale: 1.045 },
+	},
+	// the oak-and-gold frame (Layer, 15 Dec 2026), made slimmer for a bigger board (source/tools/make_frame.py, Dec 2026)
+	frameArt: { size: [1320, 1124], window: [85, 101, 1152, 922] },
 	strictLadder: true,
 
 	bonus: {
@@ -173,8 +188,8 @@ export default {
 		'In the free spins Squawk can land on any reel. Gold coins that land stay where they are until the free spins end, and every Squawk that lands grabs all of them again.',
 		"Squawk's Grab multiplies what he grabs: x1, x2, x3, x5 and x10. Every 3 Squawks that land lift it one step. Treasure Spins starts at x1, Golden Haul at x2 and Squawk's Fortune at x3.",
 		'Broadside, Full Broadside and Max Squawk are single spins with Squawk and gold coins guaranteed. They do not start free spins.',
-		'Max Squawk pays the 50,000x max win on about 1 in 33 rounds (3.0%). Every other round is a spin of high symbols with Squawk on reel 5 and gold coins.',
-		'The most a round can pay is 50,000x the bet. The round ends if that is reached.',
+		'Max Squawk pays the 25,000x max win on about 1 in 16.5 rounds (6.1%). Every other round is a spin of high symbols with Squawk on reel 5 and gold coins.',
+		'The most a round can pay is 25,000x the bet. The round ends if that is reached.',
 	],
 
 	winTiers: { nice: 10, amazing: 50, epic: 50, mega: 100, insane: 500 },

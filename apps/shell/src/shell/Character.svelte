@@ -43,7 +43,8 @@
 	// faster by as much as the game's waits are shortened, and the hit is read off the clip's own clock
 	// (bookEventHandlerMap.move), so the effect never drifts from him.
 	// game.character.handOver: every other reaction waits loaded in the same way, so no clip is ever fetched as it is needed
-	const REACTIONS = ['win', 'bigwin', 'bonus', 'letdown', 'tease'];
+	const extras = game.character.extras ?? [];
+	const REACTIONS = ['win', 'bigwin', 'bonus', 'letdown', 'tease', ...extras];
 	const waitingClips = [...moveIds, ...(handOver ? REACTIONS : [])];
 	// They come in one after another once the title screen is up, his opening move first (DNL, Dec 2026: all of them at once,
 	// before the title screen, were half of what a phone had to fetch before the first spin). One wanted sooner loads there and then.
@@ -172,6 +173,7 @@
 		tease: assetUrl('character.tease'),
 		// his throw plays from its own video below (it is kept loaded, never swapped in)
 		throw: undefined as string | undefined,
+		...Object.fromEntries(extras.map((id) => [id, fileUrl(`character/${id}.webm`)])),
 	};
 	const clips: Partial<Record<typeof stateShell.characterClip, string>> = { ...baseClips, ...moveClips };
 
@@ -221,6 +223,7 @@
 	// (character/<clip>.webp, made from the clips' own frames), which WebKit draws with transparency.
 	const pictures: Partial<Record<typeof stateShell.characterClip, string>> = {
 		...moveFiles('webp'),
+		...Object.fromEntries(extras.map((id) => [id, fileUrl(`character/${id}.webp`)])),
 		idle: fileUrl('character/idle.webp'),
 		win: fileUrl('character/win.webp'),
 		bonus: fileUrl('character/bonus.webp') ?? fileUrl('character/win.webp'),
@@ -376,6 +379,19 @@
 		if (!context.stateXstateDerived.isIdle()) return;
 		if (stateShell.characterClip === 'idle' && !stateShell.canStop && !stateShell.overlay) stateShell.characterClip = 'win';
 	};
+
+	// left alone a while, he finds something to do (extras idle2, idle3), a different one each time
+	const pastimes = extras.filter((id) => id.startsWith('idle'));
+	let lastPastime = Math.floor(Math.random() * 2);
+	$effect(() => {
+		if (!pastimes.length || stateShell.characterClip !== 'idle' || stateShell.screen !== 'game') return;
+		const timer = setInterval(() => {
+			if (stateShell.overlay || stateShell.panel || stateShell.canStop || !context.stateXstateDerived.isIdle()) return;
+			lastPastime = (lastPastime + 1) % pastimes.length;
+			stateShellDerived.react(pastimes[lastPastime]);
+		}, 6500 + Math.random() * 5000);
+		return () => clearInterval(timer);
+	});
 
 	// Without a reaction clip the poster gives a short bounce instead.
 	$effect(() => {

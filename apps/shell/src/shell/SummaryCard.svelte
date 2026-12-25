@@ -11,6 +11,9 @@
 	type Props = { overlay: Extract<Overlay, { type: 'summary' }> };
 	const props: Props = $props();
 
+	const amount = $derived(formatMoney(bookAmountToMoney(props.overlay.amount)));
+	// (a long amount in a wide face ran off a phone's sides: Captain Squawk, Dec 2026)
+
 	let ready = $state(false);
 	$effect(() => {
 		const timeout = setTimeout(() => (ready = true), 600);
@@ -30,7 +33,7 @@
 	<Backdrop figure="end" bonus />
 	<div class="inner">
 		{#if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}
-		<strong class="amount"><PaintedNumber text={formatMoney(bookAmountToMoney(props.overlay.amount))} height="calc({game.digits ? 23 : 34} * var(--c))" /></strong>
+		<strong class="amount"><PaintedNumber text={amount} height="calc({game.digits ? 23 : Math.min(34, 184 / amount.length)} * var(--c))" /></strong>
 	</div>
 	<span class="tap" class:ready>Press to continue</span>
 </button>
@@ -39,7 +42,7 @@
 	/* game.cardScene: she stands on the right (below, on a phone), and the win is as big as it deserves */
 	.cast .inner { --c: calc(min(84vw, 74vh, 860px) / 100); }
 	@media (orientation: landscape) { .cast .inner, .cast .tap { translate: -11vw 0; } }
-	@media (orientation: portrait) { .cast .inner { margin-top: -26vh; } .cast .tap { bottom: 3vh; } }
+	@media (orientation: portrait) { .cast .inner { margin-top: -26vh; } .cast .tap { left: 5vw; right: auto; width: 38vw; bottom: 7vh; line-height: 1.3; z-index: 2; } }
 	.card {
 		position: absolute;
 		inset: 0;

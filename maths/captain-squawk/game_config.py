@@ -53,7 +53,7 @@ class GameConfig(Config):
         self.game_id = "dnl_captain_squawk"
         self.provider_number = 0
         self.working_name = "Captain Squawk"
-        self.wincap = 50000
+        self.wincap = 25000  # Dylan, 24 Dec 2026: down from 50,000x
         self.win_type = "ways"
         self.rtp = 0.967
         self.construct_paths()
@@ -114,7 +114,7 @@ class GameConfig(Config):
             )
 
         def wincap(quota):
-            # the top bonus with rich coins and parrots landing often: how every mode reaches 50,000x
+            # the top bonus with rich coins and parrots landing often: how every mode reaches the 25,000x max win
             return Distribution(
                 criteria="wincap",
                 quota=quota,

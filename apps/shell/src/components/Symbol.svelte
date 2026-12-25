@@ -44,8 +44,12 @@
 
 	// A living symbol plays its own hand-drawn clip on a win in place of the swell.
 	const frames = $derived(liveFrames(props.rawSymbol.name));
+	// a second clip of its own (game.liveSymbols.clips '<id>2') for landing and resting, so it does not make one move for everything
+	const more = $derived(liveFrames(`${props.rawSymbol.name}2`));
+	let second = $state(false);
+	const shown = $derived(second && more ? more : frames);
 	const clip = new Tween(-1);
-	const frame = $derived(frames && clip.current >= 0 ? frames[Math.min(frames.length - 1, Math.floor(clip.current))] : undefined);
+	const frame = $derived(shown && clip.current >= 0 ? shown[Math.min(shown.length - 1, Math.floor(clip.current))] : undefined);
 
 	// Without a clip each symbol still has a move of its own (game.react)
 	const reacts = $derived(frames ? undefined : game.react?.[props.rawSymbol.name]);
@@ -56,6 +60,7 @@
 	const playWin = async () => {
 		const pace = stateShell.special && !stateShell.hurry ? 1 : stateShellDerived.pace();
 		if (frames) {
+			second = false;
 			await clip.set(0, { duration: 0 });
 			await Promise.all([
 				clip.set(frames.length - 0.001, { duration: liveMs(props.rawSymbol.name) * pace }),
@@ -82,12 +87,14 @@
 		props.oncomplete?.();
 	};
 
+	// (other symbols in liveAtRest move less often than the coins, so the board is alive but never all moving)
 	// A coin (game.liveAtRest) plays its clip on its own now and then while it rests, and every coin on show
 	// flashes it at each of Squawk's grabs (stateGame.coinShine), just before it flies.
-	const shine = async () => {
+	const shine = async (other = false) => {
 		if (!frames || clip.current >= 0) return;
+		second = other && Boolean(more);
 		await clip.set(0, { duration: 0 });
-		await clip.set(frames.length - 0.001, { duration: liveMs(props.rawSymbol.name) * stateShellDerived.pace() });
+		await clip.set((shown ?? frames).length - 0.001, { duration: liveMs(second ? `${props.rawSymbol.name}2` : props.rawSymbol.name) * stateShellDerived.pace() });
 		clip.set(-1, { duration: 0 });
 	};
 	const atRest = $derived(Boolean(game.liveAtRest?.includes(props.rawSymbol.name)));
@@ -96,9 +103,9 @@
 		let timer: ReturnType<typeof setTimeout>;
 		const next = () => {
 			timer = setTimeout(() => {
-				shine();
+				shine(Math.random() < 0.6);
 				next();
-			}, 4000 + Math.random() * 5000);
+			}, props.rawSymbol.prize || game.grabbers?.includes(props.rawSymbol.name) ? 4000 + Math.random() * 5000 : 5000 + Math.random() * 17000);
 		};
 		next();
 		return () => clearTimeout(timer);
@@ -108,7 +115,7 @@
 		const count = stateGame.coinShine;
 		if (count === shineSeen) return;
 		shineSeen = count;
-		if (props.rawSymbol.prize || game.grabbers?.includes(props.rawSymbol.name)) shine();
+		if (props.rawSymbol.prize || game.grabbers?.includes(props.rawSymbol.name)) shine(!props.rawSymbol.prize);
 	});
 
 	// Wilds and bonus symbols announce themselves with a short bump when they land.
@@ -116,7 +123,7 @@
 	const swell = $derived(1 + (frame || reacts ? 0 : 0.14 * pop.current) + 0.16 * bump.current);
 	const playLand = async () => {
 		// a symbol in game.liveOnLand plays its clip as it lands (Captain Squawk arriving on the reel)
-		if (game.liveOnLand?.includes(props.rawSymbol.name)) shine();
+		if (game.liveOnLand?.includes(props.rawSymbol.name)) shine(props.rawSymbol.scatter);
 		if (props.rawSymbol.wild || props.rawSymbol.scatter) {
 			const pace = stateShellDerived.pace();
 			await bump.set(1, { duration: 110 * pace, easing: cubicOut });
@@ -260,7 +267,7 @@
 	{/if}
 	{#if props.rawSymbol.prize}
 		<!-- Captain Squawk: a gold coin shows what it is worth at this bet -->
-		<Text anchor={0.5} y={SYMBOL_SIZE * 0.3} text={coinLabel(props.rawSymbol.prize)} style={COIN_TEXT(SYMBOL_SIZE)} alpha={frame ? 0.35 : 1} />
+		<Text anchor={0.5} y={SYMBOL_SIZE * 0.3} text={coinLabel(props.rawSymbol.prize)} style={COIN_TEXT(SYMBOL_SIZE)} />
 	{/if}
 	{#if props.rawSymbol.multiplier && props.rawSymbol.multiplier > 1 && game.wildBadge}
 		<!-- game.wildBadge: the number on a bold round badge in the corner, where the spots show theirs (SpotMark.svelte) -->

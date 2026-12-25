@@ -350,7 +350,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// it was left to setWin until Dec 2026, and no max win was ever celebrated. Shown even if the player is skipping.
 		stateShell.spinWin = bookEvent.amount;
 		stateShell.hurry = false;
-		stateShellDerived.react('bigwin');
+		stateShellDerived.react(game.character.extras?.includes('max') ? 'max' : 'bigwin');
 		await stateShellDerived.present({ type: 'banner', tier: 'max', amount: bookEvent.amount, per: 1 });
 	},
 	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>) => {
@@ -464,7 +464,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			showGrab();
 			return;
 		}
-		stateShellDerived.react('win');
+		stateShellDerived.react(game.character.extras?.includes('grab') ? 'grab' : 'win');
 		// a tap during the grab finishes it at once (Dylan, Dec 2026: one tap stops a bonus spin; the grab ignored it)
 		const wait = async (ms: number) => {
 			for (let waited = 0; waited < ms && !stateShell.hurry; waited += 40) await waitForTimeout(40);
