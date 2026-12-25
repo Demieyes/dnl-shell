@@ -41,3 +41,11 @@ load: 1 in 62, wins 96%, avg 4.06x
 convoy: 1 in 399, wins 100%, avg 31.05x
 drops: 0:67.96% 1:23.14% 2:6.29% 3:1.88% 4:0.55% 5:0.14% 6:0.03% 7:0.01% 
 ```
+
+## Second rules: hitching wilds (25 Dec 2026, awaiting his yes)
+
+Dylan, after his Ghost Moto recording: "can we copy the same type of wild mechanic that moto was". What the recording shows there: gold wilds land with numbers, a purple one pulls every number into its own (x2 + x7 + x4 + x3 = x16) and the gold ones stay as plain wilds; in free spins the purple one stays, moves each spin, keeps its total and grows to 2x2.
+
+Ours, in `proto2.c` (the Python above is still the old gear ladder): **loaded wilds** (tow hooks, x2 to x100) and the **Big Rig wild**, which chains up every loaded wild and adds its number. It is not cleared by a win, so it goes on hooking what drops in. The number multiplies the win and replaces the gear ladder; the road speeds up with it. NIGHT HAUL has the rig from the first spin, keeps its number, moves it each spin, 2x2 from x20 (counts as two wilds; as four the drops never ended). Specials: NITRO brings the rig and doubles it, TOW HOOK drags in 1 or 2 small loads (up to x10). The Big Rig takes the truck picture, so the top symbol needs a new one.
+
+Setting to build from: `/tmp/gj2 30 .6 .5 .06 .2 8 2.2 2 10 .01 2` (30 million spins): return .933 before tuning to .967, win 1 in 2.81, rig 1 in 18, bonus 1 in 282 worth 73x, 500x 1 in 8,165, 1,000x 1 in 38,265; in the bonus 500x 1 in 59, 1,000x 1 in 252.
