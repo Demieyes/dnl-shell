@@ -224,7 +224,7 @@ await check('High-cost modes need a confirmation before they start', async () =>
 	const page = await open();
 	await page.getByRole('button', { name: 'Bonus menu' }).click();
 	await page.waitForTimeout(600);
-	await page.locator('li.card').last().getByRole('button').click();
+	await page.locator('li.card').filter({ has: page.getByRole('button') }).last().getByRole('button').click();
 	await page.waitForTimeout(500);
 	assert(!(await log(page)).includes('/wallet/play'), 'a buy started without confirming');
 	assert(/confirm|activate|buy|get|play/i.test(await text(page)), 'no confirm step shown');
