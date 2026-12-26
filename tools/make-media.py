@@ -81,7 +81,9 @@ def place(width, height, figure_height, centre, top, file, background):
 # The editor shows the wide figure at about 80 %, so one cut by the picture's bottom edge stood on cut-off shins: the whole
 # figure goes in, feet and all (Cauldron Queen, Dec 2026).
 wide = place(1920, 1080, 972, 0.474, 0.095, f"{name}-Wide-FG.png", wide_bg)
-tile = place(1200, 1600, 1850, 0.5, 0.05, f"{name}-Tile-FG.png", tile_bg)
+# a figure wider than tall (Gear Jammer's truck) fills the tile's width instead, whole, above where the name goes
+wide_figure = figure.width > figure.height
+tile = place(1200, 1600, round(1190 * figure.height / figure.width) if wide_figure else 1850, 0.5, 0.14 if wide_figure else 0.05, f"{name}-Tile-FG.png", tile_bg)
 sheet = Image.new("RGB", (1280 + 540 + 20, 720), "black")
 sheet.paste(wide.resize((1280, 720)), (0, 0))
 sheet.paste(tile.resize((540, 720)), (1300, 0))

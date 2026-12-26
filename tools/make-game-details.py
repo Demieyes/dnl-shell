@@ -71,6 +71,7 @@ for mode in index:
             if rounds and count in tiers:
                 found.append(f"{tiers[count].upper()} {min(rounds, key=lambda row: row[0])[0]}")
         outcome = " / ".join(found) or "-"
+        if kind != "base" and all(criteria[row[0]] in TIER_OF for row in live if row[2] < max_win): outcome = "every round is the bonus"
     else:
         outcome = "every round is the bonus" if kind == "buy" else "every round is the spin"
     cell = lambda row: f"{row[0]} ({x(row[2])})" if row else "-"
