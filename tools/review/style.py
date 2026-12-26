@@ -8,6 +8,8 @@ Two measurements per symbol, on a 256 px copy:
   outline   how much of the symbol's edge is a dark line (0 to 1)
   soft      how much of its inside is soft shading (0 to 1). Shown only: it does not tell passed from rejected.
 On 26 December 2026 all three passed games scored 0.81 or more on outline and all four rejected ones 0.78 or less.
+A good outline score is not enough: Hot Mess's first symbols scored 0.99 and were still too plain and too soft (Dylan, Dec 2026).
+Blow each symbol and each win clip up to 500 px beside Goat's: same number of tones, crisp, no effect cut off by its box.
 Seven games is a small sample, so the contact sheet decides too: look at it beside both groups before anything ships.
 """
 import sys
