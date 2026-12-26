@@ -2,8 +2,10 @@
 // like the games that passed review (flat cartoon, thick dark outline; tools/review/style.py).
 // Play style after Sweet Bonanza 2500 (Dylan, Dec 26); look, names, maths and rules our own. Maths: maths/hot-mess.
 //
-// Symbols: H1 the champion's hot sauce, H2 wing, H3 crawfish, H4 buttered corn, L1-L5 one pepper in five colours,
+// Symbols: H1 the champion's hot sauce, H2 wing, H3 crawfish, H4 buttered corn, L1 chilli, L2 frosty cherry pepper, L3 shocking bell, L4 ghost pepper, L5 starry habanero,
 // M pepper bomb (carries a multiplier), S the boiling pot (bonus).
+
+import clipRest from './clip-rest.js';
 
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
 export default {
@@ -25,14 +27,16 @@ export default {
 	// a tumbling, pay-anywhere board. Bombs (M) show their value and multiply the win; the sign over the board holds the
 	// total in the two bonuses that keep it.
 	frameArt: { size: [1400, 1217], window: [150, 161, 1099, 916] }, // source/tools/make_frame_logo.py
-	board: { kind: 'tumble', bombs: { label: 'TOTAL MULTI' }, signShift: -1.15, flyColor: 0xffb01e, winHold: 820, tease: true, symbolScale: { H1: 1.08, H2: 1.06, H3: 1.08, H4: 1.06, S: 1.08, L1: 0.92, L2: 0.92, L3: 0.92, L4: 0.92, L5: 0.92, M: 1.04 } },
+	board: { kind: 'tumble', bombs: { label: 'TOTAL MULTI' }, signShift: -1.15, flyColor: 0xffb01e, winHold: 1350, tease: true, symbolScale: { H1: 1.08, H2: 1.06, H3: 1.08, H4: 1.06, S: 1.08, L1: 0.92, L2: 0.92, L3: 0.92, L4: 0.92, L5: 0.92, M: 1.04 } },
 
-	character: { side: 'right', scale: 0.8, shift: 0.17, canvas: [900, 1600], portrait: true, portraitScale: 1.55 },
+	// his clips are filmed with room round him for the raised bottle and the fire; source/tools/key_gator.py
+	character: { side: 'right', scale: 1.08, shift: 0.17, canvas: [900, 1600], portrait: true, portraitScale: 2, clipMs: 5167, tap: true, handOver: true, clipRest,
+		clipLengths: { win: 3625, bigwin: 4708, bonus: 4125, tease: 4542, letdown: 4125 } },
 	titleScreen: {},
 	bonusStart: {},
 	entrance: { style: 'storm' },
 	hud: { skin: 'clean', tone: ['#2a0f0a', '#fff3dc', '#d3261a'], skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
-	polish: { stillCamera: true, spinZoom: false, smallWin: true, livingBoard: true },
+	polish: { stillCamera: true, spinZoom: false, smallWin: true, livingBoard: true, litCharacter: true },
 
 	intro: {
 		volatility: 5,
@@ -41,6 +45,9 @@ export default {
 			{ title: 'Ghost Pepper', line: 'Every bomb is x10 or more and the total never resets', featureSlot: 9 },
 		],
 	},
+
+	// every symbol's own win move: H1-H4, M, S filmed (source/live), the five peppers drawn by code (source/tools/make_pepper_clips.py)
+	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 36, ms: 1450 }, H2: { frames: 36, ms: 1450 }, H3: { frames: 36, ms: 1450 }, H4: { frames: 36, ms: 1450 }, L1: { frames: 36, ms: 1350 }, L2: { frames: 36, ms: 1400 }, L3: { frames: 36, ms: 1350 }, L4: { frames: 36, ms: 1450 }, L5: { frames: 36, ms: 1350 }, M: { frames: 36, ms: 1500 }, S: { frames: 36, ms: 1700 } } },
 
 	// each symbol's own move when it wins (apps/shell/src/game/react.ts), until its animated clip is in
 	react: { H1: 'swing', H2: 'roll', H3: 'jump', H4: 'pop', S: 'jump', M: 'flare', L1: 'flip', L2: 'roll', L3: 'hop', L4: 'swing', L5: 'pop' },

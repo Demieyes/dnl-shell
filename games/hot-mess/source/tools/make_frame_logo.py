@@ -51,8 +51,9 @@ def scenes(names):
         im = Image.open(f'{S}{src}.png').convert('RGB'); W, H = im.size
         big = lambda c, size: cv2_sharp(c.resize(size, Image.LANCZOS))
         h = round(W * 9 / 16); y = round((H - h) * 0.55); big(im.crop((0, y, W, y + h)), (2560, 1440)).save(f'{A}backgrounds/{out}.jpg', quality=88)
-        # phones: a stand-in crop of the middle until the scene has its own upright picture
-        big(im.crop((486, 0, 1062, H)), (1440, 2560)).save(f'{A}backgrounds/{out}.portrait.jpg', quality=86)
+        # phones: the scene's own upright picture
+        im = Image.open(f'{S}{src}-tall.png').convert('RGB'); W, H = im.size; w = round(H * 9 / 16); x = (W - w) // 2
+        big(im.crop((x, 0, x + w, H)), (1440, 2560)).save(f'{A}backgrounds/{out}.portrait.jpg', quality=86)
 
 if __name__ == '__main__':
     if 'frame' in sys.argv: frame()

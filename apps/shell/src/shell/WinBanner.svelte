@@ -154,7 +154,7 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && press()} />
 
-<button class="scrim banner" class:road={Boolean(game.road)} data-tier={tier} onclick={press} aria-label="Win {formatMoney(bookAmountToMoney(target))}">
+<button class="scrim banner" class:lit={game.polish?.litCharacter && game.character.side === 'right'} class:road={Boolean(game.road)} data-tier={tier} onclick={press} aria-label="Win {formatMoney(bookAmountToMoney(target))}">
 	{#if game.winShow}
 		<WinShow tier={shownTier} max={isMax} {done} hit={HIT_MS} />
 	{:else}
@@ -222,6 +222,10 @@
 		height: 100%;
 		background: radial-gradient(ellipse at center, rgba(5, 3, 7, 0.34) 0%, rgba(5, 3, 7, 0.6) 80%);
 	}
+
+	/* polish.litCharacter: only the board goes dark, so his big move is seen in full light (Hot Mess breathes fire here) */
+	@media (orientation: landscape) { .banner.lit { background: linear-gradient(90deg, rgba(5, 3, 7, 0.55) 0%, rgba(5, 3, 7, 0.55) 62%, rgba(5, 3, 7, 0) 80%); } }
+	@media (orientation: portrait) { .banner.lit { background: radial-gradient(ellipse 46% 24% at 84% 78%, rgba(5, 3, 7, 0) 0%, rgba(5, 3, 7, 0) 55%, rgba(5, 3, 7, 0.55) 100%); } }
 
 	/* Gear Jammer: the truck is flat out while the money counts, so it stays in the light and only the board dims */
 	.banner.road { background: linear-gradient(rgba(5, 3, 7, 0.5) 0%, rgba(5, 3, 7, 0.55) 46%, rgba(5, 3, 7, 0.12) 64%, rgba(5, 3, 7, 0) 80%); }

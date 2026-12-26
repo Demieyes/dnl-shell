@@ -213,7 +213,7 @@ export type GameDefinition = {
 	 * clip (character/smallwin) on every win below the banners. anticipation: he plays his anticipation clip
 	 * (character/anticipate) as the bonus symbols build up, two short of the trigger.
 	 */
-	polish?: { /** the camera never pushes in for the tease or the bonus trigger (Dylan, Dec 2026: far too much, and it made the game stutter) */ stillCamera?: boolean; spinZoom?: boolean; backgroundBlur?: number; livingBoard?: boolean; smallWin?: boolean; anticipation?: boolean };
+	polish?: { /** the big win screen darkens the board but not the character (right-hand side games) */ litCharacter?: boolean; /** the camera never pushes in for the tease or the bonus trigger (Dylan, Dec 2026: far too much, and it made the game stutter) */ stillCamera?: boolean; spinZoom?: boolean; backgroundBlur?: number; livingBoard?: boolean; smallWin?: boolean; anticipation?: boolean };
 	liveSymbols?: { frame: number; cols: number; scale: number; clips: Record<string, { frames: number; ms: number }> };
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
 	ambient?: {
