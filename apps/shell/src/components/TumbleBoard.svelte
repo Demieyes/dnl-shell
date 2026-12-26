@@ -356,13 +356,18 @@
 	<!-- board.winFx: frost, cracks, lumps of snow, glitter, splats and ribbons, from one pool of sprites -->
 	{#if game.board?.winFx === 'snow' || game.board?.winFx === 'fire'}<SnowFx />{/if}
 	{#if stateTumble.amount}
+		<!-- a long amount shrinks to the board's width and never hangs over its edge -->
+		{@const amountText = formatMoney(bookAmountToMoney(stateTumble.amount))}
+		{@const amountW = amountText.length * SYMBOL_SIZE * phoneUp * (game.winFont && winFaceReady ? 0.62 : 0.5) + 20}
+		{@const amountFit = Math.min(1, (layout.width * 0.96) / amountW)}
+		{@const amountHalf = Math.max(SYMBOL_SIZE * 1.4, (amountW * amountFit) / 2)}
 		<Text
 			anchor={0.5}
-			x={Math.min(layout.width - SYMBOL_SIZE * 1.4, Math.max(SYMBOL_SIZE * 1.4, stateTumble.amountAt.x))}
+			x={Math.min(layout.width - amountHalf, Math.max(amountHalf, stateTumble.amountAt.x))}
 			y={stateTumble.amountAt.y}
-			scale={0.6 + 0.4 * stateTumble.amountPop}
+			scale={(0.6 + 0.4 * stateTumble.amountPop) * amountFit}
 			alpha={stateTumble.amountPop}
-			text={formatMoney(bookAmountToMoney(stateTumble.amount))}
+			text={amountText}
 			style={game.winFont && winFaceReady ? {
 				// the game's own win face, lettered like the Total Win card (PaintedNumber), so the total after a multiplier matches it
 				fontFamily: game.winFont,

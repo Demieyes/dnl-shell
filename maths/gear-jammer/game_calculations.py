@@ -11,8 +11,8 @@ class GameCalculations(Executables):
         return sum(rig["value"] for rig in self.rigs) or max(1, sum(self.board[r][w].multiplier for r, w in self.cells(lambda n: n == "W")))
 
     def eight_anywhere(self) -> dict:
-        """8 or more of a kind anywhere, wilds counting for every kind. A Big Rig is one wild at any size. It is never cleared."""
-        rig = [c for each in self.rigs for c in each["cells"][:1]]
+        """8 or more of a kind anywhere, wilds counting for every kind. A Big Rig is one wild, two at 2x2. It is never cleared."""
+        rig = [c for each in self.rigs for c in each["cells"][-(self.config.big_counts if len(each["cells"]) == 4 else 1):]]
         wild = self.cells(lambda n: n in ("W", "P")) + rig
         mult, wins = self.multiplier_now(), []
         names = sorted({s.name for col in self.board for s in col} & self.config.paying)

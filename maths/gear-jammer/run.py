@@ -18,14 +18,14 @@ if __name__ == "__main__":
     publish = "publish" in sys.argv
     skip_sims = "nosims" in sys.argv
     num_threads = 2
-    sims = {"base": 100000, "boost": 100000, "attack": 50000, "spins": 50000, "swarm": 50000, "super": 50000, "ultra": 50000}
+    sims = {"base": 100000, "boost": 100000, "attack": 50000, "spins": 50000, "swarm": 50000, "super": 50000, "ultra": 40000}
 
     config = GameConfig()
     gamestate = GameState(config)
     OptimizationSetup(config)
     only = next((a[5:].split(",") for a in sys.argv if a.startswith("only=")), list(sims))
     if not skip_sims:
-        create_books(gamestate, config, {m: n for m, n in sims.items() if m in only}, 50000, num_threads, publish, False)
+        create_books(gamestate, config, {m: n for m, n in sims.items() if m in only}, 10000 if only == ["ultra"] else 50000, num_threads, publish, False)
     generate_configs(gamestate)
     if "noopt" not in sys.argv:
         OptimizationExecution().run_all_modes(config, only, num_threads)

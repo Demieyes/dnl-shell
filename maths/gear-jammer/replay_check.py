@@ -15,7 +15,7 @@ for m in ('base', 'boost', 'attack', 'spins', 'swarm', 'super', 'ultra'):
             if t == 'freeSpinTrigger': tier = min(6, len(e['positions'])); carried = None
             elif t == 'rigs':
                 rigs = {r['id']: r['value'] for r in e['rigs']}; cells = {(p['reel'], p['row'] - 1) for r in e['rigs'] for p in r['cells']}
-                bad(any(len(r['cells']) == 4 and r['value'] < 20 for r in e['rigs']), 'big too early')
+                bad(any(len(r['cells']) == 4 and r['value'] < (100 if m == 'spins' else 30) for r in e['rigs']), 'big too early')
             elif t == 'reveal':
                 B = [[(s['name'], s.get('multiplier')) for s in c[1:6]] for c in e['board']]; pad = [(c[0]['name'], c[0].get('multiplier')) for c in e['board']]; free = e['gameType'] == 'freegame'
                 on = {(r, w) for r, c in enumerate(B) for w, s in enumerate(c) if s[0] == 'R'}

@@ -3,7 +3,7 @@
 # on its own. Run from the math-sdk folder:  sh games/dnl_gear_jammer/run_all.sh
 PY=${PY:-python}
 G=games/dnl_gear_jammer
-$PY $G/run.py publish noopt notest || exit 1
+[ -n "$SKIPSIMS" ] || $PY $G/run.py publish noopt notest || exit 1
 $PY $G/measure_all.py || exit 1
 for mode in base boost attack spins swarm super ultra; do
   ok=0

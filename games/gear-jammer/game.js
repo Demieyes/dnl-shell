@@ -61,7 +61,7 @@ export default {
 
 	features: [
 		{ slot: 1, mode: 'boost', name: 'CB Radio', line: 'Bonuses land about three times as often, and two in five spins turn special.', rating: 3 },
-		{ slot: 4, mode: 'attack', name: 'Loaded Up', line: 'One spin with at least 3 loaded wilds.', rating: 3 },
+		{ slot: 4, mode: 'attack', name: 'Loaded Up', line: 'One spin with at least 2 loaded wilds.', rating: 3 },
 		{ slot: 5, mode: 'spins', name: 'Pedal Down', line: 'One spin with only loaded wilds, Big Rigs and blanks. It always wins.', rating: 4 },
 		{ slot: 7, mode: 'swarm', name: 'Night Haul', line: '8 free spins with more loaded wilds. Once the Big Rig is in, it stays.', rating: 3 },
 		{ slot: 8, mode: 'super', name: 'Long Haul', line: '8 free spins that start with a Big Rig on the board.', rating: 4 },
@@ -81,7 +81,7 @@ export default {
 		'Winning symbols clear. The symbols above fall down and new symbols drop in. This repeats until there is no win.',
 		'A loaded wild lands with a number from x2 to x100. Wilds substitute for every symbol except the bonus symbol, and a win is multiplied by the numbers on the board added together.',
 		'The Big Rig is a wild with a number of its own. It hooks the loaded wilds on the board and adds their numbers to its own; those stay on the board as plain wilds. With two Big Rigs, each hooks the loaded wilds nearest to it, and a win is multiplied by both numbers added together. A Big Rig is not cleared by a win, so it also hooks loaded wilds that drop in later in the same spin.',
-		'A Big Rig whose number reaches x20 grows to 2x2 where it stands and replaces the symbols it covers. It counts as 1 wild at any size.',
+		'A Big Rig whose number reaches x30 grows to 2x2 where it stands, replaces the symbols it covers and counts as 2 wilds. If nothing wins when it grows, it drops 8 or more of one symbol, itself counted, and every free spin it starts at 2x2 begins with a win. In Pedal Down it grows at x100 and there are at least 10 wilds on the board when it does.',
 		'Any spin can turn special. Air Horn blows two or three kinds of low symbol off the board, up to three times, until something wins. Nitro brings the Big Rig and doubles its number once. Tow Hook adds 1 or 2 loaded wilds of up to x10. Full Load turns symbols into 8 to 11 of one symbol. Convoy is all four at once.',
 		'4 bonus symbols start Night Haul, 5 start Long Haul and 6 or more start King of the Road, each with 8 free spins.',
 		'In free spins a Big Rig that is on the board stays until the bonus ends. It moves to a new place each spin and keeps its number. Night Haul starts without one, Long Haul with one and King of the Road with two.',

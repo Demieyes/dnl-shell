@@ -11,11 +11,11 @@ _f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "natural.json")
 NAT = json.load(open(_f)) if os.path.exists(_f) else {}
 # mode: cost, share of the return in the max win, bonus 1 in N, spins that profit 1 in N (None: the mode is one group)
 # (bonuses of 500x and up, and of 1,000x and up, have groups of their own, 1 in BIG and 1 in HUGE spins, or the optimiser trades them away)
-BIG = {"base": 11000, "boost": 4200}
-HUGE = {"base": 30000, "boost": 10000}
-PLAN = {"base": (1, .01, 320, 12.5), "boost": (3, .01, 100, 10.5), "attack": (100, .005, None, None), "spins": (1000, .02, None, None),
+BIG = {"base": 8000, "boost": 3500}
+HUGE = {"base": 18000, "boost": 8000}
+PLAN = {"base": (1, .01, 320, 19), "boost": (3, .01, 100, 14.5), "attack": (100, .005, None, None), "spins": (1000, .02, None, None),
         "swarm": (100, .01, None, None), "super": (300, .01, None, None), "ultra": (500, .01, None, None)}
-M2M = {"base": (3, 12), "boost": (3, 12), "attack": (2.2, 6), "spins": (1.6, 6), "swarm": (2.2, 7), "super": (1.5, 6), "ultra": (1.2, 6)}
+M2M = {"base": (3, 12), "boost": (3, 12), "attack": (2.2, 6), "spins": (1.6, 3), "swarm": (2.2, 7), "super": (1.5, 6), "ultra": (1.2, 6)}
 
 
 def groups(mode):
@@ -48,7 +48,7 @@ class OptimizationSetup:
                 scaling += [{"criteria": top, "scale_factor": 4.0, "win_range": (300, 1000), "probability": 1.0},
                             {"criteria": top, "scale_factor": 8.0, "win_range": (1000, 9999), "probability": 1.0}]
             elif cost >= 300:
-                scaling += [{"criteria": top, "scale_factor": 1.5 if mode == "spins" else 3.0, "win_range": (cost * 3, 4900 if mode == "spins" else 9999), "probability": 1.0}]
+                scaling += [{"criteria": top, "scale_factor": 3.0 if mode == "spins" else 3.0, "win_range": ((1000, 3500) if mode == "spins" else (cost * 3, 9999)), "probability": 1.0}]
             params[mode] = {"conditions": c, "scaling": ConstructScaling(scaling).return_dict(), "parameters": ConstructParameters(
                 num_show=5000, num_per_fence=10000, min_m2m=M2M[mode][0], max_m2m=M2M[mode][1], pmb_rtp=1.0, sim_trials=5000,
                 test_spins=[50, 100, 200] if cost < 20 else [10, 20, 50], test_weights=[.3, .4, .3] if cost < 20 else [.6, .2, .2], score_type="rtp").return_dict()}

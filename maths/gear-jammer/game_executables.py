@@ -56,7 +56,7 @@ class GameExecutables(GameCalculations):
                 self.rigs.append(self.new_rig(1))
         taken = set(self.cells(lambda n: n == "S"))
         for rig in sorted(self.rigs, key=lambda q: -q["value"]):
-            if rig["value"] >= self.config.rig_grows:
+            if rig["value"] >= self.grows():
                 free = [q for q in self.squares() if not taken & set(q)]
                 cells = random.choice(free) if free else [random.choice([q for q in self.cells(lambda n: True) if q not in taken])]
             else:
@@ -68,12 +68,33 @@ class GameExecutables(GameCalculations):
     def grow(self):
         """A rig that has reached 20 takes up 2x2 where it stands, over whatever is there but a bonus symbol or another rig."""
         for rig in self.rigs:
-            if rig["value"] < self.config.rig_grows or len(rig["cells"]) == 4:
+            if rig["value"] < self.grows() or len(rig["cells"]) == 4:
                 continue
             blocked = set(self.cells(lambda n: n in ("S", "R"))) - set(rig["cells"])
             free = [q for q in self.squares(rig["cells"][0]) if not blocked & set(q)]
             if free:
                 self.drive_onto(rig, random.choice(free))
+
+    def grows(self):
+        """The number at which a rig takes up 2x2 (higher in PEDAL DOWN, where every wild is loaded)."""
+        return self.get_current_distribution_conditions().get("grows", self.config.rig_grows)
+
+    def big(self):
+        """The 2x2 rigs (none in PEDAL DOWN, which has nothing but wilds to win with)."""
+        if not self.get_current_distribution_conditions().get("dump", True):
+            return []
+        return [rig for rig in self.rigs if len(rig["cells"]) == 4]
+
+    def pile(self):
+        """PEDAL DOWN: a rig that has just grown never stands with only eight wilds: ten at least, which pays back the price."""
+        wilds = sum(self.config.big_counts if len(rig["cells"]) == 4 else 1 for rig in self.rigs)
+        others = self.cells(lambda n: n in ("P", "W"))
+        return self.place("P", 10 - wilds) if wilds + len(others) < 10 else []
+
+    def dump(self):
+        """A 2x2 Big Rig never stands on a dead board: enough of one symbol for a win with it, now and then a good one."""
+        name = random.choice(HIGHS if random.random() < self.config.big_high else LOWS)
+        return name, self.place(name, get_random_outcome(self.config.big_load) - self.config.big_counts)
 
     def hitch(self):
         """The rigs pull in every loaded wild on the board, each the ones nearest to it; NITRO doubles them, once, the first time."""
@@ -111,7 +132,9 @@ class GameExecutables(GameCalculations):
         self.guarantee()
         self.park_rigs()
         self.nitro = "nitro" in self.kinds
-        if self.nitro and "load" not in self.kinds:  # never fires for nothing: with the rig, 8 of a kind are on the board
+        if self.big():
+            self.dump()
+        elif self.nitro and "load" not in self.kinds:  # never fires for nothing: with the rig, 8 of a kind are on the board
             self.place(random.choice(LOWS if random.random() < .87 else HIGHS), 7)
         if self.rigs:
             rigs_event(self)
@@ -180,8 +203,19 @@ class GameExecutables(GameCalculations):
         self.book.events[-1]["explodingSymbols"] = cells_at(self, gone)
 
     def pay(self):
+        small = [rig["id"] for rig in self.rigs if len(rig["cells"]) == 1]
         self.hitch()
+        if not self.get_current_distribution_conditions().get("dump", True) and any(len(rig["cells"]) == 4 and rig["id"] in small for rig in self.rigs):
+            cells = self.pile()
+            if cells:
+                load_event(self, "P", cells)
         self.win_data = self.eight_anywhere()
+        if self.win_data["totalWin"] == 0 and any(rig["id"] in small for rig in self.big()):
+            # it has just grown, over nothing that wins: it drops its load on the board
+            name, cells = self.dump()
+            if cells:
+                load_event(self, name, cells)
+                self.win_data = self.eight_anywhere()
         Scatter.record_scatter_wins(self)
         self.win_manager.tumble_win = self.win_data["totalWin"]
         self.win_manager.update_spinwin(self.win_data["totalWin"])

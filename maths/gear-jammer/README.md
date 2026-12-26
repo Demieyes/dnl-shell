@@ -81,3 +81,32 @@ ultra rtp 0.9670 win 1 in 1.00 profit 34.4% {10: 1, 50: 1, 100: 1, 500: 3, 1000:
 ```
 
 **Still to do in the game:** a top symbol of its own (H1 is the air horn as a stand-in), clips for the trucker and the symbols, sounds and music (his audition first), intro films, full guideline check, Engine name check. Private demo page: claude.ai artifact 3224325f-3d27-4a14-b4d3-52bbbc1dd0bf.
+
+## A big truck pays big (25 Dec 2026, evening)
+
+Dylan: "2 huge wilds and it still paid less than the bonus cost. A big multi should be around 30-50x and pay big. Especially 2 of them on the same board." Before this, trucks went 2x2 in most bonuses and two thirds of those paid under the price. This replaces the numbers above:
+
+- A rig grows at **x30** (Pedal Down x100), so it is rarer, and counts as **2 wilds** at 2x2.
+- It never stands on a dead board: if it grows and nothing wins it drops a load (`dump()`, the fullLoad event), and each later spin starts with a win. In Pedal Down it brings the wilds up to 10 (`pile()`).
+- High symbols pay more, loads are mostly x2 to x5 with a real chance of x25 to x100 (`FAT`). Loaded Up has at least 2 loads.
+- `big_check.py` measures it by the published weights; run it after any change. Simulate `ultra` on its own (`only=ultra`), it runs out of memory beside the others.
+
+Risk checks 6 of 6, up to $500 a spin, 0 wrong in the replay.
+
+```
+base rtp 0.9670 win 1 in 2.52 profit 5.6% {10: 73, 50: 312, 100: 1756, 500: 5497, 1000: 17641, 5000: 278143, 10000: 1000000}
+boost rtp 0.9670 win 1 in 1.59 profit 7.9% {10: 42, 50: 102, 100: 251, 500: 1819, 1000: 6968, 5000: 112155, 10000: 333333}
+attack rtp 0.9670 win 1 in 1.00 profit 21.2% {10: 1, 50: 4, 100: 5, 500: 30, 1000: 399, 5000: 18131, 10000: 20000}
+spins rtp 0.9670 win 1 in 1.00 profit 27.3% {10: 1, 50: 1, 100: 1, 500: 2, 1000: 4, 5000: 86, 10000: 500}
+swarm rtp 0.9670 win 1 in 1.00 profit 15.5% {10: 1, 50: 6, 100: 6, 500: 20, 1000: 111, 5000: 7690, 10000: 10000}
+super rtp 0.9670 win 1 in 1.00 profit 25.9% {10: 1, 50: 1, 100: 2, 500: 6, 1000: 11, 5000: 2522, 10000: 3333}
+ultra rtp 0.9670 win 1 in 1.00 profit 19.5% {10: 1, 50: 1, 100: 1, 500: 5, 1000: 6, 5000: 237, 10000: 2000}
+
+base    none 1 in 1.0: median 0x, pays the price back 8% | one big 1 in 1797.9: median 78x, pays the price back 100% | two big 1 in 3892857.5: median 10000x, pays the price back 100% | its number, median 44
+boost   none 1 in 1.0: median 0x, pays the price back 8% | one big 1 in 450.3: median 149x, pays the price back 100% | two big 1 in 1213940.6: median 10000x, pays the price back 100% | its number, median 38
+attack  none 1 in 1.2: median 30x, pays the price back 12% | one big 1 in 6.2: median 282x, pays the price back 70% | its number, median 42
+spins   none 1 in 1.2: median 357x, pays the price back 12% | one big 1 in 5.7: median 2226x, pays the price back 100% | two big 1 in 5541.7: median 10000x, pays the price back 100% | its number, median 146
+swarm   none 1 in 1.1: median 33x, pays the price back 5% | one big 1 in 8.0: median 419x, pays the price back 90% | two big 1 in 1080000.0: median 10000x, pays the price back 100% | its number, median 40
+super   none 1 in 1.5: median 71x, pays the price back 3% | one big 1 in 3.0: median 508x, pays the price back 71% | two big 1 in 82666.7: median 10000x, pays the price back 100% | its number, median 42
+ultra   none 1 in 1.2: median 141x, pays the price back 5% | one big 1 in 6.3: median 1788x, pays the price back 97% | two big 1 in 435.8: median 2409x, pays the price back 100% | its number, median 41
+```
