@@ -30,7 +30,8 @@ def plate(k, c0, c1, edge, art, grow, dy=0):
     ImageDraw.Draw(m).rounded_rectangle((14, 14, k - 15, k - 15), r, fill=255); o.paste(Image.fromarray(col, 'RGB'), (0, 0), m); d.rounded_rectangle((14, 14, k - 15, k - 15), r, outline=(25, 10, 8, 255), width=k // 26); i = 14 + k // 34; d.rounded_rectangle((i, i, k - 1 - i, k - 1 - i), r - 8, outline=edge, width=k // 30)
     for x in (i + k // 13, k - i - k // 13):
         for y in (i + k // 13, k - i - k // 13): d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=edge, outline=(30, 12, 8, 255), width=3)
-    q = fit(art, k * grow, k * grow); o.alpha_composite(q, ((k - q.width) // 2, (k - q.height) // 2 + dy)); return o
+    q = fit(art, k * grow, k * grow); at = ((k - q.width) // 2, (k - q.height) // 2 + dy); sh = Image.new('RGBA', o.size); sh.paste((10, 3, 0, 190), (at[0] + k // 40, at[1] + k // 18), q.getchannel('A')); sh = sh.filter(ImageFilter.GaussianBlur(k / 46)); sh.putalpha(Image.fromarray(np.minimum(np.array(sh.getchannel('A')), np.array(m)))); o.alpha_composite(sh)
+    o.alpha_composite(q, at); return o
 hook, truck = sym('HOOK'), sym('TRUCK')
 NO = Image.new('RGBA', (8, 8)); save(plate(512, (150, 74, 24), (66, 26, 10), (255, 190, 60, 255), NO, .1), '../source/live/plate.png'); save(trim(hook), '../source/live/hook.png')
 save(plate(512, (150, 74, 24), (66, 26, 10), (255, 190, 60, 255), hook, .66, -58), 'symbols/W.png'); save(plate(512, (150, 74, 24), (66, 26, 10), (255, 190, 60, 255), hook, .8), 'symbols/P.png')

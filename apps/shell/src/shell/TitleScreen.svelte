@@ -473,9 +473,22 @@
 	@keyframes pulse {
 		50% { transform: scale(1.06); }
 	}
-	/* Gear Jammer: the whole truck, in the middle of the road on a phone */
-	.title:not(.portrait) .hero.truck { right: 0; bottom: 4vh; width: min(31vw, 80vh); height: auto; }
-	.title:not(.portrait) .hero.truck img { position: static; display: block; width: 100%; height: auto; }
-	.title.portrait .hero.truck { left: 50%; right: auto; bottom: 17vh; width: 99vw; height: auto; transform: translateX(-50%); }
-	.title.portrait .hero.truck img { position: static; display: block; width: 100%; height: auto; }
+	/* Gear Jammer: the truck stands on the road straight below the logo on every screen, between it and the bar
+	   (Dylan, 25 Dec 2026); the poster is 900 x 1600 with
+	   the truck and him in its 14..860 by 804..1454, which is all this box shows */
+	.title:has(.hero.truck) { --lw: calc(56 * var(--t)); --bar: calc(21 * var(--t)); }
+	.title:has(.hero.truck) .tlogo { width: var(--lw); top: 2vh; }
+	.title:has(.hero.truck) .max { top: calc(2vh + 0.545 * var(--lw)); z-index: 2; }
+	.title .hero.truck, .title.portrait .hero.truck {
+		--top: calc(2vh + 0.7 * var(--lw));
+		--h: min(calc(100vh - var(--top) - var(--bar)), 93vw * 650 / 846);
+		left: 50%; right: auto; top: calc(var(--top) + (100vh - var(--top) - var(--bar) - var(--h)) * 0.55); bottom: auto;
+		height: var(--h); width: calc(var(--h) * 846 / 650); aspect-ratio: auto; transform: translateX(-46%);
+	}
+	.title .hero.truck { animation-name: arrive; }
+	@keyframes arrive { from { opacity: 0; scale: 0.7; } }
+	.title .hero.truck img { inset: auto; position: absolute; left: -1.65%; top: -123.7%; width: 106.4%; height: 246.2%; max-width: none; }
+	.title.portrait:has(.hero.truck) { --lw: calc(88 * var(--t)); --bar: calc(25 * var(--t)); }
+	.title.portrait .hero.truck { transform: translateX(-50%); }
+	.title:not(.portrait):has(.hero.truck) .bar { bottom: calc(10.5 * var(--t)); }
 </style>

@@ -70,7 +70,7 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="start" class:cast={Boolean(game.cardScene)} class:storm class:broadside class:blizzard onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
+<button class="start" class:cast={Boolean(game.cardScene)} class:road={Boolean(game.road)} class:storm class:broadside class:blizzard onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
 	<Backdrop figure="start" bonus />
 	{#if look}<div class="wash" style:background={look.light} aria-hidden="true"></div>{/if}
 	{#if storm}
@@ -172,6 +172,9 @@
 
 	/* game.cardScene: she stands on the right (below, on a phone), so the words make room for her */
 	@media (orientation: landscape) { .cast .big, .cast .box, .cast .tap { translate: -11vw 0; } }
+	/* Gear Jammer: the truck is wide, so the words keep to the left half; on a phone the line to press is in the middle below it */
+	@media (orientation: landscape) { .road .big, .road .box, .road .tap { translate: -24vw 0; } .road .box { max-width: 46vw; --c: calc(min(44vw, 60vh, 560px) / 100); } }
+	@media (orientation: portrait) { .start.road .tap { left: 0; right: 0; width: auto; } }
 	@media (orientation: portrait) { .cast .big { --g: min(1.85vw, 1.6vh); } .cast .big, .cast .box { margin-top: -30vh; } .cast .opens { max-width: 82vw; box-sizing: border-box; text-align: center; text-wrap: balance; } .cast .tap { left: 5vw; right: auto; width: 38vw; bottom: 7vh; line-height: 1.3; z-index: 2; } }
 	.start {
 		position: absolute;

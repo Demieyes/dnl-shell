@@ -76,7 +76,7 @@ plate = load('source/live/plate.png')
 for name, grow, dy in (('W', .66, -58), ('P', .8, 0)):
     h = Image.open('source/live/hook.png').convert('RGBA'); f_ = min(512 * grow / h.width, 512 * grow / h.height); h = h.resize((round(h.width * f_), round(h.height * f_)), Image.LANCZOS); o = Image.new('RGBA', (512, 512)); o.alpha_composite(h, ((512 - h.width) // 2, (512 - h.height) // 2 + dy)); o.save('/tmp/hook512.png'); q = load('/tmp/hook512.png'); at = (384 - 90, 384 - 210 if name == 'P' else 384 - 235); fr = []
     for t in T:
-        a = .55 * math.sin(t * math.pi * 4) * (1 - t) ** 1.1; f = over(plate, pose(q, a, 1 + .1 * bump(t, .3, .6), 1 + .1 * bump(t, .3, .6), 0, 0, at)); inside = plate[..., 3:] / 255; f = f * np.maximum(inside, 0); g = bump(t, .05, .32) + bump(t, .4, .7); sx = -200 + t * 1500
+        a = .55 * math.sin(t * math.pi * 4) * (1 - t) ** 1.1; hk = pose(q, a, 1 + .1 * bump(t, .3, .6), 1 + .1 * bump(t, .3, .6), 0, 0, at); sd = cv2.GaussianBlur(cv2.warpAffine(hk[..., 3], np.float32([[1, 0, 14], [0, 1, 31]]), (K, K)), (0, 0), 12) * .745; f = over(over(plate, np.dstack([sd * c / 255 for c in (10, 3, 0, 255)]).astype(np.float32)), hk); inside = plate[..., 3:] / 255; f = f * np.maximum(inside, 0); g = bump(t, .05, .32) + bump(t, .4, .7); sx = -200 + t * 1500
         yy_, xx_ = np.mgrid[0:K, 0:K]; sh = np.clip(1 - np.abs(xx_ + yy_ * .5 - 200 - sx) / 60, 0, 1) * .5; f[..., :3] = np.minimum(f[..., 3:], f[..., :3] + sh[..., None] * 210 * inside)
         fr.append(star(f, 505, 300 if name == 'W' else 350, 150 * g + 1, (255, 236, 150), min(1, g)) if g > .1 else f)
     save(name, fr, 1500)

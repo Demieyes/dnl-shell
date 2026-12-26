@@ -71,9 +71,10 @@
 		animation: enter 560ms 160ms cubic-bezier(0.25, 1.5, 0.45, 1) both, sway 3.4s 800ms ease-in-out infinite;
 	}
 	.figure.upright { right: -4vw; bottom: -5vh; height: 42vh; }
-	/* Gear Jammer: the whole truck, over the line that says to press */
-	.figure.upright.truck { right: calc(50vw - 15.6vh); bottom: 14.5vh; height: 30vh; }
-	.figure.truck:not(.upright) { bottom: -4vh; height: 74vh; }
+	/* Gear Jammer: the whole truck and him, all in view: in the middle over the line that says to press, or beside the words
+	   (the picture is 1000 x 741) */
+	.figure.upright.truck { --w: min(92vw, 47vh); width: var(--w); height: auto; right: calc(50vw - var(--w) / 2); bottom: 15vh; }
+	.figure.truck:not(.upright) { width: min(47vw, 100vh); height: auto; right: 2vw; bottom: 9vh; }
 	@keyframes enter { from { translate: 40vw 0; } }
 	@keyframes sway { 0%, 100% { rotate: -1.4deg; scale: 1 1; } 50% { rotate: 1.4deg; scale: 0.985 1.015; } }
 

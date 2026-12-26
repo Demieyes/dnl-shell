@@ -22,7 +22,8 @@ for (const slot of manifest) {
 	// the upright scene fills a phone whose screen is about 1,170 px wide: half size showed as blurred (Dylan, Dec 2026)
 	const k = /^background.*portrait$/.test(slot.id) ? 0.75 : 0.5;
 	// a logo keeps its own shape (it may be any): forced into the slot's it was cut off (Cauldron Queen, Dec 2026)
-	const shape = slot.id === 'title.logo' ? [Math.round(slot.size[0] * k)] : [Math.round(slot.size[0] * k), Math.round(slot.size[1] * k)];
+	// (so does the panel behind the reels: Gear Jammer's 6 x 5 pockets lost half a column; and it stays sharp on a phone)
+	const shape = slot.id === 'frame.backing' ? [Math.min(960, (await sharp(source).metadata()).width)] : slot.id === 'title.logo' ? [Math.round(slot.size[0] * k)] : [Math.round(slot.size[0] * k), Math.round(slot.size[1] * k)];
 	await sharp(source)
 		.resize(...shape)
 		.toFile(target);

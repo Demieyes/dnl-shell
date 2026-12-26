@@ -29,7 +29,7 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="card" class:cast={Boolean(game.cardScene)} onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
+<button class="card" class:cast={Boolean(game.cardScene)} class:road={Boolean(game.road)} onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
 	<Backdrop figure="end" bonus />
 	<div class="inner">
 		{#if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}
@@ -43,6 +43,8 @@
 	.cast .inner { --c: calc(min(84vw, 74vh, 860px) / 100); }
 	@media (orientation: landscape) { .cast .inner, .cast .tap { translate: -11vw 0; } }
 	@media (orientation: portrait) { .cast .inner { margin-top: -26vh; } .cast .tap { left: 5vw; right: auto; width: 38vw; bottom: 7vh; line-height: 1.3; z-index: 2; } }
+	@media (orientation: landscape) { .road .inner, .road .tap { translate: -24vw 0; } .road .inner { --c: calc(min(44vw, 70vh, 640px) / 100); } }
+	@media (orientation: portrait) { .card.road .tap { left: 0; right: 0; width: auto; } }
 	.card {
 		position: absolute;
 		inset: 0;

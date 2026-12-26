@@ -127,7 +127,7 @@
 		if (stateShell.canStop) context.eventEmitter.broadcast({ type: 'boardStop' });
 	};
 	$effect(() => {
-		if (!stateShell.freeSpins) asking = false;
+		if (!stateShell.freeSpins || (stateShell.overlay && stateShell.overlay.type !== 'banner')) asking = false;
 	});
 	const problems = [...configProblems, ...missingRequired.map((slot) => `Empty required slot: ${slot.path}`)];
 

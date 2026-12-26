@@ -11,7 +11,7 @@
 	import { boardMarks } from '../game/stateTumble.svelte';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { fileUrl } from '../game/assets';
-	import { stateRoad, roadGoal } from '../game/road.svelte';
+	import { stateRoad, roadGoal, rush, rushing } from '../game/road.svelte';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { noAlphaVideo } from './preload';
 
@@ -35,8 +35,8 @@
 		}
 		const from = rect.left + rect.width * 1.055;
 		const room = size.width - from;
-		const width = Math.min(room * 0.93, size.height * 0.64 * ASPECT);
-		return { width, height: width / ASPECT, left: from + (room - width) * 0.5, top: size.height * 0.9 - width / ASPECT };
+		const width = Math.min(room * 0.9, size.height * 0.64 * ASPECT);
+		return { width, height: width / ASPECT, left: from + (room - width) * 0.35, top: size.height * 0.9 - width / ASPECT };
 	});
 	/** the horizon and the point everything runs to */
 	const horizon = $derived(upright ? rect.top + rect.height * 1.0 : size.height * 0.5);
@@ -54,11 +54,18 @@
 
 	const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 	const FS = `precision highp float;
-uniform sampler2D day,night,grain;uniform vec2 size;uniform vec2 far;uniform vec2 zoom;uniform float off,speed,dark,unit;
+uniform sampler2D day,night,grain;uniform vec2 size;uniform vec2 far;uniform vec2 zoom;uniform float off,speed,dark,unit,rush;
 void main(){
 	vec2 px=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y);vec2 d=px-far;
 	vec2 uv=vec2(.5+d.x/(1536.*zoom.x),.5068+d.y/(1024.*zoom.y));uv.x=1.-abs(mod(uv.x,2.)-1.);uv.y=clamp(uv.y,.001,.999);
 	vec3 c=mix(texture2D(day,uv).rgb,texture2D(night,uv).rgb,dark);
+	if(rush>.02){
+		// foot down: the scenery streaks out from the far point, more the further out it is (the picture itself never zooms)
+		vec2 dir=vec2(d.x/(1536.*zoom.x),d.y/(1024.*zoom.y));float jit=fract(sin(dot(px,vec2(12.99,78.23)))*43758.5);
+		float pull=rush*.2*smoothstep(.04,.42,length(dir));vec3 sum=c;
+		for(int i=1;i<7;i++){vec2 w=uv-dir*pull*(float(i)-jit)/6.;w.x=1.-abs(mod(w.x,2.)-1.);w.y=clamp(w.y,.001,.999);sum+=mix(texture2D(day,w).rgb,texture2D(night,w).rgb,dark);}
+		c=sum/7.;
+	}
 	float dy=d.y/unit;
 	if(dy>3.){
 		float z=46000./dy;float u=d.x/unit/dy;float edge=2.163*zoom.x/zoom.y;
@@ -166,7 +173,7 @@ void main(){
 			gl.bindBuffer(gl.ARRAY_BUFFER, quad);
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 			const many = gl.createBuffer();
-			const MAX = 260;
+			const MAX = 420;
 			const data = new Float32Array(MAX * 6 * 8);
 			let n = 0;
 			const push = (x: number, y: number, tx: number, ty: number, c: number[]) => data.set([x, y, tx, ty, c[0], c[1], c[2], c[3]], n++ * 8);
@@ -211,12 +218,16 @@ void main(){
 				gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
 				[['day', 0], ['night', 1], ['grain', 2]].forEach(([name, i]) => gl.uniform1i(back.u(name as string), i as number));
 				gl.uniform2f(back.u('size'), w, h);
-				gl.uniform2f(back.u('far'), middle * dpr, horizon * dpr);
+				// (he swerves with his foot down, and the road swings under him)
+				const swing = calm ? 0 : rushing(now) * Math.sin(now * 0.0031 + 1) * cab.width * 0.05;
+				const far = middle + swing;
+				gl.uniform2f(back.u('far'), far * dpr, horizon * dpr);
 				gl.uniform2f(back.u('zoom'), zx * dpr, zy * dpr);
 				gl.uniform1f(back.u('off'), off);
 				gl.uniform1f(back.u('speed'), speed);
 				gl.uniform1f(back.u('dark'), dark);
 				gl.uniform1f(back.u('unit'), unit * dpr);
+				gl.uniform1f(back.u('rush'), calm ? 0 : rushing(now));
 				gl.drawArrays(gl.TRIANGLES, 0, 3);
 
 				// the roadside, far things first
@@ -227,14 +238,15 @@ void main(){
 					const wide = high / 2;
 					if (high < 5 || dy * unit > size.height * 2.2) continue;
 					const fade = Math.min(1, (LOOP + 46 - z) / 90);
-					box(middle + across * slope * dy * unit - wide / 2, horizon + dy * unit - high, wide, high, [cell / 3 + 0.002, 0.004, (cell + 1) / 3 - 0.002, 0.996], tint.map((v) => v * (v === 1 ? fade : 1)));
+					box(far + across * slope * dy * unit - wide / 2, horizon + dy * unit - high, wide, high, [cell / 3 + 0.002, 0.004, (cell + 1) / 3 - 0.002, 0.996], tint.map((v) => v * (v === 1 ? fade : 1)));
 				}
 				// speed lines run in towards the far point
 				const light = dark > 0.5 ? [0.72, 0.84, 1, 0.75] : [1, 0.94, 0.82, 0.7];
+				const foot = calm ? 0 : rushing(now);
 				for (const line of lines) {
 					const [c, s] = [Math.cos(line.a), Math.sin(line.a)];
-					const [r0, r1, k] = [line.r, line.r * (1.05 + speed / 480), Math.max(0.6, line.r / 420) * unit];
-					four([[middle + c * r0 - s * k * 0.4, horizon + s * r0 + c * k * 0.4], [middle + c * r1 - s * k, horizon + s * r1 + c * k], [middle + c * r1 + s * k, horizon + s * r1 - c * k], [middle + c * r0 + s * k * 0.4, horizon + s * r0 - c * k * 0.4]], [2.5, 0.5, 2.5, 0.5], light);
+					const [r0, r1, k] = [line.r, line.r * (1.05 + speed / 480 + foot * 0.12), Math.max(0.6, line.r / 420) * unit * (1 + foot * 2.4)];
+					four([[far + c * r0 - s * k * 0.4, horizon + s * r0 + c * k * 0.4], [far + c * r1 - s * k, horizon + s * r1 + c * k], [far + c * r1 + s * k, horizon + s * r1 - c * k], [far + c * r0 + s * k * 0.4, horizon + s * r0 - c * k * 0.4]], [2.5, 0.5, 2.5, 0.5], light);
 				}
 				for (const puff of puffs) {
 					const v = dark > 0.5 ? [0.46, 0.48, 0.68] : [0.95, 0.88, 0.84];
@@ -243,17 +255,23 @@ void main(){
 				flush(false, dpr);
 				// flames from the stacks: orange through the bonus, blue on nitro
 				const nitro = now < stateRoad.nitroUntil;
-				if (dark > 0.05 || nitro)
+				if (dark > 0.05 || nitro || foot > 0.05)
 					for (const side of [-1, 1]) {
 						const [x, y] = [cab.left + cab.width * (side < 0 ? 0.083 : 0.685), cab.top + cab.height * 0.024];
-						const reach = cab.width * (nitro ? 0.34 : 0.21) * (nitro ? 1 : dark);
+						const reach = cab.width * (nitro ? 0.34 : 0.21 + foot * 0.17) * (nitro ? 1 : Math.max(dark, foot > 0.05 ? 0.35 + foot : 0));
 						for (let q = 0; q < 16; q += 1) {
 							const e = ((now / 1000) * 3.2 + q / 16) % 1;
-							const r = cab.width * (0.075 * (1 - e) ** 0.7 + 0.016);
+							const r = cab.width * (0.075 * (1 - e) ** 0.7 + 0.016) * (nitro ? 1 : Math.min(1, Math.max(dark, foot * 2.2)) * (1 + foot * 0.35));
 							const j = Math.sin(now * 0.031 + q * 2.1) * cab.width * 0.018 * e;
 							const c = nitro ? [0.25 + 0.5 * (1 - e), 0.55 + 0.35 * (1 - e), 1] : [1, 0.66 - 0.44 * e, 0.27 - 0.24 * e];
 							box(x + side * e * reach - r, y + j - (upright ? 0 : e * reach * 0.4) - r + r * 0.5, r * 2, r * 2, BLOB, [...c, 0.85 * (1 - e * 0.5)]);
 						}
+					}
+				// the lamps burn down the road ahead while the foot is down
+				if (foot > 0.05)
+					for (const at of [0.129, 0.638]) {
+						const r = cab.width * (0.12 + 0.12 * foot) * (1 + 0.06 * Math.sin(now * 0.05 + at * 9));
+						box(cab.left + cab.width * at - r * 1.7, cab.top + cab.height * 0.7 - r * 0.62, r * 3.4, r * 1.24, BLOB, [1, 0.86, 0.5, 0.55 * foot]);
 					}
 				flush(true, dpr);
 			};
@@ -279,11 +297,16 @@ void main(){
 				puff.k -= 0.03 * frames;
 			}
 			for (let i = puffs.length - 1; i >= 0; i -= 1) if (puffs[i].k <= 0) puffs.splice(i, 1);
+			// dust and tyre smoke thrown out behind the wheels
+			const foot = calm ? 0 : rushing(now);
+			if (foot > 0.1)
+				for (const side of [-1, 1])
+					if (puffs.length < 90 && Math.random() < 1.4 * frames) puffs.push({ x: cab.left + cab.width * (side < 0 ? 0.06 : 0.71), y: cab.top + cab.height * (0.9 + Math.random() * 0.08), r: cab.width * (0.03 + Math.random() * 0.035), dx: side * cab.width * (0.01 + Math.random() * 0.02) * (0.6 + foot), dy: cab.width * (0.002 + Math.random() * 0.006), k: 0.8 + 0.2 * foot, cold: 0 });
 			for (const side of [-1, 1])
 				if (puffs.length < 40 && Math.random() < (0.35 + speed / 60) * frames && dark < 0.5)
 					puffs.push({ x: cab.left + cab.width * (side < 0 ? 0.08 : 0.69), y: cab.top + cab.height * 0.03, r: cab.width * 0.02, dx: side * cab.width * (0.004 + Math.random() * 0.003), dy: cab.width * (upright ? 0.0012 : -0.004) * Math.random() * 2, k: 1, cold: 0 });
-			if (!calm && lines.length < 24 && Math.random() < (speed / 45) * frames) lines.push({ a: Math.random() * 6.283, r: Math.max(size.width, size.height) * 1.1 });
-			for (const line of lines) line.r /= (1 + speed / 190) ** frames;
+			for (let i = 0; i < 1 + foot * 4; i += 1) if (!calm && lines.length < 24 + foot * 90 && Math.random() < (speed / 45) * frames) lines.push({ a: Math.random() * 6.283, r: Math.max(size.width, size.height) * 1.1 });
+			for (const line of lines) line.r /= (1 + speed / 190 + foot * 0.12) ** frames;
 			for (let i = lines.length - 1; i >= 0; i -= 1) if (lines[i].r < Math.min(size.width, size.height) * 0.12) lines.splice(i, 1);
 			if (body) {
 				const t = now / 1000;
@@ -300,8 +323,17 @@ void main(){
 				const lunge = does('nitro') && k < 1.3 ? Math.sin(Math.min(1, k / 1.3) ** 0.6 * Math.PI) : 0;
 				const heave = act?.kind === 'hook' && k < 0.9 ? Math.sin((k / 0.9) * Math.PI) : 0;
 				const sit = act?.kind === 'load' && k < 1.1 ? Math.abs(Math.sin((k / 1.1) * Math.PI * 3)) * (1 - k / 1.1) : 0;
+				// foot down: it squats, digs in and comes at you, weaving from side to side; it grows about its own middle, and on a phone
+				// stays small enough that he never leaves the screen
+				// it drops back for a blink, then surges at you and settles close
+				const since2 = (now - stateRoad.rush.at) / 1000;
+				const surge = calm || since2 > 1.6 ? 0 : (since2 < 0.2 ? -0.07 * Math.sin((since2 / 0.2) * Math.PI) : 0.09 * Math.exp(-(since2 - 0.2) * 3.4) * Math.sin(Math.min(1, (since2 - 0.2) / 0.16) * Math.PI * 0.5)) * (0.4 + 0.2 * stateRoad.rush.power);
+				const near = foot * (upright ? 0.065 : 0.11) + surge;
+				const weave = foot * (Math.sin(t * 3.1 + 1) * 2.3 + Math.sin(t * 6.4) * 0.7);
+				const squat = foot * 1.6 + foot * Math.sin(t * 42) * 0.5;
+				const push = lunge * (upright ? 0.12 : 0.24);
 				const buzz = calm ? 0 : rear * Math.sin(t * 95) * 0.9;
-				body.style.transform = `translate(${horn + buzz}%, ${shake * 0.42 - jump * 4.5 - rear * 7 + lunge * 5 + sit * 3}%) rotate(${roll + heave * 6}deg) scale(${1 + jump * 0.02 + rear * 0.07 + lunge * 0.24 + sit * 0.05}, ${1 - jump * 0.015 + rear * 0.1 + lunge * 0.24 - sit * 0.1})`;
+				body.style.transform = `translate(${horn + buzz + weave - (near + push) * (upright ? 38 : 60)}%, ${shake * 0.42 - jump * 4.5 - rear * 7 + lunge * 5 + sit * 3 + squat}%) rotate(${roll + heave * 6 + weave * 0.8}deg) scale(${1 + jump * 0.02 + rear * (upright ? 0.03 : 0.07) + push + near + sit * 0.05}, ${1 - jump * 0.015 + rear * 0.1 + push + near * 1.15 - sit * 0.1})`;
 			}
 			// a sharp picture where it can afford one, never more than 1.5 pixels to a point: it is a moving background
 			draw?.(now, Math.min(1.5, window.devicePixelRatio || 1) * (size.width * size.height > 1.6e6 ? 0.8 : 1));
@@ -378,6 +410,15 @@ void main(){
 			clearInterval(again);
 			clearTimeout(done);
 		};
+	});
+	// a win banner: foot down for as long as the money counts, harder for the bigger ones
+	$effect(() => {
+		const overlay = stateShell.overlay;
+		if (overlay?.type !== 'banner') return;
+		const power = ['nice', 'mega'].includes(overlay.tier) ? 2 : 3;
+		untrack(() => rush(power, 700));
+		const more = setInterval(() => rush(power, 700), 400);
+		return () => clearInterval(more);
 	});
 	const cabArt = $derived(fileUrl(upright ? road.cab : road.cabSolo));
 	// the headlamps flash as a special starts

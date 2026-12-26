@@ -8,6 +8,7 @@ import { SYMBOL_SIZE } from './constants';
 import type { RawSymbol, Position } from './types';
 import { stateShell, stateShellDerived, throwHits, characterThrow } from '../shell/stateShell.svelte';
 import { snowFx as fx, roadFx } from './snowFx';
+import { rush } from './road.svelte';
 
 export type Cell = {
 	id: number;
@@ -563,6 +564,8 @@ const win = async (positions: Position[], amount: number) => {
 	// an animated symbol's own win clip swells it; the cell is held a little smaller so a winner never
 	// grows over its neighbours or the amount
 	for (const cell of winners) Object.assign(cell, { lit: true, clip: 'win', wonAt: performance.now() / 1000 }, stateTumble.animated ? { scaleX: 0.86, scaleY: 0.86 } : {});
+	// a connection worth 5x the bet or more puts his foot down (amounts are in hundredths of the bet)
+	if (game.road && amount >= 500) rush(amount >= 5000 ? 3 : amount >= 2000 ? 2 : 1, 1500);
 	stateTumble.amount = amount;
 	stateTumble.amountAt = {
 		x: winners.reduce((sum, cell) => sum + cellX(cell.reel), 0) / Math.max(1, winners.length),
@@ -1026,6 +1029,8 @@ const hitch = async (event: HitchEvent, tick: (total: number) => void) => {
 	stateTumble.dim = 0;
 	await finish();
 	const total = rigs.reduce((sum, entry) => sum + entry.total, 0);
+	// the bigger the number, the harder the foot goes down (game.road)
+	if (game.road && total >= 10) rush(total >= 30 ? 3 : total >= 15 ? 2 : 1, total >= 30 ? 2200 : 1300);
 	if (total >= 10) await slam(`x${total}`, event.nitro);
 };
 

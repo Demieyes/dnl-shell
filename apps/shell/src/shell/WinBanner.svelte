@@ -154,7 +154,7 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && press()} />
 
-<button class="scrim banner" data-tier={tier} onclick={press} aria-label="Win {formatMoney(bookAmountToMoney(target))}">
+<button class="scrim banner" class:road={Boolean(game.road)} data-tier={tier} onclick={press} aria-label="Win {formatMoney(bookAmountToMoney(target))}">
 	{#if game.winShow}
 		<WinShow tier={shownTier} max={isMax} {done} hit={HIT_MS} />
 	{:else}
@@ -221,6 +221,10 @@
 		height: 100%;
 		background: radial-gradient(ellipse at center, rgba(5, 3, 7, 0.34) 0%, rgba(5, 3, 7, 0.6) 80%);
 	}
+
+	/* Gear Jammer: the truck is flat out while the money counts, so it stays in the light and only the board dims */
+	.banner.road { background: linear-gradient(rgba(5, 3, 7, 0.5) 0%, rgba(5, 3, 7, 0.55) 46%, rgba(5, 3, 7, 0.12) 64%, rgba(5, 3, 7, 0) 80%); }
+	@media (orientation: landscape) { .banner.road { background: linear-gradient(90deg, rgba(5, 3, 7, 0.55), rgba(5, 3, 7, 0.5) 50%, rgba(5, 3, 7, 0.08) 72%); } .banner.road .inner, .banner.road .rays { translate: -19vw 0; } }
 
 	/* slow turning beams of light behind the lettering, as in Vampire Bride */
 	.rays {
