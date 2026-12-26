@@ -116,7 +116,7 @@
 		// symbols with a rig (game.board.l2d) play their own win move; the rest need a live clip (game.liveSymbols)
 		if (!game.polish?.livingBoard || (!game.liveSymbols && !set)) return;
 		// never the bonus symbol: its move would read as a bonus about to start
-		const canGlance = (cell: Cell) => cell.symbol.name !== game.bonus.triggerSymbol && (Boolean(skeletonOf(cell)) || Boolean(liveFrames(cell.symbol.name)));
+		const canGlance = (cell: Cell) => cell.symbol.name !== game.bonus.triggerSymbol && game.liveSymbols?.clips[cell.symbol.name]?.glance !== false && (Boolean(skeletonOf(cell)) || Boolean(liveFrames(cell.symbol.name)));
 		const glanceMs = (cell: Cell) => (skeletonOf(cell) ? 2000 : liveMs(cell.symbol.name) || 1800);
 		let last = -1;
 		let timer: ReturnType<typeof setTimeout>;
