@@ -4,7 +4,8 @@
 	// underneath, and the swarm clears. Without flyer art it is the fade alone.
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
-	import { WIPE_MS } from './stateShell.svelte';
+	import { WIPE_MS, stateShell } from './stateShell.svelte';
+	import { stateRoad } from '../game/road.svelte';
 
 	// A game can give a fire wave instead (game.wipe.flame): a curtain of flame sweeps up the screen with the
 	// game's own symbols tossed up in it, the scene changes behind the dark middle, and the curtain leaves at the top.
@@ -25,6 +26,17 @@
 				}),
 			).filter((piece) => piece.src)
 		: [];
+
+	// Gear Jammer (game.road): the truck comes straight at the player, its lamps fill the screen, and the other scene is there
+	// as the glare clears (harsh review, 25 Dec 2026: it was a second of plain black)
+	const opening = stateShell.screen === 'intro';
+	const truck = game.road ? fileUrl('decor/card-start.webp') : undefined;
+	const from = (() => {
+		const { left, top, width, height } = stateRoad.cab;
+		const [w, h] = [window.innerWidth, window.innerHeight];
+		return { x: left + width * 0.38 - w * 0.5, y: top + height * 0.62 - h * 0.56, scale: width / Math.min(w * 0.9, h * 0.88) || 0.2 };
+	})();
+	const rays = truck ? Array.from({ length: 26 }, (_, i) => ({ turn: i * 13.85 + ((i * 47) % 9), long: 60 + ((i * 31) % 50), wide: 0.5 + ((i * 17) % 10) / 9, lag: (i * 53) % 260 })) : [];
 
 	const flyer = assetUrl('decor.flyer');
 	const LAYERS = [
@@ -51,8 +63,15 @@
 		: [];
 </script>
 
-<div class="wipe" style:--ms="{WIPE_MS}ms" aria-hidden="true">
+<div class="wipe" class:opening style:--ms="{WIPE_MS}ms" aria-hidden="true">
+	{#if truck}
+		<div class="hush"></div>
+		<div class="rush">{#each rays as ray}<i class="ray" style:--turn="{ray.turn}deg" style:--long="{ray.long}vmax" style:--wide="{ray.wide}vmin" style:animation-delay="{ray.lag}ms"></i>{/each}</div>
+		<img class="truck" src={truck} alt="" style:--x="{from.x}px" style:--y="{from.y}px" style:--from={from.scale} />
+		<div class="glare"></div>
+	{:else}
 	<div class="dark"></div>
+	{/if}
 	{#if wave}
 		<div class="curtain">
 			{#each tongues as tongue}
@@ -101,12 +120,33 @@
 		pointer-events: none;
 	}
 
+	/* out of the title screen: over it */
+	.wipe.opening { z-index: 95; }
+
 	.dark {
 		position: absolute;
 		inset: 0;
 		background: #07030d;
 		animation: dark var(--ms) linear both;
 	}
+
+	.hush { position: absolute; inset: 0; background: #0b0712; animation: hush var(--ms) linear both; }
+	@keyframes hush { 0% { opacity: 0; } 14%, 40% { opacity: 0.6; } 52%, 100% { opacity: 0; } }
+	.rush { position: absolute; left: 50%; top: 56%; }
+	.rush .ray { left: 0; top: 0; width: var(--long); height: var(--wide); aspect-ratio: auto; border-radius: 50%; background: linear-gradient(90deg, transparent, #fff2c8 60%, #fff); transform-origin: 0 50%; opacity: 0; animation: ray 420ms ease-in 3; }
+	@keyframes ray { 0% { transform: rotate(var(--turn)) translateX(8vmax) scaleX(0.1); opacity: 0; } 30% { opacity: 0.75; } 100% { transform: rotate(var(--turn)) translateX(80vmax) scaleX(1); opacity: 0; } }
+	/* grown about its grille, so it is the lamps and the bumper that reach the player */
+	.truck { position: absolute; left: 50%; top: 56%; width: min(90vw, 88vh); translate: -38% -62%; transform-origin: 38% 62%; animation: charge var(--ms) both; }
+	@keyframes charge {
+		/* it is the one on the road: it sits back, then comes */
+		0% { transform: translate(var(--x), var(--y)) scale(var(--from)); }
+		11% { transform: translate(var(--x), calc(var(--y) - 1vh)) scale(calc(var(--from) * 0.93)); animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.5); }
+		42% { transform: scale(5.4) rotate(2deg); opacity: 1; }
+		49% { opacity: 1; }
+		50%, 100% { transform: scale(5.8) rotate(2deg); opacity: 0; }
+	}
+	.glare { position: absolute; inset: -20%; background: radial-gradient(closest-side, #ffe9b4 0%, #ffcf74 30%, #f98a22 62%, #8f2a08 100%) #8f2a08; animation: glare var(--ms) linear both; }
+	@keyframes glare { 0%, 24% { opacity: 0; } 43%, 51% { opacity: 1; scale: 1; } 72%, 100% { opacity: 0; scale: 1.5; } }
 
 	i {
 		position: absolute;

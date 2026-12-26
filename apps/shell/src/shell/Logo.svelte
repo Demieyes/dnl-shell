@@ -32,6 +32,8 @@
 		left: calc((var(--board-left) + var(--board-width) * 1.05 + 100vw) / 2);
 		transform: translateX(-50%);
 	}
+	/* a phone on its side: small enough to clear his hat */
+	@media (min-aspect-ratio: 2/1) { .logo[data-corner='cab'] { width: calc(var(--logo-wide) * 0.76 * var(--u)); } }
 
 	.logo[data-corner='right'] {
 		right: calc(22 * var(--u));

@@ -204,10 +204,6 @@
 
 	{#if stateShell.screen === 'game'}
 		<ControlBar />
-		{#if stateShell.wipe}
-			{#key stateShell.wipe}<Wipe />{/key}
-		{/if}
-
 		{#if stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
 			<button type="button" class="skip" class:aside={Boolean(game.hud?.skipAside)} class:gutter={gutterSkip} class:mirrored class:compact={compactSkip} style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (asking = true)}>Skip bonus</button>
 		{/if}
@@ -241,6 +237,11 @@
 
 	{#if stateShell.screen === 'intro' || stateShell.sailing}
 		{#if game.titleScreen}<TitleScreen />{:else}<IntroCard />{/if}
+	{/if}
+
+	<!-- (outside the game's own block: a road game's title drives into the game behind it) -->
+	{#if stateShell.wipe}
+		{#key stateShell.wipe}<Wipe />{/key}
 	{/if}
 
 	{#if stateShell.screen === 'loading'}

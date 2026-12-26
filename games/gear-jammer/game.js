@@ -55,7 +55,7 @@ export default {
 
 	board: { kind: 'tumble', hitch: true, roll: { blanksIn: 'spins' }, winFx: 'fire', winHold: 820, tease: true, symbolScale: { H1: 1.1, H2: 1.1, H3: 1.06, H4: 1.06, S: 1.06, L1: 0.98, L2: 0.98, L3: 0.98, L4: 0.98, L5: 0.98, W: 0.98, P: 0.98, R: 1 } },
 	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 36, ms: 1406 }, H2: { frames: 36, ms: 1150 }, H3: { frames: 36, ms: 1354 }, H4: { frames: 36, ms: 1484 }, R: { frames: 36, ms: 1302 }, S: { frames: 36, ms: 2000 }, L1: { frames: 36, ms: 1700 }, L2: { frames: 36, ms: 1700 }, L3: { frames: 36, ms: 1700 }, L4: { frames: 36, ms: 1800 }, L5: { frames: 36, ms: 1700 }, W: { frames: 36, ms: 1500 }, P: { frames: 36, ms: 1500 } } }, // source/live, tools/make_low_clips.py
-	titleScreen: { caps: 'symbol:L4' },
+	titleScreen: { caps: 'symbol:L4', films: true },
 	bonusStart: {},
 	hud: { skin: 'clean', tone: ['#1c0d12', '#d7dbe6', '#e0202a'], skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
 	cardScene: { glow: '#ff9a2e', bright: true },
@@ -66,8 +66,8 @@ export default {
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: 'The Big Rig', line: 'It hooks every loaded wild and adds their numbers up', featureSlot: 4 },
-			{ title: 'Night Haul', line: 'Once the Big Rig is in, it stays and keeps its number', featureSlot: 7 },
+			{ title: 'The Big Rig', line: 'It hooks every loaded wild and adds their numbers up', featureSlot: 4, video: 'cards/intro-1.mp4' },
+			{ title: 'Night Haul', line: 'Once the Big Rig is in, it stays and keeps its number', featureSlot: 7, video: 'cards/intro-2.mp4' },
 		],
 	},
 

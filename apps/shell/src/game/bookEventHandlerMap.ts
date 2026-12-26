@@ -369,6 +369,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// it was left to setWin until Dec 2026, and no max win was ever celebrated. Shown even if the player is skipping.
 		stateShell.spinWin = bookEvent.amount;
 		stateShell.hurry = false;
+		if (game.road) await tumbleBoard.hush();
 		stateShellDerived.react(game.character.extras?.includes('max') ? 'max' : 'bigwin');
 		await stateShellDerived.present({ type: 'banner', tier: 'max', amount: bookEvent.amount, per: 1 });
 	},

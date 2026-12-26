@@ -28,6 +28,7 @@
 	const replayModeLabel = replayMode.key.toUpperCase() === 'BASE' ? 'BASE' : replayName;
 	const social = Boolean(stateShellDerived.jurisdiction().socialCasino);
 	const times = (value: number) => `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}x`;
+	import { stateRoad } from '../game/road.svelte';
 	import { audio } from './audio';
 	import LogoArt from './LogoArt.svelte';
 	import { noAlphaVideo, openLater } from './preload';
@@ -103,10 +104,22 @@
 	};
 
 	const start = () => {
-		if (!done || stateShell.sailing) return;
+		if (!done || stateShell.sailing || driving) return;
 		if (ship && root) sail();
 		audio.play('sfx.confirm');
 		audio.music('music.base');
+		// Gear Jammer: the truck on the title comes straight at the player and the game is there as its lamps clear (harsh
+		// review, 26 Dec 2026: it was a hard cut, and the truck turned up a moment late)
+		const cab = game.road && !replay && !matchMedia('(prefers-reduced-motion: reduce)').matches && root?.querySelector('.hero')?.getBoundingClientRect();
+		if (cab) {
+			stateRoad.cab = { left: cab.left, top: cab.top, width: cab.width, height: cab.height };
+			driving = true;
+			void stateShellDerived.wipe(enter, true);
+		} else enter();
+	};
+	/** the title's truck is on its way at the player */
+	let driving = $state(false);
+	const enter = () => {
 		if (game.entrance?.style) stateShell.entering = true;
 		stateShell.screen = 'game';
 		// Picks up a round that was interrupted, if the RGS reported one.
@@ -133,7 +146,7 @@
 	{/if}
 
 	{#if idle || poster}
-		<div class="hero" class:left={game.character?.side === 'left'} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:flip={Boolean(game.character?.flip)}>
+		<div class="hero" class:left={game.character?.side === 'left'} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:driving class:flip={Boolean(game.character?.flip)}>
 			{#if picture}
 				<img src={picture} alt="" draggable="false" />
 			{:else if idle}
@@ -485,7 +498,14 @@
 		left: 50%; right: auto; top: calc(var(--top) + (100vh - var(--top) - var(--bar) - var(--h)) * 0.55); bottom: auto;
 		height: var(--h); width: calc(var(--h) * 846 / 650); aspect-ratio: auto; transform: translateX(-46%);
 	}
+	/* its two films (filmed from the game itself): one on each side of the truck, or in a row over it on an upright screen */
+	.title:not(.portrait):has(.hero.truck) .films { left: 3vw; right: 3vw; top: auto; bottom: calc(25 * var(--t)); width: auto; grid-template-columns: repeat(2, min(27vw, 46vh)); justify-content: space-between; gap: 0; }
+	.title.portrait:has(.hero.truck) { --film: min(44vw, 24vh); }
+	.title.portrait:has(.hero.truck):has(.films) .hero.truck { --top: calc(2vh + 0.7 * var(--lw) + var(--film) * 0.625 + 6.5vh); }
+	.title.portrait:has(.hero.truck) .films { left: 50%; right: auto; translate: -50% 0; top: calc(2vh + 0.7 * var(--lw)); width: max-content; grid-template-columns: repeat(2, var(--film)); gap: 4vw; }
+	.title:has(.hero.truck) .film figcaption { font-size: max(8px, 2.1vmin); letter-spacing: 0.02em; }
 	.title .hero.truck { animation-name: arrive; }
+	.title .hero.truck.driving { visibility: hidden; }
 	@keyframes arrive { from { opacity: 0; scale: 0.7; } }
 	.title .hero.truck img { inset: auto; position: absolute; left: -1.65%; top: -123.7%; width: 106.4%; height: 246.2%; max-width: none; }
 	.title.portrait:has(.hero.truck) { --lw: calc(88 * var(--t)); --bar: calc(25 * var(--t)); }

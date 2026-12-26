@@ -48,6 +48,19 @@
 		boardMarks.cab = { x: (middle - rect.left) * k, y: (cab.top + cab.height * 0.06 - rect.top) * k };
 	});
 
+	$effect(() => {
+		stateRoad.cab = { ...cab };
+	});
+	/** while it charges at the player in the change of scene, the one on the road is that one */
+	let gone = $state(false);
+	const arriving = stateShell.wipe; // the charge out of the title screen: this one is only just here, and stands as the glare clears
+	$effect(() => {
+		if (arriving && stateShell.wipe === arriving) return;
+		if (!stateShell.wipe) return void (gone = false);
+		gone = true;
+		const back = setTimeout(() => (gone = false), 950);
+		return () => clearTimeout(back);
+	});
 	let canvas = $state<HTMLCanvasElement>();
 	let body = $state<HTMLDivElement>();
 	let working = $state(false);
@@ -252,7 +265,8 @@ void main(){
 					const v = dark > 0.5 ? [0.46, 0.48, 0.68] : [0.95, 0.88, 0.84];
 					box(puff.x - puff.r, puff.y - puff.r, puff.r * 2, puff.r * 2, BLOB, [...v, puff.k * 0.62]);
 				}
-				flush(false, dpr);
+				for (const pass of [0, 1]) {
+				if (pass) flush(false, dpr);
 				// flames from the stacks: orange through the bonus, blue on nitro
 				const nitro = now < stateRoad.nitroUntil;
 				if (dark > 0.05 || nitro || foot > 0.05)
@@ -264,9 +278,13 @@ void main(){
 							const r = cab.width * (0.075 * (1 - e) ** 0.7 + 0.016) * (nitro ? 1 : Math.min(1, Math.max(dark, foot * 2.2)) * (1 + foot * 0.35));
 							const j = Math.sin(now * 0.031 + q * 2.1) * cab.width * 0.018 * e;
 							const c = nitro ? [0.25 + 0.5 * (1 - e), 0.55 + 0.35 * (1 - e), 1] : [1, 0.66 - 0.44 * e, 0.27 - 0.24 * e];
-							box(x + side * e * reach - r, y + j - (upright ? 0 : e * reach * 0.4) - r + r * 0.5, r * 2, r * 2, BLOB, [...c, 0.85 * (1 - e * 0.5)]);
+							// (painted over the sky, not added to it: on the pink dusk the sum came out white)
+							const [bx, by] = [x + side * e * reach - r, y + j - (upright ? 0 : e * reach * 0.4) - r + r * 0.5];
+							if (pass) box(bx + r * 0.45, by + r * 0.45, r * 1.1, r * 1.1, BLOB, [1, 0.82, 0.42, 0.5 * (1 - e)]);
+							else box(bx, by, r * 2, r * 2, BLOB, [...c, 0.92 * (1 - e * 0.55)]);
 						}
 					}
+				}
 				// the lamps burn down the road ahead while the foot is down
 				if (foot > 0.05)
 					for (const at of [0.129, 0.638]) {
@@ -285,6 +303,8 @@ void main(){
 			last = now;
 			speed += (roadGoal(now) - speed) * (1 - 0.9 ** frames);
 			off = (off + (calm ? 0.3 : 0.5) * speed * frames) % (512 * 750 * 170 / 10);
+			// (under the glare of the change of scene it is night, or day, at once)
+			if (stateShell.wipe) dark = stateShell.scene === 'bonus' ? 1 : 0;
 			dark += Math.max(-0.12 * frames, Math.min(0.12 * frames, (stateShell.scene === 'bonus' ? 1 : 0) - dark));
 			if (stateRoad.kick !== kicked) {
 				kicked = stateRoad.kick;
@@ -434,7 +454,7 @@ void main(){
 
 <div class="road" class:working aria-hidden="true">
 	<canvas bind:this={canvas}></canvas>
-	<div class="cab" class:night style:left="{cab.left}px" style:top="{cab.top}px" style:width="{cab.width}px" style:height="{cab.height}px">
+	<div class="cab" class:night class:gone style:left="{cab.left}px" style:top="{cab.top}px" style:width="{cab.width}px" style:height="{cab.height}px">
 		<span class="shadow"></span>
 		<div class="body" bind:this={body}>
 			<img src={cabArt} alt="" draggable="false" />
@@ -462,8 +482,9 @@ void main(){
 	canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 300ms; }
 	.working canvas { opacity: 1; }
 	.cab { position: absolute; }
+	.cab.gone { visibility: hidden; }
 	.body { position: absolute; inset: 0; transform-origin: 38.4% 100%; will-change: transform; }
-	.body > img, .driver img { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter 700ms; }
+	.body > img, .driver img { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter 250ms; }
 	.night .body > img { filter: brightness(0.74) saturate(1.05) hue-rotate(-6deg); }
 	.driver { position: absolute; }
 	/* until his clips for this window are made: he breathes, laughs and bounces on the sill */
@@ -478,7 +499,7 @@ void main(){
 	.night .driver { filter: brightness(0.74) saturate(1.05) hue-rotate(-6deg); }
 	.shadow { position: absolute; left: 3%; right: 26%; bottom: -3%; height: 11%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), transparent); }
 	.lamp { position: absolute; top: 67.5%; width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(255, 244, 200, 0.95), rgba(255, 224, 130, 0.5) 32%, rgba(255, 190, 80, 0.14) 62%, transparent); opacity: 0.35; transition: opacity 700ms, scale 700ms; }
-	.night .lamp { opacity: 1; scale: 1.9; }
+	.night .lamp { opacity: 0.85; scale: 1.1; }
 	.lamp.flash { animation: flash 300ms 3; }
 	@keyframes flash { 40% { opacity: 1; scale: 2.8; } }
 </style>

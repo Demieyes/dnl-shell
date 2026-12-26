@@ -14,6 +14,8 @@ export const stateRoad = $state({
 	nitroUntil: 0,
 	/** the horn is blowing until this time */
 	hornUntil: 0,
+	/** where the cab stands on the screen, in pixels: the change of scene starts from there (shell/Wipe.svelte) */
+	cab: { left: 0, top: 0, width: 0, height: 0 },
 	/** the truck puts its foot down (Dylan, 25 Dec 2026: "the truck moving faster at times too with the big hits"): from, until, how hard 1 to 3 */
 	rush: { at: -1e6, until: -1e6, power: 0 },
 });

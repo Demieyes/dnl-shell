@@ -30,7 +30,7 @@
 		max: 8500,
 	};
 	// a routine bonus win counts and clears quickly so the bonus keeps moving
-	const HOLD_MS = props.overlay.quick ? 900 : game.winShow && props.overlay.tier === 'max' ? 6000 : 1600;
+	const HOLD_MS = props.overlay.quick ? 900 : props.overlay.tier === 'max' && game.winShow ? 6000 : props.overlay.tier === 'max' && game.road ? 4600 : 1600;
 	// game.winShow: the max win builds in the dark first and then goes off; its title and its count start there
 	const isMax = props.overlay.tier === 'max';
 	const HIT_MS = game.winShow && isMax ? 1250 : 0;
@@ -200,6 +200,7 @@
 
 	{/if}
 
+	{#if game.road && isMax && done}<div class="blast" aria-hidden="true"></div>{/if}
 	<div class="inner" class:show={Boolean(game.winShow)} class:max={isMax} class:waiting={!hit}>
 		{#key `${shownTier}${hit}`}
 			{#if lettering}
@@ -209,7 +210,7 @@
 			{/if}
 		{/key}
 		<strong class="amount" class:done><PaintedNumber text={formatMoney(bookAmountToMoney(counted))} height="calc(96 * var(--u))" /></strong>
-		{#if game.winShow && isMax}<strong class="times" class:done><PaintedNumber text="{multiple.toLocaleString('en-US')}x" height="calc(70 * var(--u))" /></strong>{/if}
+		{#if (game.winShow || game.road) && isMax}<strong class="times" class:done><PaintedNumber text="{multiple.toLocaleString('en-US')}x" height="calc(70 * var(--u))" /></strong>{/if}
 	</div>
 </button>
 
@@ -224,7 +225,16 @@
 
 	/* Gear Jammer: the truck is flat out while the money counts, so it stays in the light and only the board dims */
 	.banner.road { background: linear-gradient(rgba(5, 3, 7, 0.5) 0%, rgba(5, 3, 7, 0.55) 46%, rgba(5, 3, 7, 0.12) 64%, rgba(5, 3, 7, 0) 80%); }
-	@media (orientation: landscape) { .banner.road { background: linear-gradient(90deg, rgba(5, 3, 7, 0.55), rgba(5, 3, 7, 0.5) 50%, rgba(5, 3, 7, 0.08) 72%); } .banner.road .inner, .banner.road .rays { translate: -19vw 0; } }
+	@media (orientation: landscape) { .banner.road { background: linear-gradient(90deg, rgba(5, 3, 7, 0.55), rgba(5, 3, 7, 0.5) 50%, rgba(5, 3, 7, 0.08) 72%); } .banner.road .inner, .banner.road .rays { translate: -37vh -5.5vh; } }
+	/* upright: on the board as well, never over the truck or his face */
+	@media (orientation: portrait) { .banner.road .inner { translate: 0 -35vh; } .banner.road .rays { translate: 0 -16vh; } }
+	/* the title stays on the board and the money stays off the control bar */
+	.banner.road .lettering { width: calc(790 * var(--u)); }
+	.banner.road .inner.max { margin-top: 0; }
+	/* the max win lands: a white-hot flash off the board, then a gold ring rolling out of it */
+	.blast { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at calc(50% - 37vh) 46%, #fff 0, rgba(255, 226, 120, 0.9) 22%, rgba(255, 150, 20, 0) 62%); animation: blast 900ms ease-out both; }
+	:global(.dnl[data-layout='portrait']) .blast { background: radial-gradient(circle at 50% 34%, #fff 0, rgba(255, 226, 120, 0.9) 22%, rgba(255, 150, 20, 0) 62%); }
+	@keyframes blast { 0% { opacity: 0; } 9% { opacity: 1; } 100% { opacity: 0; } }
 
 	/* slow turning beams of light behind the lettering, as in Vampire Bride */
 	.rays {

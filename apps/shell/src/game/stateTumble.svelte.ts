@@ -603,6 +603,14 @@ const win = async (positions: Position[], amount: number) => {
 	for (const cell of winners) cell.rotation = 0;
 };
 
+/** The money leaves the board before the banner counts it, so the board never gives the total away; the winners stay. */
+const hush = async () => {
+	if (stateTumble.amount === null) return;
+	await animate(200, (t) => (stateTumble.amountPop = 1 - t));
+	Object.assign(stateTumble, { dim: 0, amount: null });
+	for (const cell of stateTumble.cells) if (cell.lit) Object.assign(cell, { lit: false, scaleX: 1, scaleY: 1 });
+};
+
 /** The winners burst and are gone; the board lights up again. */
 const burst = async (positions: Position[]) => {
 	// (Gear Jammer: the Big Rig is part of the win but never cleared by it)
@@ -1108,4 +1116,4 @@ const rattle = async (positions: Position[]) => {
 /** The super bonus symbols light up on their own before their prize is shown. */
 const superFlash = (positions: Position[]) => flash(positions);
 
-export const tumbleBoard = { settle, clear, restore, drop, win, burst, tumble, setMult, boost, flash, wait, blast, superFlash, hitch, change, rattle, slam, park, tow, honk: honkWaves };
+export const tumbleBoard = { settle, clear, restore, drop, win, burst, tumble, hush, setMult, boost, flash, wait, blast, superFlash, hitch, change, rattle, slam, park, tow, honk: honkWaves };

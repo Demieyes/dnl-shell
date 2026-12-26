@@ -159,12 +159,12 @@ const tierForMultiple = (multiple: number): WinTier | null => {
 export const WIPE_MS = 1900;
 let wipes = 0;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const wipe = async (mid: () => void) => {
+const wipe = async (mid: () => void, quiet = false) => {
 	wipes += 1;
 	stateShell.wipe = wipes;
 	// the sound starts with the first creature on screen, not at the scene change half-way
 	// out of a bonus a game can have its own falling version of the sound
-	if (!(stateShell.scene === 'bonus' && audio.fx('transitionOut'))) audio.play('sfx.transition');
+	if (!quiet && !(stateShell.scene === 'bonus' && audio.fx('transitionOut'))) audio.play('sfx.transition');
 	await wait(WIPE_MS / 2);
 	mid();
 	await wait(WIPE_MS / 2);

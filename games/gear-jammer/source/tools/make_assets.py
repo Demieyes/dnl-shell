@@ -71,23 +71,18 @@ def words(lines, px, **c):
     q = [word(t, px, **c) for t in lines]; o = Image.new('RGBA', (max(i.width for i in q), sum(i.height for i in q) - px // 10 * (len(q) - 1))); y = 0
     for i in q: o.alpha_composite(i, ((o.width - i.width) // 2, y)); y += i.height - px // 10
     return o
-ICE = dict(top=(236, 250, 255), low=(96, 170, 255), edge=(10, 18, 70)); RED = dict(top=(255, 120, 96), low=(206, 16, 24), edge=(50, 6, 6))
+ICE = dict(top=(236, 250, 255), low=(96, 170, 255), edge=(10, 18, 70)); HOT = dict(top=(255, 255, 236), low=(255, 158, 0), edge=(120, 12, 0)); RED = dict(top=(255, 120, 96), low=(206, 16, 24), edge=(50, 6, 6))
 FEAT = {1: ('CB RADIO', {}), 4: ('LOADED UP', {}), 5: ('PEDAL DOWN', RED), 7: ('NIGHT HAUL', ICE), 8: ('LONG HAUL', {}), 9: ('KING OF THE ROAD', RED)}
 for n, (w, c) in FEAT.items(): save(centred(word(w, 200, **c), (1000, 300), 960, 270), f'titles/feature-{n}.png')
 [save(centred(words(w.split('|'), 260, **c), (1000, 460), 960, 440), f'titles/tier-{n}.png') for n, w, c in ((4, 'NIGHT HAUL', ICE), (5, 'LONG HAUL', {}), (6, 'KING OF|THE ROAD', RED))]; save(centred(word('TOTAL WIN', 200), (1000, 300), 960, 270), 'titles/total-win.png')
-for n, w, c in (('nice', 'NICE HAUL', {}), ('amazing', 'BIG HAUL', {}), ('epic', 'EPIC HAUL', {}), ('mega', 'MEGA HAUL', RED), ('insane', 'INSANE HAUL', RED), ('max', 'MAX WIN', ICE)): save(centred(word(w, 260, **c), (1400, 500), 1320, 440), f'banners/{n}.png')
+for n, w, c in (('nice', 'NICE HAUL', {}), ('amazing', 'BIG HAUL', {}), ('epic', 'EPIC HAUL', {}), ('mega', 'MEGA HAUL', RED), ('insane', 'INSANE HAUL', RED), ('max', 'MAX WIN', HOT)): save(centred(word(w, 260, **c), (1400, 500), 1320, 440), f'banners/{n}.png')
 logo = trim(rgba(ART + 'logo.png')); save(fit(logo, 1100, 1100), 'titles/logo.png')
 # ---- cards: small scenes made of the game's own pieces
 def card(n, bits, size=(640, 400)):
     im = scene(n, 640, 400, 190, .5, .5).convert('RGBA')
     for q, x, y, h in bits: q = fit(q, 9999, h); im.alpha_composite(q, (round(x - q.width / 2), max(0, round(y - q.height / 2)))) if x - q.width / 2 >= 0 else im.paste(q, (round(x - q.width / 2), round(y - q.height / 2)), q)
     return im
-R, W = rgba(A + 'symbols/R.png'), rgba(A + 'symbols/W.png'); man = trim(tr.crop((566, 750, 960, 1052)))
-save(card('day', [(cab, 320, 250, 400), (NB['L3'], 100, 130, 190)]), 'cards/feature-1.jpg'); save(card('night', [(cab, 320, 250, 390)]), 'cards/feature-7.jpg')
-def numbered(q, v): q = q.copy(); w = fit(word(v, 150, rim=(60, 20, 8)), 400, 190); q.alpha_composite(w, ((q.width - w.width) // 2, round(q.height * .56))); return q
-save(card('day', [(numbered(W, 'x10'), 120, 215, 190), (numbered(W, 'x50'), 520, 215, 190), (numbered(W, 'x25'), 320, 200, 240)]), 'cards/feature-4.jpg'); save(card('night', [(numbered(W, 'x50'), 110, 130, 150), (numbered(W, 'x100'), 530, 130, 150), (cab, 320, 250, 330)]), 'cards/feature-5.jpg')
-save(card('night', [(R, 520, 130, 170), (cab, 270, 250, 360)]), 'cards/feature-8.jpg'); save(card('night', [(R, 170, 200, 280), (R, 470, 200, 280)]), 'cards/feature-9.jpg')
-save(card('day', [(numbered(W, 'x10'), 100, 110, 150), (numbered(W, 'x25'), 540, 110, 150), (R, 320, 235, 270)]), 'cards/callout-1.jpg'); save(card('night', [(R, 320, 210, 320)]), 'cards/callout-2.jpg')
+# (the cards themselves: make_cards.py, after make_depth.py)
 for i in (2, 3, 6):
     for p in (f'cards/feature-{i}.jpg', f'titles/feature-{i}.png'):
         if os.path.exists(A + p): os.remove(A + p)
