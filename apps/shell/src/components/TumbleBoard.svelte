@@ -51,7 +51,7 @@
 	const speed = $derived(stateShell.hurry ? 1 / stateShellDerived.pace() : 1);
 	// upright screens have the logo over the frame's top bar, so there the plaque sits on the bottom bar
 	const upright = $derived(['portrait', 'tablet'].includes(context.stateLayoutDerived.layoutType()));
-	const multAt = $derived(upright ? { x: MULT_AT.x, y: SYMBOL_SIZE * (numRows + 0.62) } : MULT_AT);
+	const multAt = $derived(upright ? { x: MULT_AT.x + SYMBOL_SIZE * (game.board?.signShift ?? 0), y: SYMBOL_SIZE * (numRows + 0.62) } : MULT_AT);
 	// where the sign is drawn now, for the snow a flying multiplier trails on its way there
 	$effect(() => {
 		boardMarks.multAt = multAt;
@@ -395,7 +395,7 @@
 			y={from.y + (to.y - from.y) * flying.t - Math.sin(flying.t * Math.PI) * SYMBOL_SIZE * 0.5}
 			scale={1 + 0.5 * Math.sin(flying.t * Math.PI)}
 			text={flying.text ?? `+${flying.value}`}
-			style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.46 * phoneUp, fill: 0xff5ad0, stroke: { color: 0x2a0626, width: 9 } }}
+			style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.46 * phoneUp, fill: game.board?.flyColor ?? 0xff5ad0, stroke: { color: 0x2a0626, width: 9 } }}
 		/>
 	{/each}
 	<!-- the fire multiplier: a sign on the frame's top bar (on the bottom bar when upright); it jumps on every rise -->

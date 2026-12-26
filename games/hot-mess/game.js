@@ -19,11 +19,13 @@ export default {
 		maxWin: 25000,
 	},
 
+	logoWide: 440,
 	palette: { primary: '#d3261a', secondary: '#ffc933' },
 
 	// a tumbling, pay-anywhere board. Bombs (M) show their value and multiply the win; the sign over the board holds the
 	// total in the two bonuses that keep it.
-	board: { kind: 'tumble', bombs: { label: 'TOTAL MULTI' }, winHold: 820, tease: true, symbolScale: { H1: 1.08, H2: 1.06, H3: 1.08, H4: 1.06, S: 1.08, L1: 0.92, L2: 0.92, L3: 0.92, L4: 0.92, L5: 0.92, M: 1.04 } },
+	frameArt: { size: [1400, 1217], window: [150, 161, 1099, 916] }, // source/tools/make_frame_logo.py
+	board: { kind: 'tumble', bombs: { label: 'TOTAL MULTI' }, signShift: -1.15, flyColor: 0xffb01e, winHold: 820, tease: true, symbolScale: { H1: 1.08, H2: 1.06, H3: 1.08, H4: 1.06, S: 1.08, L1: 0.92, L2: 0.92, L3: 0.92, L4: 0.92, L5: 0.92, M: 1.04 } },
 
 	character: { side: 'right', scale: 0.8, shift: 0.17, canvas: [900, 1600], portrait: true, portraitScale: 1.55 },
 	titleScreen: {},

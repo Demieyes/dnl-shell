@@ -187,6 +187,8 @@ export type GameDefinition = {
 		 *  into the win, which multiplies; the sign over the board shows the bomb total in free spins only. `label` names it
 		 *  (default 'TOTAL MULTI'). `superSymbol`: the super bonus symbol (pays a prize when a bonus starts). */
 		bombs?: { label?: string; superSymbol?: string };
+		/** upright screens: how far the multiplier sign moves sideways, in cells, to stay clear of the character */ signShift?: number;
+		/** the colour of the numbers that fly to the multiplier sign (pink) */ flyColor?: number;
 		/** 'snow': a win throws a frost ring off each winner and the winners hop; as they clear they burst into lumps of
 		 *  snow (Snowball Brawl: reviewers marked plain win animations down) */
 		/** how long a win stays lit before it bursts, ms (520): longer lets the symbols' own clips be seen */ winHold?: number;
