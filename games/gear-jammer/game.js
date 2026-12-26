@@ -24,7 +24,20 @@ export default {
 	palette: { primary: '#c8161f', secondary: '#ffb52e' },
 
 	// ElevenLabs songs, Dylan's picks; loops cut in source/tools/make_music.py
-	audio: { levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] }, musicVolume: 0.45 },
+	// and effects, all his picks; built by source/tools/make_effects.py
+	audio: {
+		fx: {
+			horn: 'audio/horn', chain: 'audio/chain', climb: 'audio/climb', grow: 'audio/grow', nitro: 'audio/nitro', load: 'audio/load', tease: 'audio/tease', cheer: 'audio/woo', laugh: 'audio/laugh', tick: 'audio/climb',
+			// a special spin is called by what the truck does (shell/Road.svelte); he laughs at the load that is coming
+			'call-horn': 'audio/horn', 'call-convoy': 'audio/horn', 'call-nitro': 'audio/nitro', 'call-hook': 'audio/chain', 'call-load': 'audio/laugh',
+		},
+		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },
+		musicVolume: 0.45,
+		volumes: { tick: 0.35 },
+		cuts: { 'sfx.win': ['sfx.win'], 'sfx.bonusland': ['sfx.bonusland'], 'sfx.wildland': ['sfx.wildland'], 'sfx.bonustrigger': ['sfx.bonusland', 'sfx.win'], 'sfx.transition': ['sfx.bonustrigger', 'sfx.bonusland', 'sfx.win'], 'stinger.bigwin': ['sfx.win'], 'stinger.maxwin': ['sfx.win'] },
+		// the songs step back under these, so the two never fight
+		duck: { horn: 0.45, 'call-horn': 0.45, 'call-convoy': 0.45, grow: 0.45, cheer: 0.5, laugh: 0.6, 'call-load': 0.6, 'sfx.bonustrigger': 0.15, 'stinger.bigwin': 0.12, 'stinger.maxwin': 0.12 },
+	},
 
 	// the highway and the truck (shell/Road.svelte) stand where other games have a scene and a character
 	road: { day: 'decor/road-day.jpg', night: 'decor/road-night.jpg', roadside: 'decor/roadside.webp', cab: 'decor/cab-empty.webp', cabSolo: 'decor/cab-solo-empty.webp', driver: 'decor/trucker.webp', driverBox: [690 / 1170, 0, 480 / 1170, 480 / 867] },

@@ -124,6 +124,9 @@ export const audio = {
 		const playing = howl.play();
 		lastPlay.set(id, playing);
 		howl.rate(rate, playing);
+		// game.audio.duck works for the shell's own sounds too (a win stinger over the song)
+		const dip = cfg?.duck?.[id];
+		if (dip !== undefined) duckFor(dip, (howl.duration() || 3) * 1000 / rate);
 	},
 	/** A short tap of a sound: its first fifth of a second, faded out. Used for the rising count-up notes. */
 	tap: (id: SoundId, rate = 1, volume = 0.5) => {

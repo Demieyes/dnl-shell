@@ -161,6 +161,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 		260 + columnDelay * columns.length + longest * 0.12 + (cells.some(isBonus) ? 380 : 0) + (teaseFrom < 0 ? 0 : (columns.length - 1 - teaseFrom) * teaseGap);
 	const teaseAt = teaseFrom < 0 ? 2 : (teaseFrom * columnDelay + 260) / total;
 	let teasing = false;
+	let hush: (() => void) | undefined;
 	const landedAt = new Map<number, number>();
 	const landedCols = new Set<number>();
 	await animate(total, (t) => {
@@ -169,7 +170,8 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 			teasing = true;
 			stateShell.zoom = true;
 			// the game's tease sound (game.audio.fx.tease), if it has one
-			if (!stateShell.skipping) audio.fx('tease');
+			// (a game with rolling reels stops it as the last column lands)
+			if (!stateShell.skipping) game.board?.roll ? (hush = audio.fxLoop('tease')) : audio.fx('tease');
 			if (game.tease?.style === 'frost' || game.tease?.style === 'blaze') stateTumble.frost = columns.filter((reel) => order.get(reel)! > teaseFrom);
 			stateShellDerived.react('tease');
 		}
@@ -222,6 +224,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 		}
 		stateTumble.shake = shake;
 	});
+	hush?.();
 	stateTumble.shake = 0;
 	stateTumble.frost = null;
 	for (const cell of cells) Object.assign(cell, { y: cellY(cell.row), scaleX: 1, scaleY: 1 });
@@ -461,6 +464,7 @@ const land = async (board: RawSymbol[][]) => {
 	let count = 0;
 	let coming = 0;
 	let teasing = false;
+	let hush: (() => void) | undefined;
 	const landed: Promise<unknown>[] = [];
 	/** one column has stopped: it runs a little past and settles back; its bonus symbols and loaded wilds pop */
 	const stopped = async (roll: Roll) => {
@@ -479,6 +483,8 @@ const land = async (board: RawSymbol[][]) => {
 			if (now === game.bonus.triggerCount - 1) audio.fx('anticipation');
 			if (game.polish?.anticipation && !teasing && now === game.bonus.triggerCount - 2) stateShellDerived.react('anticipate');
 		}
+		// loaded wilds clank down as they land (one clank a column)
+		if (!bonus.length && !stateShell.skipping && roll.placed.some((cell) => cell.symbol.name === 'W')) audio.play('sfx.wildland', 0.96 + Math.random() * 0.08);
 		if (sparks) for (const cell of roll.placed) if (cell.symbol.name === 'W') roadFx.sparks(cellX(cell.reel), cellY(cell.row), 7, SYMBOL_SIZE);
 		await animate(bonus.length ? 380 : 230, (t) => {
 			const over = Math.sin(Math.min(1, t * (bonus.length ? 1.6 : 1)) * Math.PI) * (1 - t) * SYMBOL_SIZE * 0.13;
@@ -496,7 +502,8 @@ const land = async (board: RawSymbol[][]) => {
 			if (!teasing) {
 				teasing = true;
 				stateShell.zoom = true;
-				audio.fx('tease');
+				// it runs until the last column is down
+				hush = audio.fxLoop('tease');
 				stateShellDerived.react('tease');
 			}
 			stateTumble.frost = mine.filter((each) => each.reel >= roll.reel).map((each) => each.reel);
@@ -512,6 +519,7 @@ const land = async (board: RawSymbol[][]) => {
 		while (!stateShell.hurry && performance.now() < from + 120 * pace()) await frame();
 	}
 	await Promise.all([...landed, driving]);
+	hush?.();
 	if (rolls !== mine) return;
 	rolls = [];
 	Object.assign(stateTumble, { shake: 0, frost: null });
@@ -948,7 +956,11 @@ const hitch = async (event: HitchEvent, tick: (total: number) => void) => {
 	const finish = async () => {
 		for (const entry of rigs) entry.total = entry.rig.total;
 		show();
-		for (const { cell, rig } of rigs) if (rig.cells.length === 4 && (cell.span ?? 1) === 1) await grow(cell, rig.cells);
+		for (const { cell, rig } of rigs) if (rig.cells.length === 4 && (cell.span ?? 1) === 1) {
+			await grow(cell, rig.cells);
+			// he laughs at the size of it
+			if (!stateShell.skipping && audio.fx('laugh')) stateShellDerived.react('win');
+		}
 	};
 	// (a press this spin goes straight to the sum: the chains are not thrown)
 	if (!rigs.length || stateShell.skipping || stateShell.hurry) {
@@ -988,7 +1000,8 @@ const hitch = async (event: HitchEvent, tick: (total: number) => void) => {
 				mine.total += link.value;
 				show();
 				if (sparks) roadFx.sparks(link.rx, link.ry, 6, SYMBOL_SIZE);
-				audio.play('sfx.click', Math.min(1.7, 1 + 0.08 * home.size));
+				const step = Math.min(1.7, 1 + 0.08 * home.size);
+				if (!audio.fx('climb', step)) audio.play('sfx.click', step);
 			});
 			for (const { rig, cell } of rigs) cell.scaleX = cell.scaleY = 1 + 0.16 * Math.max(0, 1 - (now - (bumps.get(rig.id) ?? -1e4)) / 220);
 		});
@@ -996,6 +1009,7 @@ const hitch = async (event: HitchEvent, tick: (total: number) => void) => {
 		stateTumble.hitch = null;
 	}
 	if (event.nitro) {
+		audio.fx('nitro');
 		await animate(420, (t) => {
 			for (const { cell } of rigs) {
 				cell.rotation = 0.07 * Math.sin(t * Math.PI * 10) * (1 - t * 0.4);
@@ -1021,6 +1035,7 @@ const tow = async (loads: (Position & { value: number })[]) => {
 	const cells = loads.map((load) => ({ load, cell: find(load) })).filter((entry) => entry.cell);
 	if (stateShell.skipping || stateShell.hurry) return cells.forEach(({ load, cell }) => (cell!.symbol = as(load.value)));
 	const { x, y } = boardMarks.cab;
+	audio.fx('chain');
 	stateTumble.hitch = { links: cells.map(({ load, cell }) => ({ id: cell!.id, rx: x, ry: y, x: cellX(cell!.reel), y: cell!.y, value: load.value, reach: 0, ride: 0 })) };
 	await animate(300, (t) => {
 		for (const link of stateTumble.hitch!.links) link.reach = easeOut(t);
@@ -1046,9 +1061,10 @@ const honkWaves = () => {
 };
 
 /** TOW HOOK and FULL LOAD: these cells become something else, one after the other. */
-const change = async (positions: Position[], to: (position: Position, index: number) => RawSymbol) => {
+const change = async (positions: Position[], to: (position: Position, index: number) => RawSymbol, sound?: string) => {
 	const cells = positions.map((position, index) => ({ cell: find(position), symbol: to(position, index) })).filter((entry) => entry.cell);
 	if (stateShell.skipping) return cells.forEach(({ cell, symbol }) => (cell!.symbol = symbol));
+	const own = sound ? audio.fx(sound) : false;
 	const [each, gap] = [260, Math.min(120, 520 / Math.max(1, cells.length))];
 	const length = each + gap * (cells.length - 1);
 	const done = new Set<number>();
@@ -1058,7 +1074,7 @@ const change = async (positions: Position[], to: (position: Position, index: num
 			if (k > 0.35 && !done.has(i)) {
 				done.add(i);
 				cell!.symbol = symbol;
-				if (i % 2 === 0) audio.play('sfx.reelstop', 0.9 + 0.05 * i);
+				if (!own && i % 2 === 0) audio.play('sfx.reelstop', 0.9 + 0.05 * i);
 			}
 			// the old one is knocked flat, the new one drops in from above it with a squash
 			cell!.scaleX = k < 0.35 ? 1 + k * 0.7 : 1.25 - 0.25 * easeOut((k - 0.35) / 0.65);

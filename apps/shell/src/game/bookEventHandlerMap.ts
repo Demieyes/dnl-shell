@@ -797,7 +797,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	fullLoad: async (bookEvent: BookEventOfType<'fullLoad'>) => {
 		stateRoad.kick += 1;
-		await tumbleBoard.change(bookEvent.positions, () => ({ name: bookEvent.symbol }));
+		await tumbleBoard.change(bookEvent.positions, () => ({ name: bookEvent.symbol }), 'load');
 	},
 	towHook: async (bookEvent: BookEventOfType<'towHook'>) => {
 		stateRoad.kick += 1;
