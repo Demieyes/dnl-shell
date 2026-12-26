@@ -318,7 +318,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	bombBlast: async (bookEvent: BookEventOfType<'bombBlast'>) => {
 		stateShell.spinWin = bookEvent.to;
 		const inBonus = stateGame.gameType === 'freegame';
-		await tumbleBoard.blast(bookEvent.bombs, bookEvent.from, bookEvent.to, inBonus ? bookEvent.total : null);
+		// `keep: false`: a bonus whose bombs count for their own spin only (Hot Mess), so nothing goes on the total sign
+		await tumbleBoard.blast(bookEvent.bombs, bookEvent.from, bookEvent.to, inBonus && bookEvent.keep !== false ? bookEvent.total : null);
 	},
 	bombTotal: async (bookEvent: BookEventOfType<'bombTotal'>) => {
 		// the bonus starts with a bomb total already on the sign (the bigger bonuses)

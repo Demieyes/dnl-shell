@@ -34,6 +34,8 @@ node tools/check-character.mjs <id>   the character is the same size at rest and
 node tools/check-tap.mjs                a finger anywhere on the board reaches the reels, on three phone shapes
 node tools/check-roll.mjs               turning reels stop on the round's own symbols at any frame rate (board.roll games)
 node tools/check-skip.mjs <id>        one tap stops a bonus spin at once (walking wilds included)
+python3 tools/review/style.py <id>    drawn like the games that passed (thick dark outlines), not like the rejected ones; then look at
+                                      release/<id>/style-contact.jpg, and at the character beside Trash Alley's and Goat's
 python3 tools/check-wins.py <id> <maths folder>
                                       wins match the paytable; the mystery buy shows its odds in % and they match the maths
 ```
