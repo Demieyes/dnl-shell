@@ -23,6 +23,9 @@ export default {
 
 	palette: { primary: '#c8161f', secondary: '#ffb52e' },
 
+	// ElevenLabs songs, Dylan's picks; loops cut in source/tools/make_music.py
+	audio: { levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] }, musicVolume: 0.45 },
+
 	// the highway and the truck (shell/Road.svelte) stand where other games have a scene and a character
 	road: { day: 'decor/road-day.jpg', night: 'decor/road-night.jpg', roadside: 'decor/roadside.webp', cab: 'decor/cab-empty.webp', cabSolo: 'decor/cab-solo-empty.webp', driver: 'decor/trucker.webp', driverBox: [690 / 1170, 0, 480 / 1170, 480 / 867] },
 	character: { side: 'right', canvas: [900, 1600], handOver: true, extras: ['honk'], clipLengths: { honk: 3250, smallwin: 1208, win: 2375, bigwin: 3708, bonus: 3083, tease: 4000, letdown: 3083 } },
