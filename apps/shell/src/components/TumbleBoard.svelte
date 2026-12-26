@@ -103,11 +103,17 @@
 	// Living symbols (game.liveSymbols, made by tools/make-live-symbols.py) on a board without animated skeletons:
 	// a symbol plays its own clip as it wins, as a bonus symbol triggers, and as a bomb or can goes off.
 	let liveReady = $state(false);
-	// clips with fire standing over the symbol (anchorY): the lowest row is drawn first, so no flame hides the symbol above it
-	const roomy = Object.values(game.liveSymbols?.clips ?? {}).some((clip) => clip.anchorY);
-	const litOrder = $derived(roomy ? [...stateTumble.cells].sort((a, b) => b.row - a.row) : stateTumble.cells);
-	if (game.liveSymbols) preloadLiveSymbols().then(() => (liveReady = true));
 	const LIVE_CLIPS = ['win', 'trigger', 'boost', 'glance'];
+	// which symbol draws over which, in games whose clips reach out of their cell (anchorY). Fire standing over a symbol
+	// never hides the one above it: lower rows go behind. Something that climbs out of its symbol (clip.front: the ghost, a
+	// blast) is over every neighbour, winning or not, lower rows in front.
+	const roomy = Object.values(game.liveSymbols?.clips ?? {}).some((clip) => clip.anchorY);
+	const depth = (cell: Cell) => {
+		if (!roomy) return 0;
+		const front = game.liveSymbols?.clips[cell.symbol.name]?.front && LIVE_CLIPS.includes(cell.clip);
+		return front ? 100 + cell.row : cell.lit ? 50 - cell.row : cell.clip === 'glance' ? 1 : 0;
+	};
+	if (game.liveSymbols) preloadLiveSymbols().then(() => (liveReady = true));
 
 	// game.polish.livingBoard: between spins the board never sits still. Every couple of seconds one or two symbols
 	// play their own clip (a 'glance'), never two neighbours at once, never the same one twice running, and only while
@@ -190,6 +196,7 @@
 		scale={{ x: cell.scaleX * pose.scaleX * move.scaleX, y: cell.scaleY * pose.scaleY * move.scaleY }}
 		rotation={cell.rotation + pose.rotation + move.rotation}
 		alpha={cell.ghost ? 0 : cell.alpha}
+		zIndex={depth(cell)}
 	>
 		{@const data = skeletonOf(cell)}
 		{#if data}
@@ -279,7 +286,7 @@
 		</Container>
 	{/if}
 	<!-- in their own layer: cells that come in later must still draw under the Big Rig -->
-	<Container>
+	<Container sortableChildren={roomy}>
 		{#each stateTumble.cells as cell (cell.id)}
 			{#if !cell.lit && cell.symbol.name !== 'R'}{@render cellView(cell)}{/if}
 		{/each}
@@ -311,7 +318,7 @@
 		/>
 	{/if}
 	<!-- in their own layer, so the snow below always draws over the lit symbols whenever they light up -->
-	<Container>
+	<Container sortableChildren={roomy}>
 		{#if tileSpec}
 			<Container>
 				{#each stateTumble.cells as cell (cell.id)}
@@ -319,7 +326,7 @@
 				{/each}
 			</Container>
 		{/if}
-		{#each litOrder as cell (cell.id)}
+		{#each stateTumble.cells as cell (cell.id)}
 			{#if cell.lit}{@render cellView(cell)}{/if}
 		{/each}
 	</Container>

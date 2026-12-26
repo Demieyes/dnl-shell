@@ -15,6 +15,13 @@ def key(f, fire=False):
         r = np.where(mix, np.minimum(255, r / share), r); g = np.where(mix, np.clip((g - 55 * (1 - share)) / share, 0, r * .75), g); b = np.where(mix, np.minimum(b, g * .4), b); a = np.where(mix, np.minimum(a, share), a)
     a *= FADE; a[a < .03] = 0
     return np.dstack([b, g, r, a * 255]).clip(0, 255).astype(np.uint8)
+def clean_tooth(f):  # the nervous clip came with a pale blue smudge on one tooth: paint it the tooth's own cream
+    x0, x1, y0, y1 = 400, 580, 890, 1010; q = f[y0:y1, x0:x1]; b, g, r = [q[..., i].astype(int) for i in range(3)]
+    blue = ((b - r > 6) & (g > 120)).astype(np.uint8); blue = cv2.dilate(blue, np.ones((9, 9), np.uint8)); cream = (b > 175) & (r - b > 4) & (r - b < 45)
+    line = (np.maximum(np.maximum(r, g), b) < 95) | (g - r > 18) & (b < 120); blue[line] = 0
+    if blue.any() and cream.any():
+        soft = cv2.GaussianBlur(blue.astype(np.float32), (5, 5), 0)[..., None]; q[:] = (q * (1 - soft) + np.median(q[cream], axis=0) * soft).astype(np.uint8)
+    return f
 names = sys.argv[1:] or ['idle', 'win', 'bigwin', 'bonus', 'tease', 'letdown']; lengths = {}
 for n in names:
     cap = cv2.VideoCapture(f'{G}source/gator/{n}.mp4'); small = []; total = 0
@@ -28,7 +35,7 @@ for n in names:
     cap = cv2.VideoCapture(f'{G}source/gator/{n}.mp4')
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', '24', '-i', '-', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '33', '-deadline', 'good', '-cpu-used', '4', '-auto-alt-ref', '0', f'{OUT}{n}.webm'], stdin=subprocess.PIPE); ims = []
     for i in range(end):
-        q = key(cap.read()[1], n == 'bigwin'); p.stdin.write(q.tobytes())
+        f = cap.read()[1]; q = key(clean_tooth(f) if n == 'tease' else f, n == 'bigwin'); p.stdin.write(q.tobytes())
         if i % 2 == 0: ims.append(Image.fromarray(cv2.cvtColor(q, cv2.COLOR_BGRA2RGBA)).resize((360, 640), Image.LANCZOS))
         if n == 'idle' and i == 0: Image.fromarray(cv2.cvtColor(q, cv2.COLOR_BGRA2RGBA)).save(OUT + 'poster.png')
     p.stdin.close(); p.wait(); ims[0].save(f'{OUT}{n}.webp', save_all=True, append_images=ims[1:], duration=83, loop=0, quality=78, method=4)
