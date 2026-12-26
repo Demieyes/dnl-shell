@@ -11,7 +11,7 @@
 export default {
 	id: 'gear-jammer',
 	title: 'Gear Jammer',
-	version: '0.1.0',
+	version: '0.1.2',
 
 	questionnaire: {
 		character: 'A big burly loudmouth trucker with a huge moustache, hanging out of the window of his red big rig, laughing up at the reels',

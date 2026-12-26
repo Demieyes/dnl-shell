@@ -449,10 +449,14 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// a bonus that paid little (under 30x the bet) lets him down
 		if (bookAmountToMultiple(bookEvent.amount) < 30) stateShellDerived.react('letdown');
 		// The game does not return on its own: the summary waits for the player.
-		await stateShellDerived.present({ type: 'summary', amount: bookEvent.amount });
+		// what the round paid: a win on the spin that started the bonus counts too, and freeSpinEnd leaves it out (26 Dec 2026)
+		const paid = Math.max(bookEvent.amount, stateBet.winBookEventAmount || 0);
+		await stateShellDerived.present({ type: 'summary', amount: paid });
 		await stateShellDerived.wipe(() => {
 			stateGame.gameType = 'basegame';
 			stateShell.freeSpins = null;
+			// back in the main game the WIN box holds what the whole bonus paid, not its last spin (26 Dec 2026)
+			stateShell.spinWin = paid;
 			// the main game's fire multiplier starts again at x1: the bonus's never carries over
 			if (tumbling) tumbleBoard.setMult(bombs ? 0 : 1, true);
 			if (bombs) stateTumble.plaque = false;

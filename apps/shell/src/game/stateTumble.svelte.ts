@@ -349,7 +349,10 @@ const filler = (above?: string): RawSymbol => {
 	return { name };
 };
 /** Moves a column on by `rows`; what leaves at the bottom comes back in at the top as the next symbol. True once it stands on its result. */
-const turn = (roll: Roll, rows: number) => {
+const turn = (roll: Roll, rows: number): boolean => {
+	// never more than most of a row at once: a slow frame (Engine's hidden pane, 26 Dec 2026) moved a column 3 rows in one go and
+	// what had just landed left again at the bottom and came back as a filler, so the board showed symbols the round did not have
+	for (; rows > 0.8; rows -= 0.8) if (turn(roll, 0.8)) return true;
 	let step = rows * SYMBOL_SIZE;
 	const first = roll.placed.at(-1);
 	if (roll.left && !roll.left.length && first) step = Math.min(step, cellY(1) - first.y);
