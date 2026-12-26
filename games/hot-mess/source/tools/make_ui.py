@@ -80,7 +80,7 @@ for i, (n, t) in enumerate([('nice', 'NICE!'), ('amazing', 'AMAZING!'), ('epic',
     lettering(t, (1400, 500), f'{A}banners/{n}.png', red=n in ('max', 'insane'), seed=i + 3)
 for slot, t in {1: 'EXTRA|SPICY', 4: 'BOMB|BITE', 7: 'MEDIUM|HEAT', 8: 'EXTRA|HOT', 9: 'GHOST|PEPPER'}.items():
     lettering(t.replace('|', ' '), (1000, 300), f'{A}titles/feature-{slot}.png', red=slot == 9, seed=slot)
-for tier, t in {4: 'MEDIUM HEAT', 5: 'EXTRA HOT', 6: 'GHOST PEPPER'}.items(): lettering(t, (1000, 300), f'{A}titles/tier-{tier}.png', red=tier == 6, seed=tier + 3)
+for tier, t in {4: 'MEDIUM|HEAT', 5: 'EXTRA|HOT', 6: 'GHOST|PEPPER'}.items(): lettering(t, (1000, 460), f'{A}titles/tier-{tier}.png', red=tier == 6, seed=tier + 3)
 lettering('TOTAL WIN', (1000, 300), f'{A}titles/total-win.png', seed=5)
 sign()
 day, night = Image.open(S + 'scene-sunset.png').convert('RGB'), Image.open(S + 'scene-night.png').convert('RGB')
