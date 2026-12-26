@@ -21,7 +21,7 @@
 	import { L2DProvider, L2DTrack, L2DEvents, L2DBone, loadSet, pickTier } from '../l2d';
 	import { Assets, Texture, Rectangle as PixiRect } from 'pixi.js';
 	import { hasAsset, fileUrl } from '../game/assets';
-	import { liveFrames, liveMs, liveScale, preloadLiveSymbols } from '../game/liveSymbols';
+	import { liveAnchor, liveFrames, liveMs, liveScale, preloadLiveSymbols } from '../game/liveSymbols';
 	import { idleClock, idlePose } from '../game/idle.svelte';
 	import { reactPose } from '../game/react';
 	import SnowFx from './SnowFx.svelte';
@@ -103,6 +103,9 @@
 	// Living symbols (game.liveSymbols, made by tools/make-live-symbols.py) on a board without animated skeletons:
 	// a symbol plays its own clip as it wins, as a bonus symbol triggers, and as a bomb or can goes off.
 	let liveReady = $state(false);
+	// clips with fire standing over the symbol (anchorY): the lowest row is drawn first, so no flame hides the symbol above it
+	const roomy = Object.values(game.liveSymbols?.clips ?? {}).some((clip) => clip.anchorY);
+	const litOrder = $derived(roomy ? [...stateTumble.cells].sort((a, b) => b.row - a.row) : stateTumble.cells);
 	if (game.liveSymbols) preloadLiveSymbols().then(() => (liveReady = true));
 	const LIVE_CLIPS = ['win', 'trigger', 'boost', 'glance'];
 
@@ -221,7 +224,7 @@
 			{@const frames = liveReady && LIVE_CLIPS.includes(cell.clip) ? liveFrames(cell.symbol.name) : undefined}
 			{#if frames}
 				{#key cell.clip}
-					<AnimatedSprite textures={frames} anchor={0.5} width={sizeOf(cell) * liveScale()} height={sizeOf(cell) * liveScale()} animationSpeed={liveSpeed(cell, frames.length)} loop={false} play />
+					<AnimatedSprite textures={frames} anchor={liveAnchor(cell.symbol.name)} width={sizeOf(cell) * liveScale(cell.symbol.name)} height={sizeOf(cell) * liveScale(cell.symbol.name)} animationSpeed={liveSpeed(cell, frames.length)} loop={false} play />
 				{/key}
 			{:else if cell.clip === 'roll' && blurTex[cell.symbol.name]}
 				<BaseSprite texture={blurTex[cell.symbol.name]} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell) * 1.25} />
@@ -316,7 +319,7 @@
 				{/each}
 			</Container>
 		{/if}
-		{#each stateTumble.cells as cell (cell.id)}
+		{#each litOrder as cell (cell.id)}
 			{#if cell.lit}{@render cellView(cell)}{/if}
 		{/each}
 	</Container>

@@ -14,8 +14,11 @@ export const liveFrames = (id: string) => loaded.get(id);
 /** How long a symbol's win clip runs at normal speed, in milliseconds. */
 export const liveMs = (id: string) => live?.clips[id]?.ms ?? 0;
 
-/** The clip frame's size against the symbol's cell. */
-export const liveScale = () => live?.scale ?? 1;
+/** The clip frame's size against the symbol's cell; a clip filmed with more room round it has its own. */
+export const liveScale = (id = "") => live?.clips[id]?.scale ?? live?.scale ?? 1;
+
+/** Where the symbol's middle sits in the clip's frame, top to bottom (0.5: the middle). */
+export const liveAnchor = (id: string) => ({ x: 0.5, y: live?.clips[id]?.anchorY ?? 0.5 });
 
 /** Loads every clip behind the title screen, one after another, so the first win already plays its clip. */
 export const preloadLiveSymbols = async () => {
@@ -29,12 +32,13 @@ export const preloadLiveSymbols = async () => {
         src: url,
         data: { alphaMode: "premultiply-alpha-on-upload" },
       });
+      const size = clip.frame ?? live.frame;
       const frames = Array.from({ length: clip.frames }, (_, index) => {
-        const x = (index % live.cols) * live.frame;
-        const y = Math.floor(index / live.cols) * live.frame;
+        const x = (index % live.cols) * size;
+        const y = Math.floor(index / live.cols) * size;
         return new Texture({
           source: sheet.source,
-          frame: new Rectangle(x, y, live.frame, live.frame),
+          frame: new Rectangle(x, y, size, size),
         });
       });
       loaded.set(id, frames);

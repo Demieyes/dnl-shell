@@ -1,35 +1,34 @@
-"""Cut source/symbols.png into assets/symbols/*.png (512 x 512, clear background). Run from the repo root."""
-from pathlib import Path
+"""Cut source/symbols-low.png and symbols-high.png (3 x 2 each) into assets/symbols/*.png (512 x 512, clear background).
+Run from the repo root."""
 import cv2, numpy as np
 from PIL import Image
-G = Path('games/hot-mess'); SIZE, ART = 512, 458
-a = np.array(Image.open(G / 'source/symbols.png').convert('RGB'))
-near = (a.min(axis=2) > 236).astype(np.uint8); ff = near.copy()
-cv2.floodFill(ff, np.zeros((a.shape[0] + 2, a.shape[1] + 2), np.uint8), (2, 2), 2)
-fg = (ff != 2).astype(np.uint8)
-n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(fg, np.ones((9, 9), np.uint8)))
-cells = {'H1': (0, 0), 'H2': (1, 0), 'H3': (2, 0), 'H4': (3, 0), 'L1': (0, 1), 'L2': (1, 1), 'L3': (2, 1), 'L4': (3, 1), 'L5': (0, 2), 'M': (1, 2), 'S': (2, 2)}
-centres = {k: ((c + .5) * 384 - 10, (.5 + r) * 341 - 20) for k, (c, r) in cells.items()}
-own = {k: np.zeros(fg.shape, np.uint8) for k in cells}
-for i in range(1, n):
-    if st[i][4] < 60: continue
-    x, y = st[i][0] + st[i][2] / 2, st[i][1] + st[i][3] / 2
-    if x > 1152 and y > 672: continue  # the milk bottle is not a symbol
-    k = min(centres, key=lambda q: (centres[q][0] - x) ** 2 + (centres[q][1] - y) ** 2)
-    own[k] |= ((lab == i) & (fg > 0)).astype(np.uint8)
-for k, m in own.items():
-    if k == 'H3':  # paper showing through between his legs and tail (his eyes, higher up, stay white)
-        gap = (near > 0) & (m > 0) & (np.arange(1024)[:, None] > 175)
-        m[cv2.dilate(gap.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0] = 0
-    # the picture's own edge pixels are dark outline mixed with white: the darker, the more solid
-    grey = a.min(axis=2).astype(np.float32); inner = cv2.erode(m, np.ones((3, 3), np.uint8), iterations=2)
-    alpha = np.where(inner > 0, 255, np.where(m > 0, np.clip((250 - grey) * 1.25, 0, 255), 0)).astype(np.uint8)
-    rgb = a.copy()
-    edge = (m > 0) & (inner == 0); rgb[edge] = np.minimum(rgb[edge], 40)  # no white fringe on a dark board
-    if k == 'M':  # the bomb: black instead of red, so it stands out from the red pepper and the crawfish
-        hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV); red = ((hsv[..., 0] < 5) | (hsv[..., 0] > 172)) & (hsv[..., 1] > 150) & (np.arange(1024)[:, None] > 738)
-        v = hsv[..., 2].astype(np.float32) / 255
-        for c, t in enumerate((92, 78, 104)): rgb[..., c] = np.where(red, np.clip(v * t, 0, 255), rgb[..., c])
-    out = Image.fromarray(np.dstack([rgb, alpha])); out = out.crop(out.getchannel('A').getbbox())
-    s = ART / max(out.size); out = out.resize((round(out.width * s), round(out.height * s)), Image.LANCZOS)
-    c = Image.new('RGBA', (SIZE, SIZE)); c.paste(out, ((SIZE - out.width) // 2, (SIZE - out.height) // 2)); c.save(G / f'assets/symbols/{k}.png')
+G = 'games/hot-mess/'; SIZE, ART = 512, 470
+SHEETS = {'symbols-low': ['L1', 'L2', 'L3', 'L4', 'L5', None], 'symbols-high': ['H1', 'H2', 'H3', 'H4', 'S', 'M']}
+GAPS = {'H3': [(284, 377)]}
+LINE = 9  # px added round the outside, so the outline is as heavy as in the games that passed
+DARK = (38, 12, 10)
+def calm(a):
+    """less fine grain, clearer flat tones; lines and highlights stay sharp"""
+    q = cv2.pyrMeanShiftFiltering(a[..., ::-1].copy(), 6, 16)[..., ::-1]
+    return cv2.addWeighted(q, .8, a, .2, 0)
+
+for sheet, names in SHEETS.items():
+    a = np.array(Image.open(f'{G}source/{sheet}.png').convert('RGB')); low = a.min(axis=2)
+    near = (low > 238).astype(np.uint8); ff = near.copy(); cv2.floodFill(ff, np.zeros((a.shape[0] + 2, a.shape[1] + 2), np.uint8), (2, 2), 2)
+    fg = (ff != 2).astype(np.uint8); n, lab, st, cen = cv2.connectedComponentsWithStats(fg)
+    for k, name in enumerate(names):
+        if not name: continue
+        cx, cy = k % 3 * 512 + 256, k // 3 * 512 + 256; m = np.zeros_like(fg)
+        for i in range(1, n):
+            if st[i][4] > 40 and abs(cen[i][0] - cx) < 256 and abs(cen[i][1] - cy) < 262: m |= (lab == i).astype(np.uint8)
+        for gx, gy in GAPS.get(name, []):  # paper seen through a closed gap
+            hn, hl, _, _ = cv2.connectedComponentsWithStats(((low > 225) & (m > 0)).astype(np.uint8)); i = hl[cy - 256 + gy, cx - 256 + gx]
+            if i: m[cv2.dilate((hl == i).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0] = 0
+        inner = cv2.erode(m, np.ones((3, 3), np.uint8), iterations=2)
+        al = np.where(inner > 0, 255, np.where(m > 0, np.clip((250 - low.astype(np.float32)) * 1.2, 0, 255), 0)).astype(np.uint8)
+        rgb = calm(a); e = (m > 0) & (inner == 0); rgb[e] = np.minimum(rgb[e], 46)
+        # the heavier line: the shape grown outwards in the outline's own dark brown, under the drawing
+        big = cv2.GaussianBlur(cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * LINE + 1, 2 * LINE + 1))) * 255, (5, 5), 0).astype(np.float32) / 255; al = al.astype(np.float32) / 255
+        out = np.maximum(big, al); rgb = np.where(out[..., None] > 0, (rgb * al[..., None] + np.array(DARK) * (out - al)[..., None]) / np.maximum(out, 1e-3)[..., None], 0).clip(0, 255).astype(np.uint8); al = (out * 255).astype(np.uint8)
+        im = Image.fromarray(np.dstack([rgb, al])); im = im.crop(im.getchannel('A').getbbox()); s = ART / max(im.size)
+        im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS); c = Image.new('RGBA', (SIZE, SIZE)); c.paste(im, ((SIZE - im.width) // 2, (SIZE - im.height) // 2)); c.save(f'{G}assets/symbols/{name}.png')

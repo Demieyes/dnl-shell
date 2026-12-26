@@ -46,8 +46,8 @@ export default {
 		],
 	},
 
-	// every symbol's own win move: H1-H4, M, S filmed (source/live), the five peppers drawn by code (source/tools/make_pepper_clips.py)
-	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 36, ms: 1450 }, H2: { frames: 36, ms: 1450 }, H3: { frames: 36, ms: 1450 }, H4: { frames: 36, ms: 1450 }, L1: { frames: 36, ms: 1350 }, L2: { frames: 36, ms: 1400 }, L3: { frames: 36, ms: 1350 }, L4: { frames: 36, ms: 1450 }, L5: { frames: 36, ms: 1350 }, M: { frames: 36, ms: 1500 }, S: { frames: 36, ms: 1700 } } },
+	// every symbol's own win move, filmed with room for fire round it (source/live2, source/tools/key_clips.py)
+	liveSymbols: { frame: 352, cols: 6, scale: 1024 / 540, clips: { L1: { frames: 30, ms: 1900, anchorY: 0.557 } } },
 
 	// each symbol's own move when it wins (apps/shell/src/game/react.ts), until its animated clip is in
 	react: { H1: 'swing', H2: 'roll', H3: 'jump', H4: 'pop', S: 'jump', M: 'flare', L1: 'flip', L2: 'roll', L3: 'hop', L4: 'swing', L5: 'pop' },
