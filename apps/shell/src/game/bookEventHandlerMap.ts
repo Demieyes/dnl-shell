@@ -282,7 +282,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			if (stateShell.skipping) return;
 			audio.play('sfx.win');
 			// game.polish.smallWin: his short small-win clip on every win; a win big enough for a banner still gets the full one
-			stateShellDerived.react(game.polish?.smallWin ? 'smallwin' : 'win');
+			// board.calmWin: he sits out the wins under 1x the bet, most of them
+			if (!game.board?.calmWin || bookEvent.totalWin >= 100) stateShellDerived.react(game.polish?.smallWin ? 'smallwin' : 'win');
 			await tumbleBoard.win(lastWinPositions, bookEvent.totalWin);
 			return;
 		}

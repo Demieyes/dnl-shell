@@ -27,11 +27,16 @@ export default {
 	// a tumbling, pay-anywhere board. Bombs (M) show their value and multiply the win; the sign over the board holds the
 	// total in the two bonuses that keep it.
 	frameArt: { size: [1400, 1217], window: [150, 161, 1099, 916] }, // source/tools/make_frame_logo.py
-	board: { kind: 'tumble', bombs: { label: 'TOTAL MULTI' }, signShift: -1.15, flyColor: 0xffb01e, winHold: 1600, tease: true, symbolScale: { H1: 1.08, H2: 1.06, H3: 1.08, H4: 1.06, S: 1.08, L1: 0.92, L2: 0.92, L3: 0.92, L4: 0.92, L5: 0.92, M: 1.04 } },
+	board: { kind: 'tumble', bombs: { label: 'TOTAL MULTI' }, signShift: -1.15, flyColor: 0xffb01e, winHold: 1600,
+		// wins under 3x the bet (97 in 100) stay calm: a bounce and a pop, as candy games do; the filmed fire, ice and ghosts are for the rest
+		calmWin: { below: 300, hold: 480, dim: 0.5, amount: 0.62, pop: { H1: 0xe8301a, H2: 0xff8a2a, H3: 0xf0432e, H4: 0xffd23a, L1: 0xf0402a, L2: 0x4fb4ff, L3: 0x7ddc3a, L4: 0xb455ff, L5: 0xff9a2a } },
+		 tease: true, symbolScale: { H1: 1.08, H2: 1.06, H3: 1.08, H4: 1.06, S: 1.08, L1: 0.92, L2: 0.92, L3: 0.92, L4: 0.92, L5: 0.92, M: 1.04 } },
 
 	// his clips are filmed with room round him for the raised bottle and the fire; source/tools/key_gator.py
 	character: { side: 'right', scale: 1.08, shift: 0.17, canvas: [900, 1600], portrait: true, portraitScale: 2, clipMs: 5167, tap: true, handOver: true, clipRest,
 		clipLengths: { win: 3625, bigwin: 4708, bonus: 4125, tease: 4542, letdown: 4125 } },
+	// a nearly solid backing, so the scene behind never competes with the symbols
+	glass: { color: '#1b1030', alpha: 0.92 },
 	titleScreen: {},
 	bonusStart: {},
 	entrance: { style: 'storm' },
@@ -50,7 +55,7 @@ export default {
 	liveSymbols: { frame: 352, cols: 6, clips: { H1: { frames: 30, ms: 1950, scale: 1024 / 460, anchorY: 0.6738, glance: false }, H2: { frames: 30, ms: 1950, scale: 1024 / 500, anchorY: 0.5371, glance: false }, H3: { frames: 30, ms: 1950, scale: 1024 / 540, anchorY: 0.5469, front: true }, H4: { frames: 30, ms: 1950, scale: 1024 / 480, anchorY: 0.5469, glance: false }, L1: { frames: 30, ms: 1950, scale: 1024 / 540, anchorY: 0.5566, glance: false }, L2: { frames: 30, ms: 1950, scale: 1024 / 520, anchorY: 0.5273, glance: false }, L3: { frames: 30, ms: 1950, scale: 1024 / 520, anchorY: 0.5273, glance: false }, L4: { frames: 30, ms: 1950, scale: 1024 / 500, anchorY: 0.6250, front: true }, L5: { frames: 30, ms: 1950, scale: 1024 / 500, anchorY: 0.5176, glance: false }, M: { frames: 30, ms: 1500, scale: 1024 / 460, anchorY: 0.5273, glance: false, front: true }, S: { frames: 30, ms: 1900, scale: 1024 / 480, anchorY: 0.6641, glance: false } } },
 
 	// each symbol's own move when it wins (apps/shell/src/game/react.ts), until its animated clip is in
-	react: { H1: 'swing', H2: 'roll', H3: 'jump', H4: 'pop', S: 'jump', M: 'flare', L1: 'flip', L2: 'roll', L3: 'hop', L4: 'swing', L5: 'pop' },
+	react: { H1: 'swing', H2: 'nod', H3: 'hop', H4: 'pop', S: 'jump', M: 'flare', L1: 'swing', L2: 'nod', L3: 'pop', L4: 'nod', L5: 'pop' },
 	idle: { H1: 'tip', H2: 'bob', H3: 'rock', H4: 'beat', S: 'rock', M: 'beat', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	ambient: {},
 

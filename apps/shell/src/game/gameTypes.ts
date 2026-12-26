@@ -192,6 +192,11 @@ export type GameDefinition = {
 		/** 'snow': a win throws a frost ring off each winner and the winners hop; as they clear they burst into lumps of
 		 *  snow (Snowball Brawl: reviewers marked plain win animations down) */
 		/** how long a win stays lit before it bursts, ms (520): longer lets the symbols' own clips be seen */ winHold?: number;
+		/** most wins are small, so they stay calm: a win of less than `below` (hundredths of the bet) keeps its symbols in their cells,
+		 *  each making its own small move (game.react) for `hold` ms, with the board only a little dimmed and a smaller amount; the
+		 *  symbols' filmed clips play from `below` up. Either way the winners go in a small puff of their own colour (`pop`). The
+		 *  character sits out wins under 1x. (Hot Mess: Dylan found full effects on every win overwhelming, Dec 2026) */
+		calmWin?: { below: number; hold: number; dim?: number; amount?: number; pop?: Record<string, number> };
 		winFx?: 'snow' | 'potion' | 'straw' | 'fire';
 		/** one bonus symbol short of the trigger with columns still to fall: the rest drops slowly with the camera zoom */
 		tease?: boolean; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>; /** symbols drawn without their rig (new art, no rig yet) */ l2dSkip?: string[]; /** a plate behind each symbol: symbol name -> image (opt-in) */ tiles?: Record<string, string>; /** tile size as a share of a cell (default 0.96) */ tileSize?: number; /** the plate a winning (lit) symbol shows instead */ tileLit?: string;

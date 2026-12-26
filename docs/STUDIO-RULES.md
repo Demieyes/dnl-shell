@@ -207,3 +207,5 @@ game on any of them; `package-release.mjs` will not pack a game that fails.
 - The replay card fits every one of Engine's sizes.
 - After any clean-up of a clip's cut-out, look at every second frame: the burp clip lost part of his mouth for a few frames.
 
+
+- **Small wins stay calm** (Dylan, Dec 26 2026, after Sweet Bonanza): on a tumbling game set `board.calmWin`. Wins under about 3x the bet bounce in their own cell and pop; filmed effects are kept for bigger wins and bonuses.

@@ -167,6 +167,26 @@
 			}
 		}
 	};
+	/** board.calmWin: each winner goes in a ring and a few drops of its own colour, kept inside its cell */
+	const drawPuffs = (g: import('pixi.js').Graphics, puffs: typeof stateTumble.puffs) => {
+		g.clear();
+		if (!puffs) return;
+		const k = Math.max(0, (puffs.t - 0.18) / 0.82);
+		if (k <= 0) return;
+		const out = 1 - (1 - k) ** 2.2;
+		const fade = k < 0.5 ? 1 : 1 - ((k - 0.5) / 0.5) ** 1.5;
+		for (const { x, y, color, seed } of puffs.at) {
+			g.circle(x, y, SYMBOL_SIZE * (0.3 + 0.17 * out)).stroke({ width: SYMBOL_SIZE * 0.07 * (1 - k * 0.8), color, alpha: 0.7 * fade });
+			for (let i = 0; i < 8; i += 1) {
+				const angle = ((i + (seed % 5) * 0.2) / 8) * Math.PI * 2;
+				const far = SYMBOL_SIZE * (0.26 + (0.2 + 0.06 * ((seed + i * 3) % 3)) * out);
+				const size = SYMBOL_SIZE * (0.045 + 0.016 * ((seed + i) % 3)) * (1 - 0.5 * k);
+				const [bx, by] = [x + Math.cos(angle) * far, y + Math.sin(angle) * far];
+				g.circle(bx, by, size + 4).fill({ color: 0x1a0a05, alpha: fade });
+				g.circle(bx, by, size).fill({ color: i % 4 ? color : 0xffffff, alpha: fade });
+			}
+		}
+	};
 	/** a win is over in well under a second on a tumbling board, so its clip plays faster to finish before the burst */
 	const liveSpeed = (cell: Cell, frames: number) => {
 		const ms = cell.clip === 'win' ? 380 + (game.board?.winHold ?? 520) : liveMs(cell.symbol.name) || 1800;
@@ -188,7 +208,7 @@
 {#snippet cellView(cell: Cell)}
 	<!-- at rest each symbol makes its own small movement (game.idle), out of step with its neighbours, as on Goat's reels -->
 	<!-- a winner without a clip or a rig of its own makes its own move (game.react) -->
-	{@const move = reactPose(cell.wonAt && cell.clip === 'win' && !skeletonOf(cell) && !liveFrames(cell.symbol.name) ? game.react?.[cell.symbol.name] : undefined, (idleClock.now - (cell.wonAt ?? 0)) / 0.6)}
+	{@const move = reactPose(cell.wonAt && (cell.clip === 'calm' || (cell.clip === 'win' && !skeletonOf(cell) && !liveFrames(cell.symbol.name))) ? game.react?.[cell.symbol.name] : undefined, (idleClock.now - (cell.wonAt ?? 0)) / 0.6)}
 	{@const pose = idlePose(!cell.lit && (cell.clip === 'idle' || cell.clip === 'land') ? game.idle?.[cell.symbol.name] : undefined, idleClock.now + cell.id * 1.37)}
 	<Container
 		x={cellX(cell.reel) + (cell.dx ?? 0) + ((cell.span ?? 1) - 1) * SYMBOL_SIZE * 0.5 + move.x * SYMBOL_SIZE}
@@ -317,6 +337,8 @@
 				.map((cell) => ({ x: cellX(cell.reel), y: cell.y }))}
 		/>
 	{/if}
+	<!-- always mounted, so the puffs come out from behind the symbols they belong to -->
+	{#if game.board?.calmWin}<Graphics draw={(g) => drawPuffs(g, stateTumble.puffs)} />{/if}
 	<!-- in their own layer, so the snow below always draws over the lit symbols whenever they light up -->
 	<Container sortableChildren={roomy}>
 		{#if tileSpec}
@@ -365,6 +387,20 @@
 	{/if}
 	<!-- board.winFx: frost, cracks, lumps of snow, glitter, splats and ribbons, from one pool of sprites -->
 	{#if game.board?.winFx === 'snow' || game.board?.winFx === 'fire'}<SnowFx />{/if}
+	<!-- (living bombs) every value again over the blasts, so one bomb's fire never hides its neighbour's number -->
+	{#if roomy && game.board?.bombs}
+		{#each stateTumble.cells as cell (cell.id)}
+			{#if cell.lit && cell.clip === 'boost' && cell.symbol.multiplier}
+				<Text
+					anchor={0.5}
+					x={cellX(cell.reel) - SYMBOL_SIZE * 0.04}
+					y={cell.y + SYMBOL_SIZE * 0.2}
+					text={`x${cell.symbol.multiplier}`}
+					style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.26 * phoneUp, fill: 0xffffff, stroke: { color: 0x1a0a05, width: 7 } }}
+				/>
+			{/if}
+		{/each}
+	{/if}
 	{#if stateTumble.amount}
 		<!-- a long amount shrinks to the board's width and never hangs over its edge -->
 		{@const amountText = formatMoney(bookAmountToMoney(stateTumble.amount))}
@@ -375,7 +411,7 @@
 			anchor={0.5}
 			x={Math.min(layout.width - amountHalf, Math.max(amountHalf, stateTumble.amountAt.x))}
 			y={stateTumble.amountAt.y}
-			scale={(0.6 + 0.4 * stateTumble.amountPop) * amountFit}
+			scale={(0.6 + 0.4 * stateTumble.amountPop) * amountFit * (stateTumble.calm ? (game.board?.calmWin?.amount ?? 0.7) : 1)}
 			alpha={stateTumble.amountPop}
 			text={amountText}
 			style={game.winFont && winFaceReady ? {
