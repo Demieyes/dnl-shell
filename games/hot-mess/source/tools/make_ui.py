@@ -29,7 +29,7 @@ def lettering(text, size, out, red=False, seed=1, drip=True):
                 base.paste(255, (int(x - fs / 2), int(cy - fs * 0.85 + bob)), g)
                 if drip:  # the sauce: down to about a third of the letter, with one or two runs
                     top = cy - fs * 0.36 + bob; lo = top + fs * 0.1
-                    pts = [(x - 10, top - fs * .2)] + [(x - 10 + t * (w + 20) / 24, lo + math.sin(t / 24 * math.pi * 3 + i) * fs * 0.035) for t in range(25)] + [(x + w + 10, top - fs * .2)]
+                    pts = [(x - 10, top - fs * .08)] + [(x - 10 + t * (w + 20) / 24, lo + math.sin(t / 24 * math.pi * 3 + i) * fs * 0.035) for t in range(25)] + [(x + w + 10, top - fs * .08)]
                     sd.polygon(pts, fill=255)
                     for d in range(rnd.choice([1, 1, 2])):
                         dx = x + w * (rnd.uniform(.2, .45) if d == 0 else rnd.uniform(.6, .85)); r = fs * rnd.uniform(.035, .05); L = fs * rnd.uniform(.08, .26)
