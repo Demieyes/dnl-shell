@@ -19,6 +19,8 @@ export const loadGame = async (gameId = process.argv[2] || process.env.DNL_GAME 
 	// frame art that states its own size and window (game.frameArt) is checked at that size
 	// a board drawn as cells brings its own panel (300 px a cell), and a 2x2 symbol its own bigger picture (Gear Jammer)
 	if (game.road) for (const slot of manifest) if (slot.id === 'frame.backing') slot.size = [1800, 1500]; else if (slot.id === 'symbol.R') slot.size = [1024, 1024];
+	// (a board wider than five reels has a panel of its own shape, 200 px a cell)
+	if (!game.road && math.numReels !== 5) for (const slot of manifest) if (slot.id === 'frame.backing') slot.size = [200 * math.numReels, 200 * math.numRows[0]];
 	if (game.frameArt) for (const slot of manifest) if (slot.id === 'frame.reels') slot.size = game.frameArt.size;
 	// win banners drawn taller than the default (game.bannerSize)
 	if (game.bannerSize) for (const slot of manifest) if (slot.id.startsWith('banner.')) slot.size = game.bannerSize;

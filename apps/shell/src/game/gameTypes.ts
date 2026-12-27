@@ -60,8 +60,8 @@ export type GameDefinition = {
 	/** a wild's multiplier on a bold round badge in its corner, in place of plain lettering across it */
 	wildBadge?: boolean;
 	/** the bonus's start and total cards show the bonus scene in full colour with the character in it (decor/card-start.webp, card-end.webp) */
-	cardScene?: { /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean };
-	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' };
+	cardScene?: { /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean; /** how far the character stands from the right edge, lying screens (default 3vw) */ figureRight?: string };
+	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' | 'sauce' };
 	/** realistic effects: blast, a see-through cannon-blast clip (e.g. 'fx/cannon-blast', .webm with a .webp beside it), fire to the right,
 	 *  played in place of the drawn flash and smoke wherever a cannon fires */
 	fx?: { blast?: string };
@@ -95,7 +95,7 @@ export type GameDefinition = {
 	/** style: the look of the tease. teaseAt: for a bought mode where fewer bonus symbols can never give a bonus,
 	 *  how many bonus symbols must be down before the slow spin and the lean-in start (by mode key, lower case);
 	 *  the usual start is one short of bonus.triggerCount. */
-	tease?: { style?: 'glow' | 'storm' | 'frost' | 'blaze'; color?: number; /** 'blaze': bright edges, embers, outer ring, its shine */ tones?: [number, number, number, number]; /** 'blaze': realistic fire strip climbing the waiting columns */ fire?: Strip; teaseAt?: Record<string, number> };
+	tease?: { /** 'blaze': a column's fire goes out as its symbols land, so it never hides them */ clears?: boolean; style?: 'glow' | 'storm' | 'frost' | 'blaze'; color?: number; /** 'blaze': bright edges, embers, outer ring, its shine */ tones?: [number, number, number, number]; /** 'blaze': realistic fire strip climbing the waiting columns */ fire?: Strip; teaseAt?: Record<string, number> };
 	character: {
 		/** all his clips start and end in the same pose: each is played to its end and the next follows on, all kept loaded */
 		handOver?: boolean;
@@ -198,6 +198,7 @@ export type GameDefinition = {
 		 *  symbols' filmed clips play from `below` up. Either way the winners go in a small puff of their own colour (`pop`). The
 		 *  character sits out wins under 1x. (Hot Mess: Dylan found full effects on every win overwhelming, Dec 2026) */
 		/** a soft shadow under every symbol, thrown on the board (made from its own picture) */ shadows?: boolean;
+		signLines?: string[];
 		calmWin?: { below: number; hold: number; dim?: number; amount?: number; pop?: Record<string, number>;
 			/** the wins from `below` up, and the bonus symbols of a trigger, make the same jump again and again (every `beat` seconds)
 			 *  over bigger light, instead of a filmed clip */

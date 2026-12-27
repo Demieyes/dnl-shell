@@ -198,6 +198,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 				cell.clip = 'land';
 				// one themed hit per column as it lands, a random variant each time
 				if (!landedCols.has(cell.reel) && !stateShell.skipping) {
+					if (game.tease?.clears && stateTumble.frost) stateTumble.frost = stateTumble.frost.filter((reel) => reel !== cell.reel);
 					landedCols.add(cell.reel);
 					// a game without its own landing sounds lands each column on the reel thud, as Goat's reels do
 					if (!audio.fx('land', 0.94 + Math.random() * 0.12)) audio.play('sfx.reelstop', 0.94 + Math.random() * 0.12);

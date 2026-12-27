@@ -12,6 +12,10 @@ def melt(n, i):
     x = np.minimum(np.arange(W), W - 1 - np.arange(W)); wide = s(np.clip((x - 6) / 200, 0, 1)); low = .43 if n == 'max' else .56
     y = np.arange(H) / H; band = s(np.clip((low - y) / .05, 0, 1))[:, None]; crown = s(np.clip(np.arange(H) / 330, 0, 1))[:, None] if n == 'max' else 1
     return ((wide[None, :] * band + 1 - band) * crown).astype(np.float32)
+def puff(q):  # (max) the steam from his ears thins out as it leaves him, in a round, so no cloud ever shows a straight side
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32); far = 1 - s(np.clip((np.hypot(x - W / 2, (y - 660) * 1.15) - 215) / 205, 0, 1))
+    c = q[..., :3].astype(np.float32); hi = c.max(2); grey = np.clip((.42 - (hi - c.min(2)) / np.maximum(hi, 1)) / .12, 0, 1) * (np.arange(H) < .47 * H)[:, None]
+    grey = cv2.GaussianBlur(cv2.morphologyEx(grey, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)), (7, 7), 0); q[..., 3] = (q[..., 3] * (1 - grey * (1 - far))).astype(np.uint8); return q
 def key(f, fire=False, edge=1):
     f = cv2.resize(f, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32); b, g, r = cv2.split(f); m = np.maximum(r, g)
     a = 1 - np.clip((b - m - 45) / 85, 0, 1); a = cv2.GaussianBlur(cv2.erode((a * 255).astype(np.uint8), np.ones((3, 3), np.uint8)), (3, 3), 0).astype(np.float32) / 255
@@ -48,7 +52,7 @@ for n in names:
     end = min(end, {'smallwin': 46}.get(n, end))  # back at rest by then: the rest is only breathing
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', '24', '-i', '-', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '33', '-deadline', 'good', '-cpu-used', '4', '-auto-alt-ref', '0', f'{OUT}{n}.webm'], stdin=subprocess.PIPE); ims = []
     for i in range(end):
-        f = clip[i]; q = key(clean_tooth(f) if n == 'tease' else f, n in ('bigwin', 'idle2', 'max'), melt(n, i)); p.stdin.write(q.tobytes())
+        f = clip[i]; q = key(clean_tooth(f) if n == 'tease' else f, n in ('bigwin', 'idle2', 'max'), melt(n, i)); q = puff(q) if n == 'max' and i < 42 else q; p.stdin.write(q.tobytes())
         if i % 2 == 0: ims.append(Image.fromarray(cv2.cvtColor(q, cv2.COLOR_BGRA2RGBA)).resize((360, 640), Image.LANCZOS))
         if n == 'idle' and i == 0: Image.fromarray(cv2.cvtColor(q, cv2.COLOR_BGRA2RGBA)).save(OUT + 'poster.png')
     p.stdin.close(); p.wait(); ims[0].save(f'{OUT}{n}.webp', save_all=True, append_images=ims[1:], duration=83, loop=0, quality=78, method=4)

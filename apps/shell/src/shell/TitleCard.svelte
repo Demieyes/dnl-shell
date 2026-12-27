@@ -14,6 +14,12 @@
 	type Props = { overlay: Extract<Overlay, { type: 'title' }> };
 	const props: Props = $props();
 
+	// game.bonusStart 'sauce' (a hot sauce game): sauce floods up over the screen and drains, the card lands on a red plank with
+	// sauce running over its top edge, the pots hop and the title sways while it waits
+	const sauce = game.bonusStart?.style === 'sauce';
+	// the drips along the plank's top edge, in a 100 x 20 box
+	const drips = [5, 9, 6, 13, 7, 5, 11, 6, 8, 14, 6].map((len, i) => ({ x: i * 9.1, len }));
+	const run = `M -1 0 H 101 V 4 ${[...drips].reverse().map(({ x, len }) => `H ${x + 7.4} q -1.1 0 -1.1 1.4 V ${len} a 2.6 2.6 0 0 1 -5.2 0 V 5.4 q 0 -1.4 -1.1 -1.4`).join(' ')} H -1 Z`;
 	const slot = $derived(props.overlay.featureSlot);
 	// a tier's own lettering wins over the lettering of the feature it borrows its slot from
 	const lettering = $derived(
@@ -25,7 +31,7 @@
 	const look = $derived(props.overlay.retrigger ? undefined : game.bonus.looks?.[Math.min(props.overlay.symbols ?? 0, 5)]);
 	const useLogo = $derived(props.overlay.name.trim().toLowerCase() === game.title.trim().toLowerCase() && Boolean(assetUrl('title.logo')));
 	const symbol = assetUrl(`symbol.${game.bonus.triggerSymbol}`);
-	const symbols = $derived(props.overlay.retrigger ? 0 : Math.min(props.overlay.symbols ?? 3, 5));
+	const symbols = $derived(props.overlay.retrigger ? 0 : Math.min(props.overlay.symbols ?? 3, sauce ? 6 : 5));
 
 	// A short guard so the press that landed the bonus cannot also dismiss the card.
 	let ready = $state(false);
@@ -70,7 +76,7 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="start" class:cast={Boolean(game.cardScene)} class:road={Boolean(game.road)} class:storm class:broadside class:blizzard onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
+<button class="start" class:cast={Boolean(game.cardScene)} class:road={Boolean(game.road)} class:storm class:broadside class:blizzard class:sauce onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
 	<Backdrop figure="start" bonus />
 	{#if look}<div class="wash" style:background={look.light} aria-hidden="true"></div>{/if}
 	{#if storm}
@@ -127,7 +133,13 @@
 			{#if look.opens}<span class="opens">{look.opens}</span>{/if}
 		</div>
 	{:else}
-	<div class="box">
+	{#if sauce}
+		<div class="flood" aria-hidden="true">
+			<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M 0 20 V 9 q 5 -9 11 -2 t 12 0 t 13 -1 t 12 1 t 13 -1 t 12 1 t 13 -1 t 14 2 V 20 Z" /></svg>
+		</div>
+	{/if}
+	<div class="box" style:--n={symbols || 1}>
+		{#if sauce}<svg class="run" viewBox="0 0 100 20" aria-hidden="true"><path d={run} class="edge" /><path d={run} />{#each drips as { x, len }}<circle cx={x + 4} cy={len - 0.6} r="0.7" class="glint" />{/each}</svg>{/if}
 		{#if useLogo}
 			<div class="logo"><LogoArt /></div>
 		{:else if lettering}
@@ -478,6 +490,44 @@
 	@keyframes fall {
 		to { translate: var(--drift) 110vh; }
 	}
+	/* ---------- the sauce opening (game.bonusStart 'sauce') ---------- */
+	.sauce { --c: calc(min(80vw, 66vh, 640px) / 100); }
+	.sauce .box {
+		padding: calc(13 * var(--c)) calc(7 * var(--c)) calc(7 * var(--c));
+		border-radius: calc(4.5 * var(--c));
+		background: repeating-linear-gradient(0deg, rgba(20, 4, 24, 0) 0 calc(15 * var(--c)), rgba(20, 4, 24, 0.55) calc(15 * var(--c)) calc(15.7 * var(--c))), linear-gradient(#54204f, #2c0d30);
+		box-shadow: inset 0 0 0 calc(0.7 * var(--c)) #1c0720, inset 0 calc(1.5 * var(--c)) 0 calc(0.7 * var(--c)) rgba(210, 130, 200, 0.3), 0 0 0 calc(1.6 * var(--c)) #ffc933, 0 0 0 calc(2.6 * var(--c)) #2a0806, 0 calc(2 * var(--c)) calc(8 * var(--c)) rgba(0, 0, 0, 0.55);
+		animation: land 520ms 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	}
+	.run { position: absolute; left: calc(-2 * var(--c)); top: calc(-2.4 * var(--c)); width: calc(100% + 4 * var(--c)); overflow: visible; }
+	.run path { fill: #ff4a1c; }
+	.run .edge { stroke: #2a0806; stroke-width: 1.6; stroke-linejoin: round; }
+	.run .glint { fill: #ffd9b8; }
+	.sauce .row { margin-top: calc(3 * var(--c)); }
+	.sauce .row img { width: calc(min(27, 104 / var(--n)) * var(--c)); margin: 0 calc(-1 * var(--c)); }
+	.sauce .count { font-size: calc(11.5 * var(--c)); margin-top: calc(5 * var(--c)); -webkit-text-stroke-color: #2a0806; }
+	.sauce .count b { color: #ffd43a; -webkit-text-stroke-color: #2a0806; }
+	.sauce .line { font-size: calc(4.9 * var(--c)); max-width: calc(88 * var(--c)); color: #fff0d8; -webkit-text-stroke-color: #2a0806; text-wrap: balance; }
+	.sauce .tap { color: #fff3dc; -webkit-text-stroke: 0.3em #2a0806; paint-order: stroke fill; bottom: 4vh; }
+	.sauce .lettering { animation: pop 420ms 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both, sway 3.2s 1s ease-in-out infinite; transform-origin: 50% 80%; }
+	.sauce .row img { animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both, hop 1.8s ease-in-out infinite; transform-origin: 50% 100%; }
+	.sauce .row img:nth-child(1) { animation-delay: 700ms, 1.3s; }
+	.sauce .row img:nth-child(2) { animation-delay: 780ms, 1.6s; }
+	.sauce .row img:nth-child(3) { animation-delay: 860ms, 1.9s; }
+	.sauce .row img:nth-child(4) { animation-delay: 940ms, 2.2s; }
+	.sauce .row img:nth-child(5) { animation-delay: 1020ms, 2.5s; }
+	.sauce .row img:nth-child(6) { animation-delay: 1100ms, 2.8s; }
+	.sauce .spins { display: inline-block; animation: breathe 1.4s ease-in-out infinite; }
+	.flood { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#e2300f, #b3140c); animation: flood 1050ms both; }
+	.flood svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: 14vh; }
+	.flood path { fill: #e2300f; }
+	@keyframes flood {
+		0% { transform: translateY(116vh); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+		42% { transform: translateY(2vh); }
+		52% { transform: translateY(2vh); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5); }
+		100% { transform: translateY(118vh); }
+	}
+	@media (prefers-reduced-motion: reduce) { .flood { display: none; } }
 	@keyframes land {
 		from { transform: scale(0.5) translateY(4vh); opacity: 0; }
 	}

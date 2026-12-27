@@ -43,7 +43,7 @@ export default {
 	// a tumbling, pay-anywhere board. Bombs (M) show their value and multiply the win; the sign over the board holds the
 	// total in the two bonuses that keep it.
 	frameArt: { size: [1400, 1217], window: [150, 161, 1099, 916] }, // source/tools/make_frame_logo.py
-	board: { kind: 'tumble', bombs: { label: 'TOTAL MULTI' }, signShift: -1.15, flyColor: 0xffb01e, winHold: 1600,
+	board: { kind: 'tumble', bombs: { label: 'TOTAL MULTI' }, signLines: ['WIN UP TO 25,000x', 'BOMBS UP TO x2,500', '4 POTS = FREE SPINS'], signShift: -1.15, flyColor: 0xffb01e, winHold: 1600,
 		// depth, as on Goat's board (source/tools/make_board.py): brass plates under the high symbols, a shadow under every one
 		tiles: { H1: 'ui/plate-high.png', H2: 'ui/plate-high.png', H3: 'ui/plate-high.png', H4: 'ui/plate-high.png' }, tileSize: 0.97, shadows: true,
 		// wins under 3x the bet (97 in 100) stay calm: a snappy jump, flash and shine (game/popFx.ts), then a pop; the rest
@@ -61,7 +61,11 @@ export default {
 	// a nearly solid backing, so the scene behind never competes with the symbols
 	glass: { color: '#1b1030', alpha: 0.92 },
 	titleScreen: { caps: 'symbol:L1', films: true },
-	bonusStart: {},
+	// the bonus and total cards: his bright night scene with him in it, and a plank running with sauce
+	// one pot short of a bonus, the columns still to come catch fire (the studio's own fire, tools/fx)
+	tease: { style: 'blaze', clears: true, color: 0xff7a1a, fire: { src: 'decor/fire.webp', frames: 32, size: [192, 384], fps: 24 } },
+	bonusStart: { style: 'sauce' },
+	cardScene: { glow: '#ff8a2e', bright: true, figureRight: '-3.5vw' },
 	entrance: { style: 'sauce' },
 	hud: { skin: 'clean', tone: ['#2a0f0a', '#fff3dc', '#d3261a'], skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
 	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, livingBoard: true, litCharacter: true },
@@ -83,7 +87,7 @@ export default {
 	ambient: {},
 
 	features: [
-		{ slot: 1, mode: 'boost', name: 'Extra Spicy', line: 'Bonuses land about five times as often.', rating: 2 },
+		{ slot: 1, mode: 'boost', name: 'Extra Spicy', line: 'Bonuses land over five times as often.', rating: 2 },
 		{ slot: 4, mode: 'attack', name: 'Bomb Bite', line: 'One spin with at least 3 pepper bombs. It always wins.', rating: 3 },
 		{ slot: 7, mode: 'swarm', name: 'Medium Heat', line: '10 free spins with pepper bombs of up to x2,500.', rating: 3 },
 		{ slot: 8, mode: 'super', name: 'Extra Hot', line: '10 free spins. Bombs in a win add to a total that never resets.', rating: 4 },
@@ -98,9 +102,9 @@ export default {
 		tiers: { 4: 'Medium Heat', 5: 'Extra Hot', 6: 'Ghost Pepper' },
 		tierSlots: { 4: 7, 5: 8, 6: 9 },
 		tierLines: {
-			4: '10 free spins \u00b7 pepper bombs add up and multiply the win',
-			5: '10 free spins \u00b7 bombs in a win add to a total that never resets',
-			6: '10 free spins \u00b7 every bomb is x10 or more \u00b7 the total never resets',
+			4: 'Pepper bombs add up and multiply the win',
+			5: 'Bombs in a win add to a total that never resets',
+			6: 'Every bomb is x10 or more, and the total never resets',
 		},
 	},
 

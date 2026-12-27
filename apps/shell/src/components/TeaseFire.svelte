@@ -33,6 +33,13 @@
 	// the fire climbs over the first 2.2 s of the wait
 	const build = $derived(Math.min(1, time / 2.2));
 
+	// a column that leaves the list (game.tease.clears: its symbols have landed) lets its fire sink away in a third of a second
+	const seen = new Map<number, number>();
+	const burning = $derived.by(() => {
+		for (const reel of props.reels) seen.set(reel, time);
+		return [...seen].map(([reel, last]) => ({ reel, left: Math.max(0, 1 - Math.max(0, time - last - 0.05) / 0.3) })).filter((each) => each.left > 0);
+	});
+
 	// the realistic fire strip, cut into frames
 	const strip = game.tease?.fire;
 	let frames = $state<Texture[] | null>(null);
@@ -68,15 +75,15 @@
 
 <!-- real fire climbing from the bottom of each waiting column: two flames a column, out of step -->
 {#if frames}
-	{#each props.reels as reel (reel)}
+	{#each burning as { reel, left } (reel)}
 		{#each [0, 1] as k (k)}
-			{@const h = props.height * (0.35 + 0.45 * build) * (k ? 0.85 : 1)}
+			{@const h = props.height * (0.35 + 0.45 * build) * (k ? 0.85 : 1) * (0.25 + 0.75 * left)}
 			<AnimatedSprite
 				textures={frames}
 				animationSpeed={((strip?.fps ?? 24) / 60) * (k ? 0.9 : 1)}
 				loop
 				play
-				alpha={0.85}
+				alpha={0.85 * left}
 				anchor={{ x: 0.5, y: 1 }}
 				x={(reel + (props.rows ? (k ? 0.58 : 0.46) : k ? 0.68 : 0.32)) * SYMBOL_SIZE}
 				y={props.height + SYMBOL_SIZE * 0.05}

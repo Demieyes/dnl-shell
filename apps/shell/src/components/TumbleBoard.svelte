@@ -511,6 +511,22 @@
 	{@const hot = stateTumble.mult > 1}
 	{@const multText = game.board?.bombs && stateTumble.mult < 1 ? '—' : `x${stateTumble.mult}`}
 	{#if !stateTumble.plaque}
+		<!-- board.signLines: what the frame's sign says while it holds no number (upright the logo stands on it) -->
+		{#if game.board?.signLines?.length && !upright}
+			{@const lines = game.board.signLines}
+			{@const turn = idleClock.now / 5}
+			{@const at = turn % 1}
+			{@const line = lines[Math.floor(turn) % lines.length]}
+			{@const show = lines.length < 2 ? 1 : Math.min(1, at * 14, (1 - at) * 14)}
+			<Text
+				anchor={0.5}
+				x={multAt.x}
+				y={multAt.y + SYMBOL_SIZE * 0.03}
+				scale={{ x: Math.min(1, 16.5 / line.length), y: Math.min(1, 16.5 / line.length) * show }}
+				text={line}
+				style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.255, fill: 0xffd85e, stroke: { color: 0x4a0604, width: 9, join: 'round' } }}
+			/>
+		{/if}
 	{:else if plaqueArt}
 		{@const signW = SYMBOL_SIZE * 2.25}
 		{@const signH = signW / 2}
