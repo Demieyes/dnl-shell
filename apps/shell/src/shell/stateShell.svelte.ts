@@ -15,14 +15,14 @@ export type TurboLevel = 0 | 1 | 2;
 
 export type CharacterClip = 'idle' | 'win' | 'smallwin' | 'anticipate' | 'bonus' | 'bigwin' | 'letdown' | 'tease' | 'throw' | ExtraClip | MoveClip;
 /** Clips only some games have (game.character.extras): his own grab, his max-win dance, and what he does to pass the time. */
-export type ExtraClip = 'grab' | 'max' | 'idle2' | 'idle3' | 'honk';
+export type ExtraClip = 'grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance';
 export const moveClock: { /** true once the clip for this move can play through (undefined: no such video) */ ready?: (id: string) => boolean | undefined; /** ms into the move clip he is playing, or undefined where pictures stand in for video */ now?: () => number | undefined; /** which move that clock belongs to: the last one's clip may still be fading out */ id?: string } = {};
 /** his own clip for a named move (game.moves with `windMs`) */
 export type MoveClip = 'M1' | 'M2' | 'M3' | 'M4' | 'M5';
 
 /** Which reaction wins when one is asked for while another is still playing: a bigger moment takes over
  *  (a big win cuts in on a win), a smaller one waits its turn and is dropped (a win never cuts a bonus short). */
-const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, idle2: 0, idle3: 0, grab: 3, honk: 3, max: 6, letdown: 1, smallwin: 2, anticipate: 2, win: 2, throw: 2, tease: 3, bonus: 4, bigwin: 4, M1: 5, M2: 5, M3: 5, M4: 5, M5: 5 };
+const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, idle2: 0, idle3: 0, idle4: 0, idle5: 0, idle6: 0, boom: 3, dance: 3, grab: 3, honk: 3, max: 6, letdown: 1, smallwin: 2, anticipate: 2, win: 2, throw: 2, tease: 3, bonus: 4, bigwin: 4, M1: 5, M2: 5, M3: 5, M4: 5, M5: 5 };
 
 export const stateShell = $state({
 	screen: 'loading' as 'loading' | 'intro' | 'game',
@@ -190,7 +190,7 @@ export const clipClock: { now?: () => number | undefined; canHold?: boolean } = 
 const REST_STEP = 1000 / 12;
 /** How far the clip is from the clips' common pose `ahead` ms from now (0 = the same). */
 const gapAt = (ahead = 0) => {
-	const rest = game.character?.clipRest?.[stateShell.characterClip === 'smallwin' ? 'win' : stateShell.characterClip === 'anticipate' ? 'tease' : stateShell.characterClip];
+	const rest = game.character?.clipRest?.[stateShell.characterClip] ?? game.character?.clipRest?.[stateShell.characterClip === 'smallwin' ? 'win' : stateShell.characterClip === 'anticipate' ? 'tease' : stateShell.characterClip];
 	const now = clipClock.now?.();
 	if (!rest || now === undefined) return undefined;
 	const at = Math.round((now + ahead) / REST_STEP);
@@ -206,7 +206,7 @@ const show = (clip: CharacterClip) => {
 	stateShell.characterClip = clip;
 };
 /** What he does to pass the time: anything that happens hurries him out of it. */
-const PASTIMES: CharacterClip[] = ['idle2', 'idle3'];
+const PASTIMES: CharacterClip[] = ['idle2', 'idle3', 'idle4', 'idle5', 'idle6'];
 /** The reaction that follows the clip playing now. */
 let waiting: { clip: CharacterClip; at: number } | undefined;
 /** A move is about to take over: the clip that ends stands on its last frame for it instead of going back to idle first. */
@@ -222,7 +222,8 @@ const clipEnded = () => {
 	}
 	const next = waiting;
 	waiting = undefined;
-	show(next && performance.now() - next.at < 1900 && !(stateShell.moveNext && CLIP_RANK[next.clip] <= 2) ? next.clip : 'idle');
+	// (a big win, a bonus or the max win waits as long as it takes: on a slow phone the max win move was dropped behind a small one)
+	show(next && performance.now() - next.at < (CLIP_RANK[next.clip] >= 4 ? 6000 : 1900) && !(stateShell.moveNext && CLIP_RANK[next.clip] <= 2) ? next.clip : 'idle');
 };
 /** Before a move starts: hurries the clip he is playing to its end within `ms`, or finds the best moment to leave it. */
 const clipFree = async (ms: number) => {
@@ -259,7 +260,7 @@ const react = (clip: Exclude<CharacterClip, 'idle'>) => {
 		} else if ((clip !== 'tease' || PASTIMES.includes(now)) && !PASTIMES.includes(clip) && (!waiting || CLIP_RANK[clip] >= CLIP_RANK[waiting.clip])) {
 			waiting = { clip, at: performance.now() };
 			// the bigger the moment waiting, the sooner he is done with this one
-			stateShell.clipRush = performance.now() + (CLIP_RANK[clip] >= 4 ? 650 : 1000);
+			stateShell.clipRush = performance.now() + (clip === 'boom' ? 350 : CLIP_RANK[clip] >= 4 ? 650 : 1000);
 		}
 		return;
 	}

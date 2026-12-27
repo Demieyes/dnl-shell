@@ -28,20 +28,22 @@ export default {
 	// total in the two bonuses that keep it.
 	frameArt: { size: [1400, 1217], window: [150, 161, 1099, 916] }, // source/tools/make_frame_logo.py
 	board: { kind: 'tumble', bombs: { label: 'TOTAL MULTI' }, signShift: -1.15, flyColor: 0xffb01e, winHold: 1600,
-		// wins under 3x the bet (97 in 100) stay calm: a bounce and a pop, as candy games do; the filmed fire, ice and ghosts are for the rest
-		calmWin: { below: 300, hold: 480, dim: 0.5, amount: 0.62, pop: { H1: 0xe8301a, H2: 0xff8a2a, H3: 0xf0432e, H4: 0xffd23a, L1: 0xf0402a, L2: 0x4fb4ff, L3: 0x7ddc3a, L4: 0xb455ff, L5: 0xff9a2a } },
+		// wins under 3x the bet (97 in 100) stay calm: a snappy jump, flash and shine (game/popFx.ts), then a pop; the filmed fire, ice and ghosts are for the rest
+		calmWin: { below: 300, hold: 640, dim: 0.5, amount: 0.62, pop: { H1: 0xe8301a, H2: 0xff8a2a, H3: 0xf0432e, H4: 0xffd23a, L1: 0xf0402a, L2: 0x4fb4ff, L3: 0x7ddc3a, L4: 0xb455ff, L5: 0xff9a2a } },
 		 tease: true, symbolScale: { H1: 1.08, H2: 1.06, H3: 1.08, H4: 1.06, S: 1.08, L1: 0.92, L2: 0.92, L3: 0.92, L4: 0.92, L5: 0.92, M: 1.04 } },
 
 	// his clips are filmed with room round him for the raised bottle and the fire; source/tools/key_gator.py
 	character: { side: 'right', scale: 1.08, shift: 0.17, canvas: [900, 1600], portrait: true, portraitScale: 2, clipMs: 5167, tap: true, handOver: true, clipRest,
-		clipLengths: { win: 3625, bigwin: 4708, bonus: 4125, tease: 4542, letdown: 4125 } },
+		// idle2 swig and burp, idle3 flex, idle4 gold tooth, idle5 juggling, idle6 tapping his foot; the rest are for moments in the game
+		extras: ['smallwin', 'anticipate', 'boom', 'dance', 'max', 'idle2', 'idle3', 'idle4', 'idle5', 'idle6'],
+		clipLengths: { win: 3625, bigwin: 4708, bonus: 4125, tease: 4542, letdown: 4125, smallwin: 1917, anticipate: 4292, boom: 4333, dance: 4958, max: 4833, idle2: 4167, idle3: 4500, idle4: 4208, idle5: 4667, idle6: 4375 } },
 	// a nearly solid backing, so the scene behind never competes with the symbols
 	glass: { color: '#1b1030', alpha: 0.92 },
 	titleScreen: {},
 	bonusStart: {},
 	entrance: { style: 'storm' },
 	hud: { skin: 'clean', tone: ['#2a0f0a', '#fff3dc', '#d3261a'], skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
-	polish: { stillCamera: true, spinZoom: false, smallWin: true, livingBoard: true, litCharacter: true },
+	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, livingBoard: true, litCharacter: true },
 
 	intro: {
 		volatility: 5,

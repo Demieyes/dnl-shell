@@ -76,6 +76,8 @@ export const newRound = () => {
 let rigTotal = 0;
 /** Gear Jammer: the refill that follows is the horn's, not a win's */
 let hornBlown = false;
+/** wins in a row in this spin: the 4th sets him dancing (character.extras 'dance') */
+let streak = 0;
 let pendingZap: { reel: number; row: number; multiplier: number }[] = [];
 // what lands in a zapped cell before the goat burns it away: an ordinary paying symbol
 /** In a game whose free spins have no bonus symbols, the ones that started the bonus are gone from the board once the
@@ -176,6 +178,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (bookEvent.gameType === 'basegame') lastBats = [];
 		if (bookEvent.gameType === 'basegame' && lastThunderIndex !== bookEvent.index - 1) stateGame.thunderMult = null;
 		if (tumbling) {
+			streak = 0;
 			lastWinPositions = [];
 			// the fire starts again at 1x on every main-game spin; in the bonus it carries over
 			if (bookEvent.gameType === 'basegame') tumbleBoard.setMult(bombs ? 0 : 1, true);
@@ -283,7 +286,14 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			audio.play('sfx.win');
 			// game.polish.smallWin: his short small-win clip on every win; a win big enough for a banner still gets the full one
 			// board.calmWin: he sits out the wins under 1x the bet, most of them
-			if (!game.board?.calmWin || bookEvent.totalWin >= 100) stateShellDerived.react(game.polish?.smallWin ? 'smallwin' : 'win');
+			streak += 1;
+			const extras = game.character?.extras ?? [];
+			if (streak === 4 && extras.includes('dance')) stateShellDerived.react('dance');
+			else if (!game.board?.calmWin || bookEvent.totalWin >= 100) {
+				// (with a small-win clip of his own, his full win is for the wins that get the full effects)
+				const small = game.polish?.smallWin && !(extras.includes('smallwin') && bookEvent.totalWin >= (game.board?.calmWin?.below ?? Infinity));
+				stateShellDerived.react(small ? 'smallwin' : 'win');
+			}
 			await tumbleBoard.win(lastWinPositions, bookEvent.totalWin);
 			return;
 		}
@@ -318,6 +328,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	bombBlast: async (bookEvent: BookEventOfType<'bombBlast'>) => {
 		stateShell.spinWin = bookEvent.to;
+		if (!stateShell.skipping && game.character?.extras?.includes('boom')) stateShellDerived.react('boom');
 		const inBonus = stateGame.gameType === 'freegame';
 		// `keep: false`: a bonus whose bombs count for their own spin only (Hot Mess), so nothing goes on the total sign
 		await tumbleBoard.blast(bookEvent.bombs, bookEvent.from, bookEvent.to, inBonus && bookEvent.keep !== false ? bookEvent.total : null);

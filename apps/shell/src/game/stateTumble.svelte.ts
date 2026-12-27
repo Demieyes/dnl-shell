@@ -573,7 +573,7 @@ const win = async (positions: Position[], amount: number) => {
 	const quiet = game.board?.calmWin;
 	stateTumble.calm = Boolean(quiet && amount < quiet.below);
 	const dimTo = stateTumble.calm ? (quiet!.dim ?? 0.4) : 1;
-	for (const cell of winners) Object.assign(cell, { lit: true, clip: stateTumble.calm ? 'calm' : 'win', wonAt: performance.now() / 1000 }, stateTumble.animated ? { scaleX: 0.86, scaleY: 0.86 } : {});
+	for (const cell of winners) Object.assign(cell, { lit: true, clip: stateTumble.calm ? 'calm' : 'win', wonAt: performance.now() / 1000 + (stateTumble.calm ? cell.reel * 0.03 : 0) }, stateTumble.animated ? { scaleX: 0.86, scaleY: 0.86 } : {});
 	// a connection worth 5x the bet or more puts his foot down (amounts are in hundredths of the bet)
 	if (game.road && amount >= 500) rush(amount >= 5000 ? 3 : amount >= 2000 ? 2 : 1, 1500);
 	stateTumble.amount = amount;

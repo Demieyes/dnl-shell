@@ -69,7 +69,7 @@
 		};
 	});
 	/** the waiting clip for a reaction (a small win is his win, a look-up his lean-in) */
-	const clipFor = (clip: string) => (!handOver ? clip : clip === 'smallwin' ? 'win' : clip === 'anticipate' ? 'tease' : clip);
+	const clipFor = (clip: string) => (!handOver || (extras as string[]).includes(clip) ? clip : clip === 'smallwin' ? 'win' : clip === 'anticipate' ? 'tease' : clip);
 	let moveVideos = $state<Partial<Record<string, HTMLVideoElement>>>({});
 	let idleVideo = $state<HTMLVideoElement>();
 	moveClock.ready = (id) => (moveVideos[id] ? moveVideos[id]!.readyState >= 3 || Boolean(moveVideos[id]!.error) : undefined);
@@ -377,19 +377,27 @@
 	const context = getContext();
 	const tap = () => {
 		if (!context.stateXstateDerived.isIdle()) return;
-		if (stateShell.characterClip === 'idle' && !stateShell.canStop && !stateShell.overlay) stateShell.characterClip = 'win';
+		if (stateShell.characterClip === 'idle' && !stateShell.canStop && !stateShell.overlay) stateShell.characterClip = pastimes.length > 3 && Math.random() < 0.75 ? nextPastime() : 'win';
 	};
 
 	// left alone a while, he finds something to do (extras idle2, idle3), a different one each time
-	const pastimes = extras.filter((id) => id.startsWith('idle'));
-	let lastPastime = Math.floor(Math.random() * 2);
+	const pastimes = extras.filter((id) => id.startsWith('idle')) as (typeof extras)[number][];
+	// in a new order each round, never the same one twice running
+	let queue: typeof pastimes = [];
+	let lastPastime: string | undefined;
+	const nextPastime = () => {
+		if (!queue.length) {
+			queue = [...pastimes].sort(() => Math.random() - 0.5);
+			if (queue.length > 1 && queue[0] === lastPastime) queue.push(queue.shift()!);
+		}
+		return (lastPastime = queue.shift()!) as (typeof pastimes)[number];
+	};
 	$effect(() => {
 		if (!pastimes.length || stateShell.characterClip !== 'idle' || stateShell.screen !== 'game') return;
 		const timer = setInterval(() => {
 			if (stateShell.overlay || stateShell.panel || stateShell.canStop || !context.stateXstateDerived.isIdle()) return;
-			lastPastime = (lastPastime + 1) % pastimes.length;
-			stateShellDerived.react(pastimes[lastPastime]);
-		}, 6500 + Math.random() * 5000);
+			stateShellDerived.react(nextPastime());
+		}, pastimes.length > 3 ? 3200 + Math.random() * 2600 : 6500 + Math.random() * 5000);
 		return () => clearInterval(timer);
 	});
 

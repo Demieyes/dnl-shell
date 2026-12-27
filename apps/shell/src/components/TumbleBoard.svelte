@@ -24,6 +24,8 @@
 	import { liveAnchor, liveFrames, liveMs, liveScale, preloadLiveSymbols } from '../game/liveSymbols';
 	import { idleClock, idlePose } from '../game/idle.svelte';
 	import { reactPose } from '../game/react';
+	import { preloadLights, lightsOf, snapPose, flashAt, shineAt, drawBehind, lightRays, lightAt } from '../game/popFx';
+	import { afterTitle } from '../shell/preload';
 	import SnowFx from './SnowFx.svelte';
 	import { boardMarks } from '../game/stateTumble.svelte';
 
@@ -131,6 +133,8 @@
 		const tick = () => {
 			timer = setTimeout(tick, 1700 + Math.random() * 1500);
 			if (!quiet() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+			// (never while a win is on the board: it would pull the eye off it)
+			if (stateTumble.dim > 0) return;
 			const resting = stateTumble.cells.filter((cell) => (cell.clip === 'idle' || cell.clip === 'land' || cell.clip === 'static') && !cell.lit && cell.id !== last && canGlance(cell));
 			const picks: Cell[] = [];
 			for (const cell of resting.sort(() => Math.random() - 0.5)) {
@@ -166,6 +170,16 @@
 				g.poly(ring).stroke({ width: 5.5, color: i % 2 ? 0xe8edf6 : 0xb4bdce });
 			}
 		}
+	};
+	// board.calmWin: the snap win's flash and shine are made from the symbols' own pictures, behind the title screen
+	if (game.board?.calmWin) afterTitle.then(() => preloadLights(Object.keys(game.board!.calmWin!.pop ?? {})));
+	/** what comes out from behind the winners of a small win (game/popFx.ts); it goes as they pop */
+	const drawSnap = (g: import('pixi.js').Graphics) => {
+		g.clear();
+		if (!stateTumble.calm) return;
+		const out = stateTumble.puffs ? Math.max(0, 1 - stateTumble.puffs.t * 2.2) : 1;
+		for (const cell of stateTumble.cells)
+			if (cell.clip === 'calm' && cell.lit && cell.wonAt) drawBehind(g, cellX(cell.reel), cell.y, game.board?.calmWin?.pop?.[cell.symbol.name] ?? 0xffffff, idleClock.now - cell.wonAt, cell.id % 6, SYMBOL_SIZE, out);
 	};
 	/** board.calmWin: each winner goes in a ring and a few drops of its own colour, kept inside its cell */
 	const drawPuffs = (g: import('pixi.js').Graphics, puffs: typeof stateTumble.puffs) => {
@@ -208,7 +222,7 @@
 {#snippet cellView(cell: Cell)}
 	<!-- at rest each symbol makes its own small movement (game.idle), out of step with its neighbours, as on Goat's reels -->
 	<!-- a winner without a clip or a rig of its own makes its own move (game.react) -->
-	{@const move = reactPose(cell.wonAt && (cell.clip === 'calm' || (cell.clip === 'win' && !skeletonOf(cell) && !liveFrames(cell.symbol.name))) ? game.react?.[cell.symbol.name] : undefined, (idleClock.now - (cell.wonAt ?? 0)) / 0.6)}
+	{@const move = cell.clip === 'calm' && cell.wonAt ? snapPose(idleClock.now - cell.wonAt, cell.id % 2 ? 1 : -1) : reactPose(cell.wonAt && ((cell.clip === 'win' && !skeletonOf(cell) && !liveFrames(cell.symbol.name))) ? game.react?.[cell.symbol.name] : undefined, (idleClock.now - (cell.wonAt ?? 0)) / 0.6)}
 	{@const pose = idlePose(!cell.lit && (cell.clip === 'idle' || cell.clip === 'land') ? game.idle?.[cell.symbol.name] : undefined, idleClock.now + cell.id * 1.37)}
 	<Container
 		x={cellX(cell.reel) + (cell.dx ?? 0) + ((cell.span ?? 1) - 1) * SYMBOL_SIZE * 0.5 + move.x * SYMBOL_SIZE}
@@ -257,6 +271,15 @@
 				<BaseSprite texture={blurTex[cell.symbol.name]} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell) * 1.25} />
 			{:else}
 				<Sprite key={`symbol.${cell.symbol.name}`} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} />
+				{#if cell.clip === 'calm' && cell.wonAt}
+					{@const lit = lightsOf(cell.symbol.name)}
+					{@const since = idleClock.now - cell.wonAt}
+					{#if lit && flashAt(since) > 0}
+						<BaseSprite texture={lit.white} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} alpha={flashAt(since)} />
+					{:else if lit && shineAt(since) >= 0}
+						<BaseSprite texture={lit.shine[shineAt(since)]} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} />
+					{/if}
+				{/if}
 			{/if}
 		{/if}
 		{#if fireFrames && scatterFire && !(scatterFire.bone && data) && cell.symbol.name === game.bonus.triggerSymbol}
@@ -338,7 +361,20 @@
 		/>
 	{/if}
 	<!-- always mounted, so the puffs come out from behind the symbols they belong to -->
-	{#if game.board?.calmWin}<Graphics draw={(g) => drawPuffs(g, stateTumble.puffs)} />{/if}
+	{#if game.board?.calmWin}
+		<Container>
+		{#if stateTumble.calm}
+			{#each stateTumble.cells as cell (cell.id)}
+				{#if cell.clip === 'calm' && cell.lit && cell.wonAt}
+					{@const open = lightAt(idleClock.now - cell.wonAt)}
+					<BaseSprite texture={lightRays()} anchor={0.5} x={cellX(cell.reel)} y={cell.y} width={SYMBOL_SIZE * 1.3 * open} height={SYMBOL_SIZE * 1.3 * open} rotation={(idleClock.now - cell.wonAt) * 0.6 + (cell.id % 6)} tint={game.board.calmWin.pop?.[cell.symbol.name] ?? 0xffffff} alpha={0.85 * Math.min(1, open) * (stateTumble.puffs ? Math.max(0, 1 - stateTumble.puffs.t * 2.2) : 1)} blendMode="add" />
+				{/if}
+			{/each}
+		{/if}
+		</Container>
+		<Graphics draw={(g) => drawSnap(g)} />
+		<Graphics draw={(g) => drawPuffs(g, stateTumble.puffs)} />
+	{/if}
 	<!-- in their own layer, so the snow below always draws over the lit symbols whenever they light up -->
 	<Container sortableChildren={roomy}>
 		{#if tileSpec}
