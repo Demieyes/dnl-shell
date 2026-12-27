@@ -9,6 +9,7 @@ import type { RawSymbol, Position } from './types';
 import { stateShell, stateShellDerived, throwHits, characterThrow } from '../shell/stateShell.svelte';
 import { snowFx as fx, roadFx } from './snowFx';
 import { rush } from './road.svelte';
+import { blast as explode, canBlast } from './sauceBlast';
 
 export type Cell = {
 	id: number;
@@ -635,6 +636,47 @@ const hush = async () => {
 	for (const cell of stateTumble.cells) if (cell.lit) Object.assign(cell, { lit: false, scaleX: 1, scaleY: 1 });
 };
 
+/** board.calmWin.blast: the winners swell, glow and go off one after the other from the middle of the win outwards. */
+const blowUp = async (winners: Cell[], bits: NonNullable<NonNullable<NonNullable<typeof game.board>['calmWin']>['blast']>, colors: Record<string, number>, dimmed: number) => {
+	let popped = false;
+	const FUSE = 130;
+	const CHAIN = 110;
+	const total = FUSE + CHAIN + 170;
+	const middle = { x: winners.reduce((sum, cell) => sum + cellX(cell.reel), 0) / winners.length, y: winners.reduce((sum, cell) => sum + cell.y, 0) / winners.length };
+	const far = (cell: Cell) => Math.hypot(cellX(cell.reel) - middle.x, cell.y - middle.y);
+	const most = Math.max(1, ...winners.map(far));
+	const due = new Map(winners.map((cell) => [cell.id, FUSE + (CHAIN * far(cell)) / most]));
+	const busy = winners.length > 12;
+	const jolt = stateTumble.strong ? 9 : 4;
+	const y0 = new Map(winners.map((cell) => [cell.id, cell.y]));
+	await animate(total, (t) => {
+		const now = t * total;
+		stateTumble.dim = dimmed * (1 - t);
+		stateTumble.amountPop = Math.max(0, 1 - t * 1.6);
+		for (const cell of winners) {
+			const at = due.get(cell.id)!;
+			if (cell.alpha === 0) continue;
+			if (now < at) {
+				// the fuse: it swells and shivers
+				const k = now / at;
+				cell.scaleX = cell.scaleY = 1.06 + 0.24 * k * k;
+				cell.rotation = Math.sin(now / 9 + cell.id) * 0.09 * k;
+				continue;
+			}
+			cell.alpha = 0;
+			// the pop sound goes with the first one
+			if (!popped) audio.fx('pop');
+			popped = true;
+			explode(cell.symbol.name, bits[cell.symbol.name] ?? 'drop', colors[cell.symbol.name] ?? 0xffffff, cellX(cell.reel), y0.get(cell.id)!, SYMBOL_SIZE, SYMBOL_SIZE * (game.board?.symbolScale?.[cell.symbol.name] ?? 1) * 1.15, busy, pace());
+		}
+		stateTumble.shake = now < FUSE ? 0 : jolt * (1 - (now - FUSE) / (total - FUSE));
+	});
+	stateTumble.shake = 0;
+	const gone = new Set(winners.map((cell) => cell.id));
+	stateTumble.cells = stateTumble.cells.filter((cell) => !gone.has(cell.id));
+	Object.assign(stateTumble, { dim: 0, amount: null });
+};
+
 /** The winners burst and are gone; the board lights up again. */
 const burst = async (positions: Position[]) => {
 	// (Gear Jammer: the Big Rig is part of the win but never cleared by it)
@@ -663,6 +705,12 @@ const burst = async (positions: Position[]) => {
 	}
 	const dimmed = stateTumble.dim;
 	const puff = game.board?.calmWin;
+	const bits = puff?.blast;
+	if (bits && canBlast() && !stateShell.skipping && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		await blowUp(winners, bits, puff.pop ?? {}, dimmed);
+		return;
+	}
+	if (bits) audio.fx('pop');
 	if (puff) stateTumble.puffs = { t: 0, at: winners.map((cell) => ({ x: cellX(cell.reel), y: cell.y, color: puff.pop?.[cell.symbol.name] ?? 0xffffff, seed: cell.id })) };
 	await animate(puff ? 320 : 200, (t) => {
 		stateTumble.dim = dimmed * (1 - t);

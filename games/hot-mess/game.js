@@ -48,7 +48,7 @@ export default {
 		tiles: { H1: 'ui/plate-high.png', H2: 'ui/plate-high.png', H3: 'ui/plate-high.png', H4: 'ui/plate-high.png' }, tileSize: 0.97, shadows: true,
 		// wins under 3x the bet (97 in 100) stay calm: a snappy jump, flash and shine (game/popFx.ts), then a pop; the rest
 		// and the bonus pots jump again and again over bigger light
-		calmWin: { below: 300, hold: 640, dim: 0.5, amount: 0.62, pop: { H1: 0xe8301a, H2: 0xff8a2a, H3: 0xf0432e, H4: 0xffd23a, L1: 0xf0402a, L2: 0x4fb4ff, L3: 0x7ddc3a, L4: 0xb455ff, L5: 0xff9a2a, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
+		calmWin: { blast: { H1: 'drop', H2: 'crumb', H3: 'drop', H4: 'corn', L1: 'flame', L2: 'ice', L3: 'bolt', L4: 'ghost', L5: 'star' }, below: 300, hold: 640, dim: 0.5, amount: 0.62, pop: { H1: 0xe8301a, H2: 0xff8a2a, H3: 0xf0432e, H4: 0xffd23a, L1: 0xf0402a, L2: 0x4fb4ff, L3: 0x7ddc3a, L4: 0xb455ff, L5: 0xff9a2a, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
 		 tease: true, symbolScale: { H1: 0.9, H2: 0.86, H3: 0.88, H4: 0.88, S: 1.08, L1: 0.97, L2: 0.95, L3: 0.95, L4: 0.96, L5: 0.95, M: 1.04 } },
 
 	// his clips are filmed with room round him for the raised bottle and the fire; source/tools/key_gator.py
@@ -89,9 +89,9 @@ export default {
 	features: [
 		{ slot: 1, mode: 'boost', name: 'Extra Spicy', tag: 'More bonuses', line: 'Bonuses land over five times as often.', rating: 2 },
 		{ slot: 4, mode: 'attack', name: 'Bomb Bite', tag: 'One bomb spin', line: 'One spin with at least 3 pepper bombs. It always wins.', rating: 3 },
-		{ slot: 7, mode: 'swarm', name: 'Medium Heat', tag: '10 free spins', line: '10 free spins with pepper bombs of up to x2,500.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Extra Hot', tag: '10 free spins', line: '10 free spins. Bombs in a win add to a total that never resets.', rating: 4 },
-		{ slot: 9, kind: 'buy', mode: 'ultra', name: 'Ghost Pepper', tag: '10 free spins', line: '10 free spins. Every bomb is x10 or more and the total never resets.', rating: 5 },
+		{ slot: 7, mode: 'swarm', name: 'Medium Heat', tag: 'Bonus', line: '10 free spins with pepper bombs of up to x2,500.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Extra Hot', tag: 'Super bonus', line: '10 free spins. Bombs in a win add to a total that never resets.', rating: 4 },
+		{ slot: 9, kind: 'buy', mode: 'ultra', name: 'Ghost Pepper', tag: 'Legendary bonus', line: '10 free spins. Every bomb is x10 or more and the total never resets.', rating: 5 },
 	],
 	strictLadder: false, // five options at their own prices (Dylan: keep it simple)
 
