@@ -95,6 +95,27 @@ const duckFor = (share: number, ms: number) => {
 	}, Math.max(300, ms - 500));
 };
 
+// game.audio.limiter: holds the whole mix under full level when a voice, a roll and several hits meet, so it never crackles
+let limited = false;
+const limit = () => {
+	if (limited || !cfg?.limiter || !Howler.ctx || !Howler.masterGain) return;
+	limited = true;
+	const hold = Howler.ctx.createDynamicsCompressor();
+	hold.threshold.value = -6;
+	hold.knee.value = 3;
+	hold.ratio.value = 20;
+	hold.attack.value = 0.001;
+	hold.release.value = 0.12;
+	// the browser's compressor lifts the level by itself (by about 0.6 of what it can take off): this takes the lift back out
+	const trim = Howler.ctx.createGain();
+	trim.gain.value = 0.72;
+	Howler.masterGain.disconnect();
+	Howler.masterGain.connect(hold);
+	hold.connect(trim);
+	trim.connect(Howler.ctx.destination);
+	(window as unknown as { __mix?: AudioNode }).__mix = trim;
+};
+
 export const audio = {
 	/** `rate` above 1 plays the sound higher and a little shorter (1.12 is about two notes up). */
 	play: (id: SoundId, rate = 1) => {
@@ -192,6 +213,23 @@ export const audio = {
 			setTimeout(() => howl.stop(playing), 140);
 		};
 	},
+	/** One of a game's effects timed by its end: it starts `ms` before it is over (a drum roll that peaks as the last column
+	 *  lands). Returns what cuts it off with a short fade. */
+	fxEnding: (name: string, ms: number) => {
+		const howl = extra(name)[0];
+		if (!howl) return undefined;
+		const level = cfg?.volumes?.[name] ?? 1;
+		const playing = howl.play();
+		const from = Math.max(0, (howl.duration() || 0) - ms / 1000);
+		if (from > 0.05) howl.seek(from, playing);
+		howl.volume(0, playing);
+		howl.fade(0, level, 90, playing);
+		return () => {
+			if (!howl.playing(playing)) return;
+			howl.fade(howl.volume(playing) as number, 0, 140, playing);
+			setTimeout(() => howl.stop(playing), 160);
+		};
+	},
 	/** Loads a game's effects ahead of their first use, so nothing is fetched or decoded mid-spin. */
 	warm: () => {
 		for (const name of Object.keys(cfg?.fx ?? {})) extra(name);
@@ -213,6 +251,7 @@ export const audio = {
 	/** Cross-fades to a music loop. */
 	music: (id: 'music.base' | 'music.bonus') => {
 		if (music === id) return;
+		limit();
 		startAmbience();
 		audio.warm();
 		const mode: Mode = id === 'music.bonus' ? 'bonus' : 'base';

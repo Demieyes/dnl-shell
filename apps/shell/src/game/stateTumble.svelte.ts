@@ -169,6 +169,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 	let hush: (() => void) | undefined;
 	const landedAt = new Map<number, number>();
 	const landedCols = new Set<number>();
+	let bombAt = -1000;
 	await animate(total, (t) => {
 		let shake = 0;
 		if (!teasing && t >= teaseAt) {
@@ -176,7 +177,11 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 			stateShell.zoom = true;
 			// the game's tease sound (game.audio.fx.tease), if it has one
 			// (a game with rolling reels stops it as the last column lands)
-			if (!stateShell.skipping) game.board?.roll ? (hush = audio.fxLoop('tease')) : audio.fx('tease');
+			if (!stateShell.skipping) {
+				if (game.audio?.teaseEnds) hush = audio.fxEnding('tease', (1 - t) * total);
+				else if (game.board?.roll) hush = audio.fxLoop('tease');
+				else audio.fx('tease');
+			}
 			if (game.tease?.style === 'frost' || game.tease?.style === 'blaze') stateTumble.frost = columns.filter((reel) => order.get(reel)! > teaseFrom);
 			stateShellDerived.react('tease');
 		}
@@ -194,6 +199,11 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 					landedCols.add(cell.reel);
 					// a game without its own landing sounds lands each column on the reel thud, as Goat's reels do
 					if (!audio.fx('land', 0.94 + Math.random() * 0.12)) audio.play('sfx.reelstop', 0.94 + Math.random() * 0.12);
+				}
+				// a new bomb's own thud (game.audio.fx.bombland); bombs landing together make one
+				if (cell.symbol.multiplier && !moved.has(cell.id) && !stateShell.skipping && performance.now() - bombAt > 90) {
+					bombAt = performance.now();
+					audio.fx('bombland', 0.96 + Math.random() * 0.08);
 				}
 				// a bonus symbol that was already on the board and only drops down in a tumble lands quietly
 				if (isBonus(cell) && !landedAt.has(cell.id) && !moved.has(cell.id)) {

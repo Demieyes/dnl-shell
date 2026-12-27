@@ -48,6 +48,7 @@
 	const burst = $derived(Array.from({ length: 13 }, (_, i) => ({ ...drop(heroX, props.portrait ? 82 : 84, 0, 62, 2430), x: heroX + (i / 12 - 0.5) * (props.portrait ? 44 : 24), dx: (i / 12 - 0.5) * 70 })));
 
 	onMount(() => {
+		audio.fx('flood');
 		const timers = [setTimeout(() => audio.play('sfx.reelstop'), 2000), setTimeout(() => (stateShell.entering = false), 3600)];
 		return () => timers.forEach(clearTimeout);
 	});
