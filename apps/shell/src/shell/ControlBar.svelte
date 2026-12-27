@@ -265,7 +265,7 @@
 		<button type="button" class="scrim-clear" aria-label="Close menu" onclick={() => (pop = null)}></button>
 	{/if}
 
-	<footer class="bar" class:wheelart={Boolean(wheelArt)} style:--wheel-art={wheelArt ? `url("${wheelArt}")` : undefined} style:--tone1={game.hud?.tone?.[0]} style:--tone2={game.hud?.tone?.[1]} style:--tone3={game.hud?.tone?.[2]} class:viking={game.hud?.skin === 'viking'} class:pirate={game.hud?.skin === 'pirate'} class:snow={game.hud?.skin === 'snow'} class:witch={game.hud?.skin === 'witch'} class:clean={game.hud?.skin === 'clean'} class:away={stateShell.panel === 'features'}>
+	<footer class="bar" class:wheelart={Boolean(wheelArt)} style:--wheel-art={wheelArt ? `url("${wheelArt}")` : undefined} style:--tone1={game.hud?.tone?.[0]} style:--tone2={game.hud?.tone?.[1]} style:--tone3={game.hud?.tone?.[2]} style:--tone4={game.hud?.tone?.[3]} class:viking={game.hud?.skin === 'viking'} class:pirate={game.hud?.skin === 'pirate'} class:snow={game.hud?.skin === 'snow'} class:witch={game.hud?.skin === 'witch'} class:clean={game.hud?.skin === 'clean'} class:away={stateShell.panel === 'features'}>
 		<div class="rowbg r1"></div>
 		<div class="rowbg r2"></div>
 		<div class="spinbar"></div>
@@ -1016,7 +1016,7 @@
 
 	/* the clean bar (game.hud.skin 'clean', Dec 2026; Engine's reviewers: "poor bet UI bar"): one glass panel in the game's
 	   own dark colour with a thin gold line; round buttons of one size; the bet between its own - and +; the spin button
-	   closes the bar. Nothing hangs over anything. Colours from game.hud.tone: [panel, edge, button face] */
+	   closes the bar. Nothing hangs over anything. Colours from game.hud.tone: [panel, edge, button face, a win's figure if not the face's] */
 	.bar.clean {
 		--panelC: var(--tone1, #0b2230);
 		--edge: var(--tone2, #f2c14e);
@@ -1050,7 +1050,7 @@
 	.land .bar.clean .menu { left: calc(var(--k) * 24); }
 	.land .bar.clean .sBal { left: calc(var(--k) * 98); top: calc(var(--k) * 26); width: calc(var(--k) * 190); }
 	.land .bar.clean .sWin { left: calc(var(--k) * 296); top: calc(var(--k) * 26); width: calc(var(--k) * 190); }
-	.land .bar.clean .sWin.is-win strong { color: var(--face); }
+	.land .bar.clean .sWin.is-win strong { color: var(--tone4, var(--face)); }
 	.land .bar.clean .amount strong { font-size: calc(var(--k) * 22); }
 	.land .bar.clean .amount span { font-size: calc(var(--k) * 13); letter-spacing: 0.08em; }
 	.land .bar.clean .betm { left: calc(var(--k) * 498); }
@@ -1114,7 +1114,7 @@
 	.port .bar.clean .pbox { background: none; box-shadow: none; top: calc(var(--pu) * 83.5); }
 	.port .bar.clean .sBal { left: calc(var(--pu) * 20); }
 	.port .bar.clean .sWin { right: calc(var(--pu) * 20); }
-	.port .bar.clean .sWin.is-win strong { color: var(--face); }
+	.port .bar.clean .sWin.is-win strong { color: var(--tone4, var(--face)); }
 	/* replay: the spin button replays the round, and says so */
 	.spin.is-replay::after {
 		content: 'REPLAY';

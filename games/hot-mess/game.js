@@ -67,7 +67,7 @@ export default {
 	bonusStart: { style: 'sauce' },
 	cardScene: { glow: '#ff8a2e', bright: true, figureRight: '-3.5vw' },
 	entrance: { style: 'sauce' },
-	hud: { skin: 'clean', tone: ['#2a0f0a', '#fff3dc', '#d3261a'], skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
+	hud: { skin: 'clean', tone: ['#2a0f0a', '#fff3dc', '#d3261a', '#ffc933'], skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
 	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, livingBoard: true, litCharacter: true },
 
 	intro: {
