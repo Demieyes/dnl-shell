@@ -43,7 +43,7 @@ export default {
 	glass: { color: '#1b1030', alpha: 0.92 },
 	titleScreen: {},
 	bonusStart: {},
-	entrance: { style: 'storm' },
+	entrance: { style: 'sauce' },
 	hud: { skin: 'clean', tone: ['#2a0f0a', '#fff3dc', '#d3261a'], skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
 	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, livingBoard: true, litCharacter: true },
 

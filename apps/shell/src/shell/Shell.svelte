@@ -39,6 +39,7 @@
 	import EntranceRise from './EntranceRise.svelte';
 	import EntranceSnow from './EntranceSnow.svelte';
 	import EntranceFire from './EntranceFire.svelte';
+	import EntranceSauce from './EntranceSauce.svelte';
 	import EntranceBats from './EntranceBats.svelte';
 	import Throws from './Throws.svelte';
 	import Road from './Road.svelte';
@@ -197,7 +198,7 @@
 			<Ambient />
 			<Life layer="front" />
 			{#if stateShell.entering}
-				{#if game.entrance?.style === 'move'}<EntranceMove />{:else if game.entrance?.style === 'rise'}<EntranceRise portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'snowball'}<EntranceSnow portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'blaze'}<EntranceFire portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'bats'}<EntranceBats portrait={layoutType === 'portrait'} />{:else}<Entrance portrait={layoutType === 'portrait'} />{/if}
+				{#if game.entrance?.style === 'move'}<EntranceMove />{:else if game.entrance?.style === 'rise'}<EntranceRise portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'snowball'}<EntranceSnow portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'blaze'}<EntranceFire portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'sauce'}<EntranceSauce portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'bats'}<EntranceBats portrait={layoutType === 'portrait'} />{:else}<Entrance portrait={layoutType === 'portrait'} />{/if}
 			{/if}
 		{/if}
 	</div>
@@ -492,6 +493,13 @@
 		70% { scale: 0.97 0.96; filter: brightness(1); }
 		100% { scale: 1 1; }
 	}
+	/* ---------- the hot sauce entrance (game.entrance 'sauce'; EntranceSauce.svelte pours it) ---------- */
+	/* the board comes down as the sauce drains away, so the landing is seen */
+	.entering[data-entrance='sauce'] .canvas { animation: dnl-board-drop 720ms 1330ms cubic-bezier(0.34, 1.3, 0.6, 1) both; }
+	.entering[data-entrance='sauce'] .stage { animation: dnl-thud 420ms 2000ms ease-out; }
+	.entering[data-entrance='sauce'] .stage :global(.logo) { animation-delay: 2080ms; }
+	.entering[data-entrance='sauce'] :global(.character) { transform-origin: 50% 100%; animation: dnl-hero-pop 620ms 2460ms cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+	.entering[data-entrance='sauce'] :global(.hud) { animation-delay: 2850ms; }
 	/* he slides in from his own side of the screen */
 	[data-entrance='rise'] :global(.character[data-side='left']),
 	[data-entrance='move'] :global(.character[data-side='left']) { --from: -45vw; }
