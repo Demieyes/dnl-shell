@@ -46,9 +46,10 @@ export default {
 	board: { kind: 'tumble', bombs: { label: 'TOTAL MULTI' }, signShift: -1.15, flyColor: 0xffb01e, winHold: 1600,
 		// depth, as on Goat's board (source/tools/make_board.py): brass plates under the high symbols, a shadow under every one
 		tiles: { H1: 'ui/plate-high.png', H2: 'ui/plate-high.png', H3: 'ui/plate-high.png', H4: 'ui/plate-high.png' }, tileSize: 0.97, shadows: true,
-		// wins under 3x the bet (97 in 100) stay calm: a snappy jump, flash and shine (game/popFx.ts), then a pop; the filmed fire, ice and ghosts are for the rest
-		calmWin: { below: 300, hold: 640, dim: 0.5, amount: 0.62, pop: { H1: 0xe8301a, H2: 0xff8a2a, H3: 0xf0432e, H4: 0xffd23a, L1: 0xf0402a, L2: 0x4fb4ff, L3: 0x7ddc3a, L4: 0xb455ff, L5: 0xff9a2a } },
-		 tease: true, symbolScale: { H1: 0.9, H2: 0.86, H3: 0.88, H4: 0.88, S: 1.08, L1: 0.92, L2: 0.92, L3: 0.92, L4: 0.92, L5: 0.92, M: 1.04 } },
+		// wins under 3x the bet (97 in 100) stay calm: a snappy jump, flash and shine (game/popFx.ts), then a pop; the rest
+		// and the bonus pots jump again and again over bigger light
+		calmWin: { below: 300, hold: 640, dim: 0.5, amount: 0.62, pop: { H1: 0xe8301a, H2: 0xff8a2a, H3: 0xf0432e, H4: 0xffd23a, L1: 0xf0402a, L2: 0x4fb4ff, L3: 0x7ddc3a, L4: 0xb455ff, L5: 0xff9a2a, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
+		 tease: true, symbolScale: { H1: 0.9, H2: 0.86, H3: 0.88, H4: 0.88, S: 1.08, L1: 0.97, L2: 0.95, L3: 0.95, L4: 0.96, L5: 0.95, M: 1.04 } },
 
 	// his clips are filmed with room round him for the raised bottle and the fire; source/tools/key_gator.py
 	character: { side: 'right', scale: 1.08, shift: 0.17, canvas: [900, 1600], portrait: true, portraitScale: 2, clipMs: 5167, tap: true, handOver: true, clipRest,
@@ -73,8 +74,8 @@ export default {
 		],
 	},
 
-	// every symbol's own win move, filmed with room for fire round it (source/live2, source/tools/key_clips.py)
-	liveSymbols: { frame: 352, cols: 6, clips: { H1: { frames: 30, ms: 1950, scale: 1024 / 460, anchorY: 0.6738, glance: false }, H2: { frames: 30, ms: 1950, scale: 1024 / 500, anchorY: 0.5371, glance: false }, H3: { frames: 30, ms: 1950, scale: 1024 / 540, anchorY: 0.5469, front: true }, H4: { frames: 30, ms: 1950, scale: 1024 / 480, anchorY: 0.5469, glance: false }, L1: { frames: 30, ms: 1950, scale: 1024 / 540, anchorY: 0.5566, glance: false }, L2: { frames: 30, ms: 1950, scale: 1024 / 520, anchorY: 0.5273, glance: false }, L3: { frames: 30, ms: 1950, scale: 1024 / 520, anchorY: 0.5273, glance: false }, L4: { frames: 30, ms: 1950, scale: 1024 / 500, anchorY: 0.6250, front: true }, L5: { frames: 30, ms: 1950, scale: 1024 / 500, anchorY: 0.5176, glance: false }, M: { frames: 30, ms: 1500, scale: 1024 / 460, anchorY: 0.5273, glance: false, front: true }, S: { frames: 30, ms: 1900, scale: 1024 / 480, anchorY: 0.6641, glance: false } } },
+	// only the bomb is filmed: its blast (source/live2), with the new bomb painted into it (source/tools/bomb_blast.py)
+	liveSymbols: { frame: 352, cols: 6, clips: { M: { frames: 30, ms: 1500, scale: 1024 / 460, anchorY: 0.5273, glance: false, front: true } } },
 
 	// each symbol's own move when it wins (apps/shell/src/game/react.ts), until its animated clip is in
 	react: { H1: 'swing', H2: 'nod', H3: 'hop', H4: 'pop', S: 'jump', M: 'flare', L1: 'swing', L2: 'nod', L3: 'pop', L4: 'nod', L5: 'pop' },

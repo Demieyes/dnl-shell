@@ -198,7 +198,10 @@ export type GameDefinition = {
 		 *  symbols' filmed clips play from `below` up. Either way the winners go in a small puff of their own colour (`pop`). The
 		 *  character sits out wins under 1x. (Hot Mess: Dylan found full effects on every win overwhelming, Dec 2026) */
 		/** a soft shadow under every symbol, thrown on the board (made from its own picture) */ shadows?: boolean;
-		calmWin?: { below: number; hold: number; dim?: number; amount?: number; pop?: Record<string, number> };
+		calmWin?: { below: number; hold: number; dim?: number; amount?: number; pop?: Record<string, number>;
+			/** the wins from `below` up, and the bonus symbols of a trigger, make the same jump again and again (every `beat` seconds)
+			 *  over bigger light, instead of a filmed clip */
+			strong?: { hold: number; beat: number; dim?: number; trigger?: number } };
 		winFx?: 'snow' | 'potion' | 'straw' | 'fire';
 		/** one bonus symbol short of the trigger with columns still to fall: the rest drops slowly with the camera zoom */
 		tease?: boolean; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>; /** symbols drawn without their rig (new art, no rig yet) */ l2dSkip?: string[]; /** a plate behind each symbol: symbol name -> image (opt-in) */ tiles?: Record<string, string>; /** tile size as a share of a cell (default 0.96) */ tileSize?: number; /** the plate a winning (lit) symbol shows instead */ tileLit?: string;

@@ -69,6 +69,8 @@ export const stateTumble = $state({
 	slam: null as { text: string; t: number; blue?: boolean } | null,
 	/** board.calmWin: this win is a small one, shown quietly */
 	calm: false,
+	/** board.calmWin.strong: this one is bigger, so the jump repeats over bigger light */
+	strong: false,
 	/** board.calmWin: the puffs the winners leave as they go */
 	puffs: null as { t: number; at: { x: number; y: number; color: number; seed: number }[] } | null,
 	/** true once the animated symbols are loaded: the clips then do the squash, swell and shake */
@@ -581,8 +583,9 @@ const win = async (positions: Position[], amount: number) => {
 	// an animated symbol's own win clip swells it; the cell is held a little smaller so a winner never
 	// grows over its neighbours or the amount
 	const quiet = game.board?.calmWin;
-	stateTumble.calm = Boolean(quiet && amount < quiet.below);
-	const dimTo = stateTumble.calm ? (quiet!.dim ?? 0.4) : 1;
+	stateTumble.strong = Boolean(quiet?.strong && amount >= quiet.below);
+	stateTumble.calm = Boolean(quiet && (amount < quiet.below || quiet.strong));
+	const dimTo = stateTumble.strong ? (quiet!.strong!.dim ?? 0.8) : stateTumble.calm ? (quiet!.dim ?? 0.4) : 1;
 	for (const cell of winners) Object.assign(cell, { lit: true, clip: stateTumble.calm ? 'calm' : 'win', wonAt: performance.now() / 1000 + (stateTumble.calm ? cell.reel * 0.03 : 0) }, stateTumble.animated ? { scaleX: 0.86, scaleY: 0.86 } : {});
 	// a connection worth 5x the bet or more puts his foot down (amounts are in hundredths of the bet)
 	if (game.road && amount >= 500) rush(amount >= 5000 ? 3 : amount >= 2000 ? 2 : 1, 1500);
@@ -612,7 +615,7 @@ const win = async (positions: Position[], amount: number) => {
 		if (snowFx || sparks) for (const cell of winners) cell.y = homes.get(cell.id)! - Math.sin(t * Math.PI) * SYMBOL_SIZE * 0.14;
 		if (!stateTumble.animated) for (const cell of winners) cell.scaleX = cell.scaleY = 1 + (game.liveSymbols ? 0.06 : 0.2) * easeOut(t);
 	});
-	await animate(stateTumble.calm ? quiet!.hold : (game.board?.winHold ?? 520), (t) => {
+	await animate(stateTumble.strong ? quiet!.strong!.hold : stateTumble.calm ? quiet!.hold : (game.board?.winHold ?? 520), (t) => {
 		if (stateTumble.animated || game.liveSymbols) return;
 		const beat = Math.sin(t * Math.PI * 2);
 		for (const cell of winners) {
@@ -750,7 +753,9 @@ const boost = async (cans: (Position & { value: number })[], to: number) => {
 const flash = async (positions: Position[]) => {
 	const cells = positions.map(find).filter((cell): cell is Cell => Boolean(cell));
 	// held smaller for the same reason: three to six bonus symbols swelling at once must stay apart and inside the frame
-	for (const cell of cells) Object.assign(cell, { lit: true, clip: 'trigger' }, stateTumble.animated ? { scaleX: 0.7, scaleY: 0.7 } : {});
+	const strong = game.board?.calmWin?.strong;
+	if (strong) Object.assign(stateTumble, { calm: true, strong: true });
+	for (const cell of cells) Object.assign(cell, strong ? { lit: true, clip: 'calm', wonAt: performance.now() / 1000 + cell.reel * 0.05 } : { lit: true, clip: 'trigger' }, stateTumble.animated ? { scaleX: 0.7, scaleY: 0.7 } : {});
 	await animate(160, (t) => (stateTumble.dim = easeOut(t)));
 	// the presents (vfx/bonus-trigger): they shake with a warm glow building behind them, then burst open in a flash
 	// with ribbons and a gust of snow, a beat before the bonus card
@@ -769,7 +774,8 @@ const flash = async (positions: Position[]) => {
 			fx.glitter(x, y, 5, SYMBOL_SIZE, 60);
 		}
 	};
-	if (stateTumble.animated) {
+	if (strong) await animate(strong.trigger ?? 1500, () => {});
+	else if (stateTumble.animated) {
 		await hold(1300);
 		open();
 		await hold(1040);
@@ -790,6 +796,7 @@ const flash = async (positions: Position[]) => {
 	await animate(160, (t) => (stateTumble.dim = 1 - t));
 	for (const cell of cells) Object.assign(cell, { lit: false, scaleX: 1, scaleY: 1, clip: 'idle' });
 	stateTumble.dim = 0;
+	if (strong) Object.assign(stateTumble, { calm: false, strong: false });
 };
 
 /**
@@ -903,7 +910,7 @@ const blast = async (bombs: (Position & { value: number })[], from: number, to: 
 		return;
 	}
 	for (const { cell } of cells) Object.assign(cell!, { lit: true, clip: 'boost' });
-	stateTumble.calm = false;
+	Object.assign(stateTumble, { calm: false, strong: false });
 	stateTumble.amount = from;
 	stateTumble.amountAt = middle;
 	// a game without its own bomb sound bursts them on the wild slot (Snowball Brawl: a snowball smash)

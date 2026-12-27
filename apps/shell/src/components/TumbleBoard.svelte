@@ -110,6 +110,12 @@
 	// never hides the one above it: lower rows go behind. Something that climbs out of its symbol (clip.front: the ghost, a
 	// blast) is over every neighbour, winning or not, lower rows in front.
 	const roomy = Object.values(game.liveSymbols?.clips ?? {}).some((clip) => clip.anchorY);
+	/** seconds since a winner's jump began; a bigger win's comes round again (board.calmWin.strong) */
+	const sinceWin = (cell: Cell) => {
+		const t = idleClock.now - (cell.wonAt ?? 0);
+		const strong = game.board?.calmWin?.strong;
+		return stateTumble.strong && strong && t > 0 ? t % strong.beat : t;
+	};
 	const depth = (cell: Cell) => {
 		if (!roomy) return 0;
 		const front = game.liveSymbols?.clips[cell.symbol.name]?.front && LIVE_CLIPS.includes(cell.clip);
@@ -180,7 +186,7 @@
 		if (!stateTumble.calm) return;
 		const out = stateTumble.puffs ? Math.max(0, 1 - stateTumble.puffs.t * 2.2) : 1;
 		for (const cell of stateTumble.cells)
-			if (cell.clip === 'calm' && cell.lit && cell.wonAt) drawBehind(g, cellX(cell.reel), cell.y, game.board?.calmWin?.pop?.[cell.symbol.name] ?? 0xffffff, idleClock.now - cell.wonAt, cell.id % 6, SYMBOL_SIZE, out);
+			if (cell.clip === 'calm' && cell.lit && cell.wonAt) drawBehind(g, cellX(cell.reel), cell.y, game.board?.calmWin?.pop?.[cell.symbol.name] ?? 0xffffff, sinceWin(cell), cell.id % 6, SYMBOL_SIZE * (stateTumble.strong ? 1.25 : 1), out);
 	};
 	/** board.calmWin: each winner goes in a ring and a few drops of its own colour, kept inside its cell */
 	const drawPuffs = (g: import('pixi.js').Graphics, puffs: typeof stateTumble.puffs) => {
@@ -232,7 +238,7 @@
 {#snippet cellView(cell: Cell)}
 	<!-- at rest each symbol makes its own small movement (game.idle), out of step with its neighbours, as on Goat's reels -->
 	<!-- a winner without a clip or a rig of its own makes its own move (game.react) -->
-	{@const move = cell.clip === 'calm' && cell.wonAt ? snapPose(idleClock.now - cell.wonAt, cell.id % 2 ? 1 : -1) : reactPose(cell.wonAt && ((cell.clip === 'win' && !skeletonOf(cell) && !liveFrames(cell.symbol.name))) ? game.react?.[cell.symbol.name] : undefined, (idleClock.now - (cell.wonAt ?? 0)) / 0.6)}
+	{@const move = cell.clip === 'calm' && cell.wonAt ? snapPose(sinceWin(cell), cell.id % 2 ? 1 : -1) : reactPose(cell.wonAt && ((cell.clip === 'win' && !skeletonOf(cell) && !liveFrames(cell.symbol.name))) ? game.react?.[cell.symbol.name] : undefined, (idleClock.now - (cell.wonAt ?? 0)) / 0.6)}
 	{@const pose = idlePose(!cell.lit && (cell.clip === 'idle' || cell.clip === 'land') ? game.idle?.[cell.symbol.name] : undefined, idleClock.now + cell.id * 1.37)}
 	<Container
 		x={cellX(cell.reel) + (cell.dx ?? 0) + ((cell.span ?? 1) - 1) * SYMBOL_SIZE * 0.5 + move.x * SYMBOL_SIZE}
@@ -283,9 +289,9 @@
 				<Sprite key={`symbol.${cell.symbol.name}`} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} />
 				{#if cell.clip === 'calm' && cell.wonAt}
 					{@const lit = lightsOf(cell.symbol.name)}
-					{@const since = idleClock.now - cell.wonAt}
+					{@const since = sinceWin(cell)}
 					{#if lit && flashAt(since) > 0}
-						<BaseSprite texture={lit.white} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} alpha={flashAt(since)} />
+						<BaseSprite texture={lit.white} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} alpha={flashAt(since) * (idleClock.now - cell.wonAt > since + 0.1 ? 0.45 : 1)} />
 					{:else if lit && shineAt(since) >= 0}
 						<BaseSprite texture={lit.shine[shineAt(since)]} anchor={0.5} width={sizeOf(cell)} height={sizeOf(cell)} />
 					{/if}
@@ -393,7 +399,7 @@
 			{#each stateTumble.cells as cell (cell.id)}
 				{#if cell.clip === 'calm' && cell.lit && cell.wonAt}
 					{@const open = lightAt(idleClock.now - cell.wonAt)}
-					<BaseSprite texture={lightRays()} anchor={0.5} x={cellX(cell.reel)} y={cell.y} width={SYMBOL_SIZE * 1.3 * open} height={SYMBOL_SIZE * 1.3 * open} rotation={(idleClock.now - cell.wonAt) * 0.6 + (cell.id % 6)} tint={game.board.calmWin.pop?.[cell.symbol.name] ?? 0xffffff} alpha={0.85 * Math.min(1, open) * (stateTumble.puffs ? Math.max(0, 1 - stateTumble.puffs.t * 2.2) : 1)} blendMode="add" />
+					<BaseSprite texture={lightRays()} anchor={0.5} x={cellX(cell.reel)} y={cell.y} width={SYMBOL_SIZE * (stateTumble.strong ? 1.75 : 1.3) * open} height={SYMBOL_SIZE * (stateTumble.strong ? 1.75 : 1.3) * open} rotation={(idleClock.now - cell.wonAt) * 0.6 + (cell.id % 6)} tint={game.board.calmWin.pop?.[cell.symbol.name] ?? 0xffffff} alpha={0.85 * Math.min(1, open) * (stateTumble.puffs ? Math.max(0, 1 - stateTumble.puffs.t * 2.2) : 1)} blendMode="add" />
 				{/if}
 			{/each}
 		{/if}
@@ -466,7 +472,7 @@
 			anchor={0.5}
 			x={Math.min(layout.width - amountHalf, Math.max(amountHalf, stateTumble.amountAt.x))}
 			y={stateTumble.amountAt.y}
-			scale={(0.6 + 0.4 * stateTumble.amountPop) * amountFit * (stateTumble.calm ? (game.board?.calmWin?.amount ?? 0.7) : 1)}
+			scale={(0.6 + 0.4 * stateTumble.amountPop) * amountFit * (stateTumble.calm && !stateTumble.strong ? (game.board?.calmWin?.amount ?? 0.7) : 1)}
 			alpha={stateTumble.amountPop}
 			text={amountText}
 			style={game.winFont && winFaceReady ? {
