@@ -15,14 +15,14 @@ export type TurboLevel = 0 | 1 | 2;
 
 export type CharacterClip = 'idle' | 'win' | 'smallwin' | 'anticipate' | 'bonus' | 'bigwin' | 'letdown' | 'tease' | 'throw' | ExtraClip | MoveClip;
 /** Clips only some games have (game.character.extras): his own grab, his max-win dance, and what he does to pass the time. */
-export type ExtraClip = 'grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance';
+export type ExtraClip = 'grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax';
 export const moveClock: { /** true once the clip for this move can play through (undefined: no such video) */ ready?: (id: string) => boolean | undefined; /** ms into the move clip he is playing, or undefined where pictures stand in for video */ now?: () => number | undefined; /** which move that clock belongs to: the last one's clip may still be fading out */ id?: string } = {};
 /** his own clip for a named move (game.moves with `windMs`) */
 export type MoveClip = 'M1' | 'M2' | 'M3' | 'M4' | 'M5';
 
 /** Which reaction wins when one is asked for while another is still playing: a bigger moment takes over
  *  (a big win cuts in on a win), a smaller one waits its turn and is dropped (a win never cuts a bonus short). */
-const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, idle2: 0, idle3: 0, idle4: 0, idle5: 0, idle6: 0, boom: 3, dance: 3, grab: 3, honk: 3, max: 6, letdown: 1, smallwin: 2, anticipate: 2, win: 2, throw: 2, tease: 3, bonus: 4, bigwin: 4, M1: 5, M2: 5, M3: 5, M4: 5, M5: 5 };
+const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, idle2: 0, idle3: 0, idle4: 0, idle5: 0, idle6: 0, idle7: 0, sayhi: 1, sayone: 3, sayshucks: 1, saymore: 2, saybonus: 4, saybig: 4, saymax: 6, boom: 3, dance: 3, grab: 3, honk: 3, max: 6, letdown: 1, smallwin: 2, anticipate: 2, win: 2, throw: 2, tease: 3, bonus: 4, bigwin: 4, M1: 5, M2: 5, M3: 5, M4: 5, M5: 5 };
 
 export const stateShell = $state({
 	screen: 'loading' as 'loading' | 'intro' | 'game',
@@ -206,7 +206,7 @@ const show = (clip: CharacterClip) => {
 	stateShell.characterClip = clip;
 };
 /** What he does to pass the time: anything that happens hurries him out of it. */
-const PASTIMES: CharacterClip[] = ['idle2', 'idle3', 'idle4', 'idle5', 'idle6'];
+const PASTIMES: CharacterClip[] = ['idle2', 'idle3', 'idle4', 'idle5', 'idle6', 'idle7'];
 /** The reaction that follows the clip playing now. */
 let waiting: { clip: CharacterClip; at: number } | undefined;
 /** A move is about to take over: the clip that ends stands on its last frame for it instead of going back to idle first. */
@@ -222,6 +222,9 @@ const clipEnded = () => {
 	}
 	const next = waiting;
 	waiting = undefined;
+	if (!next && teasing && stateShell.characterClip === 'sayone') return show('tease');
+	// (the max win has two: he shouts it, then does his own max-win move while the banner still counts)
+	if (!next && stateShell.characterClip === 'saymax' && (game.character?.extras as string[] | undefined)?.includes('max')) return show('max');
 	// (a big win, a bonus or the max win waits as long as it takes: on a slow phone the max win move was dropped behind a small one)
 	show(next && performance.now() - next.at < (CLIP_RANK[next.clip] >= 4 ? 6000 : 1900) && !(stateShell.moveNext && CLIP_RANK[next.clip] <= 2) ? next.clip : 'idle');
 };
@@ -242,26 +245,52 @@ const clipFree = async (ms: number) => {
 	while (!free() && performance.now() < leave) await wait(16);
 };
 
+// His lines (clips with a voice, game.audio.fx under the clip's own name): each stands in for the silent reaction. The two biggest
+// moments are always spoken; the others the first time, then now and then, so a line never wears out. In turbo, or with the
+// player skipping, he keeps to the short moves.
+const SPOKEN: Partial<Record<CharacterClip, { say: CharacterClip; every: number }>> = {
+	bonus: { say: 'saybonus', every: 1 },
+	max: { say: 'saymax', every: 1 },
+	bigwin: { say: 'saybig', every: 1 },
+	tease: { say: 'sayone', every: 3 },
+	letdown: { say: 'sayshucks', every: 3 },
+};
+const said: Partial<Record<CharacterClip, number>> = {};
+export const isSpoken = (clip: CharacterClip) => clip.startsWith('say') || clip === 'idle7';
+const spokenFor = <T extends CharacterClip>(clip: T): T => {
+	const line = SPOKEN[clip];
+	if (!line || !(game.character?.extras as string[] | undefined)?.includes(line.say)) return clip;
+	if (line.every > 1 && (stateShell.turbo || stateShell.skipping)) return clip;
+	said[clip] = (said[clip] ?? -1) + 1;
+	return (said[clip]! % line.every === 0 ? line.say : clip) as T;
+};
+/** the slow spin is still on: after his line he goes on leaning in, until it is decided */
+let teasing = false;
+
 /** Plays a character reaction once; the Character component returns to idle. A reaction never cuts in on a
  *  bigger one still playing; the tease gives way to whatever the spin turns out to be (bonus, win or let-down). */
-const react = (clip: Exclude<CharacterClip, 'idle'>) => {
+const react = (asked: Exclude<CharacterClip, 'idle'>) => {
 	const now = stateShell.characterClip;
+	if (asked === 'tease' && now === 'sayone') return;
+	const clip = spokenFor(asked);
+	teasing = asked === 'tease';
 	if (game.character?.handOver) {
 		// his clips all start and end in the same pose: one is played to its end and the next then follows on, so he never
 		// jumps out of a movement half-way (Dylan, Dec 2026). Only a move cuts in, as the board waits for it.
 		if (now === clip) return;
 		// (a bomb going off startles him out of whatever he is doing: queued, he ducked after the bang)
-		if (now === 'idle' || now === 'tease' || held || game.moves?.[clip] || (clip === 'boom' && CLIP_RANK[now] < 4)) {
+		if (now === 'idle' || now === 'tease' || now === 'sayone' || held || game.moves?.[clip] || (clip === 'boom' && CLIP_RANK[now] < 4)) {
 			// a let-down or a look-up with a move due on the very next spin would only be in its way
 			if (stateShell.moveNext && (clip === 'letdown' || clip === 'anticipate')) return;
 			waiting = undefined;
 			held = false;
 			holdFor = 0;
 			show(clip);
-		} else if ((clip !== 'tease' || PASTIMES.includes(now)) && !PASTIMES.includes(clip) && (!waiting || CLIP_RANK[clip] >= CLIP_RANK[waiting.clip])) {
+		} else if (((clip !== 'tease' && clip !== 'sayone') || PASTIMES.includes(now)) && !PASTIMES.includes(clip) && (!waiting || CLIP_RANK[clip] >= CLIP_RANK[waiting.clip])) {
 			waiting = { clip, at: performance.now() };
 			// the bigger the moment waiting, the sooner he is done with this one
-			stateShell.clipRush = performance.now() + (clip === 'boom' ? 350 : CLIP_RANK[clip] >= 4 ? 650 : 1000);
+			// (a line is spoken to its end, never gabbled: only a big moment may cut it off)
+			if (!isSpoken(now) || CLIP_RANK[clip] >= 4) stateShell.clipRush = performance.now() + (clip === 'boom' ? 350 : CLIP_RANK[clip] >= 4 ? 650 : 1000);
 		}
 		return;
 	}
@@ -271,7 +300,8 @@ const react = (clip: Exclude<CharacterClip, 'idle'>) => {
 
 /** The tease is over and nothing took its place: back to idle. */
 const endTeaseClip = () => {
-	if (waiting?.clip === 'tease') waiting = undefined;
+	teasing = false;
+	if (waiting?.clip === 'tease' || waiting?.clip === 'sayone') waiting = undefined;
 	if (stateShell.characterClip === 'tease') stateShell.characterClip = 'idle';
 };
 

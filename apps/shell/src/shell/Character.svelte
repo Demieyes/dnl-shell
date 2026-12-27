@@ -6,9 +6,10 @@
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
 	import { getContext } from '../game/context';
-	import { stateShell, stateShellDerived, characterThrow, clipClock, moveClock, type MoveClip } from './stateShell.svelte';
+	import { stateShell, stateShellDerived, characterThrow, clipClock, moveClock, isSpoken, type MoveClip } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
 	import { later, noAlphaVideo } from './preload';
+	import { audio } from './audio';
 
 	// on a phone held upright (game.character.portrait) he stands smaller, bottom-left, between the board and the bar
 	// room: the free width beside the board on his side (px), so a seat can shrink to it instead of covering symbols
@@ -83,7 +84,7 @@
 		}
 		if (!video || video.error) return;
 		const isMove = moveIds.includes(id as MoveClip);
-		video.playbackRate = !isMove ? 1 : handOver ? (untrack(() => stateShell.turbo) ? 1 / 0.85 : 1) : Math.min(3, 1 / Math.max(0.35, untrack(() => stateShellDerived.pace())));
+		video.playbackRate = !isMove || isSpoken(id as typeof stateShell.characterClip) ? 1 : handOver ? (untrack(() => stateShell.turbo) ? 1 / 0.85 : 1) : Math.min(3, 1 / Math.max(0.35, untrack(() => stateShellDerived.pace())));
 		// (a waiting clip has already been wound back to its first frame, so it starts without a seek)
 		if (video.currentTime > 0.02) video.currentTime = 0;
 		video.play().catch(() => undefined);
@@ -380,15 +381,61 @@
 		if (stateShell.characterClip === 'idle' && !stateShell.canStop && !stateShell.overlay) stateShell.characterClip = pastimes.length > 3 && Math.random() < 0.75 ? nextPastime() : 'win';
 	};
 
+	// His voice goes with the picture: it starts as the clip's first frame shows (off the clip's own clock) and stops when he is
+	// cut off or hurried
+	$effect(() => {
+		const clip = stateShell.characterClip;
+		if (!isSpoken(clip)) return;
+		let stop: (() => void) | undefined;
+		let frame = 0;
+		let over = false;
+		const watch = () => {
+			const video = moveVideos[clip];
+			if (!stop && (usePictures || (video && video.currentTime > 0))) stop = audio.say(clip, usePictures ? 0 : video!.currentTime) ?? (() => undefined);
+			if (stop && stateShell.clipRush && !over) {
+				over = true;
+				stop();
+			}
+			if (!over) frame = requestAnimationFrame(watch);
+		};
+		frame = requestAnimationFrame(watch);
+		return () => {
+			cancelAnimationFrame(frame);
+			stop?.();
+		};
+	});
+	// he greets the player as the game opens, once
+	let greeted = false;
+	let wasEntering = false;
+	$effect(() => {
+		if (stateShell.entering) return void (wasEntering = true);
+		if (!wasEntering || greeted || !(extras as string[]).includes('sayhi')) return;
+		greeted = true;
+		const timer = setTimeout(() => stateShell.characterClip === 'idle' && context.stateXstateDerived.isIdle() && !stateShell.overlay && stateShellDerived.react('sayhi'), 250);
+		return () => clearTimeout(timer);
+	});
+
 	// left alone a while, he finds something to do (extras idle2, idle3), a different one each time
 	const pastimes = extras.filter((id) => id.startsWith('idle')) as (typeof extras)[number][];
 	// in a new order each round, never the same one twice running
 	let queue: typeof pastimes = [];
 	let lastPastime: string | undefined;
-	const nextPastime = () => {
+	let talkedAt = -1;
+	let talkedWhen = -60000;
+	const nextPastime = (): (typeof pastimes)[number] => {
 		if (!queue.length) {
 			queue = [...pastimes].sort(() => Math.random() - 0.5);
 			if (queue.length > 1 && queue[0] === lastPastime) queue.push(queue.shift()!);
+		}
+		// his waiting line is spoken once after a spin at most, and never twice inside a minute and a half
+		if (queue[0] === 'idle7') {
+			if (queue.length === 1 || talkedAt === stateShell.spins || performance.now() - talkedWhen < 90000) {
+				queue.shift();
+				if (!queue.length) return nextPastime();
+			} else {
+				talkedAt = stateShell.spins;
+				talkedWhen = performance.now();
+			}
 		}
 		return (lastPastime = queue.shift()!) as (typeof pastimes)[number];
 	};

@@ -22,7 +22,9 @@ def key(f, fire=False, edge=1):
     a *= FADE * edge; a[a < .03] = 0
     return np.dstack([b, g, r, a * 255]).clip(0, 255).astype(np.uint8)
 # the impatient clip lurched into a close-up half-way: its good parts only, joined where he stands the same (from, to, step; `to` not in)
-PARTS = {'idle6': [(0, 40, 1), (16, 40, 1), (16, 40, 1), (16, -1, -1)]}  # taps his foot, then back the way he came
+PARTS = {'idle6': [(0, 40, 1), (16, 40, 1), (16, 40, 1), (16, -1, -1)],
+    # he grew a third arm for "now that's a hot one": only his "hoo-wee", left on the grin (the shell swaps to rest under a squash)
+    'saybig': [(0, 43, 1)]}  # taps his foot, then back the way he came
 def frames_of(n):
     cap = cv2.VideoCapture(f'{G}source/gator/{n}.mp4'); out = []
     while True:
@@ -37,7 +39,7 @@ def clean_tooth(f):  # the nervous clip came with a pale blue smudge on one toot
     if blue.any() and cream.any():
         soft = cv2.GaussianBlur(blue.astype(np.float32), (5, 5), 0)[..., None]; q[:] = (q * (1 - soft) + np.median(q[cream], axis=0) * soft).astype(np.uint8)
     return f
-names = sys.argv[1:] or ['idle', 'win', 'bigwin', 'bonus', 'tease', 'letdown', 'smallwin', 'anticipate', 'boom', 'dance', 'max', 'idle2', 'idle3', 'idle4', 'idle5', 'idle6']; lengths = {}
+names = sys.argv[1:] or ['idle', 'win', 'bigwin', 'bonus', 'tease', 'letdown', 'smallwin', 'anticipate', 'boom', 'dance', 'max', 'idle2', 'idle3', 'idle4', 'idle5', 'idle6', 'idle7', 'sayhi', 'sayone', 'sayshucks', 'saybonus', 'saybig', 'saymore', 'saymax']; lengths = {}
 for n in names:
     clip = frames_of(n); total = len(clip); small = [cv2.resize(f, (135, 240), interpolation=cv2.INTER_AREA).astype(np.float32) for f in clip]
     end = total

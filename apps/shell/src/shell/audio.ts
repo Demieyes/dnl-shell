@@ -151,6 +151,22 @@ export const audio = {
 		howl.volume(volume * (cfg?.volumes?.[name] ?? 1), playing);
 		return true;
 	},
+	/** A line he speaks (game.audio.fx under his clip's name). `at` starts it part-way, to stay with his mouth. Returns a stop that
+	 *  fades it out, for when he is cut off. */
+	say: (name: string, at = 0) => {
+		const howl = extra(name)[0];
+		if (!howl) return undefined;
+		const playing = howl.play();
+		if (at > 0.05) howl.seek(at, playing);
+		const level = cfg?.volumes?.[name] ?? 1;
+		howl.volume(level, playing);
+		duckFor(cfg?.duck?.[name] ?? 0.4, (howl.duration() || 4) * 1000);
+		return () => {
+			if (!howl.playing(playing)) return;
+			howl.fade(level, 0, 140, playing);
+			setTimeout(() => howl.stop(playing), 160);
+		};
+	},
 	/** One of a game's effects picked by number (1 = the first file): a rising set, such as each bonus symbol landing. */
 	fxAt: (name: string, index: number, volume = 1) => {
 		const list = extra(name);

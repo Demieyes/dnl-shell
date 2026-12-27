@@ -461,6 +461,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		landBats();
 		// a bonus that paid little (under 30x the bet) lets him down
 		if (bookAmountToMultiple(bookEvent.amount) < 30) stateShellDerived.react('letdown');
+		else if ((game.character?.extras as string[] | undefined)?.includes('saymore')) stateShellDerived.react('saymore');
 		// The game does not return on its own: the summary waits for the player.
 		// what the round paid: a win on the spin that started the bonus counts too, and freeSpinEnd leaves it out (26 Dec 2026)
 		const paid = Math.max(bookEvent.amount, stateBet.winBookEventAmount || 0);
