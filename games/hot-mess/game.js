@@ -60,7 +60,7 @@ export default {
 		clipLengths: { win: 3625, bigwin: 4708, bonus: 4125, tease: 4542, letdown: 4125, smallwin: 1917, anticipate: 4292, boom: 4333, dance: 4958, max: 4833, idle2: 4167, idle3: 4500, idle4: 4208, idle5: 4667, idle6: 4375, idle7: 4417, sayhi: 4708, sayone: 4542, sayshucks: 3958, saybonus: 4542, saybig: 1792, saymore: 4792, saymax: 5000 } },
 	// a nearly solid backing, so the scene behind never competes with the symbols
 	glass: { color: '#1b1030', alpha: 0.92 },
-	titleScreen: {},
+	titleScreen: { caps: 'symbol:L1', films: true },
 	bonusStart: {},
 	entrance: { style: 'sauce' },
 	hud: { skin: 'clean', tone: ['#2a0f0a', '#fff3dc', '#d3261a'], skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
@@ -69,8 +69,8 @@ export default {
 	intro: {
 		volatility: 5,
 		callouts: [
-			{ title: 'Pepper Bombs', line: 'Up to x2,500 each, and they all add up', featureSlot: 4 },
-			{ title: 'Ghost Pepper', line: 'Every bomb is x10 or more and the total never resets', featureSlot: 9 },
+			{ title: 'Pepper Bombs', line: 'Up to x2,500 each, and they all add up', featureSlot: 4, video: 'cards/intro-1.mp4' },
+			{ title: 'Ghost Pepper', line: 'Every bomb is x10 or more and the total never resets', featureSlot: 9, video: 'cards/intro-2.mp4' },
 		],
 	},
 

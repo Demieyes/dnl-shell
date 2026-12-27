@@ -82,7 +82,7 @@ for slot, t in {1: 'EXTRA|SPICY', 4: 'BOMB|BITE', 7: 'MEDIUM|HEAT', 8: 'EXTRA|HO
     lettering(t.replace('|', ' '), (1000, 300), f'{A}titles/feature-{slot}.png', red=slot == 9, seed=slot)
 for tier, t in {4: 'MEDIUM|HEAT', 5: 'EXTRA|HOT', 6: 'GHOST|PEPPER'}.items(): lettering(t, (1000, 460), f'{A}titles/tier-{tier}.png', red=tier == 6, seed=tier + 3)
 lettering('TOTAL WIN', (1000, 300), f'{A}titles/total-win.png', seed=5)
-sign()
+# sign() is off: the board's own sign comes from make_board.py
 day, night = Image.open(S + 'scene-sunset.png').convert('RGB'), Image.open(S + 'scene-night.png').convert('RGB')
 mid, stall = (368, 330, 1168, 830), (0, 380, 800, 880)
 def face():
@@ -92,6 +92,6 @@ card(A + 'cards/feature-1.jpg', day.crop(stall), [('L4', 130, 150, 120, 24), ('L
 card(A + 'cards/feature-4.jpg', day.crop(mid), [('H2', 150, 110, 120, 10), ('H4', 150, 540, 110, -8), ('M', 220, 205, 260, 12, 'x25'), ('M', 220, 450, 262, -10, 'x100'), ('M', 150, 325, 120, 0, 'x8')], R1)
 card(A + 'cards/feature-7.jpg', night.crop(mid), [('L3', 140, 110, 110, 12), ('L5', 140, 540, 110, -16), ('H3', 240, 210, 235, 6), ('M', 230, 450, 240, -6, 'x50')], R2)
 card(A + 'cards/feature-8.jpg', night.crop(mid), [('L1', 170, 100, 110, 16), ('L1', 170, 550, 110, -16), ('H1', 330, 320, 205, 0), ('M', 180, 130, 290, 8, 'x15'), ('M', 180, 520, 290, -8, 'x250')], R2)
-card(A + 'cards/feature-9.jpg', night.crop(mid), [('L1', 180, 90, 100, 18), ('L1', 180, 560, 100, -18), (face(), 350, 300, 225, 0), ('M', 200, 545, 290, -8, 'x2,500')], R2)
+card(A + 'cards/feature-9.jpg', night.crop(mid), [('L4', 180, 90, 100, 12), ('L4', 180, 560, 100, -12), (face(), 350, 300, 225, 0), ('M', 200, 545, 290, -8, 'x2,500')], R2)
 card(A + 'cards/callout-1.jpg', day.crop(mid), [('M', 200, 130, 250, 10, 'x50'), ('M', 200, 515, 250, -10, 'x500'), ('M', 270, 325, 200, 0, 'x2,500')], R1)
-card(A + 'cards/callout-2.jpg', night.crop(mid), [('L1', 330, 330, 195, 4), ('M', 170, 120, 280, 8, 'x10'), ('M', 170, 530, 280, -8, 'x100')], R2)
+card(A + 'cards/callout-2.jpg', night.crop(mid), [('L4', 320, 325, 195, 0), ('M', 170, 120, 280, 8, 'x10'), ('M', 170, 530, 280, -8, 'x100')], R2)

@@ -9,6 +9,7 @@ const [, , out, mode, book, from, seconds, x, y, w, h, W = 1280, H = 720] = proc
 const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
 const page = await browser.newPage({ viewport: { width: +W, height: +H }, deviceScaleFactor: 1.5 });
 page.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 200)));
+if (process.env.NO_MONEY) await page.addInitScript(() => (window.__noMoney = true)); // no amounts of money on the board
 await page.addInitScript(() => {
 	const at = (window.__films = new Map());
 	const { play, pause } = HTMLMediaElement.prototype;

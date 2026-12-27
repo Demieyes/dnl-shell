@@ -110,6 +110,8 @@
 	// never hides the one above it: lower rows go behind. Something that climbs out of its symbol (clip.front: the ghost, a
 	// blast) is over every neighbour, winning or not, lower rows in front.
 	const roomy = Object.values(game.liveSymbols?.clips ?? {}).some((clip) => clip.anchorY);
+	// films for the intro cards show no amounts of money (tools/film-game.mjs with NO_MONEY=1); never in a build
+	const noMoney = import.meta.env.DEV && '__noMoney' in window;
 	/** seconds since a winner's jump began; a bigger win's comes round again (board.calmWin.strong) */
 	const sinceWin = (cell: Cell) => {
 		const t = idleClock.now - (cell.wonAt ?? 0);
@@ -462,7 +464,7 @@
 			{/if}
 		{/each}
 	{/if}
-	{#if stateTumble.amount}
+	{#if stateTumble.amount && !noMoney}
 		<!-- a long amount shrinks to the board's width and never hangs over its edge -->
 		{@const amountText = formatMoney(bookAmountToMoney(stateTumble.amount))}
 		{@const amountW = amountText.length * SYMBOL_SIZE * phoneUp * (game.winFont && winFaceReady ? 0.62 : 0.5) + 20}
