@@ -49,7 +49,7 @@ def lettering(text, size, out, red=False, seed=1, drip=True):
         img[hi] = (*WHITE, 255)
     im = Image.fromarray(img).resize(size, Image.LANCZOS); im.save(out); return im
 
-def sign():
+def sign():  # (the board's own sign is made by make_board.py since Dec 26)
     """The multiplier sign: the frame's red plank with its yellow edge, a dark window for the number."""
     W, H, q = 600, 300, 3; im = Image.new('RGBA', (W * q, H * q)); d = ImageDraw.Draw(im); R = lambda a, r, f: d.rounded_rectangle([v * q for v in a], r * q, fill=f)
     R((8, 14, 592, 292), 34, DARK); R((20, 26, 580, 280), 25, (255, 201, 51)); R((32, 38, 568, 268), 17, DARK); R((38, 44, 562, 262), 13, (178, 12, 14)); R((38, 44, 562, 252), 13, (226, 24, 20))

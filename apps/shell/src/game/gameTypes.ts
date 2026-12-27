@@ -197,6 +197,7 @@ export type GameDefinition = {
 		 *  each making its own small move (game.react) for `hold` ms, with the board only a little dimmed and a smaller amount; the
 		 *  symbols' filmed clips play from `below` up. Either way the winners go in a small puff of their own colour (`pop`). The
 		 *  character sits out wins under 1x. (Hot Mess: Dylan found full effects on every win overwhelming, Dec 2026) */
+		/** a soft shadow under every symbol, thrown on the board (made from its own picture) */ shadows?: boolean;
 		calmWin?: { below: number; hold: number; dim?: number; amount?: number; pop?: Record<string, number> };
 		winFx?: 'snow' | 'potion' | 'straw' | 'fire';
 		/** one bonus symbol short of the trigger with columns still to fall: the rest drops slowly with the camera zoom */

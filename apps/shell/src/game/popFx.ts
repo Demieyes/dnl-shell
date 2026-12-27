@@ -6,7 +6,7 @@ import { assetUrl } from './assets';
 
 const SIZE = 256;
 const STEPS = 10;
-type Lights = { white: Texture; shine: Texture[] };
+type Lights = { white: Texture; shine: Texture[]; shadow: Texture };
 const lights = new Map<string, Lights>();
 export const lightsOf = (id: string) => lights.get(id);
 
@@ -86,7 +86,13 @@ export const preloadLights = async (ids: string[]) => {
 					c.fillRect(0, 0, SIZE, SIZE);
 				}),
 			);
-			lights.set(id, { white, shine });
+			// its shadow: the same shape in soft black, in a picture a quarter wider for the blur
+			const soft = document.createElement('canvas');
+			soft.width = soft.height = SIZE;
+			const c = soft.getContext('2d')!;
+			c.filter = 'brightness(0) blur(7px)';
+			c.drawImage(img, SIZE * 0.1, SIZE * 0.1, SIZE * 0.8, SIZE * 0.8);
+			lights.set(id, { white, shine, shadow: Texture.from(soft) });
 		} catch {
 			// without them the symbol still jumps
 		}

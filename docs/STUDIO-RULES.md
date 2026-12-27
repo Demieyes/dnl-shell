@@ -209,3 +209,5 @@ game on any of them; `package-release.mjs` will not pack a game that fails.
 
 
 - **Small wins stay calm** (Dylan, Dec 26 2026, after Sweet Bonanza): on a tumbling game set `board.calmWin`. Wins under about 3x the bet bounce in their own cell and pop; filmed effects are kept for bigger wins and bonuses.
+
+- **The board has depth** (Dylan, Dec 26 2026, "like on goat"): round-edged frame with metal bands, reels in shallow wells under the frame's shadow, plates under the high symbols (`board.tiles`), a soft shadow under every symbol (`board.shadows`). Hot Mess: `source/tools/make_board.py`.

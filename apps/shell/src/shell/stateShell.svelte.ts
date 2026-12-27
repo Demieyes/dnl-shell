@@ -250,7 +250,8 @@ const react = (clip: Exclude<CharacterClip, 'idle'>) => {
 		// his clips all start and end in the same pose: one is played to its end and the next then follows on, so he never
 		// jumps out of a movement half-way (Dylan, Dec 2026). Only a move cuts in, as the board waits for it.
 		if (now === clip) return;
-		if (now === 'idle' || now === 'tease' || held || game.moves?.[clip]) {
+		// (a bomb going off startles him out of whatever he is doing: queued, he ducked after the bang)
+		if (now === 'idle' || now === 'tease' || held || game.moves?.[clip] || (clip === 'boom' && CLIP_RANK[now] < 4)) {
 			// a let-down or a look-up with a move due on the very next spin would only be in its way
 			if (stateShell.moveNext && (clip === 'letdown' || clip === 'anticipate')) return;
 			waiting = undefined;

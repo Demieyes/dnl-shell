@@ -172,7 +172,8 @@
 		}
 	};
 	// board.calmWin: the snap win's flash and shine are made from the symbols' own pictures, behind the title screen
-	if (game.board?.calmWin) afterTitle.then(() => preloadLights(Object.keys(game.board!.calmWin!.pop ?? {})));
+	let lightsReady = $state(false);
+	if (game.board?.calmWin || game.board?.shadows) afterTitle.then(() => preloadLights(symbols.map((each) => each.name))).then(() => (lightsReady = true));
 	/** what comes out from behind the winners of a small win (game/popFx.ts); it goes as they pop */
 	const drawSnap = (g: import('pixi.js').Graphics) => {
 		g.clear();
@@ -216,6 +217,15 @@
 		<Container x={cellX(cell.reel)} y={cell.y} scale={{ x: cell.scaleX, y: cell.scaleY }} rotation={cell.rotation} alpha={cell.alpha}>
 			<BaseSprite texture={tile} anchor={0.5} width={SYMBOL_SIZE * (game.board?.tileSize ?? 0.96)} height={SYMBOL_SIZE * (game.board?.tileSize ?? 0.96)} />
 		</Container>
+	{/if}
+{/snippet}
+
+{#snippet shadowView(cell: Cell)}
+	<!-- board.shadows: it lies on the board, so it stays put and spreads a little as its symbol jumps -->
+	{@const lit = lightsReady ? lightsOf(cell.symbol.name) : undefined}
+	{#if lit && !cell.ghost && cell.clip !== 'roll'}
+		{@const w = sizeOf(cell) * 1.25}
+		<BaseSprite texture={lit.shadow} anchor={0.5} x={cellX(cell.reel) + SYMBOL_SIZE * 0.025} y={cell.y + SYMBOL_SIZE * 0.055} width={w * cell.scaleX} height={w * cell.scaleY} alpha={0.62 * cell.alpha} />
 	{/if}
 {/snippet}
 
@@ -307,7 +317,8 @@
 					style={{ fontFamily: game.winFont ?? 'Titan One', fontSize: SYMBOL_SIZE * span * (label.length > 4 ? 0.27 : label.length > 3 ? 0.33 : 0.39), fontWeight: '700', fill: cell.symbol.name === 'R' ? 0xffffff : 0xffe27a, stroke: { color: cell.symbol.name === 'R' ? 0x0a1a66 : 0x3a1206, width: 13 * span ** 0.6, join: 'round' } }}
 				/>
 			{/if}
-		{:else if cell.symbol.multiplier}
+		{:else if cell.symbol.multiplier && !(roomy && game.board?.bombs && cell.lit && cell.clip === 'boost')}
+			<!-- (as it goes off its value is drawn over the blasts instead, further down) -->
 			<Text
 				anchor={0.5}
 				y={SYMBOL_SIZE * 0.2}
@@ -325,6 +336,13 @@
 		<Container>
 			{#each stateTumble.cells as cell (cell.id)}
 				{#if !cell.lit}{@render tileView(cell)}{/if}
+			{/each}
+		</Container>
+	{/if}
+	{#if game.board?.shadows}
+		<Container>
+			{#each stateTumble.cells as cell (cell.id)}
+				{#if !cell.lit}{@render shadowView(cell)}{/if}
 			{/each}
 		</Container>
 	{/if}
@@ -360,6 +378,14 @@
 				.map((cell) => ({ x: cellX(cell.reel), y: cell.y }))}
 		/>
 	{/if}
+	<!-- the winners' plates, under the light that comes out from behind the winners -->
+	{#if tileSpec}
+		<Container>
+			{#each stateTumble.cells as cell (cell.id)}
+				{#if cell.lit}{@render tileView(cell)}{/if}
+			{/each}
+		</Container>
+	{/if}
 	<!-- always mounted, so the puffs come out from behind the symbols they belong to -->
 	{#if game.board?.calmWin}
 		<Container>
@@ -377,13 +403,6 @@
 	{/if}
 	<!-- in their own layer, so the snow below always draws over the lit symbols whenever they light up -->
 	<Container sortableChildren={roomy}>
-		{#if tileSpec}
-			<Container>
-				{#each stateTumble.cells as cell (cell.id)}
-					{#if cell.lit}{@render tileView(cell)}{/if}
-				{/each}
-			</Container>
-		{/if}
 		{#each stateTumble.cells as cell (cell.id)}
 			{#if cell.lit}{@render cellView(cell)}{/if}
 		{/each}
