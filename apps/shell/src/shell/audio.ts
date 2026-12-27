@@ -89,6 +89,8 @@ const duckFor = (share: number, ms: number) => {
 	for (const [howl, full] of targets) howl.fade(howl.volume() as number, full * share, 180);
 	setTimeout(() => {
 		if (token !== duckToken) return;
+		// the song changed meanwhile (into or out of a bonus): the old one is fading out, so it is not lifted again
+		if (mode !== (music === 'music.bonus' ? 'bonus' : 'base')) return;
 		for (const [howl, full] of targets) if (howl.playing()) howl.fade(howl.volume() as number, full, 700);
 	}, Math.max(300, ms - 500));
 };

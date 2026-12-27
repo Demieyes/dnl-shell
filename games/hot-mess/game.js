@@ -24,6 +24,10 @@ export default {
 	// his voice, out of his own talking clips ( source/tools/make_voice.py); the music steps back under it
 	audio: {
 		fx: { sayhi: 'audio/sayhi', idle7: 'audio/idle7', sayone: 'audio/sayone', sayshucks: 'audio/sayshucks', saybonus: 'audio/saybonus', saybig: 'audio/saybig', saymore: 'audio/saymore', saymax: 'audio/saymax' },
+		// lazy zydeco for the main game, a fast one for the bonuses (Lyria 3 Pro, loops cut in source/tools/make_music.py)
+		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },
+		musicVolume: 0.45,
+		duck: { 'sfx.bonustrigger': 0.15, 'stinger.bigwin': 0.12, 'stinger.maxwin': 0.12 },
 	},
 
 	logoWide: 440,
