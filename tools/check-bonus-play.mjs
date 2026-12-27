@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { pickFeature } from './lib.mjs';
 
 // Past the title screen: wait for its bar to finish, tap, then let the entrance (board, logo, goat, bar) play out.
 const enterGame = async (page) => {
@@ -27,6 +28,7 @@ const index = JSON.parse(fs.readFileSync(path.join(here, `../games/${gameId}/dev
 const book = index.filter((b) => b.payoutMultiplier > 0 && b.payoutMultiplier < 3000).sort((a, b) => b.events.length - a.events.length)[0];
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const report = {};
+const buySkip = Boolean(game.hud?.skipCoin); // the skip button is one of the bar's own (it stands where the buy coin does)
 const run = async (name, width, height, clicking) => {
 	const page = await browser.newPage({ viewport: { width, height } });
 	const errors = [];
@@ -37,7 +39,7 @@ const run = async (name, width, height, clicking) => {
 	await press(/^Turbo/);
 	const turboBefore = await page.getByRole('button', { name: /turbo/i }).first().getAttribute('aria-label');
 	await press('Bonus menu');
-	await press(new RegExp(`^[A-Z]+ ${buy.name}$`));
+	await pickFeature(page, buy.name);
 	await press('CONFIRM');
 	await press(/^Buy$|^Play$/);
 	await page.waitForSelector('.start .spins, .start .num', { timeout: 30000 });
@@ -60,7 +62,7 @@ const run = async (name, width, height, clicking) => {
 		await page.waitForTimeout(clicking ? 120 : 250);
 	}
 	const clipAtSummary = await page.evaluate(() => document.querySelector('.character video')?.currentSrc.split('/').pop() ?? null);
-	report[`${name}${clicking ? ' clicking' : ''}`] = { clipAtSummary, turboBefore, turboIn, ...boxes, overlapsBar: boxes.skip.bottom > boxes.bar.top, bonusSeconds: Math.round((Date.now() - started) / 100) / 10, errors };
+	report[`${name}${clicking ? ' clicking' : ''}`] = { clipAtSummary, turboBefore, turboIn, ...boxes, overlapsBar: !buySkip && boxes.skip.bottom > boxes.bar.top, bonusSeconds: Math.round((Date.now() - started) / 100) / 10, errors };
 	await page.close();
 };
 await run('desktop', 1200, 675, false);

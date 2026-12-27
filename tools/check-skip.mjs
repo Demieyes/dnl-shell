@@ -5,6 +5,7 @@
 //   DNL_GAME=<id> pnpm dev          (running)
 //   node tools/check-skip.mjs <id>
 import { chromium } from 'playwright';
+import { pickFeature } from './lib.mjs';
 import fs from 'node:fs';
 
 const gameId = process.argv[2] || process.env.DNL_GAME;
@@ -47,7 +48,7 @@ await page.waitForSelector('.hud .bar');
 await page.waitForTimeout(5000);
 await page.locator('.bonus-btn').click();
 await page.waitForTimeout(1200);
-await page.getByRole('button', { name: new RegExp(`(BUY|ACTIVATE) ${feature.name}$`) }).click();
+await pickFeature(page, feature.name);
 await page.waitForTimeout(1000);
 await page.getByRole('button', { name: 'CONFIRM' }).click();
 await page.waitForTimeout(800);

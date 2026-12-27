@@ -34,6 +34,8 @@ export const stateShell = $state({
 	spinPulse: 0,
 	/** Which panel is open over the game. */
 	panel: null as null | 'features' | 'rules',
+	/** The "skip the bonus?" question is up. */
+	askSkip: false,
 	/** Feature picked in the menu and waiting on its confirm card. */
 	pendingMode: null as string | null,
 	/** Bet mode the next spin will play. Stays set after a buy so it can be repeated. */

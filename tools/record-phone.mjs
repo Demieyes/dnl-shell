@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { pickFeature } from './lib.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const gameId = process.env.DNL_GAME;
@@ -45,7 +46,7 @@ await page.waitForTimeout(14000);
 mark('bonus menu');
 await press('Bonus menu');
 await page.waitForTimeout(2500);
-await press(new RegExp(`^[A-Z]+ ${buy.name}$`));
+await pickFeature(page, buy.name);
 await page.waitForTimeout(1500);
 mark('confirm');
 await press('CONFIRM');

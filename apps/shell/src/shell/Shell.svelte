@@ -26,6 +26,7 @@
 	import Logo from './Logo.svelte';
 	import ControlBar from './ControlBar.svelte';
 	import FeaturesMenu from './FeaturesMenu.svelte';
+	import FeatureDeck from './FeatureDeck.svelte';
 	import RulesPage from './RulesPage.svelte';
 	import TitleCard from './TitleCard.svelte';
 	import WinBanner from './WinBanner.svelte';
@@ -59,7 +60,6 @@
 	// Skip settles the rest of the bonus at once; the summary card still waits for the player.
 	// It asks first, and says so when a big win is still to come so the player can watch it:
 	// at least twice the price of a bought bonus, or 200x the bet for one that was spun in.
-	let asking = $state(false);
 	const bigWinAhead = $derived.by(() => {
 		const bought = features.find((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance');
 		return bookAmountToMultiple(stateShell.roundWin) >= (bought ? bought.cost * 2 : 200);
@@ -123,12 +123,12 @@
 				: Math.max(frameBottom + Math.min(14, (skipGap - skipHeight) / 2), plaqueBottom + 10),
 	);
 	const skip = () => {
-		asking = false;
+		stateShell.askSkip = false;
 		stateShell.skipping = true;
 		if (stateShell.canStop) context.eventEmitter.broadcast({ type: 'boardStop' });
 	};
 	$effect(() => {
-		if (!stateShell.freeSpins || (stateShell.overlay && stateShell.overlay.type !== 'banner')) asking = false;
+		if (!stateShell.freeSpins || (stateShell.overlay && stateShell.overlay.type !== 'banner')) stateShell.askSkip = false;
 	});
 	const problems = [...configProblems, ...missingRequired.map((slot) => `Empty required slot: ${slot.path}`)];
 
@@ -205,16 +205,16 @@
 
 	{#if stateShell.screen === 'game'}
 		<ControlBar />
-		{#if stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
-			<button type="button" class="skip" class:aside={Boolean(game.hud?.skipAside)} class:gutter={gutterSkip} class:mirrored class:compact={compactSkip} style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (asking = true)}>Skip bonus</button>
+		{#if !game.hud?.skipCoin && stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
+			<button type="button" class="skip" class:aside={Boolean(game.hud?.skipAside)} class:gutter={gutterSkip} class:mirrored class:compact={compactSkip} style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (stateShell.askSkip = true)}>Skip bonus</button>
 		{/if}
-		{#if asking && stateShell.freeSpins}
-			<div class="ask" role="dialog" aria-modal="true" aria-label="Skip bonus">
+		{#if stateShell.askSkip && stateShell.freeSpins}
+			<div class="ask" style:--ask={game.hud?.deck?.tones?.[0]} style:--askNo={game.hud?.deck?.tones?.[1]} role="dialog" aria-modal="true" aria-label="Skip bonus">
 				<div>
 					<h2>{bigWinAhead ? 'A big win is coming' : 'Skip the bonus?'}</h2>
 					<p>{bigWinAhead ? 'This bonus ends in a big win. Keep watching, or skip straight to the total?' : 'The rest of the bonus is settled at once and you go to the total.'}</p>
 					<div class="btns">
-						<button type="button" onclick={() => (asking = false)}>Keep watching</button>
+						<button type="button" onclick={() => (stateShell.askSkip = false)}>Keep watching</button>
 						<button type="button" class="yes" onclick={skip}>Skip</button>
 					</div>
 				</div>
@@ -230,7 +230,7 @@
 		{/if}
 
 		{#if stateShell.panel === 'features'}
-			<FeaturesMenu />
+			{#if game.hud?.deck}<FeatureDeck />{:else}<FeaturesMenu />{/if}
 		{:else if stateShell.panel === 'rules'}
 			<RulesPage />
 		{/if}
@@ -329,7 +329,7 @@
 	.ask > div {
 		width: min(86vw, 380px);
 		padding: 20px 18px 16px;
-		background: #1a0812;
+		background: var(--ask, #1a0812);
 		border: 3px solid #ffd98a;
 		border-radius: 16px;
 		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
@@ -342,7 +342,7 @@
 	}
 	.ask p {
 		margin: 0 0 14px;
-		font: 500 14px/1.4 'Rubik', sans-serif;
+		font: 500 14px/1.4 'Rubik Variable', 'Rubik', sans-serif;
 	}
 	.ask .btns {
 		display: flex;
@@ -354,7 +354,7 @@
 		font: 400 15px 'Titan One', sans-serif;
 		text-transform: uppercase;
 		color: #fff;
-		background: #3a2140;
+		background: var(--askNo, #3a2140);
 		border: 2px solid rgba(255, 255, 255, 0.4);
 		border-radius: 10px;
 		cursor: pointer;

@@ -12,6 +12,8 @@ export type FeatureDefinition = {
 	name: string;
 	/** One or two plain sentences. Shown on the confirm card. */
 	line: string;
+	/** Two or three words for the card menu's strip and check sheet, e.g. '10 free spins' (game.hud.deck). */
+	tag?: string;
 	/** Volatility, 1 to 5 bolts. */
 	rating: 1 | 2 | 3 | 4 | 5;
 	/** A mystery buy's odds: which bonus it gives and how often, in percent, measured from the published
@@ -54,7 +56,7 @@ export type GameDefinition = {
 	/** symbols that sit on a rimmed plate so they read as the prizes (the high symbols) */
 	plates?: { symbols: string[]; fill: number; rim: number; glow: number; size?: number; sets?: { symbols: string[]; fill: number; rim: number; glow: number }[] };
 	/** the control bar's own look: 'viking' carved wood and gold trim; buyCoin puts the buy bonus on its own big coin */
-	hud?: { /** the bonus menu's small cards show the top of each picture (lettering along the foot left out) */ menuArt?: 'top'; skin?: 'viking' | 'pirate' | 'snow' | 'witch' | /** one plain glass panel, round buttons, no hanging parts; coloured by tone */ 'clean'; /** 'clean': [panel, edge, button face] */ tone?: [string, string, string, string?]; buyCoin?: boolean; /** a white-on-clear mark (e.g. 'ui/dnl-mark.png') struck in gold into the buy coin */ buyMark?: string; /** a round picture (e.g. 'ui/dnl-emblem.png', the DNL crest) used as the whole coin face */ buyFace?: string; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean; /** skip button in the gutter left of the board on wide screens, and smaller on phones */ skipGutter?: boolean; /** a picture of a ship's wheel (e.g. 'fx/wheel.png', hub open in the middle) set round the spin button in place of the drawn one */ wheel?: string };
+	hud?: { /** colour of the bar's lit figures (wins, free spins); without it a tint of the primary */ accent?: string; /** the bonus menu as one big card at a time with BONUS and SPINS tabs (FeatureDeck), its heading in two lines and its colours: [panel, raised, accent, small text] */ deck?: { title: [string, string]; tones?: [string, string, string, string] }; /** during a bonus the buy coin's place holds SKIP BONUS, so it can never lie over the board or the bar */ skipCoin?: boolean; /** the bonus menu's small cards show the top of each picture (lettering along the foot left out) */ menuArt?: 'top'; skin?: 'viking' | 'pirate' | 'snow' | 'witch' | /** one plain glass panel, round buttons, no hanging parts; coloured by tone */ 'clean'; /** 'clean': [panel, edge, button face] */ tone?: [string, string, string, string?]; buyCoin?: boolean; /** a white-on-clear mark (e.g. 'ui/dnl-mark.png') struck in gold into the buy coin */ buyMark?: string; /** a round picture (e.g. 'ui/dnl-emblem.png', the DNL crest) used as the whole coin face */ buyFace?: string; /** skip button under the first reels, clear of a sign centred under the board */ skipAside?: boolean; /** skip button in the gutter left of the board on wide screens, and smaller on phones */ skipGutter?: boolean; /** a picture of a ship's wheel (e.g. 'fx/wheel.png', hub open in the middle) set round the spin button in place of the drawn one */ wheel?: string };
 	/** how the bonus opens: 'storm' strikes lightning across the screen and lands a bigger, rimmed start card */
 	/** 'broadside' (a sea game): three cannons fire across the screen, then the card lands in an oak-and-gold panel */
 	/** a wild's multiplier on a bold round badge in its corner, in place of plain lettering across it */

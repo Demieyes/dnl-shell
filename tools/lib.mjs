@@ -28,3 +28,19 @@ export const loadGame = async (gameId = process.argv[2] || process.env.DNL_GAME 
 	if (game.character?.canvas) for (const slot of manifest) if (slot.id === 'character.poster') slot.size = game.character.canvas;
 	return { gameId, gameDir, assetsDir: path.join(gameDir, 'assets'), game, math, symbolIds, manifest };
 };
+
+/** With the bonus menu open, opens a feature's confirm card: straight from the grid, or by turning the card deck to it. */
+export const pickFeature = async (page, name) => {
+	const go = page.getByRole('button', { name: new RegExp(`^(BUY|PLAY|ACTIVATE|ACTIVE) .*${name}`, 'i') });
+	const tabs = page.locator('.dlg [role=tab]');
+	for (let t = 0; t < Math.max(1, await tabs.count()); t++) {
+		if (await tabs.count()) await tabs.nth(t).click();
+		for (let i = 0; i < 6; i++) {
+			if (await go.count()) return go.first().click();
+			if (!(await page.locator('.dlg .arrow.next').count())) break;
+			await page.locator('.dlg .arrow.next').click();
+			await page.waitForTimeout(60);
+		}
+	}
+	throw new Error(`the bonus menu has no "${name}"`);
+};

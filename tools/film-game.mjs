@@ -4,6 +4,7 @@
 //   node tools/film-game.mjs <out folder> <mode's name on the menu | base> <book id | -> <from s> <seconds> <x> <y> <w> <h> [width height]
 // from: seconds after the spin is pressed (a card that waits for a press is pressed on the way). x y w h: what is filmed.
 import fs from 'node:fs';
+import { pickFeature } from './lib.mjs';
 const { chromium } = process.env.PW ? await import(process.env.PW) : await import('playwright');
 const [, , out, mode, book, from, seconds, x, y, w, h, W = 1280, H = 720] = process.argv;
 const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
@@ -38,7 +39,7 @@ await page.waitForSelector('.hud .bar');
 await page.waitForTimeout(4000);
 if (mode !== 'base') {
 	await page.locator('.bonus-btn').click(); await page.waitForTimeout(1200);
-	await page.getByRole('button', { name: new RegExp(mode, 'i') }).first().click(); await page.waitForTimeout(900);
+	await pickFeature(page, mode); await page.waitForTimeout(900);
 	await page.getByRole('button', { name: 'CONFIRM' }).click(); await page.waitForTimeout(900);
 }
 const now = await page.evaluate(() => Date.now());

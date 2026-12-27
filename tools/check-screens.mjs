@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { pickFeature } from './lib.mjs';
 
 // The last seven are the sizes Stake Engine's own preview offers.
 const SIZES = {
@@ -54,7 +55,6 @@ const { LADDER } = await import('../manifest/ladder.js');
 const kindOf = (feature) => LADDER.find((entry) => entry.slot === feature.slot).kind;
 // The bonus buy (ladder slot 7) is the feature the walk buys; its button is found by name.
 const buy = game.features.find((feature) => feature.slot === 7) ?? game.features.find((feature) => kindOf(feature) !== 'chance');
-const buttonFor = (feature) => new RegExp(`^[A-Z]+ ${feature.name}$`);
 let sawWipe = false;
 /** Presses through any title card, banner or summary until the round is over. */
 const playOut = async (limit = 600) => {
@@ -108,7 +108,7 @@ await page.keyboard.press('Escape');
 await press('Bonus menu');
 await page.waitForTimeout(300);
 await shot('08-features');
-await press(buttonFor(buy));
+await pickFeature(page, buy.name);
 await page.waitForTimeout(300);
 await shot('09-confirm');
 await press('CONFIRM');
@@ -122,7 +122,7 @@ const bonus = books(buy.mode).filter((book) => book.payoutMultiplier >= bannerFr
 await open(`&book=${bonus.id}`);
 await enterGame();
 await press('Bonus menu');
-await press(buttonFor(buy));
+await pickFeature(page, buy.name);
 await press('CONFIRM');
 await press(/^Buy$|^Play$/);
 await page.waitForSelector('.start .spins', { timeout: 30000 });
@@ -157,7 +157,7 @@ for (const feature of game.features.filter((f) => kindOf(f) !== 'chance' && f !=
 	await open(`&book=${book.id}`);
 	await enterGame();
 	await press('Bonus menu');
-	await press(buttonFor(feature));
+	await pickFeature(page, feature.name);
 	await press('CONFIRM');
 	await press(/^Buy$|^Play$/);
 	await page.waitForTimeout(2500);
@@ -185,7 +185,7 @@ if (chance) {
 	await open('');
 	await enterGame();
 	await press('Bonus menu');
-	await press(buttonFor(chance));
+	await pickFeature(page, chance.name);
 	await press('CONFIRM');
 	await page.keyboard.press('Space');
 	await page.waitForTimeout(2500);

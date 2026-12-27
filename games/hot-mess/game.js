@@ -67,7 +67,7 @@ export default {
 	bonusStart: { style: 'sauce' },
 	cardScene: { glow: '#ff8a2e', bright: true, figureRight: '-3.5vw' },
 	entrance: { style: 'sauce' },
-	hud: { skin: 'clean', tone: ['#2a0f0a', '#fff3dc', '#d3261a', '#ffc933'], skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
+	hud: { accent: '#ffc933', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'heat'], tones: ['#200806', '#4a1711', '#e0301a', '#ffb347'] } },
 	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, livingBoard: true, litCharacter: true },
 
 	intro: {
@@ -87,11 +87,11 @@ export default {
 	ambient: {},
 
 	features: [
-		{ slot: 1, mode: 'boost', name: 'Extra Spicy', line: 'Bonuses land over five times as often.', rating: 2 },
-		{ slot: 4, mode: 'attack', name: 'Bomb Bite', line: 'One spin with at least 3 pepper bombs. It always wins.', rating: 3 },
-		{ slot: 7, mode: 'swarm', name: 'Medium Heat', line: '10 free spins with pepper bombs of up to x2,500.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Extra Hot', line: '10 free spins. Bombs in a win add to a total that never resets.', rating: 4 },
-		{ slot: 9, kind: 'buy', mode: 'ultra', name: 'Ghost Pepper', line: '10 free spins. Every bomb is x10 or more and the total never resets.', rating: 5 },
+		{ slot: 1, mode: 'boost', name: 'Extra Spicy', tag: 'More bonuses', line: 'Bonuses land over five times as often.', rating: 2 },
+		{ slot: 4, mode: 'attack', name: 'Bomb Bite', tag: 'One bomb spin', line: 'One spin with at least 3 pepper bombs. It always wins.', rating: 3 },
+		{ slot: 7, mode: 'swarm', name: 'Medium Heat', tag: '10 free spins', line: '10 free spins with pepper bombs of up to x2,500.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Extra Hot', tag: '10 free spins', line: '10 free spins. Bombs in a win add to a total that never resets.', rating: 4 },
+		{ slot: 9, kind: 'buy', mode: 'ultra', name: 'Ghost Pepper', tag: '10 free spins', line: '10 free spins. Every bomb is x10 or more and the total never resets.', rating: 5 },
 	],
 	strictLadder: false, // five options at their own prices (Dylan: keep it simple)
 

@@ -264,6 +264,15 @@ export const CARD_SLOTS = [
 		mobile: true,
 		use: `Art for ladder slot ${n} (manifest/ladder.js): its bonus menu card and confirm card. Required for every slot the game fills.`,
 	})),
+	...FEATURE_SLOTS.map((n) => ({
+		id: `card.deck.${n}`,
+		path: `cards/deck-${n}.jpg`,
+		kind: /** @type {'image'} */ ('image'),
+		size: /** @type {[number, number]} */ ([720, 760]),
+		required: false,
+		mobile: true,
+		use: `The big picture of ladder slot ${n} in the card menu (game.hud.deck): one hero, nothing important in the bottom quarter (the lettering goes there). Without it the small card's art is used.`,
+	})),
 	...[1, 2].map((n) => ({
 		id: `card.callout.${n}`,
 		path: `cards/callout-${n}.jpg`,

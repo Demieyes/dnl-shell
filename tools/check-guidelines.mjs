@@ -8,9 +8,11 @@
 // are listed there, not here. Exit code 1 if any check fails.
 import { chromium } from '../node_modules/playwright/index.mjs';
 import { readFileSync } from 'node:fs';
+import { pickFeature } from './lib.mjs';
 
 const GAME = process.env.DNL_GAME;
 if (!GAME) throw new Error('set DNL_GAME');
+const { default: game } = await import(`../games/${GAME}/game.js`);
 const BASE = process.env.DNL_URL || 'http://localhost:3001/';
 const books = (mode) => JSON.parse(readFileSync(new URL(`../games/${GAME}/dev-books/${mode}.json`, import.meta.url)));
 const base = books('base');
@@ -224,7 +226,8 @@ await check('High-cost modes need a confirmation before they start', async () =>
 	const page = await open();
 	await page.getByRole('button', { name: 'Bonus menu' }).click();
 	await page.waitForTimeout(600);
-	await page.locator('li.card').filter({ has: page.getByRole('button') }).last().getByRole('button').click();
+	const dear = game.features.at(-1);
+	await pickFeature(page, dear.name);
 	await page.waitForTimeout(500);
 	assert(!(await log(page)).includes('/wallet/play'), 'a buy started without confirming');
 	assert(/confirm|activate|buy|get|play/i.test(await text(page)), 'no confirm step shown');
@@ -290,6 +293,13 @@ await check('Social mode: no restricted words anywhere a player can read', async
 	await page.getByRole('button', { name: /Bonus menu/ }).click();
 	await page.waitForTimeout(600);
 	all += await grab();
+	for (const feature of game.features) { // every card and its confirm sheet
+		await pickFeature(page, feature.name);
+		await page.waitForTimeout(300);
+		all += await grab();
+		await page.keyboard.press('Escape');
+		await page.waitForTimeout(200);
+	}
 	await page.keyboard.press('Escape');
 	await page.waitForTimeout(300);
 	const close = page.getByRole('button', { name: /close/i });

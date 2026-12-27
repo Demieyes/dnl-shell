@@ -254,6 +254,7 @@
 	class:coin-tight={coinTight}
 	class:replay
 	style:--k="{k}px"
+	style:--accent={game.hud?.accent}
 	style:--coin-x="{Math.max(6 - barLeft, -172 * k)}px"
 	style:--pu="{pu}px"
 	style:--mark={mark ? `url("${mark}")` : 'none'}
@@ -274,7 +275,14 @@
 			{@render icon('menu', 2.2)}
 		</button>
 
-		{#if hasFeatures && !replay}
+		{#if game.hud?.skipCoin && stateShell.freeSpins && stateShell.scene === 'bonus'}
+			<!-- game.hud.skipCoin (Dylan, Dec 2026: the skip button kept lying over the bar or the board): the buy coin
+			     cannot be used during a bonus, so SKIP BONUS takes its place -->
+			<button type="button" class="bonus-btn buy coin skip" aria-label="Skip bonus" disabled={stateShell.overlay !== null || stateShell.skipping} onclick={() => { click(); stateShell.askSkip = true; }}>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5v13l8.5-6.5z M12 5.5v13l8.5-6.5z" /></svg>
+				<span class="coinlabel ribbon">SKIP BONUS</span>
+			</button>
+		{:else if hasFeatures && !replay}
 			<button
 				type="button"
 				class="bonus-btn buy"
@@ -763,6 +771,11 @@
 	.port .bar:has(.coin) .menu { left: calc(var(--pu) * 334); }
 	.port .bar:has(.coin) .turbo { left: calc(var(--pu) * 334); }
 	.port .bar:has(.coin) .auto { left: calc(var(--pu) * 296); }
+
+	/* SKIP BONUS in the coin's place: the game's colour inside the same gold rim */
+	.bonus-btn.coin.skip { animation: none; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--cta) 70%, #ffc27a), var(--cta) 52%, color-mix(in srgb, var(--cta) 60%, #000)); }
+	.bonus-btn.coin.skip svg { width: 62%; height: 62%; margin-top: -14%; fill: #fff; stroke: #2a0806; stroke-width: 1.6; stroke-linejoin: round; paint-order: stroke; }
+	.bonus-btn.coin.skip:hover:not(:disabled) { filter: brightness(1.1); }
 
 	/* the studio mark struck into the coin, dark bronze with a light rim, the label tucked under it */
 	.bonus-btn.coin:has(.coinmark) { flex-direction: column; gap: 0; }
