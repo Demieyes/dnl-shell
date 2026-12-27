@@ -24,12 +24,15 @@
 	import HeldPotion from './HeldPotion.svelte';
 	import SpotMark from './SpotMark.svelte';
 	import SnowFx from './SnowFx.svelte';
+	import SauceBlast from './SauceBlast.svelte';
+	import { burstBits, preloadBlasts } from '../game/sauceBlast';
 	import CoinFlight from './CoinFlight.svelte';
 	import GrabPop from './GrabPop.svelte';
 	import TeaseStorm from './TeaseStorm.svelte';
 	import TeaseFire from './TeaseFire.svelte';
 	import BoardFrame from './BoardFrame.svelte';
-	import { stateShell } from '../shell/stateShell.svelte';
+	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
+	import { afterTitle } from '../shell/preload';
 
 	const context = getContext();
 	const layout = $derived(context.stateGameDerived.boardLayout());
@@ -53,6 +56,19 @@
 	// a canvas text is drawn once its face has loaded, so the first win never shows in a stand-in face
 	if (typeof document !== 'undefined') document.fonts?.load(`64px "${WIN_FONT}"`).catch(() => {});
 
+	// board.winBurst: every winner goes off, one reel after the other (Dec 27 2026, from Hot Mess's explosions)
+	const burst = game.board?.winBurst;
+	if (burst) afterTitle.then(() => preloadBlasts([]));
+	const burstAll = (at: { reel: number; row: number }[]) => {
+		if (!burst || stateShell.skipping || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const pace = stateShellDerived.pace();
+		for (const { reel, row } of at) {
+			const name = context.stateGame.board[reel]?.reelState.symbols[row]?.rawSymbol.name;
+			const [bit, color] = burst.symbols[name] ?? [];
+			if (bit) setTimeout(() => !stateShell.skipping && burstBits(bit, color!, getSymbolX(reel), (row - 0.5) * SYMBOL_SIZE, SYMBOL_SIZE, pace, burst.ground, at.length > 10 ? 4 : 7), (90 + reel * 85) * pace);
+		}
+	};
+
 	context.eventEmitter.subscribeOnMount({
 		boardStop: () => context.stateGameDerived.enhancedBoard.stop(),
 		boardSettle: ({ board }) => context.stateGameDerived.enhancedBoard.settle(board),
@@ -61,6 +77,7 @@
 			context.stateGame.showingWin = true;
 			pop.set(0, { duration: 0 });
 			pop.set(1, { duration: 520, easing: backOut });
+			burstAll(symbolPositions);
 			if (game.board?.winFx === 'straw') for (const { reel, row } of symbolPositions) potionFx.win(getSymbolX(reel), (row - 0.5) * SYMBOL_SIZE, SYMBOL_SIZE, reel * 70);
 			await Promise.all(
 				symbolPositions.map(async (position) => {
@@ -124,9 +141,9 @@
 <BoardContext animate={true}>
 	<BoardContainer>
 		<!-- A win darkens the whole board; the winning symbols are drawn above the dark, lit. -->
-		{#if context.stateGame.showingWin}
-			<Rectangle width={layout.width} height={layout.height} backgroundColor={0x05030c} backgroundAlpha={0.72} />
-		{/if}
+		<!-- (always mounted, or it would be added over the splats' layer) -->
+		<Rectangle alpha={context.stateGame.showingWin ? 1 : 0} width={layout.width} height={layout.height} backgroundColor={0x05030c} backgroundAlpha={0.72} />
+		{#if burst}<SauceBlast splats />{/if}
 		{@render symbols()}
 		{#if context.stateGame.showingWin && context.stateGame.winAmount}
 			<Text
@@ -272,3 +289,4 @@
 		{/each}
 	</BoardContainer>
 </BoardContext>
+{#if burst}<BoardContainer><SauceBlast /></BoardContainer>{/if}

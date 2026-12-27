@@ -46,18 +46,19 @@ export default {
 	// the trailer: its window is the 6 x 5 board
 	frameArt: { size: [984, 869], window: [47, 79, 890, 752] },
 	placement: {
-		desktop: { x: 466, y: 412, scale: 0.88 },
-		landscape: { x: 466, y: 412, scale: 0.88 },
+		desktop: { x: 452, y: 386, scale: 0.83 },
+		landscape: { x: 452, y: 386, scale: 0.83 },
 		tablet: { x: 600, y: 470, scale: 0.86 },
 		portrait: { x: 450, y: 500, scale: 0.9 },
 	},
 	logoWide: 330,
 
-	board: { kind: 'tumble', hitch: true, roll: { blanksIn: 'spins' }, winFx: 'fire', winHold: 820, tease: true, symbolScale: { H1: 1.1, H2: 1.1, H3: 1.06, H4: 1.06, S: 1.06, L1: 0.98, L2: 0.98, L3: 0.98, L4: 0.98, L5: 0.98, W: 0.98, P: 0.98, R: 1 } },
+	board: { kind: 'tumble', hitch: true, roll: { blanksIn: 'spins' }, winFx: 'fire', winBlast: { ground: 'smoke', symbols: { H1: ['star', 0xffb04a], H2: ['star', 0xffd24a], H3: ['flame', 0x8a8f9c], H4: ['skull', 0xb45aff], L1: ['flame', 0xff5a3a], L2: ['crumb', 0xff8a2e], L3: ['bolt', 0x5ad06a], L4: ['nut', 0x4a9cff], L5: ['nut', 0xffc93a], W: ['nut', 0xffd24a], P: ['nut', 0xffd24a] } }, winHold: 820, tease: true, symbolScale: { H1: 1.1, H2: 1.1, H3: 1.06, H4: 1.06, S: 1.06, L1: 0.98, L2: 0.98, L3: 0.98, L4: 0.98, L5: 0.98, W: 0.98, P: 0.98, R: 1 } },
 	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 36, ms: 1406 }, H2: { frames: 36, ms: 1150 }, H3: { frames: 36, ms: 1354 }, H4: { frames: 36, ms: 1484 }, R: { frames: 36, ms: 1302 }, S: { frames: 36, ms: 2000 }, L1: { frames: 36, ms: 1700 }, L2: { frames: 36, ms: 1700 }, L3: { frames: 36, ms: 1700 }, L4: { frames: 36, ms: 1800 }, L5: { frames: 36, ms: 1700 }, W: { frames: 36, ms: 1500 }, P: { frames: 36, ms: 1500 } } }, // source/live, tools/make_low_clips.py
 	titleScreen: { caps: 'symbol:L4', films: true },
 	bonusStart: {},
-	hud: { skin: 'clean', tone: ['#1c0d12', '#d7dbe6', '#e0202a'], skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
+	// Dec 27 2026: the studio's standard bar, the card menu, SKIP BONUS in the coin's place, as in Hot Mess
+	hud: { accent: '#ffc24a', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'load'], tones: ['#12141c', '#2a3040', '#d8222c', '#ffc24a'], frame: ['#eef2f8', '#a9b3c4', '#5d6779'] } },
 	cardScene: { glow: '#ff9a2e', bright: true },
 	tease: { style: 'glow', color: 0xffb52e },
 	labelFont: 'Rye',
@@ -76,12 +77,12 @@ export default {
 	react: { H1: 'swing', H2: 'jump', H3: 'nod', H4: 'pop', L1: 'roll', L2: 'flip', L3: 'hop', L4: 'roll', L5: 'flip', W: 'swing', P: 'swing', S: 'jump' },
 
 	features: [
-		{ slot: 1, mode: 'boost', name: 'CB Radio', line: 'Bonuses land about three times as often, and two in five spins turn special.', rating: 3 },
-		{ slot: 4, mode: 'attack', name: 'Loaded Up', line: 'One spin with at least 2 loaded wilds.', rating: 3 },
-		{ slot: 5, mode: 'spins', name: 'Pedal Down', line: 'One spin with only loaded wilds, Big Rigs and blanks. It always wins.', rating: 4 },
-		{ slot: 7, mode: 'swarm', name: 'Night Haul', line: '8 free spins with more loaded wilds. Once the Big Rig is in, it stays.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Long Haul', line: '8 free spins that start with a Big Rig on the board.', rating: 4 },
-		{ slot: 9, kind: 'buy', mode: 'ultra', name: 'King of the Road', line: '8 free spins that start with 2 Big Rigs on the board.', rating: 4 },
+		{ slot: 1, mode: 'boost', name: 'CB Radio', tag: 'More bonuses', line: 'Bonuses land about three times as often, and two in five spins turn special.', rating: 3 },
+		{ slot: 4, mode: 'attack', name: 'Loaded Up', tag: 'Loaded wild spin', line: 'One spin with at least 2 loaded wilds.', rating: 3 },
+		{ slot: 5, mode: 'spins', name: 'Pedal Down', tag: 'All wild spin', line: 'One spin with only loaded wilds, Big Rigs and blanks. It always wins.', rating: 4 },
+		{ slot: 7, mode: 'swarm', name: 'Night Haul', tag: 'Bonus', line: '8 free spins with more loaded wilds. Once the Big Rig is in, it stays.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Long Haul', tag: 'Super bonus', line: '8 free spins that start with a Big Rig on the board.', rating: 4 },
+		{ slot: 9, kind: 'buy', mode: 'ultra', name: 'King of the Road', tag: 'Legendary bonus', line: '8 free spins that start with 2 Big Rigs on the board.', rating: 4 },
 	],
 	strictLadder: false, // Loaded Up is 100x, King of the Road a straight buy: the same six options as the game Dylan picked
 

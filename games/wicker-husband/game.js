@@ -75,9 +75,10 @@ export default {
 	},
 	symbolScale: 0.88,
 	// straw-and-gold splashes as wicker wilds land (shell game/snowFx.ts potionFx, straw palette)
-	board: { kind: 'reels', winFx: 'straw' },
+	board: { kind: 'reels', winFx: 'straw', winBurst: { ground: 'none', symbols: { H1: ['straw', 0xffd98a], H2: ['flame', 0xff7a2a], H3: ['ice', 0x8fd8ff], H4: ['star', 0x5ad07a], L1: ['drop', 0xffc62e], L2: ['drop', 0xe0402a], L3: ['drop', 0x3ac0ff], L4: ['nut', 0xc9d4e0], L5: ['star', 0xb06bff], W: ['straw', 0xffb52e], S: ['star', 0xffc42e] } } },
 	// fence-board wood with a gold trim; the DNL crest as the Buy Bonus coin
-	hud: { skin: 'viking', skipGutter: true, buyCoin: true, buyFace: 'ui/dnl-emblem.png' },
+	// Dec 27 2026: the studio's standard bar, the card menu, SKIP BONUS in the coin's place, as in Hot Mess
+	hud: { accent: '#ffc933', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Backyard', 'menu'], tones: ['#1c1006', '#43280f', '#d9561a', '#ffc65a'], frame: ['#f6d489', '#dba24a', '#a8671f'] } },
 	titleScreen: { films: true, filmsColumn: true },
 	// he strolls in and burps as the game opens (Dylan, Dec 2026)
 	entrance: { style: 'move', move: 'M5' },
@@ -92,26 +93,26 @@ export default {
 	winShow: { toss: ['L1', 'L2', 'L3', 'L4', 'L5', 'H2', 'H3'], hero: ['bigwin', 'bonus', 'M5'] },
 
 	features: [
-		{ slot: 1, mode: 'boost', name: 'Cookout Boost', line: 'Sticky Wicker lands about three times as often.', rating: 2 },
-		{ slot: 2, mode: 'blood', name: 'Backyard Legend', line: 'Every bonus that lands is Super Sticky Wicker or King of the Yard.', rating: 3 },
-		{ slot: 3, mode: 'crown', name: 'Yard King', line: 'Every bonus that lands is King of the Yard.', rating: 4 },
-		{ slot: 4, mode: 'attack', name: 'Wicker Drop', line: 'One spin with a wicker wild on reels 2 and 3, sometimes reel 4.', rating: 4 },
-		{ slot: 5, mode: 'spins', name: 'Wicker Storm', line: 'One spin with a wicker wild on reels 2, 3 and 4, sometimes reel 5.', rating: 5 },
+		{ slot: 1, mode: 'boost', name: 'Cookout Boost', tag: 'More bonuses', line: 'Sticky Wicker lands about three times as often.', rating: 2 },
+		{ slot: 2, mode: 'blood', name: 'Backyard Legend', tag: 'Better bonuses', line: 'Every bonus that lands is Super Sticky Wicker or King of the Yard.', rating: 3 },
+		{ slot: 3, mode: 'crown', name: 'Yard King', tag: 'Top bonus only', line: 'Every bonus that lands is King of the Yard.', rating: 4 },
+		{ slot: 4, mode: 'attack', name: 'Wicker Drop', tag: 'Wild spin', line: 'One spin with a wicker wild on reels 2 and 3, sometimes reel 4.', rating: 4 },
+		{ slot: 5, mode: 'spins', name: 'Wicker Storm', tag: 'Big wild spin', line: 'One spin with a wicker wild on reels 2, 3 and 4, sometimes reel 5.', rating: 5 },
 		{
 			slot: 6,
 			mode: 'maxh',
-			name: 'Max Wicker',
+			name: 'Max Wicker', tag: 'Max win chance',
 			// a chance at max win, as on Max Husband; every other spin still pays (maths: 1 in 33)
 			line: 'A chance at the 50,000x max win. Every other spin still pays: high symbols with wicker wilds.',
 			rating: 5,
 			chances: [['50,000x max win', 3.0], ['High-symbol spin with wicker wilds', 97.0]],
 		},
-		{ slot: 7, mode: 'swarm', name: 'Sticky Wicker', line: '8 free spins. He plays his moves and every wild sticks.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Super Sticky Wicker', line: '8 free spins. Opens with a Cup Toss; more moves, every wild sticks.', rating: 4 },
+		{ slot: 7, mode: 'swarm', name: 'Sticky Wicker', tag: 'Bonus', line: '8 free spins. He plays his moves and every wild sticks.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Super Sticky Wicker', tag: 'Super bonus', line: '8 free spins. Opens with a Cup Toss; more moves, every wild sticks.', rating: 4 },
 		{
 			slot: 9,
 			mode: 'mystery',
-			name: 'Mystery Cooler',
+			name: 'Mystery Cooler', tag: 'Mystery bonus',
 			line: 'Always a bonus: Sticky Wicker, Super Sticky Wicker or King of the Yard.',
 			rating: 5,
 			// from the published maths; tools/check-wins.py checks them

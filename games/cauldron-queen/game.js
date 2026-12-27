@@ -85,8 +85,9 @@ export default {
 		sets: [{ symbols: ['L1', 'L2', 'L3', 'L4', 'L5'], fill: 0x14202a, rim: 0xb9c4cc, glow: 0x1f5a4a }],
 	},
 	symbolScale: 0.96,
-	board: { kind: 'reels', winFx: 'potion' },
-	hud: { skin: 'clean', tone: ['#1d0f33', '#c98bff', '#a6f04a'], skipGutter: true, buyCoin: true, buyFace: 'ui/buy-coin.webp' },
+	board: { kind: 'reels', winFx: 'potion', winBurst: { ground: 'sauce', symbols: { H1: ['star', 0xff6ad5], H2: ['bat', 0xa35bff], H3: ['bubble', 0xff5fc4], H4: ['bolt', 0x8a5bff], L1: ['bubble', 0xff5a4a], L2: ['flame', 0x4ab8ff], L3: ['bubble', 0x4ad0f0], L4: ['ghost', 0xb85aff], L5: ['star', 0xffb03a], W: ['bubble', 0xff5fc4], S: ['star', 0xffc43a] } } },
+	// Dec 27 2026 (Engine: poor bet UI bar): the studio's standard bar, the card menu, SKIP BONUS in the coin's place
+	hud: { accent: '#b6f45a', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ["What's", 'brewing?'], tones: ['#170a2c', '#331654', '#8a3fd1', '#c9f07a'], frame: ['#c79bff', '#8a4fd6', '#4c2390'] } },
 	wildBadge: true,
 	cardScene: { glow: '#7de04a' },
 	titleScreen: { caps: 'bubble', films: true, filmsColumn: true },
@@ -118,26 +119,26 @@ export default {
 	},
 
 	features: [
-		{ slot: 1, mode: 'boost', name: 'Moonlit Brew', line: "Witch's Brew lands about four times as often.", rating: 2 },
-		{ slot: 2, mode: 'blood', name: 'Witching Hour', line: "Every bonus that lands is Bubbling Brew or Queen's Brew.", rating: 3 },
-		{ slot: 3, mode: 'crown', name: "Queen's Call", line: "Every bonus that lands is Queen's Brew.", rating: 4 },
-		{ slot: 4, mode: 'attack', name: 'Potion Splash', line: 'One spin with 2 spells guaranteed, at power 2 or 3.', rating: 4 },
-		{ slot: 5, mode: 'spins', name: 'Potion Storm', line: 'One spin with 2 spells guaranteed, at power 4.', rating: 5 },
+		{ slot: 1, mode: 'boost', name: 'Moonlit Brew', tag: 'More bonuses', line: "Witch's Brew lands about four times as often.", rating: 2 },
+		{ slot: 2, mode: 'blood', name: 'Witching Hour', tag: 'Better bonuses', line: "Every bonus that lands is Bubbling Brew or Queen's Brew.", rating: 3 },
+		{ slot: 3, mode: 'crown', name: "Queen's Call", tag: 'Top bonus only', line: "Every bonus that lands is Queen's Brew.", rating: 4 },
+		{ slot: 4, mode: 'attack', name: 'Potion Splash', tag: 'Two spell spin', line: 'One spin with 2 spells guaranteed, at power 2 or 3.', rating: 4 },
+		{ slot: 5, mode: 'spins', name: 'Potion Storm', tag: 'Strong spell spin', line: 'One spin with 2 spells guaranteed, at power 4.', rating: 5 },
 		{
 			slot: 6,
 			mode: 'maxh',
-			name: 'Max Brew',
+			name: 'Max Brew', tag: 'Max win chance',
 			// a chance at max win, as on Max Husband; every other spin still has its spells (maths: 1 in 33)
 			line: 'A chance at the 50,000x max win. Every other spin is high symbols with 2 spells.',
 			rating: 5,
 			chances: [['50,000x max win', 3.0], ['High-symbol spin with 2 spells', 97.0]],
 		},
-		{ slot: 7, mode: 'swarm', name: "Witch's Brew", line: '8 free spins. Spells grow stronger, and wilds that land on wilds add up.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Bubbling Brew', line: '8 free spins from power 2, with more spells. Wilds on wilds add up.', rating: 4 },
+		{ slot: 7, mode: 'swarm', name: "Witch's Brew", tag: 'Bonus', line: '8 free spins. Spells grow stronger, and wilds that land on wilds add up.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Bubbling Brew', tag: 'Super bonus', line: '8 free spins from power 2, with more spells. Wilds on wilds add up.', rating: 4 },
 		{
 			slot: 9,
 			mode: 'mystery',
-			name: 'Mystery Cauldron',
+			name: 'Mystery Cauldron', tag: 'Mystery bonus',
 			line: "Always a bonus: Witch's Brew, Bubbling Brew or Queen's Brew.",
 			rating: 5,
 			// from the maths; tools/check-wins.py checks them

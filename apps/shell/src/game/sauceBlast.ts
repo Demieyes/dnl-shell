@@ -5,12 +5,16 @@
 import { Container, Rectangle, Sprite, Texture, type Ticker } from 'pixi.js';
 import { assetUrl } from './assets';
 
-export type Bit = 'drop' | 'flame' | 'ice' | 'bolt' | 'ghost' | 'star' | 'corn' | 'crumb';
+export type Bit = 'drop' | 'flame' | 'ice' | 'bolt' | 'ghost' | 'star' | 'corn' | 'crumb' | 'coin' | 'splinter' | 'gem' | 'skull' | 'bubble' | 'bat' | 'straw' | 'nut';
 const CELL = 128;
 const INK = '#2b0906';
-const BITS: Bit[] = ['drop', 'flame', 'ice', 'bolt', 'ghost', 'star', 'corn', 'crumb'];
+const BITS: Bit[] = ['drop', 'flame', 'ice', 'bolt', 'ghost', 'star', 'corn', 'crumb', 'coin', 'splinter', 'gem', 'skull', 'bubble', 'bat', 'straw', 'nut'];
+/** bits drawn white, so they take the symbol's colour */
+const TINTED: Bit[] = ['drop', 'gem', 'bubble'];
+/** bits that hang in the air and keep upright */
+const FLOATS: Bit[] = ['ghost', 'bat', 'bubble'];
 const PARTS = 6;
-type Sheet = { bits: Record<Bit, Texture>; splats: Texture[]; flash: Texture; puff: Texture };
+type Sheet = { bits: Record<Bit, Texture>; splats: Texture[]; flash: Texture; puff: Texture; smoke: Texture };
 let sheet: Sheet | undefined;
 const chunks = new Map<string, Texture[]>();
 
@@ -55,6 +59,14 @@ const drawBit: Record<Bit, (c: CanvasRenderingContext2D) => void> = {
 	ghost: (c) => { blob(c, [[0, -46], [30, -34], [34, 6], [36, 44], [18, 26], [2, 44], [-14, 26], [-34, 44], [-34, 6], [-30, -34]]); inked(c, '#f4e6ff'); c.fillStyle = INK; for (const x of [-11, 11]) { c.beginPath(); c.ellipse(x, -10, 5.5, 9, 0, 0, 7); c.fill(); } },
 	star: (c) => { poly(c, spikes(5, 48, 22)); inked(c, '#ffd52e'); },
 	corn: (c) => { c.beginPath(); for (const [x, y, r] of [[-18, -12, 22], [16, -18, 24], [24, 14, 20], [-4, 22, 24], [-26, 14, 17]]) { c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); } inked(c, '#fff8df', 15); c.beginPath(); c.arc(0, 2, 11, 0, 7); c.fillStyle = '#ffc62e'; c.fill(); c.strokeStyle = '#e8cf9a'; c.lineWidth = 4; c.beginPath(); c.arc(16, -18, 15, 3.4, 5.4); c.stroke(); c.beginPath(); c.arc(-18, -12, 14, 3.4, 5.4); c.stroke(); },
+	coin: (c) => { c.beginPath(); c.arc(0, 0, 40, 0, 7); inked(c, '#f0a81c'); c.beginPath(); c.arc(-2, -3, 32, 0, 7); c.fillStyle = '#ffd84a'; c.fill(); c.beginPath(); c.arc(0, 0, 20, 0, 7); c.lineWidth = 6; c.strokeStyle = '#d98a10'; c.stroke(); c.beginPath(); c.arc(-4, -5, 30, 3.5, 4.8); c.lineWidth = 7; c.strokeStyle = '#fff6cf'; c.stroke(); },
+	splinter: (c) => { poly(c, [[-6, -52], [12, -34], [8, -8], [18, 14], [4, 50], [-10, 26], [-16, -4], [-10, -26]]); inked(c, '#b8702c'); poly(c, [[-4, -40], [4, -28], [0, 8], [4, 34], [-6, 18], [-9, -8]]); c.fillStyle = '#e6a95a'; c.fill(); },
+	gem: (c) => { poly(c, [[-28, -30], [28, -30], [44, -4], [0, 44], [-44, -4]]); inked(c, '#d6d6d6'); poly(c, [[-28, -30], [28, -30], [16, -4], [-16, -4]]); c.fillStyle = '#ffffff'; c.fill(); poly(c, [[-16, -4], [16, -4], [0, 44]]); c.fillStyle = '#f0f0f0'; c.fill(); poly(c, [[16, -4], [44, -4], [0, 44]]); c.fillStyle = '#a9a9a9'; c.fill(); },
+	skull: (c) => { c.beginPath(); c.arc(0, -10, 34, 0, 7); c.roundRect(-19, 14, 38, 26, 8); inked(c, '#fff4dc'); c.fillStyle = INK; for (const x of [-13, 13]) { c.beginPath(); c.ellipse(x, -8, 9, 11, 0, 0, 7); c.fill(); } poly(c, [[0, 4], [6, 14], [-6, 14]]); c.fill(); for (const x of [-8, 0, 8]) c.fillRect(x - 1.5, 26, 3, 13); },
+	bubble: (c) => { c.beginPath(); c.arc(0, 0, 38, 0, 7); inked(c, '#dcdcdc', 11); c.beginPath(); c.arc(-3, -4, 29, 0, 7); c.fillStyle = '#ffffff'; c.fill(); c.beginPath(); c.arc(4, 5, 27, 0, 7); c.fillStyle = '#cfcfcf'; c.fill(); c.beginPath(); c.ellipse(-14, -15, 9, 6, -0.7, 0, 7); c.fillStyle = '#ffffff'; c.fill(); },
+	bat: (c) => { poly(c, [[0, -12], [8, -26], [13, -12], [34, -26], [58, -4], [42, -2], [36, 14], [22, 6], [10, 20], [0, 30], [-10, 20], [-22, 6], [-36, 14], [-42, -2], [-58, -4], [-34, -26], [-13, -12], [-8, -26]]); inked(c, '#7a3fc0', 9); c.fillStyle = '#ffe14a'; for (const x of [-6, 6]) { c.beginPath(); c.arc(x, -2, 4, 0, 7); c.fill(); } },
+	straw: (c) => { poly(c, [[-14, -50], [-2, -52], [14, 46], [4, 50]]); inked(c, '#f2c65a', 10); poly(c, [[-9, -44], [-4, -45], [8, 40], [5, 42]]); c.fillStyle = '#fff0b0'; c.fill(); },
+	nut: (c) => { poly(c, Array.from({ length: 6 }, (_, i) => [Math.cos((i * Math.PI) / 3) * 42, Math.sin((i * Math.PI) / 3) * 42] as [number, number])); inked(c, '#9aa6b8'); poly(c, Array.from({ length: 6 }, (_, i) => [Math.cos((i * Math.PI) / 3) * 31 - 2, Math.sin((i * Math.PI) / 3) * 31 - 4] as [number, number])); c.fillStyle = '#dde5ef'; c.fill(); c.beginPath(); c.arc(0, 0, 16, 0, 7); c.fillStyle = INK; c.fill(); },
 	crumb: (c) => { blob(c, [[-6, -34], [26, -24], [34, 8], [12, 34], [-22, 28], [-34, -2]]); inked(c, '#f0922c'); c.beginPath(); c.arc(-8, -8, 8, 0, 7); c.fillStyle = '#ffc873'; c.fill(); },
 };
 
@@ -62,10 +74,19 @@ const drawBit: Record<Bit, (c: CanvasRenderingContext2D) => void> = {
 const makeSheet = (): Sheet => {
 	const canvas = document.createElement('canvas');
 	canvas.width = CELL * 8;
-	canvas.height = CELL * 3;
+	canvas.height = CELL * 6;
 	const c = canvas.getContext('2d')!;
 	const at = (x: number, y: number, paint: () => void) => { c.save(); c.translate(x, y); paint(); c.restore(); };
-	BITS.forEach((bit, i) => at(CELL * (i + 0.5), CELL * 0.5, () => drawBit[bit](c)));
+	BITS.forEach((bit, i) => at(CELL * ((i % 8) + 0.5), CELL * (i < 8 ? 0.5 : 3.5), () => drawBit[bit](c)));
+	// powder smoke with a dark line (game.board.winBurst.ground 'smoke'), white: it takes the symbol's colour
+	at(CELL, CELL * 5, () => {
+		const lumps: [number, number, number][] = Array.from({ length: 11 }, (_, i) => { const a = (i / 11) * Math.PI * 2; const r = 62 + (i % 3) * 9; return [Math.cos(a) * r, Math.sin(a) * r, 26 + ((i * 5) % 4) * 4]; });
+		for (const [grow, color, dy] of [[8, INK, 0], [0, '#b5a9a4', 0], [-5, '#ffffff', -7]] as [number, string, number][]) {
+			c.fillStyle = color;
+			c.beginPath(); c.arc(0, dy, 62 + grow, 0, 7); c.fill();
+			for (const [x, y, r] of lumps) { c.beginPath(); c.arc(x, y + dy, r + grow, 0, 7); c.fill(); }
+		}
+	});
 	for (let n = 0; n < 2; n += 1)
 		at(CELL * (n * 2 + 1), CELL * 2, () => {
 			// a lump of sauce with round-ended arms of very different lengths, a dark line round all of it, a darker foot and a
@@ -100,10 +121,11 @@ const makeSheet = (): Sheet => {
 	const base = Texture.from(canvas);
 	const cut = (x: number, y: number, size: number) => new Texture({ source: base.source, frame: new Rectangle(x, y, size, size) });
 	return {
-		bits: Object.fromEntries(BITS.map((bit, i) => [bit, cut(i * CELL, 0, CELL)])) as Record<Bit, Texture>,
+		bits: Object.fromEntries(BITS.map((bit, i) => [bit, cut((i % 8) * CELL, i < 8 ? 0 : CELL * 3, CELL)])) as Record<Bit, Texture>,
 		splats: [cut(0, CELL, CELL * 2), cut(CELL * 2, CELL, CELL * 2)],
 		flash: cut(CELL * 4, CELL, CELL * 2),
 		puff: cut(CELL * 6, CELL, CELL * 2),
+		smoke: cut(0, CELL * 4, CELL * 2),
 	};
 };
 
@@ -173,12 +195,31 @@ const add = (texture: Texture, x: number, y: number, piece: Partial<Piece> & Pic
 	live.push({ s, age: 0, vx: 0, vy: 0, g: 0, spin: 0, ...piece });
 };
 
-export const canBlast = () => Boolean(sheet && over && under);
-/** One symbol goes off at (x, y). `cell` is the cell's size, `size` how big the symbol is drawn, `pace` the turbo's speed (1 = normal). */
-export const blast = (id: string, bit: Bit, color: number, x: number, y: number, cell: number, size: number, busy: boolean, pace: number) => {
+/** A winner that stays on its reel (board.winBurst): the flash, the splat or powder smoke under it, and its bits. */
+export const burstBits = (bit: Bit, color: number, x: number, y: number, cell: number, pace: number, ground: 'sauce' | 'smoke' | 'none' = 'sauce', n = 7) => {
 	if (!sheet || !over || !under) return;
 	const ms = Math.max(0.45, pace);
-	add(sheet.splats[Math.random() < 0.5 ? 0 : 1], x, y, { kind: 'splat', life: 760 * ms, from: cell * 0.6, to: cell * 1.5 }, under, color);
+	if (ground !== 'none') add(ground === 'smoke' ? sheet.smoke : sheet.splats[Math.random() < 0.5 ? 0 : 1], x, y, { kind: 'splat', life: (ground === 'smoke' ? 620 : 900) * ms, from: cell * 0.7, to: cell * (ground === 'smoke' ? 1.6 : 1.72) }, under, color);
+	add(sheet.flash, x, y, { kind: 'flash', life: 260 * ms, from: cell * 0.8, to: cell * 1.75 }, under);
+	throwBits(bit, color, x, y, cell, ms, n, 1.25);
+};
+const throwBits = (bit: Bit, color: number, x: number, y: number, cell: number, ms: number, n: number, big = 1) => {
+	const floats = FLOATS.includes(bit);
+	const twist = Math.random() * 6.3;
+	for (let i = 0; i < n; i += 1) {
+		const a = twist + (i / n) * Math.PI * 2 + rand(-0.25, 0.25);
+		const v = (cell * rand(0.0036, 0.0062) * (floats ? 0.6 : 1)) / ms;
+		const w = cell * big * rand(0.24, 0.38) * (bit === 'corn' || bit === 'ghost' || bit === 'bat' ? 1.3 : 1);
+		add(sheet!.bits[bit], x, y, { kind: 'fly', life: rand(560, 780) * (floats ? 1.3 : 1) * ms, from: w, to: w * 0.8, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (cell * 0.0026) / ms, g: (floats ? 0 : cell * 0.0000125) / ms / ms, spin: (floats ? 0 : rand(-0.012, 0.012)) / ms }, over, TINTED.includes(bit) ? color : 0xffffff, floats ? 0 : undefined);
+	}
+};
+
+export const canBlast = () => Boolean(sheet && over && under);
+/** One symbol goes off at (x, y). `cell` is the cell's size, `size` how big the symbol is drawn, `pace` the turbo's speed (1 = normal). */
+export const blast = (id: string, bit: Bit, color: number, x: number, y: number, cell: number, size: number, busy: boolean, pace: number, ground: 'sauce' | 'smoke' = 'sauce') => {
+	if (!sheet || !over || !under) return;
+	const ms = Math.max(0.45, pace);
+	add(ground === 'smoke' ? sheet.smoke : sheet.splats[Math.random() < 0.5 ? 0 : 1], x, y, { kind: 'splat', life: 760 * ms, from: cell * 0.6, to: cell * 1.5 }, under, color);
 	add(sheet.puff, x, y, { kind: 'puff', life: 430 * ms, from: cell * 0.6, to: cell * 1.25, vy: -cell * 0.0004 }, under, 0xfff0dc);
 	add(sheet.flash, x, y, { kind: 'flash', life: 190 * ms, from: cell * 0.55, to: cell * 1.5 });
 	const parts = chunks.get(id);
@@ -189,14 +230,7 @@ export const blast = (id: string, bit: Bit, color: number, x: number, y: number,
 		const v = (cell * rand(0.0029, 0.0043)) / ms;
 		add(texture, x, y, { kind: 'fly', life: rand(560, 720) * ms, from: size, to: size * 0.72, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (cell * 0.0021) / ms, g: (cell * 0.0000125) / ms / ms, spin: rand(-0.011, 0.011) / ms }, over, 0xffffff, 0);
 	});
-	const n = busy ? 3 : 6;
-	const twist = Math.random() * 6.3;
-	for (let i = 0; i < n; i += 1) {
-		const a = twist + (i / n) * Math.PI * 2 + rand(-0.25, 0.25);
-		const v = (cell * rand(0.0036, 0.0062)) / ms;
-		const w = cell * rand(0.24, 0.38) * (bit === 'corn' || bit === 'ghost' ? 1.3 : 1);
-		add(sheet.bits[bit], x, y, { kind: 'fly', life: rand(560, 780) * ms, from: w, to: w * 0.8, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (cell * 0.0026) / ms, g: (bit === 'ghost' ? 0 : cell * 0.0000125) / ms / ms, spin: (bit === 'ghost' ? 0 : rand(-0.012, 0.012)) / ms }, over, bit === 'drop' ? color : 0xffffff, bit === 'ghost' ? 0 : undefined);
-	}
+	throwBits(bit, color, x, y, cell, ms, busy ? 3 : 6);
 };
 
 /** The splats' layer, on the board under every symbol. */

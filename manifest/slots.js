@@ -265,6 +265,15 @@ export const CARD_SLOTS = [
 		use: `Art for ladder slot ${n} (manifest/ladder.js): its bonus menu card and confirm card. Required for every slot the game fills.`,
 	})),
 	...FEATURE_SLOTS.map((n) => ({
+		id: `title.deck.${n}`,
+		path: `titles/deck-${n}.png`,
+		kind: /** @type {'image'} */ ('image'),
+		size: /** @type {[number, number]} */ ([800, 320]),
+		required: false,
+		mobile: true,
+		use: `The name on the card menu's big picture of slot ${n}: one or two chunky lines (tools/make-deck.py). Without it title.feature.${n}.`,
+	})),
+	...FEATURE_SLOTS.map((n) => ({
 		id: `card.deck.${n}`,
 		path: `cards/deck-${n}.jpg`,
 		kind: /** @type {'image'} */ ('image'),

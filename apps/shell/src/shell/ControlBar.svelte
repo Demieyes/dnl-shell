@@ -31,6 +31,8 @@
 	// there is no gutter: the coin then sits at the screen's left edge, just above the bar's left end.
 	const barLeft = $derived(size.width / 2 - 507 * k);
 	const coinTight = $derived(land && barLeft < 178 * k);
+	// on the standard bar the coin then moves INTO the bar's left end (menu and balance shift right): above the bar it lay on the board
+	const coinInBar = $derived(coinTight && Boolean(game.hud?.skipCoin));
 	const pu = $derived(Math.min(size.width / 375, size.height / 640));
 
 	// ---- state --------------------------------------------------------------
@@ -251,7 +253,8 @@
 	class="hud"
 	class:land
 	class:port={!land}
-	class:coin-tight={coinTight}
+	class:coin-tight={coinTight && !coinInBar}
+	class:coin-in={coinInBar}
 	class:replay
 	style:--k="{k}px"
 	style:--accent={game.hud?.accent}
@@ -766,6 +769,9 @@
 	}
 	.land .bonus-btn.coin { --u: var(--k); left: calc(var(--k) * -172); top: calc(var(--k) * -58); width: calc(var(--k) * 150); height: calc(var(--k) * 150); }
 	.land.coin-tight .bonus-btn.coin { left: var(--coin-x); top: calc(var(--k) * -166); }
+	.land.coin-in .bonus-btn.coin { --u: calc(var(--k) * 0.74); left: max(var(--coin-x), calc(var(--k) * -20)); top: calc(var(--k) * -13); width: calc(var(--k) * 112); height: calc(var(--k) * 112); }
+	.land.coin-in .bar .menu { left: calc(var(--k) * 118); }
+	.land.coin-in .bar .sBal { left: calc(var(--k) * 194); width: calc(var(--k) * 168); }
 	/* on a phone the coin takes the left end of the bar; menu, turbo and autoplay move to the right end */
 	.port .bonus-btn.coin { --u: calc(var(--pu) * 0.5); border-radius: 50% !important; left: calc(var(--pu) * 8); }
 	.port .bar:has(.coin) .menu { left: calc(var(--pu) * 334); }

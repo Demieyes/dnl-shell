@@ -57,9 +57,10 @@ export default {
 	// Squawk's Grab (maths: GRAB_LEVELS, PER_LEVEL, BONUS_TIERS levels)
 	grab: { levels: [1, 2, 3, 5, 10], perLevel: 3, startLevel: { 3: 0, 4: 1, 5: 2 } },
 
-	// the skip button stands under the first reels, clear of the Squawk's Grab sign under the board
-	// Dec 2026, after Engine's "poor bet UI bar": the clean glass bar in sea blue and gold, no ship's wheel; his chest on the Buy coin
-	hud: { skin: 'clean', tone: ['#0b2a3c', '#f2c14e', '#ffce54'], menuArt: 'top', buyCoin: true, buyFace: 'ui/buy-coin.webp', skipAside: true },
+	// Dec 27 2026: the studio's standard bar, the card menu and SKIP BONUS in the coin's place, as in Hot Mess
+	hud: { accent: '#ffce54', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ["Squawk's", 'loot'], tones: ['#061f2b', '#0f3f52', '#0f8fa3', '#ffce54'] } },
+	// winners stay on the reels: each goes off like a small cannon shot, powder smoke and its own bits flying
+	board: { kind: 'reels', winBurst: { ground: 'smoke', symbols: { H1: ['coin', 0xffd98a], H2: ['coin', 0xffc46a], H3: ['splinter', 0xe0a060], H4: ['skull', 0xdfe8f2], L1: ['gem', 0xff4a4a], L2: ['gem', 0x4a8cff], L3: ['gem', 0x46e07a], L4: ['gem', 0xc05aff], L5: ['gem', 0xffc23a], W: ['skull', 0x9a92b8], S: ['coin', 0xffd23a], C: ['coin', 0xffd23a], P: ['coin', 0xff7a4a] } } },
 	// the bonus's start and total cards: the treasure cave in full colour with him in it
 	cardScene: { glow: '#ffc94a', bright: true },
 	// scene life (Goat has snow and lanterns): sunbeams on the deck, the ship's lanterns flicker, gulls cross the sky
@@ -125,26 +126,28 @@ export default {
 
 
 	features: [
-		{ slot: 1, mode: 'boost', name: 'Parrot Lure', line: 'Treasure Spins lands about five times as often.', rating: 2 },
-		{ slot: 2, mode: 'blood', name: "Captain's Map", line: "Every bonus that lands is Golden Haul or Squawk's Fortune.", rating: 3 },
-		{ slot: 3, mode: 'crown', name: "Squawk's Call", line: "Every bonus that lands is Squawk's Fortune.", rating: 4 },
-		{ slot: 4, mode: 'attack', name: 'Broadside', line: 'One spin with Squawk on reel 5 and 5 to 8 rich gold coins.', rating: 4 },
-		{ slot: 5, mode: 'spins', name: 'Full Broadside', line: 'One spin with Squawk on reels 1 and 5, both grabbing 5 to 8 big coins.', rating: 5 },
+		{ slot: 1, mode: 'boost', name: 'Parrot Lure', tag: 'More bonuses', line: 'Treasure Spins lands about five times as often.', rating: 2 },
+		{ slot: 2, mode: 'blood', name: "Captain's Map", tag: 'Better bonuses', line: "Every bonus that lands is Golden Haul or Squawk's Fortune.", rating: 3 },
+		{ slot: 3, mode: 'crown', name: "Squawk's Call", tag: 'Top bonus only', line: "Every bonus that lands is Squawk's Fortune.", rating: 4 },
+		{ slot: 4, mode: 'attack', name: 'Broadside', tag: 'Grab spin', line: 'One spin with Squawk on reel 5 and 5 to 8 rich gold coins.', rating: 4 },
+		{ slot: 5, mode: 'spins', name: 'Full Broadside', tag: 'Double grab spin', line: 'One spin with Squawk on reels 1 and 5, both grabbing 5 to 8 big coins.', rating: 5 },
 		{
 			slot: 6,
 			mode: 'maxh',
 			name: 'Max Squawk',
+			tag: 'Max win chance',
 			// Dec 2026, like Max Husband: a chance at max win; every other spin still pays (maths: 1 in 16.5)
 			line: 'A chance at the 25,000x max win. Every other spin still pays: high symbols, Squawk and gold coins.',
 			rating: 5,
 			chances: [['25,000x max win', 6.1], ['High-symbol spin with Squawk and coins', 93.9]],
 		},
-		{ slot: 7, mode: 'swarm', name: 'Treasure Spins', line: '10 free spins. Coins stay; every parrot grabs them all.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Golden Haul', line: '12 free spins. The grab starts at x2 with 6 coins down.', rating: 4 },
+		{ slot: 7, mode: 'swarm', name: 'Treasure Spins', tag: 'Bonus', line: '10 free spins. Coins stay; every parrot grabs them all.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Golden Haul', tag: 'Super bonus', line: '12 free spins. The grab starts at x2 with 6 coins down.', rating: 4 },
 		{
 			slot: 9,
 			mode: 'mystery',
 			name: 'Mystery Chest',
+			tag: 'Mystery bonus',
 			line: "Always a bonus: Treasure Spins, Golden Haul or Squawk's Fortune.",
 			rating: 5,
 			// measured from the maths (books_mystery weighted by lookUpTable_mystery_0), checked by tools/check-wins.py

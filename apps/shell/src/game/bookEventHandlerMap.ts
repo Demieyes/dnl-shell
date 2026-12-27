@@ -313,7 +313,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	tumbleBoard: async (bookEvent: BookEventOfType<'tumbleBoard'>) => {
 		if (stateShell.skipping) return;
-		if (!game.board?.calmWin?.blast) audio.fx('pop'); // (an explosion plays it as the first one goes off)
+		if (!game.board?.calmWin?.blast && !game.board?.winBlast) audio.fx('pop'); // (an explosion plays it as the first one goes off)
 		await tumbleBoard.burst(bookEvent.explodingSymbols);
 		await tumbleBoard.tumble(bookEvent.newSymbols);
 		// a press during a connection finishes that connection (its win, burst and refill), not the whole round

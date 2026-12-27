@@ -667,7 +667,7 @@ const blowUp = async (winners: Cell[], bits: NonNullable<NonNullable<NonNullable
 			// the pop sound goes with the first one
 			if (!popped) audio.fx('pop');
 			popped = true;
-			explode(cell.symbol.name, bits[cell.symbol.name] ?? 'drop', colors[cell.symbol.name] ?? 0xffffff, cellX(cell.reel), y0.get(cell.id)!, SYMBOL_SIZE, SYMBOL_SIZE * (game.board?.symbolScale?.[cell.symbol.name] ?? 1) * 1.15, busy, pace());
+			explode(cell.symbol.name, bits[cell.symbol.name] ?? 'drop', colors[cell.symbol.name] ?? 0xffffff, cellX(cell.reel), y0.get(cell.id)!, SYMBOL_SIZE, SYMBOL_SIZE * (game.board?.symbolScale?.[cell.symbol.name] ?? 1) * 1.15, busy, pace(), game.board?.winBlast?.ground);
 		}
 		stateTumble.shake = now < FUSE ? 0 : jolt * (1 - (now - FUSE) / (total - FUSE));
 	});
@@ -705,9 +705,10 @@ const burst = async (positions: Position[]) => {
 	}
 	const dimmed = stateTumble.dim;
 	const puff = game.board?.calmWin;
-	const bits = puff?.blast;
+	const free = game.board?.winBlast?.symbols;
+	const bits = puff?.blast ?? (free && Object.fromEntries(Object.entries(free).map(([name, [bit]]) => [name, bit])));
 	if (bits && canBlast() && !stateShell.skipping && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-		await blowUp(winners, bits, puff.pop ?? {}, dimmed);
+		await blowUp(winners, bits, puff?.pop ?? (free ? Object.fromEntries(Object.entries(free).map(([name, [, color]]) => [name, color])) : {}), dimmed);
 		return;
 	}
 	if (bits) audio.fx('pop');

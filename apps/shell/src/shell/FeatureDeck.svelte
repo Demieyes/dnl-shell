@@ -19,10 +19,13 @@
 	const crest = game.hud?.buyFace ? fileUrl(game.hud.buyFace) : undefined;
 	const social = $derived(Boolean(stateShellDerived.jurisdiction().socialCasino));
 
+	/** slots 7 to 9 of the ladder start a bonus straight away (9 is often a mystery one) */
+	const isBonus = (feature: Feature) => feature.kind === 'buy' || feature.slot >= 7;
+
 	// ---- what is on show ----------------------------------------------------
 	const groups = [
-		{ id: 'bonus', label: 'BONUS', items: features.filter((feature) => feature.kind === 'buy') },
-		{ id: 'spins', label: 'SPINS', items: features.filter((feature) => feature.kind !== 'buy') },
+		{ id: 'bonus', label: 'BONUS', items: features.filter((feature) => isBonus(feature)) },
+		{ id: 'spins', label: 'SPINS', items: features.filter((feature) => !isBonus(feature)) },
 	].filter((group) => group.items.length);
 	let tab = $state(0);
 	let at = $state(0);
@@ -75,7 +78,6 @@
 		stateBet.betAmount = next;
 	};
 	const price = (feature: Feature) => stateBet.betAmount * feature.cost;
-	const isBonus = (feature: Feature) => feature.kind === 'buy';
 	const isOn = (feature: Feature) => stateShell.armedMode === feature.mode;
 	const oneIn = (value: number | null | undefined) =>
 		!value || value < 1.05 ? null : value >= 1e6 ? `1 in ${+(value / 1e6).toFixed(1)}m` : value >= 1000 ? `1 in ${+(value / 1000).toFixed(1)}k` : `1 in ${Math.round(value)}`;
@@ -113,6 +115,7 @@
 	};
 
 	const picture = (feature: Feature) => assetUrl(`card.deck.${feature.slot}`) ?? assetUrl(`card.feature.${feature.slot}`);
+	const lettering = (feature: Feature) => assetUrl(`title.deck.${feature.slot}`) ?? assetUrl(`title.feature.${feature.slot}`);
 	const t = deck.tones;
 </script>
 
@@ -121,7 +124,7 @@
 {#snippet cross()}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" /></svg>{/snippet}
 {#snippet line(d: string)}<svg viewBox="0 0 24 24" aria-hidden="true"><path {d} /></svg>{/snippet}
 
-<div class="dlg" class:land class:port={!land} style:--f="{unit}px" style:--panel={t?.[0]} style:--raised={t?.[1]} style:--hot={t?.[2]} style:--small={t?.[3]} role="dialog" aria-modal="true" aria-label="Bonus menu" use:socialText={social}>
+<div class="dlg" class:land class:port={!land} style:--f="{unit}px" style:--panel={t?.[0]} style:--raised={t?.[1]} style:--hot={t?.[2]} style:--small={t?.[3]} style:--fa={deck.frame?.[0]} style:--fb={deck.frame?.[1]} style:--fc={deck.frame?.[2]} role="dialog" aria-modal="true" aria-label="Bonus menu" use:socialText={social}>
 	<div class="backdrop" role="presentation" onclick={close}></div>
 
 	{#if pending}
@@ -173,7 +176,7 @@
 					<button type="button" class="face" class:card={where === 0} data-at={where} class:lit={isOn(feature)} aria-label="{where === 0 ? 'Review' : 'Show'} {feature.name}" tabindex={Math.abs(where) > 1 ? -1 : 0} onclick={() => tapCard(feature, index)}>
 						<span class="pic" style:background-image={`url("${picture(feature)}")`}></span>
 						<span class="label"><b>{feature.name}</b><i>{formatMoney(price(feature))}</i></span>
-						{#if assetUrl(`title.feature.${feature.slot}`)}<img class="name" src={assetUrl(`title.feature.${feature.slot}`)} alt="" draggable="false" />{:else}<span class="name text">{feature.name}</span>{/if}
+						{#if lettering(feature)}<img class="name" class:big={Boolean(assetUrl(`title.deck.${feature.slot}`))} src={lettering(feature)} alt="" draggable="false" />{:else}<span class="name text">{feature.name}</span>{/if}
 						<span class="tag"><span>{#if feature.tag}{feature.tag} <em>/</em> {/if}{feature.cost}X {social ? 'PLAY' : 'BET'}</span></span>
 					</button>
 				{/each}
@@ -205,7 +208,7 @@
 		--h: var(--hot, var(--primary));
 		--s: var(--small, #ffb45c);
 		--cream: #fff3df;
-		--wood: linear-gradient(180deg, #f3a23c, #d9801f 45%, #b45c12);
+		--wood: linear-gradient(180deg, var(--fa, #f3a23c), var(--fb, #d9801f) 45%, var(--fc, #b45c12));
 		position: absolute;
 		inset: 0;
 		display: grid;
@@ -237,7 +240,7 @@
 	.close { display: grid; place-items: center; flex: none; width: calc(var(--f) * 44); height: calc(var(--f) * 44); border-radius: calc(var(--f) * 12); background: var(--r); color: #fff; }
 	.close svg { width: 62%; height: 62%; }
 	.go, .no { display: grid; place-items: center; border-radius: calc(var(--f) * 14); color: #fff; font-size: calc(var(--f) * 20); letter-spacing: 0.02em; }
-	.go { background: linear-gradient(180deg, color-mix(in srgb, var(--h) 82%, #ffb35c), var(--h)); box-shadow: inset 0 calc(var(--f) * -5) 0 #0000003d; text-shadow: 0 calc(var(--f) * 2) 0 #0000004d; }
+	.go { background: linear-gradient(180deg, color-mix(in srgb, var(--h) 84%, #fff), var(--h)); box-shadow: inset 0 calc(var(--f) * -5) 0 #0000003d; text-shadow: 0 calc(var(--f) * 2) 0 #0000004d; }
 	.no { background: var(--r); }
 	.go:not(:disabled):hover { filter: brightness(1.08); }
 	.go:not(:disabled):active { transform: translateY(1px); }
@@ -258,7 +261,7 @@
 	.tabs button { flex: 1; background: var(--r); color: color-mix(in srgb, var(--s) 60%, #fff); font-size: calc(var(--f) * 18); transform: skewX(-9deg); }
 	.tabs button:first-child { border-radius: calc(var(--f) * 14) 0 0 calc(var(--f) * 10); }
 	.tabs button:last-child { border-radius: 0 calc(var(--f) * 10) calc(var(--f) * 14) 0; }
-	.tabs button.on { background: linear-gradient(180deg, color-mix(in srgb, var(--h) 82%, #ffb35c), var(--h)); color: #fff; }
+	.tabs button.on { background: linear-gradient(180deg, color-mix(in srgb, var(--h) 84%, #fff), var(--h)); color: #fff; }
 
 	.stage { position: relative; flex: 1; min-height: 0; touch-action: pan-y; }
 	.face {
@@ -271,7 +274,7 @@
 		border-radius: calc(var(--w) * 0.075);
 		/* the frame: the game board's timber with a dark line either side and a bolt in each corner */
 		background: var(--wood);
-		box-shadow: inset 0 0 0 calc(var(--w) * 0.009) #3a0d05, inset 0 calc(var(--w) * 0.016) 0 calc(var(--w) * 0.006) #ffd083;
+		box-shadow: inset 0 0 0 calc(var(--w) * 0.009) #3a0d05, inset 0 calc(var(--w) * 0.016) 0 calc(var(--w) * 0.006) color-mix(in srgb, var(--fa, #f3a23c) 55%, #fff);
 		transition: transform 260ms cubic-bezier(0.25, 0.9, 0.3, 1.08), opacity 200ms, filter 200ms;
 	}
 	.face::after {
@@ -294,6 +297,7 @@
 	.face:not([data-at='0']) .pic { filter: grayscale(1) brightness(0.5); }
 	.face:not([data-at='0']) .name, .face:not([data-at='0']) .tag { opacity: 0; }
 	.name { position: absolute; left: -7%; bottom: 8%; width: 114%; height: 30%; object-fit: contain; filter: drop-shadow(0 calc(var(--w) * 0.012) 0 #2a0503); transition: opacity 160ms; }
+	.name.big { height: 38%; bottom: 6.5%; }
 	.name.text { display: grid; place-items: center; font-size: calc(var(--w) * 0.13); -webkit-text-stroke: calc(var(--w) * 0.02) #2a0503; paint-order: stroke fill; }
 	.tag { position: absolute; left: 0; right: 0; bottom: calc(var(--w) * -0.03); display: grid; justify-content: center; transition: opacity 160ms; }
 	.tag > span { padding: calc(var(--w) * 0.022) calc(var(--w) * 0.055); background: var(--cream); color: #2b0a06; font-size: calc(var(--w) * 0.05); line-height: 1.15; white-space: nowrap; text-transform: uppercase; clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%); }

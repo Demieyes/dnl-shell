@@ -183,7 +183,8 @@
 	};
 	// board.calmWin: the snap win's flash and shine are made from the symbols' own pictures, behind the title screen
 	let lightsReady = $state(false);
-	if (game.board?.calmWin?.blast) afterTitle.then(() => preloadBlasts(Object.keys(game.board!.calmWin!.blast!)));
+	const blasts = game.board?.calmWin?.blast ?? game.board?.winBlast?.symbols;
+	if (blasts) afterTitle.then(() => preloadBlasts(Object.keys(blasts)));
 	if (game.board?.calmWin || game.board?.shadows) afterTitle.then(() => preloadLights(symbols.map((each) => each.name))).then(() => (lightsReady = true));
 	/** what comes out from behind the winners of a small win (game/popFx.ts); it goes as they pop */
 	const drawSnap = (g: import('pixi.js').Graphics) => {
@@ -350,7 +351,7 @@
 			{/each}
 		</Container>
 	{/if}
-	{#if game.board?.calmWin?.blast}<SauceBlast splats />{/if}
+	{#if blasts}<SauceBlast splats />{/if}
 	{#if game.board?.shadows}
 		<Container>
 			{#each stateTumble.cells as cell (cell.id)}
@@ -453,7 +454,7 @@
 		/>
 	{/if}
 	<!-- board.winFx: frost, cracks, lumps of snow, glitter, splats and ribbons, from one pool of sprites -->
-	{#if game.board?.calmWin?.blast}<SauceBlast />{/if}
+	{#if blasts}<SauceBlast />{/if}
 	{#if game.board?.winFx === 'snow' || game.board?.winFx === 'fire'}<SnowFx />{/if}
 	<!-- (living bombs) every value again over the blasts, so one bomb's fire never hides its neighbour's number -->
 	{#if roomy && game.board?.bombs}
