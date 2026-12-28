@@ -31,13 +31,14 @@ export default {
 
 	logoWide: 272,
 	frameDye: false,
-	frameArt: { size: [1515, 1297], window: [37, 55, 1440, 1200] },
+	frameArt: { size: [1576, 1377], window: [69, 100, 1440, 1200] }, // source/tools/make_frame.py
+	glass: { color: '#0d1819', alpha: 0.97 },
 	// Dylan, Dec 2026: the board as big as it can be. 6x5
 	placement: {
-		desktop: { x: 772, y: 396, scale: 0.94 },
-		landscape: { x: 772, y: 396, scale: 0.94 },
-		tablet: { x: 600, y: 510, scale: 0.97 },
-		portrait: { x: 450, y: 600, scale: 0.938 },
+		desktop: { x: 772, y: 402, scale: 0.9 },
+		landscape: { x: 772, y: 402, scale: 0.9 },
+		tablet: { x: 600, y: 512, scale: 0.92 },
+		portrait: { x: 450, y: 606, scale: 0.9 },
 	},
 
 	// ElevenLabs takes, chosen and timed in source/tools/make_sounds.py
@@ -78,7 +79,7 @@ export default {
 
 	// the studio polish every game gets (Engine reviewer, Dec 2026)
 	polish: { stillCamera: true, spinZoom: true, smallWin: true, anticipation: true },
-	// BOARD TEST (28 Dec 2026, docs/ENGINE-TOP30-STUDY.md): quiet lows with no box, each high on its own coloured tile, the wild
+	// The calm board (28 Dec 2026, docs/ENGINE-TOP30-STUDY.md): quiet lows with no box, each high on its own coloured tile, the wild
 	// and the bonus bigger than their cell, the shop darker behind the board
 	plates: {
 		size: 0.96, flat: true,
@@ -90,7 +91,7 @@ export default {
 		],
 	},
 	symbolSize: { W: 1.2, S: 1.2, H1: 1.0, H2: 1.0, H3: 1.0, H4: 1.0, L1: 0.92, L2: 0.92, L3: 0.92, L4: 0.92, L5: 0.92 },
-	sceneShade: 'brightness(0.64) saturate(0.82)',
+	sceneShade: ['rgba(16, 12, 18, 0.42)', 'rgba(8, 14, 12, 0.14)'],
 	symbolScale: 0.96,
 	board: { kind: 'reels', winFx: 'potion', winBurst: { ground: 'sauce', symbols: { H1: ['star', 0xff6ad5], H2: ['bat', 0xa35bff], H3: ['bubble', 0xff5fc4], H4: ['bolt', 0x8a5bff], L1: ['bubble', 0xff5a4a], L2: ['flame', 0x4ab8ff], L3: ['bubble', 0x4ad0f0], L4: ['ghost', 0xb85aff], L5: ['star', 0xffb03a], W: ['bubble', 0xff5fc4], S: ['star', 0xffc43a] } } },
 	// Dec 27 2026 (Engine: poor bet UI bar): the studio's standard bar, the card menu, SKIP BONUS in the coin's place

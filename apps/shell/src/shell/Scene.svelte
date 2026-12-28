@@ -30,14 +30,22 @@
 <svelte:window {onpointermove} />
 
 <!-- game.polish.backgroundBlur: the scene is softly blurred so the board stands out (Engine reviewer, Dec 2026) -->
-<div class="scene" style:filter={game.sceneShade} style:transform="translate({dx}px, {dy}px) scale(1.03)" style:--soften={game.polish?.backgroundBlur ? `blur(${game.polish.backgroundBlur}vmin)` : 'none'}>
+<div class="scene" style:transform="translate({dx}px, {dy}px) scale(1.03)" style:--soften={game.polish?.backgroundBlur ? `blur(${game.polish.backgroundBlur}vmin)` : 'none'}>
 	{#if base}<img src={base} alt="" class:show={!night} draggable="false" />{/if}
 	{#if bonus && stateShell.screen !== 'loading'}<img src={bonus} alt="" class:show={night} onload={() => (ready = bonus)} draggable="false" />{/if}
 	{#if game.sceneLife && base}<SceneLife src={base} bonus={game.sceneLife.same ? undefined : bonus} {portrait} />{/if}
+	{#if game.sceneShade && stateShell.screen !== 'loading'}<div class="shade" style:background={night ? game.sceneShade[1] : game.sceneShade[0]}></div>{/if}
 	<Life layer="back" />
 </div>
 
 <style>
+	/* game.sceneShade: a plain dark layer (a CSS filter here cost 35 ms a frame while spinning, 28 Dec 2026) */
+	.shade {
+		position: absolute;
+		inset: 0;
+		transition: background 900ms ease;
+	}
+
 	.scene {
 		position: absolute;
 		inset: 0;
