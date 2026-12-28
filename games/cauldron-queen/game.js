@@ -78,15 +78,19 @@ export default {
 
 	// the studio polish every game gets (Engine reviewer, Dec 2026)
 	polish: { stillCamera: true, spinZoom: true, smallWin: true, anticipation: true },
-	// every symbol on a plate (studio rule): highs gold-rimmed, lows silver-rimmed
+	// BOARD TEST (28 Dec 2026, docs/ENGINE-TOP30-STUDY.md): quiet lows with no box, each high on its own coloured tile, the wild
+	// and the bonus bigger than their cell, the shop darker behind the board
 	plates: {
-		size: 0.895,
-		symbols: ['H1', 'H2', 'H3', 'H4'],
-		fill: 0x24103a,
-		rim: 0xf2b53a,
-		glow: 0x5a2a8a,
-		sets: [{ symbols: ['L1', 'L2', 'L3', 'L4', 'L5'], fill: 0x14202a, rim: 0xb9c4cc, glow: 0x1f5a4a }],
+		size: 0.96, flat: true,
+		symbols: ['H1'], fill: 0x8f3d10, rim: 0xd98a2a, glow: 0,
+		sets: [
+			{ symbols: ['H2'], fill: 0x2c6a35, rim: 0x6fae55, glow: 0, flat: true },
+			{ symbols: ['H3'], fill: 0x16607a, rim: 0x4fa6c0, glow: 0, flat: true },
+			{ symbols: ['H4'], fill: 0x7d1f4c, rim: 0xc85a8c, glow: 0, flat: true },
+		],
 	},
+	symbolSize: { W: 1.2, S: 1.2, H1: 1.0, H2: 1.0, H3: 1.0, H4: 1.0, L1: 0.92, L2: 0.92, L3: 0.92, L4: 0.92, L5: 0.92 },
+	sceneShade: 'brightness(0.64) saturate(0.82)',
 	symbolScale: 0.96,
 	board: { kind: 'reels', winFx: 'potion', winBurst: { ground: 'sauce', symbols: { H1: ['star', 0xff6ad5], H2: ['bat', 0xa35bff], H3: ['bubble', 0xff5fc4], H4: ['bolt', 0x8a5bff], L1: ['bubble', 0xff5a4a], L2: ['flame', 0x4ab8ff], L3: ['bubble', 0x4ad0f0], L4: ['ghost', 0xb85aff], L5: ['star', 0xffb03a], W: ['bubble', 0xff5fc4], S: ['star', 0xffc43a] } } },
 	// Dec 27 2026 (Engine: poor bet UI bar): the studio's standard bar, the card menu, SKIP BONUS in the coin's place

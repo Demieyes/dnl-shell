@@ -34,7 +34,9 @@
 	};
 	const ps = $derived(plateFor(props.rawSymbol.name));
 	const platesOn = $derived(Boolean(ps) && !(props.rawSymbol.name === 'W' && stateGame.thunderMult));
-	const pc = $derived(ps ?? game.plates ?? { fill: 0, rim: 0, glow: 0 });
+	const pc = $derived<{ fill: number; rim: number; glow: number; flat?: boolean }>(ps ?? game.plates ?? { fill: 0, rim: 0, glow: 0 });
+	// game.symbolSize: the wild and the bonus bigger than their cell, quiet lows smaller
+	const big = $derived(SYMBOL_SIZE * (game.symbolSize?.[props.rawSymbol.name] ?? 1));
 	const pop = new Tween(0);
 
 	// At rest the symbol makes its own small movement, out of step with its neighbours.
@@ -198,10 +200,10 @@
 		backgroundColor={pc.fill}
 		backgroundAlpha={0.92}
 		borderColor={pc.rim}
-		borderWidth={SYMBOL_SIZE * 0.045 * (plate / 0.95)}
+		borderWidth={SYMBOL_SIZE * (pc.flat ? 0.022 : 0.045) * (plate / 0.95)}
 	/>
 	<Rectangle
-		alpha={platesOn ? 1 : 0}
+		alpha={platesOn && !pc.flat ? 1 : 0}
 		anchor={0.5}
 		width={SYMBOL_SIZE * (plate - 0.13)}
 		height={SYMBOL_SIZE * (plate - 0.13)}
@@ -249,9 +251,9 @@
 	alpha={1 - Math.max(0, c - 0.55) / 0.45}
 >
 	<!-- both stay mounted: the clip's frame shows over the picture's place while it plays -->
-	<Sprite {key} anchor={0.5} width={SYMBOL_SIZE} height={SYMBOL_SIZE} alpha={frame ? 0 : 1} tint={char} />
+	<Sprite {key} anchor={0.5} width={big} height={big} alpha={frame ? 0 : 1} tint={char} />
 	{#if frames}
-		<BaseSprite texture={frame ?? frames[0]} anchor={0.5} width={SYMBOL_SIZE * liveScale()} height={SYMBOL_SIZE * liveScale()} alpha={frame ? 1 : 0} />
+		<BaseSprite texture={frame ?? frames[0]} anchor={0.5} width={big * liveScale()} height={big * liveScale()} alpha={frame ? 1 : 0} />
 	{/if}
 	{#if !frame && hasAsset(`${key}.mid`)}
 		<Sprite
