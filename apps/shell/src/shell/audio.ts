@@ -137,6 +137,38 @@ const takeLane = (name: string, howl: Howl, playing: number) => {
 	if (!lane.has(name)) return;
 	clearLane();
 	ringing = [{ howl, playing, name }];
+	under(howl, playing);
+};
+// While he speaks, a fanfare or a drum roll keeps low under his words and comes back up when he is done (Hot Mess, 28 Dec 2026).
+const UNDER = 0.25;
+let speakingTill = 0;
+let low: { howl: Howl; playing: number; level: number }[] = [];
+const under = (howl: Howl, playing: number) => {
+	if (performance.now() >= speakingTill) return;
+	// (its own volume is set right after it starts)
+	setTimeout(() => {
+		if (!howl.playing(playing) || low.some((each) => each.howl === howl && each.playing === playing)) return;
+		const level = howl.volume(playing) as number;
+		low.push({ howl, playing, level });
+		howl.fade(level, level * UNDER, 120, playing);
+	}, 110);
+};
+let rolls: { howl: Howl; playing: number }[] = [];
+const speak = (ms: number) => {
+	if (!lane.size) return;
+	speakingTill = performance.now() + ms;
+	const till = speakingTill;
+	rolls = rolls.filter(({ howl, playing }) => howl.playing(playing));
+	for (const { howl, playing } of [...ringing, ...rolls]) under(howl, playing);
+	setTimeout(() => {
+		if (till !== speakingTill) return;
+		hushed();
+	}, ms);
+};
+const hushed = () => {
+	speakingTill = 0;
+	for (const { howl, playing, level } of low) if (howl.playing(playing)) howl.fade(howl.volume(playing) as number, level, 300, playing);
+	low = [];
 };
 
 export const audio = {
@@ -215,8 +247,10 @@ export const audio = {
 		const level = cfg?.volumes?.[name] ?? 1;
 		howl.volume(level, playing);
 		duckFor(cfg?.duck?.[name] ?? 0.4, (howl.duration() || 4) * 1000);
+		speak(Math.max(400, ((howl.duration() || 4) - at) * 1000));
 		return () => {
 			if (!howl.playing(playing)) return;
+			hushed();
 			howl.fade(level, 0, 140, playing);
 			setTimeout(() => howl.stop(playing), 160);
 		};
@@ -258,6 +292,8 @@ export const audio = {
 		if (from > 0.05) howl.seek(from, playing);
 		howl.volume(0, playing);
 		howl.fade(0, level, 90, playing);
+		rolls.push({ howl, playing });
+		under(howl, playing);
 		return () => {
 			if (!howl.playing(playing)) return;
 			howl.fade(howl.volume(playing) as number, 0, 140, playing);

@@ -5,7 +5,7 @@ The standard is in `docs/STUDIO-RULES.md`; `python3 tools/check-art.py <game>` s
 | Game | Has it | Still to do |
 | --- | --- | --- |
 | Captain Squawk | all of it | nothing |
-| Hot Mess | symbols, painted numbers, own bonus song, sauce entrance | sauce crossing into and out of the bonus; sounds take turns; raised words on the wild (if any) and FS; star symbol |
+| Hot Mess | all of it (red-hot bombs are the star, sauce wave with him riding his pot, sauce entrance) | on Engine as a test version, waiting for its resubmission date |
 | Cauldron Queen | filmed entrance, own bonus song, moving symbols | redraw symbols, character and backgrounds in flat colour; menu frame; crossing; sounds take turns; raised words; star symbol |
 | Wicker Husband | filmed entrance, own bonus song | the same list as Cauldron Queen |
 | Gear Jammer | truck crossing and entrance, own bonus song | redraw symbols in flat colour; menu frame; sounds take turns; raised words; star symbol |

@@ -57,7 +57,7 @@ DNL game unless he says otherwise for one game. The shell already does everythin
   parrot: `wipe.tide`). Something of the game moves on screen the whole way: never a plain fade, and never a moment of one flat
   colour (Dylan, 28 Dec 2026: "it just goes kind of blank"). Film it on a phone screen and look at every step.
 - The wild says WILD and the bonus symbol says what it gives (FS), in raised lettering with a bevel, a thick side and a dark outline
-  in flat steps, never a plain flat word (Dylan, 28 Dec 2026). `games/captain-squawk/source/tools/letters.py` draws it.
+  in flat steps, never a plain flat word (Dylan, 28 Dec 2026). `tools/letters.py` draws it.
 - The symbol that carries the game's feature is the star: bigger than its neighbours, filmed, bursting out over the frame when it acts.
 - An effect comes from something drawn in the scene, on every screen shape: no cannon in the phone picture, no cannon blast.
 - No amounts of money in intro clips (`NO_MONEY=1`): players use other currencies.

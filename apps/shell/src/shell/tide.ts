@@ -5,9 +5,12 @@ import { fileUrl } from '../game/assets';
 import { game } from '../game/gameConfig';
 import { afterTitle } from './preload';
 
-type Tones = { back: string; mid: string; front: string; dark: string; ink: string };
-const DAY: Tones = { back: '#8be4ee', mid: '#35b9d6', front: '#1583b4', dark: '#0f6a98', ink: '#0c2540' };
-const DUSK: Tones = { back: '#ffb27a', mid: '#c65fb4', front: '#6d3fb0', dark: '#56309a', ink: '#26103f' };
+type Tones = { back: string; mid: string; front: string; dark: string; ink: string; foam?: string };
+const SEA: Tones = { back: '#8be4ee', mid: '#35b9d6', front: '#1583b4', dark: '#0f6a98', ink: '#0c2540' };
+const SEA_DUSK: Tones = { back: '#ffb27a', mid: '#c65fb4', front: '#6d3fb0', dark: '#56309a', ink: '#26103f' };
+// a game's own liquid (hot sauce): game.wipe.tones, for the main scene and the bonus's
+const DAY = game.wipe?.tones?.[0] ?? SEA;
+const DUSK = game.wipe?.tones?.[1] ?? SEA_DUSK;
 /** one breaking wave is 400 of these units wide */
 const crest = (x: CanvasPath, waves: number) => {
 	let [px, py] = [0, 90];
@@ -48,7 +51,7 @@ export const tideArt = (): TideArt => {
 			};
 			lay(0, tones[row.tone]);
 			lay(110, under[row.tone]);
-			lay(15, null, '#fffdf2', row.tone === 'back' ? 11 : 17);
+			lay(15, null, tones.foam ?? '#fffdf2', row.tone === 'back' ? 11 : 17);
 			lay(0, null, tones.ink, 11);
 		}
 		return pic;

@@ -2,7 +2,7 @@
 Run from the repo root, after tools/cut-symbols.py; then tools/make-mobile.mjs."""
 import os, sys, numpy as np, cv2
 from PIL import Image
-sys.path.insert(0, os.path.dirname(__file__)); from letters import letters, GOLD, ICE
+sys.path.insert(0, 'tools'); from letters import letters, GOLD, ICE
 SRC, OUT = 'games/captain-squawk/source/', 'games/captain-squawk/assets/symbols/'
 s = Image.open(SRC + 'S-clean.png').convert('RGBA')
 s.alpha_composite(letters([('F', 152, 366, 4, 1), ('S', 336, 370, -5, 1)], 268, ICE, deep=24, bevel=11, ink=11)); s.save(OUT + 'S.png')

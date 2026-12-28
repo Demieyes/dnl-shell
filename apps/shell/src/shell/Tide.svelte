@@ -5,6 +5,7 @@
 	// (Dylan, 28 Dec 2026: "there's no actual animation for the transition ... it just goes kind of blank")
 	// Only ready-made pictures (tide.ts) that slide: nothing is drawn, filtered or recoloured while it runs.
 	import { WIPE_MS, stateShell } from './stateShell.svelte';
+	import { game } from '../game/gameConfig';
 	import { tideArt } from './tide';
 
 	const art = tideArt();
@@ -15,7 +16,7 @@
 	};
 </script>
 
-<div class="tide" class:bonus style:--ms="{WIPE_MS}ms" style:--wave="{art.wave}px" aria-hidden="true">
+<div class="tide" class:bonus style:--ms="{WIPE_MS}ms" style:--wave="{art.wave}px" style:--drop={game.wipe?.tones?.[0].mid} style:--dropInk={game.wipe?.tones?.[0].ink} aria-hidden="true">
 	<div class="sea"><div class="run" style:width="{art.wide}px" style:height="{art.sea.tall}px" style:top="{-art.top - window.innerHeight * 0.07}px" use:put={art.sea.pics}></div></div>
 	<!-- the ship and the wave before it stay in view the whole way: the swell rises behind them -->
 	<div class="near">
@@ -74,7 +75,7 @@
 	}
 
 	/* spray thrown up as the swell breaks, on the way up and again on the way down */
-	i { position: absolute; top: 2vh; aspect-ratio: 1; border-radius: 50%; background: #fffdf2; border: 0.35vmin solid #0c2540; opacity: 0; animation: spray var(--ms) both; will-change: transform, opacity; }
+	i { position: absolute; top: 2vh; aspect-ratio: 1; border-radius: 50%; background: var(--drop, #fffdf2); border: 0.35vmin solid var(--dropInk, #0c2540); opacity: 0; animation: spray var(--ms) both; will-change: transform, opacity; }
 	@keyframes spray {
 		0%, 30% { transform: translate(0, 4vh) scale(0.4); opacity: 0; } 32% { opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.7, 0.6, 1); }
 		44% { transform: translate(var(--side), var(--lift)) scale(1); opacity: 1; } 45%, 57% { transform: translate(0, 4vh) scale(0.4); opacity: 0; } 58% { opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.7, 0.6, 1); }

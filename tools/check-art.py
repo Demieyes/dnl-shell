@@ -85,7 +85,7 @@ songs = [next(iter(sorted((A / 'audio').glob(f'music-{k}.*'))), None) for k in (
 if all(songs):
     a, b = map(tune, songs); n = min(len(a), len(b)); same = float((a[:n] * b[:n]).sum(1).mean()); say(same < .93, f'the bonus has its own song: {same:.2f} alike (under 0.93; the same tune is 0.98)')
 else: say(False, 'the bonus has its own song: a music file is missing')
-print('LOOK  the wild says WILD and the bonus symbol says what it gives, in raised lettering (source/tools/letters.py in captain-squawk); the feature symbol is the star of the board')
+print('LOOK  the wild says WILD and the bonus symbol says what it gives, in raised lettering (tools/letters.py); the feature symbol is the star of the board')
 
 # the picture to look at: the symbols beside the character, big and at board size
 W = Image.new('RGB', (1500, 640), (34, 28, 48)); who = next((q for q in (A / 'character/poster.png', G / 'source/gator.png') if q.exists()), None); x = 10

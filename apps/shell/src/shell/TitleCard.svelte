@@ -134,7 +134,8 @@
 			{#if look.opens}<span class="opens">{look.opens}</span>{/if}
 		</div>
 	{:else}
-	{#if sauce}
+	<!-- (a game with a crossing of its own needs no flood here: for a moment it was one flat red screen) -->
+	{#if sauce && !game.wipe?.tide}
 		<div class="flood" aria-hidden="true">
 			<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M 0 20 V 9 q 5 -9 11 -2 t 12 0 t 13 -1 t 12 1 t 13 -1 t 12 1 t 13 -1 t 14 2 V 20 Z" /></svg>
 		</div>
