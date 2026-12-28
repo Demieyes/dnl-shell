@@ -102,7 +102,7 @@ export default {
 	// she strolls in and blows herself up as the game opens
 	entrance: { style: 'move', move: 'M5' },
 	// into and out of the bonus: her brew boils over the screen with her surfing it on her broom (28 Dec 2026, source/tools/make_crossing.py)
-	wipe: { tide: 'decor/rider.webp', painted: true, tones: [{ back: '#ff8ae6', mid: '#d63fc0', front: '#8c1f9c', dark: '#4e1268', ink: '#22082f', foam: '#ffd9fb' }, { back: '#c8ff5a', mid: '#5fc422', front: '#23801f', dark: '#0f4a24', ink: '#082012', foam: '#f0ffc4' }] },
+	wipe: { tide: 'decor/rider.webp', rider: { clip: 'decor/rider.webm', still: 'decor/rider-live.webp' }, painted: true, tones: [{ back: '#ff8ae6', mid: '#d63fc0', front: '#8c1f9c', dark: '#4e1268', ink: '#22082f', foam: '#ffd9fb' }, { back: '#c8ff5a', mid: '#5fc422', front: '#23801f', dark: '#0f4a24', ink: '#082012', foam: '#f0ffc4' }] },
 	// each symbol's own filmed win (as Goat and Vampire Husband, sharper)
 	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: {H1: {frames: 36, ms: 1600}, H2: {frames: 36, ms: 1849}, H3: {frames: 36, ms: 2000}, H4: {frames: 36, ms: 2000}, L1: {frames: 36, ms: 2000}, L2: {frames: 36, ms: 2000}, L3: {frames: 36, ms: 2000}, L4: {frames: 36, ms: 2000}, L5: {frames: 36, ms: 2000}, S: {frames: 36, ms: 2000}, W: {frames: 36, ms: 2000}} },
 	// Engine's reviewers, Dec 2026 ("poor animations"): the symbols' own clips play now and then while they rest, and as the wild and the bonus land

@@ -3,7 +3,7 @@
 // it was nine big live drawings, each redrawn on every frame.)
 import { fileUrl } from '../game/assets';
 import { game } from '../game/gameConfig';
-import { afterTitle } from './preload';
+import { afterTitle, noAlphaVideo } from './preload';
 
 type Tones = { back: string; mid: string; front: string; dark: string; ink: string; foam?: string };
 const SEA: Tones = { back: '#8be4ee', mid: '#35b9d6', front: '#1583b4', dark: '#0f6a98', ink: '#0c2540' };
@@ -19,9 +19,9 @@ const crest = (x: CanvasPath, waves: number) => {
 	for (let i = 0; i < waves; i++) { c(90, 0, 150, -12, 190, -52); c(16, -16, 42, -21, 67, -13); c(-21, 6, -28, 23, -16, 39); c(22, 27, 90, 26, 159, 26); }
 	return px;
 };
-export type TideArt = { key: string; wave: number; wide: number; top: number; sea: { tall: number; pics: HTMLCanvasElement[] }; near: { tall: number; pics: HTMLCanvasElement[] }; ship?: HTMLCanvasElement };
+export type TideArt = { key: string; wave: number; wide: number; top: number; sea: { tall: number; pics: HTMLCanvasElement[] }; near: { tall: number; pics: HTMLCanvasElement[] }; ship?: HTMLElement };
 let art: TideArt | undefined;
-let ship: HTMLCanvasElement | undefined;
+let ship: HTMLElement | undefined;
 
 /** the sea for this window: sizes in screen pixels, the pictures themselves at most about 1100 across */
 export const tideArt = (): TideArt => {
@@ -108,4 +108,19 @@ if (typeof window !== 'undefined' && game.wipe?.tide)
 			ship = pic;
 		}
 		setTimeout(tideArt, 400);
+		// a rider who really rides (game.wipe.rider): her filmed clip takes the still picture's place as soon as it is all here
+		const film = game.wipe!.rider;
+		const src = film && fileUrl(noAlphaVideo ? film.still : film.clip);
+		if (!src) return;
+		if (noAlphaVideo) {
+			const live = new Image();
+			live.src = src;
+			await live.decode().catch(() => undefined);
+			if (live.naturalWidth) ship = live;
+		} else {
+			const live = document.createElement('video');
+			Object.assign(live, { src, muted: true, loop: true, playsInline: true, preload: 'auto' });
+			live.addEventListener('canplaythrough', () => (ship = live), { once: true });
+			live.load();
+		}
 	});

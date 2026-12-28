@@ -93,8 +93,12 @@ for name in sys.argv[1:] or ['idle', 'tease', *SEG]:
         seq = [key(f) for f in fs[:-1]]
         cv2.imwrite(f'{OUT}/poster.png', seq[0])
     elif name == 'tease':  # she leans in and waits, there and back, for as long as the reels do
-        lean = [side(key(f)) for f in fs[26:82]]
-        seq = lean + lean[-2:0:-1]
+        # 28 Dec 2026: filmed anew, she acts it out (gasp, nail biting on the hop, shaking the potion, a peek); it goes round for as
+        # long as the reels wait, the peek melting back into the gasp. Filmed at 1080x1920, her place as in the other clips
+        fs = [cv2.resize(f[1920 - 1890:], (768, 1344), interpolation=cv2.INTER_AREA) if f.shape[0] == 1920 else f for f in fs]
+        seq = [side(key(f)) for f in fs[8:101]]
+        head = [side(key(f)) for f in fs[5:8]]
+        seq += [mix(seq[-1], h, w) for h, w in zip(head, (.3, .6, .85))]
     else:
         segs, at = SEG[name]
         idx, joints = [], []
