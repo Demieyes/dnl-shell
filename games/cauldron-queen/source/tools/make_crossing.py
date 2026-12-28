@@ -7,7 +7,7 @@ raw = subprocess.run(['ffmpeg', '-v', 'error', '-c:v', 'libvpx-vp9', '-ss', '1.2
 her = ImageOps.mirror(Image.open(io.BytesIO(raw)).convert('RGBA')); a = np.array(her); a[a[..., 3] < 40] = 0; her = Image.fromarray(a); her = her.crop(her.getbbox())
 broom = ImageOps.mirror(Image.open(A + 'effects/broom.webp').convert('RGBA')).rotate(5, Image.BICUBIC, expand=True)
 W = 860; o = Image.new('RGBA', (W, her.height + 190)); by = her.height - 120
-o.alpha_composite(broom, ((W - broom.width) // 2, by)); o.alpha_composite(her, ((W - her.width) // 2 - 40, 0)); o = o.crop(o.getbbox()); o.save(A + 'decor/rider.png'); print('rider', o.size)
+o.alpha_composite(broom, ((W - broom.width) // 2, by)); o.alpha_composite(her, ((W - her.width) // 2 - 40, 0)); o = o.crop(o.getbbox()); o.save(A + 'decor/rider.webp', quality=90, method=6); print('rider', o.size)
 f = Image.open(A + 'frame/reels.png').convert('RGBA'); w, h = f.size; c = 58; C, M = 150, 100; n = Image.new('RGBA', (2 * C + M,) * 2)
 bl = f.crop((0, h - c, c, h)).resize((C, C), Image.LANCZOS); bar = f.crop((300, h - c, 340, h)).resize((M, C), Image.LANCZOS); side = f.crop((0, 500, c, 540)).resize((C, M), Image.LANCZOS)
 tl = ImageOps.flip(bl)
