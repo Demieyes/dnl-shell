@@ -130,15 +130,16 @@ export class SceneLife {
 	private quality = 1;
 	private box = [1, 1, 1];
 	coarser() {
-		if (this.quality < 0.6) return;
+		if (this.quality < 0.6) return false;
 		this.quality *= 0.75;
 		this.resize(...(this.box as [number, number, number]));
+		return true;
 	}
 	/** as sharp as the screen itself, up to a full-HD picture (it was drawn at a quarter of that and looked blurred on a
 	 *  big screen; Dylan, Dec 2026) */
 	resize(width: number, height: number, dpr = 1) {
 		this.box = [width, height, dpr];
-		const k = Math.min(dpr, Math.sqrt((height > width ? 1_500_000 : 2_300_000) / Math.max(1, width * height))) * this.quality;
+		const k = Math.min(dpr, Math.sqrt((height > width ? 700_000 : 1_300_000) / Math.max(1, width * height))) * this.quality;
 		this.canvas.width = Math.max(1, Math.round(width * k));
 		this.canvas.height = Math.max(1, Math.round(height * k));
 		// a new size wipes the canvas black, and the scene may be on hold for a move: put its last frame straight back

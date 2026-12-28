@@ -39,9 +39,11 @@ def say(ok, text):
 # 1 generic or AI look
 v = {n: measure(p) for n, p in symbols(game)}; t, f, o = np.mean(list(v.values()), axis=0)
 busy = ', '.join(f'{n} {x[0]}' for n, x in sorted(v.items(), key=lambda i: -i[1][0])[:3])
-say(t <= TONES, f'symbols are drawn in few colours: {t:.0f} tones (at most {TONES}). Busiest: {busy}')
-say(f >= FLAT, f'symbols have plain flat colour: {f:.2f} (at least {FLAT})')
-say(o >= OUTLINE, f'symbols have a thick dark outline: {o:.2f} (at least {OUTLINE})')
+# (notes only since 28 Dec 2026: Captain Squawk met all three and still got "Low quality assets", so they do not tell what passes)
+def note(ok, text): print('PASS ' if ok else 'NOTE ', text)
+note(t <= TONES, f'symbols are drawn in few colours: {t:.0f} tones (at most {TONES}). Busiest: {busy}')
+note(f >= FLAT, f'symbols have plain flat colour: {f:.2f} (at least {FLAT})')
+note(o >= OUTLINE, f'symbols have a thick dark outline: {o:.2f} (at least {OUTLINE})')
 
 # 2 standard fonts
 sheet = A / 'ui' / 'digits.png'; cuts = re.search(r'^\tdigits: \{', src, re.M)
@@ -93,5 +95,6 @@ if who: c = Image.open(who).convert('RGBA'); c = c.crop(c.getbbox()); c.thumbnai
 for i, (n, p) in enumerate(symbols(game)):
     s = Image.open(p).convert('RGBA'); b = s.resize((190, 190), Image.LANCZOS); W.paste(b, (x + i % 5 * 200, 10 + i // 5 * 200), b); m = s.resize((60, 60), Image.LANCZOS); W.paste(m, (x + i * 70, 440), m)
 out = ROOT / 'release' / game; out.mkdir(parents=True, exist_ok=True); W.save(out / 'art-contact.jpg', quality=90)
+print('LOOK  symbols, character and scenery are shaded the same way: flat beside flat, painted beside painted (Engine names "mismatched art styles")')
 print(f'LOOK  release/{game}/art-contact.jpg: one hand? readable at 60 px? anything a phone keyboard has (star eyes, hearts, ghosts, smileys)?')
 print('ART PASS' if not bad else f'ART FAIL ({bad})'); sys.exit(1 if bad else 0)

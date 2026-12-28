@@ -42,13 +42,42 @@ export const tideArt = (): TideArt => {
 		const waves = Math.ceil(wide / wave) + 2;
 		const under = { back: tones.mid, mid: tones.front, front: tones.dark };
 		for (const row of rows) {
-			const lay = (dy: number, fill: string | null, stroke?: string, width = 0) => {
+			const lay = (dy: number, fill: string | CanvasGradient | null, stroke?: string, width = 0) => {
 				c.setTransform(res * unit, 0, 0, res * unit, -row.shift * wave * res, (top + row.y) * res + dy * res * unit);
 				c.beginPath();
 				const end = crest(c, waves);
 				if (fill) { c.lineTo(end, 4000); c.lineTo(0, 4000); c.closePath(); c.fillStyle = fill; c.fill(); }
 				else { c.strokeStyle = stroke!; c.lineWidth = width; c.stroke(); }
 			};
+			if (game.wipe?.painted) {
+				// a painted game gets a painted wave: light through the crest, deep below, a soft bright lip, no outline
+				// (28 Dec 2026: flat art in a painted game reads as two games, docs/STUDIO-RULES.md)
+				c.setTransform(res * unit, 0, 0, res * unit, 0, 0);
+				const deep = c.createLinearGradient(0, 20, 0, 620);
+				deep.addColorStop(0, tones[row.tone]);
+				deep.addColorStop(0.32, under[row.tone]);
+				deep.addColorStop(1, tones.ink);
+				c.shadowColor = 'rgba(0, 0, 0, 0.55)';
+				c.shadowBlur = 40 * unit * res;
+				lay(0, deep);
+				c.shadowBlur = 0;
+				for (const [dy, width, alpha] of [[34, 60, 0.12], [22, 34, 0.2], [10, 15, 0.55], [4, 6, 1]]) {
+					c.globalAlpha = alpha;
+					lay(dy, null, tones.foam ?? '#fffdf2', width);
+				}
+				// bubbles in the liquid
+				c.setTransform(res * unit, 0, 0, res * unit, 0, (top + row.y) * res);
+				for (let i = 0; i < waves * 5; i++) {
+					const [bx, by, size] = [(i * 83 + row.shift * 400) % (waves * 400), 130 + ((i * 97) % 230), 5 + ((i * 31) % 17)];
+					c.globalAlpha = 0.4;
+					c.fillStyle = tones.foam ?? '#fffdf2';
+					c.beginPath(); c.arc(bx, by, size, 0, 7); c.globalAlpha = 0.16; c.fill();
+					c.globalAlpha = 0.6; c.lineWidth = 2; c.strokeStyle = tones.foam ?? '#fffdf2'; c.stroke();
+					c.globalAlpha = 0.9; c.beginPath(); c.arc(bx - size * 0.35, by - size * 0.35, size * 0.2, 0, 7); c.fill();
+				}
+				c.globalAlpha = 1;
+				continue;
+			}
 			lay(0, tones[row.tone]);
 			lay(110, under[row.tone]);
 			lay(15, null, tones.foam ?? '#fffdf2', row.tone === 'back' ? 11 : 17);

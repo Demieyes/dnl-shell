@@ -244,7 +244,8 @@ Engine's "low quality assets" is "heavy reliance on generic or AI art, standard 
 Every game, new or reworked, has all of these before it goes on Engine. `tools/check-art.py` stops packaging when 4, 5, 6 or 7 is
 missing; the others are looked at. The state of each game is in `docs/UPGRADE-LIST.md`.
 
-1. **Symbols**: flat stepped colour, thick dark outline, few tones, a theme of their own. Every one moves at rest and has its own win move.
+1. **Symbols**: shaded the same way as the game's character and scenery (flat with flat, painted with painted), a theme of their own. Flat colour alone
+   does not pass: Captain Squawk had it beside a painted ship and still got "Low quality assets" and "Poor animations" x2 (28 Dec 2026). Every one moves at rest and has its own win move.
 2. **WILD and FS**: the wild says WILD, the bonus symbol says what it gives, in raised lettering (bevel, thick side, dark outline), never a flat word.
 3. **A star symbol**: the symbol that carries the feature is filmed, bigger than its neighbours, sits in a piece of the theme (Squawk's brass
    porthole) and bursts out over the board and frame when it acts. The amount it wins never covers its face.
@@ -255,3 +256,5 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    change while it runs. The reels rest under it (WipeRest.svelte). Measure it slowed down, phone shape: at least as smooth as the game at rest.
 7. **Sound**: one win or bonus sound at a time (`audio.lane`) over a lowered song (`audio.duck`), and a bonus song with its own tune.
 8. **Every effect comes from something drawn in the scene**, on phone and wide screen.
+9. **Speed**: `node tools/check-speed.mjs`, nothing else running, at most 160 ms a frame on the build machine at rest and spinning. The games that
+   passed review measure 75 to 157 there; Cauldron Queen measured 334 to 362 when it got "Poor animations" x3 (28 Dec 2026).

@@ -15,6 +15,7 @@
 	const bonusMap = $derived(fileUrl(portrait ? 'backgrounds/life-bonus.portrait.png' : 'backgrounds/life-bonus.png') ?? map);
 	let scene = $state.raw<SceneLife>();
 	let hold = $state(false);
+	let still = $state(false);
 	let second = $state(false);
 	$effect(() => {
 		if (!scene || !shown || !bonus || !bonusMap || second || stateShell.screen === 'loading') return;
@@ -59,15 +60,21 @@
 		let lag = 16;
 		const tick = (time: number) => {
 			frame = requestAnimationFrame(tick);
-			// falling behind for a second and a half (under 22 frames a second): draw the scene coarser
+			// falling behind (under 30 frames a second): draw the scene coarser, and if that is not enough, go back to the still
+			// picture for good: smooth reels matter more than a moving wall. (28 Dec 2026: it made Cauldron Queen two to four times
+			// slower than the games that pass review, and the slowest devices were the ones it left out.)
 			const gap = time - before;
 			before = time;
-			if (gap < 200 && shown) lag = lag * 0.97 + gap * 0.03;
-			if (lag > 45) {
+			if (gap < 1000 && shown) lag = lag * 0.94 + Math.min(gap, 200) * 0.06;
+			if (lag > 33) {
 				lag = 16;
-				drawer.coarser();
+				if (!drawer.coarser()) {
+					still = true;
+					cancelAnimationFrame(frame);
+					return;
+				}
 			}
-			if (time - last < 32) return; // 30 a second is plenty behind the board
+			if (time - last < 40) return; // 25 a second is plenty behind the board
 			// while a move plays, the scene is dark behind it: hold its last frame and leave the graphics card to the move
 			if (drawer.ready && shown && (stateShell.move?.phase === 'hit' || (game.winShow && stateShell.overlay?.type === 'banner'))) return;
 			last = time;
@@ -91,7 +98,7 @@
 	});
 </script>
 
-{#key `${src}${portrait}`}<canvas bind:this={canvas} class:shown={shown && !hold} aria-hidden="true"></canvas>{/key}
+{#key `${src}${portrait}`}<canvas bind:this={canvas} class:shown={shown && !hold && !still} aria-hidden="true"></canvas>{/key}
 
 <style>
 	canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 600ms ease; }
