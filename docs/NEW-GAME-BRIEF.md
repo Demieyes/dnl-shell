@@ -11,6 +11,12 @@ here is already decided for every DNL game (see `docs/STUDIO-RULES.md`) and is n
 4. **The setting** (where it happens, time of day, mood):
 5. **Two colours for the game** (the main colour of the buttons and a second, usually gold):
 
+## The art (must be answered before any is drawn)
+
+- Who is the character, and what is his attitude?
+- The five low symbols: what family are they, and what makes each one different (shape, prop, expression)? Not gems, letters or icons.
+- What are the win numbers made of (sauce, gold, wicker, chrome)?
+
 ## The reels
 
 6. **Board size** (default 5 reels x 4 rows, 1,024 ways):

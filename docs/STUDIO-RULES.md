@@ -211,3 +211,18 @@ game on any of them; `package-release.mjs` will not pack a game that fails.
 - **Small wins stay calm** (Dylan, Dec 26 2026, after Sweet Bonanza): on a tumbling game set `board.calmWin`. Wins under about 3x the bet bounce in their own cell and pop; filmed effects are kept for bigger wins and bonuses.
 
 - **The board has depth** (Dylan, Dec 26 2026, "like on goat"): round-edged frame with metal bands, reels in shallow wells under the frame's shadow, plates under the high symbols (`board.tiles`), a soft shadow under every symbol (`board.shadows`). Hot Mess: `source/tools/make_board.py`.
+
+## Art that passes (Dylan, Dec 27 2026: "add this into the studio checks and build so it's always done right")
+
+Engine's "low quality assets" is "heavy reliance on generic or AI art, standard fonts, emoji icons or gradient fills". So, in every game:
+
+- **One hand.** The character is drawn first. Every symbol is then drawn in ONE sheet with the character as the style reference: flat solid
+  colours, one hard-edged shadow, a thick dark outline, simple chunky shapes. Never shiny, faceted, grainy or realistic. The frame matches.
+- **No generic sets.** Low symbols are never plain gems, card letters or a glowing icon stuck on an object. They are a family with attitude:
+  five mean peppers, five cursed skulls, five crushed cans.
+- **Painted win numbers** in the game's own lettering, on the reels and on the big win cards (`tools/make-digits.py`).
+- **No emoji shapes:** star eyes, hearts, white ghosts, smileys.
+- **No fades:** two flat tones with a hard edge, in panels, buttons and lettering. The menu wears the board's own frame.
+- **New art goes everywhere:** phone copies, menu cards, buy coin, intro films, store pictures.
+- `tools/check-art.py` measures it, and packaging stops when it fails. Its limits come from the reviewed games; when a new result comes
+  in, add that game to its notes and move the limits if they were wrong. Never move them just to let a game through.

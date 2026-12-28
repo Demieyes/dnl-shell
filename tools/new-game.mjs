@@ -105,4 +105,5 @@ console.log(`Made games/${id} and maths/${id}.
 Shared studio files copied: ${shared.length}. Music is not copied: each game gets its own.
 Run it:      DNL_GAME=${id} pnpm dev
 Check slots: node tools/validate-assets.mjs ${id}
+Check art:   python3 tools/check-art.py ${id}   (nothing is packed until this passes)
 Next:        answer games/${id}/BRIEF.md, then follow docs/PLAYBOOK.md from step 2.`);

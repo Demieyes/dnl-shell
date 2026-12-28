@@ -21,6 +21,9 @@ Re-capture the benchmark every month or so (the top 10 changes), and grow it to 
 Run on every game we make or change, before the harsh review. Any FAIL is fixed first.
 
 ```
+python3 tools/check-art.py <id>       FIRST. Engine's "low quality assets": few flat tones, thick outline, painted win numbers,
+                                      no emoji, no fades, menu in the board's frame, phone copies up to date.
+                                      package-release will not pack a game that fails it.
 node tools/check-layout.mjs <id>      spin button clear of bar decoration (snow caps, trims) at 6 sizes;
                                       mascot at least 70% above the bar's buttons on phones (390x844, 375x667)
                                       title films never over the character's face on phones (390x844, 375x667, 390x664);

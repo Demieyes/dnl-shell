@@ -27,6 +27,8 @@ const zip = (folder, file, extra = []) => {
 	run('zip', ['-q', '-r', ...extra, file, '.'], { cwd: folder });
 };
 
+// Engine's "low quality assets" (generic or AI art, standard fonts, emoji, gradient fills): first, because it is quick and nothing with failing art is worth building
+if (!process.argv.includes('--unchecked')) run('python3', [path.join(root, 'tools', 'check-art.py'), id]);
 run('pnpm', ['build'], { cwd: root, env: { ...process.env, DNL_GAME: id, VITE_DNL_DEMO: '' } });
 const build = path.join(root, 'apps', 'shell', 'build', id);
 const index = path.join(build, 'index.html');

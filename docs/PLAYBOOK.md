@@ -48,6 +48,18 @@ what drifts down the scene. The rules text must describe what the maths does, no
 
 ### 4. Art, in this order (Layer, top quality, his yes before each spend)
 
+**Symbols, since 27 December 2026** (Hot Mess, Captain Squawk; 5.1 units for the whole set, was 20.4):
+1. Character first, on white, as a file on Layer.
+2. One run: GPT Image 2.6 Sunburst, 2048 x 1536, quality high, the character as `reference_image`: a grid of 4 x 3 cells, one symbol each.
+   Ask for: "drawn by the same artist, hand-inked 2D cartoon, flat solid colours, ONE hard-edged darker shadow shape, an even very thick
+   near-black outline, big simple chunky silhouette, recognisable at 60 pixels". Forbid: gradients, gloss, glow, 3D, facets, texture, small
+   details, badges, drop shadows. Give each low symbol its own shape, prop and expression.
+3. `python3 tools/cut-symbols.py <id> <sheet> 4 H1,H2,...` then `node tools/make-mobile.mjs <id>`.
+4. `python3 tools/check-art.py <id>`, and look at `release/<id>/art-contact.jpg`. Show Dylan before anything else is built on them.
+5. Win moves are the shell's own (`react` in game.js), so new art needs no new clips.
+6. `source/deck.json`, then `tools/make-deck.py`, `tools/make-digits.py`, `tools/make-buy-coin.py`, a `ui/deck-frame.webp` nine-slice of the
+   board's frame, and `tools/make-intro-film.py` (filmed from the game).
+
 | What | Slots |
 |---|---|
 | Character: one full-figure picture, then clips | `character/*` |

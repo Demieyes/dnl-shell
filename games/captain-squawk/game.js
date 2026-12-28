@@ -43,14 +43,15 @@ export default {
 		cols: 6,
 		scale: 768 / 560,
 		clips: {
-			H1: { frames: 36, ms: 2000 }, H2: { frames: 36, ms: 2000 }, H3: { frames: 36, ms: 2000 }, H4: { frames: 36, ms: 2000 }, W: { frames: 36, ms: 1800 }, S: { frames: 36, ms: 1800 }, C: { frames: 36, ms: 1800 }, P: { frames: 36, ms: 1800 }, L1: { frames: 36, ms: 2000 }, L2: { frames: 36, ms: 2000 }, L3: { frames: 36, ms: 2000 }, L4: { frames: 36, ms: 2000 }, L5: { frames: 36, ms: 2000 },
-			// second moves, for landing and resting: he snatches the coins, the chest bursts open, the coin spins
-			P2: { frames: 36, ms: 2300 }, S2: { frames: 36, ms: 2200 }, C2: { frames: 36, ms: 1900 },
+			// only Squawk himself is filmed; the redrawn flat symbols (Dec 27 2026) move by themselves: `react` below
+			P: { frames: 36, ms: 1800 }, P2: { frames: 36, ms: 2300 },
 		},
 	},
 	// the sign sways on its ropes and gold glints catch the coins and letters (the shell also breathes and shines it)
 	logoLife: { sway: true, glints: [[0.25, 0.87], [0.31, 0.24], [0.7, 0.87], [0.22, 0.52], [0.63, 0.44], [0.79, 0.56], [0.5, 0.28]] },
 
+	// each symbol's own move when it wins (shell game/react.ts)
+	react: { H1: 'unfold', H2: 'nod', H3: 'roll', H4: 'swing', L1: 'nod', L2: 'hop', L3: 'swing', L4: 'pop', L5: 'nod', W: 'flare', S: 'pop', C: 'flip' },
 	// each symbol's own small movement while it rests on the reels
 	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', C: 'bob', P: 'beat', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 
@@ -92,9 +93,9 @@ export default {
 	// the win numbers in the logo's chunky face
 	winFont: 'Rye',
 	// the gold coins glint on their own now and then (and at every grab), on the reels and held in the bonus
-	liveAtRest: ['C', 'P', 'W', 'S', 'H1', 'H2', 'H3', 'H4'],
+	liveAtRest: ['P'],
 	// Squawk plays his clip as he lands and again as he grabs the coins
-	liveOnLand: ['P', 'S', 'W'],
+	liveOnLand: ['P'],
 	grabbers: ['P'],
 	// big wins: coins and gems thrown about, fireworks; he dances in the middle of the max win
 	winShow: { toss: ['C', 'L1', 'L2', 'L3', 'L4', 'L5', 'H1'], hero: ['max', 'bigwin', 'bonus'] },
