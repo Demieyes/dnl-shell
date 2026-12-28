@@ -165,6 +165,7 @@
 	data-layout={layoutType}
 	class:entering={stateShell.entering}
 	data-entrance={game.entrance?.style}
+	data-hero={game.entrance?.hero ? 'swing' : undefined}
 	style:--u="{rect.unit}px"
 	style:--label={game.labelFont ? `'${game.labelFont}'` : undefined}
 	style:--primary={game.palette.primary}
@@ -455,6 +456,13 @@
 	}
 	.entering[data-entrance='rise'] :global(.character) { animation: dnl-hero-slide 650ms 2150ms cubic-bezier(0.2, 1.1, 0.4, 1) both; }
 	.entering[data-entrance='rise'] :global(.hud) { animation: dnl-hud-rise 600ms 2600ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+	/* he flies in on a rope (HeroSwing.svelte) and is there from the moment he lands: a squash, and the ship feels it */
+	.entering[data-hero] :global(.character) { animation: none; opacity: 0; }
+	.entering[data-hero] .stage { animation: none; }
+	.entering[data-hero] :global(.hud) { animation-delay: 3150ms; }
+	:global(.landed).entering[data-hero] :global(.character) { opacity: 1; transform-origin: 50% 100%; animation: dnl-hero-land 520ms ease-out; }
+	:global(.landed).entering[data-hero] .stage { animation: dnl-cannon-kick 380ms ease-out; }
+	@keyframes -global-dnl-hero-land { 0% { scale: 1.1 0.86; } 38% { scale: 0.96 1.05; } 68% { scale: 1.02 0.98; } 100% { scale: 1 1; } }
 	@keyframes -global-dnl-board-rise {
 		0% { translate: 0 110vh; rotate: 1.5deg; }
 		62% { translate: 0 -2.2vh; rotate: -0.8deg; }
@@ -499,7 +507,7 @@
 	.entering[data-entrance='sauce'] .stage { animation: dnl-thud 420ms 2000ms ease-out; }
 	.entering[data-entrance='sauce'] .stage :global(.logo) { animation-delay: 2080ms; }
 	.entering[data-entrance='sauce'] :global(.character) { transform-origin: 50% 100%; animation: dnl-hero-pop 620ms 2460ms cubic-bezier(0.3, 1.5, 0.5, 1) both; }
-	.entering[data-entrance='sauce'] :global(.hud) { animation-delay: 2850ms; }
+	.entering[data-entrance='sauce'] :global(.hud) { animation-delay: 3150ms; }
 	/* he slides in from his own side of the screen */
 	[data-entrance='rise'] :global(.character[data-side='left']),
 	[data-entrance='move'] :global(.character[data-side='left']) { --from: -45vw; }

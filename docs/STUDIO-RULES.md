@@ -238,3 +238,20 @@ Engine's "low quality assets" is "heavy reliance on generic or AI art, standard 
 - **New art goes everywhere:** phone copies, menu cards, buy coin, intro films, store pictures.
 - `tools/check-art.py` measures it, and packaging stops when it fails. Its limits come from the reviewed games; when a new result comes
   in, add that game to its notes and move the limits if they were wrong. Never move them just to let a game through.
+
+## The Captain Squawk standard (Dylan, Dec 28 2026: "make note for all these changes to apply to all games we are working on and going forward")
+
+Every game, new or reworked, has all of these before it goes on Engine. `tools/check-art.py` stops packaging when 4, 5, 6 or 7 is
+missing; the others are looked at. The state of each game is in `docs/UPGRADE-LIST.md`.
+
+1. **Symbols**: flat stepped colour, thick dark outline, few tones, a theme of their own. Every one moves at rest and has its own win move.
+2. **WILD and FS**: the wild says WILD, the bonus symbol says what it gives, in raised lettering (bevel, thick side, dark outline), never a flat word.
+3. **A star symbol**: the symbol that carries the feature is filmed, bigger than its neighbours, sits in a piece of the theme (Squawk's brass
+   porthole) and bursts out over the board and frame when it acts. The amount it wins never covers its face.
+4. **A cinematic entrance**: wide-screen bars, a big move close to the camera, a landing the scene feels, then a flourish
+   (`game.entrance.hero`, HeroSwing.svelte, or a filmed `move`). Never just a slide or a fade in.
+5. **A transition into and out of the bonus** that is a moving scene of the theme from start to end, never a fade, never one flat colour.
+6. **It never lags**: a transition is made of ready-made pictures that only slide, turn, scale or fade. No live SVG, filters, or colours that
+   change while it runs. The reels rest under it (WipeRest.svelte). Measure it slowed down, phone shape: at least as smooth as the game at rest.
+7. **Sound**: one win or bonus sound at a time (`audio.lane`) over a lowered song (`audio.duck`), and a bonus song with its own tune.
+8. **Every effect comes from something drawn in the scene**, on phone and wide screen.

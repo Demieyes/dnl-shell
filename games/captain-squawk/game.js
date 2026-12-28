@@ -109,7 +109,8 @@ export default {
 	// the Goat intro, pirate style: one full-scene title screen (logo, Squawk, loading bar, tap to continue), then the
 	// board rises out of the sea, a cannon fires, the logo swings down on its ropes and Squawk slides in
 	titleScreen: { caps: 'symbol:C', films: true, filmsColumn: true, exit: { style: 'sail', mastAt: 0.52 } },
-	entrance: { style: 'rise' },
+	// 28 Dec 2026: he swings in on a rope and lands into a jig (source/tools/make_swing.py)
+	entrance: { style: 'rise', hero: { art: 'character/swing.webp', grip: [0.372, 0.428], flourish: 'dance' } },
 
 	// the bonus song: a Soundza loop Dylan picked (28 Dec 2026), source/tools/make_bonus_song.py; the rest is
 	// LLMdB sound (source/llmdb, imported by source/tools/import_llmdb.py): thumps, stomps and a jig; no chimes or

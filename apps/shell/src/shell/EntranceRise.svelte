@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Blast from './Blast.svelte';
+	import HeroSwing from './HeroSwing.svelte';
 	// The entrance after the title screen for a sea game (game.entrance 'rise'), about 3.2 s: the board rises up out
 	// of the sea with spray thrown off its edges and bobs to rest; a cannon fires as it settles (a flash and a puff of
 	// powder smoke); the logo swings down on its ropes from above; the character slides in from his side; the
@@ -34,13 +35,14 @@
 	onMount(() => {
 		const timers = [
 			setTimeout(() => audio.play('sfx.reelstop'), 820),
-			setTimeout(() => audio.play('sfx.wildland'), 1350),
-			setTimeout(() => (stateShell.entering = false), 3300),
+			...(game.entrance?.hero ? [] : [setTimeout(() => audio.play('sfx.wildland'), 1350)]),
+			setTimeout(() => (stateShell.entering = false), game.entrance?.hero ? 4150 : 3300),
 		];
 		return () => timers.forEach(clearTimeout);
 	});
 </script>
 
+{#if game.entrance?.hero}<HeroSwing />{/if}
 <div class="entrance" aria-hidden="true">
 	<div class="dim"></div>
 	{#each drops as drop}

@@ -15,3 +15,4 @@ node-compile-cache/
 apps/shell/l2d-assets/
 tools/review/shots/
 out/
+__pycache__/

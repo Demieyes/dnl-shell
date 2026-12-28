@@ -4,6 +4,7 @@
 	import { onMount } from 'svelte';
 	import type { TextureSource } from 'pixi.js';
 	import { App } from 'pixi-svelte';
+	import WipeRest from './WipeRest.svelte';
 	import { MainContainer } from 'components-layout';
 
 	import { getContext } from '../game/context';
@@ -49,6 +50,7 @@
 </script>
 
 <App>
+	<WipeRest />
 	{#if context.stateApp.loaded}
 		<MainContainer>
 			<BoardFrame part={game.frameOnTop ? 'back' : 'all'} />

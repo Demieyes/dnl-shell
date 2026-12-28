@@ -72,6 +72,21 @@ when = lambda p: int(subprocess.run(['git', 'log', '-1', '--format=%ct', '--', s
 art = max(when(p) for _, p in symbols(game)); late = [q.name for q in [A / 'cards' / f'intro-{i}.mp4' for i in (1, 2)] + sorted((A / 'cards').glob('deck-*.jpg'))[:1] + list((A / 'ui').glob('buy-coin.*')) if q.exists() and when(q) < art]
 print('PASS ' if not late else 'LOOK ', 'intro films, menu cards and buy coin are as new as the symbols' + (': older, check they do not show the old art: ' + ', '.join(late) if late else ''))
 
+# 6 the Captain Squawk standard, for every game (Dylan, 28 Dec 2026: "all these changes to apply to all games ... going forward")
+wipe = re.search(r"^\t(?:wipe: \{[^\n]*(?:flame|tide):|road: \{)", src, re.M) or (list((A / 'decor').glob('flyer*')) and 'flyers: false' not in src)
+say(bool(wipe), 'the change from game to bonus is its own moving scene, not a plain fade (game.wipe or decor/flyer)')
+say(bool(re.search(r"^\tentrance: \{[^\n]*(?:hero:|move:|style: '(?:storm|sauce|bats|snowball|blaze)')|^\troad: \{", src, re.M)), 'he makes an entrance of his own, he does not only slide in (game.entrance: hero, move or a themed style)')
+say(bool(re.search(r'^\t\tlane: \[', src, re.M)) and bool(re.search(r'^\t\tduck: \{', src, re.M)), 'win and bonus sounds take turns over a lowered song (audio.lane, audio.duck; then tools/check-sound-overlap.mjs)')
+def tune(p):
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(p), '-t', '45', '-ac', '1', '-ar', '22050', '-f', 'f32le', '-'], capture_output=True).stdout, np.float32); n = 8192
+    hz = np.fft.rfftfreq(n, 1 / 22050); k = (hz > 80) & (hz < 2000); note = (np.round(12 * np.log2(hz[k] / 440)) % 12).astype(int)
+    c = np.array([np.bincount(note, np.abs(np.fft.rfft(x[i:i + n] * np.hanning(n)))[k], 12) for i in range(0, len(x) - n, 4096)]); return c / (np.linalg.norm(c, axis=1, keepdims=True) + 1e-9)
+songs = [next(iter(sorted((A / 'audio').glob(f'music-{k}.*'))), None) for k in ('base', 'bonus')]
+if all(songs):
+    a, b = map(tune, songs); n = min(len(a), len(b)); same = float((a[:n] * b[:n]).sum(1).mean()); say(same < .93, f'the bonus has its own song: {same:.2f} alike (under 0.93; the same tune is 0.98)')
+else: say(False, 'the bonus has its own song: a music file is missing')
+print('LOOK  the wild says WILD and the bonus symbol says what it gives, in raised lettering (source/tools/letters.py in captain-squawk); the feature symbol is the star of the board')
+
 # the picture to look at: the symbols beside the character, big and at board size
 W = Image.new('RGB', (1500, 640), (34, 28, 48)); who = next((q for q in (A / 'character/poster.png', G / 'source/gator.png') if q.exists()), None); x = 10
 if who: c = Image.open(who).convert('RGBA'); c = c.crop(c.getbbox()); c.thumbnail((420, 620)); W.paste(c, (10, 10), c); x = c.width + 40
