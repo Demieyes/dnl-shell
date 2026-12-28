@@ -7,7 +7,7 @@ from PIL import Image
 import make_cards as mc  # (moves to the game's folder)
 from make_titles import build, GOLD
 W, H, FPS = 768, 480, 24
-C, X, Y = 134, 14, 38  # cell, and the board's corner; 4 x 3 big cells, so it still reads at a phone's size
+C, X, Y = 130, 26, 45  # cell, and the board's corner; 4 x 3 big cells, so it still reads at a phone's size
 rgba = lambda im: np.asarray(im.convert('RGBA'))
 def over(a, q, x, y, k=1.):
     """q (RGBA) onto a (RGB), its middle at x, y"""
@@ -16,6 +16,14 @@ def over(a, q, x, y, k=1.):
     s = q[y0 - y:y1 - y, x0 - x:x1 - x]; m = s[..., 3:].astype(np.float32) * (k / 255); a[y0:y1, x0:x1] = (a[y0:y1, x0:x1] * (1 - m) + s[..., :3] * m).astype(np.uint8)
 @functools.lru_cache(400)
 def sprite(n, s, turn=0): return rgba(mc.art(n, max(8, s), turn))
+TILE = {'H1': ((143, 61, 16), (217, 138, 42)), 'H2': ((44, 106, 53), (111, 174, 85)), 'H3': ((22, 96, 122), (79, 166, 192)), 'H4': ((125, 31, 76), (200, 90, 140))}  # game.js plates
+@functools.lru_cache(40)
+def cell(n):
+    """a symbol as the board shows it: a high on its coloured tile, a low bare and a little smaller"""
+    from PIL import ImageDraw
+    k = 3; t = Image.new('RGBA', (C * k, C * k))
+    if n in TILE: ImageDraw.Draw(t).rounded_rectangle((9 * k, 9 * k, (C - 9) * k, (C - 9) * k), 20 * k, fill=(*TILE[n][0], 255), outline=(*TILE[n][1], 255), width=3 * k)
+    t = t.resize((C, C), Image.LANCZOS); q = mc.art(n, C - 16 if n in TILE or n in 'WS' else C - 30); t.alpha_composite(q, ((C - q.width) // 2, (C - q.height) // 2)); return rgba(t)
 def glow(a, spots, colour):
     q = 4; g = np.zeros((H // q, W // q), np.float32); yy, xx = np.mgrid[0:H // q, 0:W // q].astype(np.float32)
     for x, y, r, k in spots: g += k * np.exp(-((xx - x / q) ** 2 + (yy - y / q) ** 2) / (2 * (r / q) ** 2))
@@ -34,10 +42,8 @@ def grid(seed):
     return g
 def back(name, tint, colour):
     a = np.array(mc.scene(name, tint, colour, cx=450, cy=400, a=.7).convert('RGB').resize((W, H), Image.LANCZOS)); p = np.array(a)
-    cv2.rectangle(p, (X - 6, Y - 6), (X + 4 * C + 6, Y + 3 * C + 6), (30, 10, 46), -1); a = cv2.addWeighted(p, .84, a, .16, 0)
-    for r in range(3):
-        for c in range(4): cv2.rectangle(a, (X + c * C + 3, Y + r * C + 3), (X + c * C + C - 4, Y + r * C + C - 4), (58, 24, 84), -1, cv2.LINE_AA)
-    for w, col in ((9, (70, 34, 14)), (5, (196, 128, 44)), (2, (255, 214, 120))): cv2.rectangle(a, (X - 7, Y - 7), (X + 4 * C + 6, Y + 3 * C + 6), col, w, cv2.LINE_AA)
+    cv2.rectangle(p, (X - 6, Y - 6), (X + 4 * C + 6, Y + 3 * C + 6), (13, 24, 25), -1); a = cv2.addWeighted(a, .62, np.full_like(a, (16, 12, 18)), .38, 0); a[Y - 6:Y + 3 * C + 7, X - 6:X + 4 * C + 7] = p[Y - 6:Y + 3 * C + 7, X - 6:X + 4 * C + 7]
+    for m, w, col in ((13, 20, (52, 30, 18)), (13, 14, (92, 56, 34)), (4, 3, (246, 176, 60)), (22, 3, (246, 176, 60))): cv2.rectangle(a, (X - m, Y - m), (X + 4 * C + m, Y + 3 * C + m), col, w, cv2.LINE_AA)
     return a
 def reels(a, old, new, f, start, stop, born, hush):
     """the board at frame f: spinning from start, reel by reel to rest from stop; born = {cell: frame it turned wild}"""
@@ -52,10 +58,10 @@ def reels(a, old, new, f, start, stop, born, hush):
         else:
             g = new if f >= end else old; bump = -9 * math.exp(-(f - end) / 2.2) * math.cos((f - end) * 1.1) if 0 <= f - end < 12 else 0
             for r in range(3):
-                if (r, c) not in born or f < born[(r, c)]: over(layer, sprite(g[r][c], C - 8), X + (c + .5) * C, Y + (r + .5) * C - bump, 1 - hush)
+                if (r, c) not in born or f < born[(r, c)]: over(layer, cell(g[r][c]), X + (c + .5) * C, Y + (r + .5) * C - bump, 1 - hush)
     view[:] = layer[Y:Y + 3 * C, X:X + 4 * C]
 @functools.lru_cache(None)
-def blurred(n): return cv2.GaussianBlur(cv2.copyMakeBorder(sprite(n, C - 8), 24, 24, 0, 0, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0)), (1, 0), sigmaX=.1, sigmaY=9)
+def blurred(n): return cv2.GaussianBlur(cv2.copyMakeBorder(cell(n), 24, 24, 0, 0, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0)), (1, 0), sigmaX=.1, sigmaY=9)
 def wilds(a, f, born):
     hot = [(c, (f - b) / FPS) for c, b in born.items() if f >= b]
     if not hot: return a
@@ -69,7 +75,7 @@ def wilds(a, f, born):
                 cv2.circle(a, (int(px), int(py)), max(1, int(s)), (70, 190, 30), -1, cv2.LINE_AA); cv2.circle(a, (int(px - s * .3), int(py - s * .3)), max(1, int(s * .4)), (215, 255, 150), -1, cv2.LINE_AA)
     return a
 def encode(name, seq):
-    p = subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r {FPS} -i - -vf scale=640:400:flags=lanczos -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -movflags +faststart assets/cards/{name}.mp4'.split(), stdin=subprocess.PIPE); n = 10
+    p = subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r {FPS} -i - -vf scale=640:400:flags=lanczos -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p -movflags +faststart assets/cards/{name}.mp4'.split(), stdin=subprocess.PIPE); n = 10
     for i in range(n): k = (i + 1) / (n + 1); seq[-n + i] = cv2.addWeighted(seq[-n + i], 1 - k, seq[0], k, 0)  # the end melts into the start: no jump
     for f in seq: p.stdin.write(f.tobytes())
     p.stdin.close(); p.wait(); mc.Image.fromarray(np.vstack([np.hstack([cv2.resize(seq[int(len(seq) * k / 16)], (384, 240)) for k in range(r * 4, r * 4 + 4)]) for r in range(4)])).save(f'/tmp/fxh/{name}.jpg', quality=88); print(name, len(seq))
