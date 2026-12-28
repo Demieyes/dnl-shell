@@ -112,6 +112,7 @@ export default {
 	titleScreen: { caps: 'symbol:C', films: true, filmsColumn: true, exit: { style: 'sail', mastAt: 0.52 } },
 	entrance: { style: 'rise' },
 
+	// the bonus song: a Soundza loop Dylan picked (28 Dec 2026), source/tools/make_bonus_song.py; the rest is
 	// LLMdB sound (source/llmdb, imported by source/tools/import_llmdb.py): thumps, stomps and a jig; no chimes or
 	// twang (Dylan, 15 Dec 2026)
 	audio: {
