@@ -78,6 +78,9 @@ let rigTotal = 0;
 let hornBlown = false;
 /** wins in a row in this spin: the 4th sets him dancing (character.extras 'dance') */
 let streak = 0;
+/** reel games: winning spins in a row (the 4th sets him dancing), and whether this spin has won */
+let spinStreak = 0;
+let spinWon = false;
 let pendingZap: { reel: number; row: number; multiplier: number }[] = [];
 // what lands in a zapped cell before the goat burns it away: an ordinary paying symbol
 /** In a game whose free spins have no bonus symbols, the ones that started the bonus are gone from the board once the
@@ -177,6 +180,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (game.polish?.spinZoom && !stateShell.skipping && !stateShell.moveSpin) stateShell.spinPulse += 1;
 		if (bookEvent.gameType === 'basegame') lastBats = [];
 		if (bookEvent.gameType === 'basegame' && lastThunderIndex !== bookEvent.index - 1) stateGame.thunderMult = null;
+		if (!tumbling) {
+			if (!spinWon) spinStreak = 0;
+			spinWon = false;
+		}
 		if (tumbling) {
 			streak = 0;
 			lastWinPositions = [];
@@ -298,6 +305,15 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			return;
 		}
 		if (stateShell.skipping) return;
+		// a reel game with a small-win clip of his own: it plays from 1x the bet, his full win from character.fullWinFrom,
+		// and four winning spins in a row make him dance (a banner's own reaction, in setWin, still goes first)
+		const moves = game.character?.extras ?? [];
+		if (!spinWon) spinStreak += 1;
+		spinWon = true;
+		if (spinStreak === 4 && moves.includes('dance')) {
+			spinStreak = 0;
+			stateShellDerived.react('dance');
+		} else if (moves.includes('smallwin') && bookEvent.totalWin >= 100) stateShellDerived.react(bookEvent.totalWin >= (game.character?.fullWinFrom ?? 500) ? 'win' : 'smallwin');
 		// One or two wins are shown one after the other. More than that (usual on a ways game
 		// with wilds) are shown together, so a spin never takes many seconds to pay.
 		if (bookEvent.wins.length <= 2) {

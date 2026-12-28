@@ -32,12 +32,17 @@ while True:
     spill = np.clip(np.minimum(r, b) - g, 0, None) * (m > 0.02)
     r2 = np.clip(r - spill * 0.5 * m, 0, 255); b2 = np.clip(b - spill * 0.5 * m, 0, 255)
     rgba = cv2.merge([b2.astype(np.uint8), g.astype(np.uint8), r2.astype(np.uint8), a])
+    if name in ('idle4', 'idle6', 'dance'):  # see-through whites (sword swirls, puffs, a sparkle) let the magenta show: take it out for real
+        pink = np.clip(np.minimum(r, b) - g, 0, 255); see = (pink > 14) & (m < 0.98); k = np.clip(1 - pink / 255, 0.02, 1)
+        clean = [np.clip((c - (1 - k) * v) / k, 0, 255) for c, v in ((b, 255), (g, 0), (r, 255))]
+        for j in range(3): rgba[..., j] = np.where(see, clean[j], rgba[..., j]).astype(np.uint8)
+        rgba[..., 3] = np.where(see, np.minimum(rgba[..., 3], k * 255 * EDGE[None, :]), rgba[..., 3]).astype(np.uint8)
     if SMALL != 1:  # the first clips were made smaller inside their picture (shrink_clips.py): new ones must match
         w, h = round(900 * SMALL), round(1600 * SMALL); small = cv2.resize(rgba, (w, h), interpolation=cv2.INTER_AREA)
         rgba = np.zeros((1600, 900, 4), np.uint8); rgba[1600 - h:, (900 - w) // 2:(900 - w) // 2 + w] = small
     cv2.imwrite(f'{tmp}/{i:04d}.png', rgba); frames.append(f'{tmp}/{i:04d}.png'); i += 1
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', f'{tmp}/%04d.png', '-c:v', 'libvpx-vp9',
-                '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '30', '-deadline', 'good', '-cpu-used', '4',
+                '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', os.environ.get('CRF', '30'), '-deadline', 'good', '-cpu-used', '4',
                 '-auto-alt-ref', '0', f'{out}/{name}.webm'], check=True)
 ims = [Image.open(p).resize((360, 640), Image.LANCZOS) for p in frames[::2]]
 ims[0].save(f'{out}/{name}.webp', save_all=True, append_images=ims[1:], duration=83, loop=0, quality=80, method=4)

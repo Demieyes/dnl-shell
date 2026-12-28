@@ -29,7 +29,9 @@ export default {
 		// Dec 2026: he lunges for the coins, dances on the max win, and juggles his coin or gets his spyglass out between spins
 		// Dec 27: a laugh and a coin toss on small wins (his full win from 5x the bet up), and a wide-eyed look one chest short of the bonus
 		fullWinFrom: 500,
-		extras: ['grab', 'max', 'idle2', 'idle3', 'smallwin', 'anticipate'], clipLengths: { grab: 3125, max: 5150, idle2: 5150, idle3: 5150, smallwin: 3875, anticipate: 4540 } },
+		extras: ['grab', 'max', 'idle2', 'idle3', 'smallwin', 'anticipate',
+			// idle4 cutlass tricks, idle5 bites the coin, idle6 nods off, idle7 puffs up; dance on four winning spins in a row
+			'idle4', 'idle5', 'idle6', 'idle7', 'dance'], clipLengths: { idle4: 5150, idle5: 5150, idle6: 5150, idle7: 5150, dance: 5150, grab: 3125, max: 5150, idle2: 5150, idle3: 5150, smallwin: 3875, anticipate: 4540 } },
 
 	intro: {
 		volatility: 4,
@@ -81,7 +83,7 @@ export default {
 	wipe: { flyers: false },
 	// the high symbols (map, spyglass, barrel, cutlass) on oak-and-gold plates, so they out-rank the gems
 	// his short small-win reaction on every win (Dec 2026, more interactive after Engine review)
-	polish: { spinZoom: true, backgroundBlur: 0.35, smallWin: true },
+	polish: { stillCamera: true, spinZoom: false, backgroundBlur: 0.35, smallWin: true },
 	plates: {
 		symbols: ['H1', 'H2', 'H3', 'H4'],
 		fill: 0x2a1408,
