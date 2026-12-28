@@ -45,8 +45,8 @@
 
 {#snippet callout(index: number)}
 	{@const item = game.intro.callouts[index]}
-	{@const lettering = item.featureSlot ? assetUrl(`title.feature.${item.featureSlot}`) : undefined}
-	{@const picture = item.featureSlot ? assetUrl(`card.feature.${item.featureSlot}`) : assetUrl(`card.callout.${index + 1}`)}
+	{@const lettering = item.featureSlot ? (assetUrl(`title.deck.${item.featureSlot}`) ?? assetUrl(`title.feature.${item.featureSlot}`)) : undefined}
+	{@const picture = item.featureSlot ? (assetUrl(`card.deck.${item.featureSlot}`) ?? assetUrl(`card.feature.${item.featureSlot}`)) : assetUrl(`card.callout.${index + 1}`)}
 	{@const bare = Boolean(item.video && fileUrl(item.video))}
 	<div class="card" class:bare class:framed={Boolean(frame) && !bare} style:background-image={frame && !bare ? `url("${frame}")` : undefined}>
 		{#if lettering}

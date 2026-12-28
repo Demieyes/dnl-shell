@@ -24,7 +24,7 @@
 	// a tier's own lettering wins over the lettering of the feature it borrows its slot from
 	const lettering = $derived(
 		(props.overlay.lettering ? assetUrl(props.overlay.lettering) : undefined) ??
-			(slot ? assetUrl(`title.feature.${slot}`) : undefined),
+			(slot ? (assetUrl(`title.deck.${slot}`) ?? assetUrl(`title.feature.${slot}`)) : undefined),
 	);
 	// the bonus named after the game shows the game's own (living) logo instead of plain lettering
 	// game.bonus.looks: this bonus's own big title, in its colours, over its own light

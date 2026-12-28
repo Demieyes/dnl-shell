@@ -95,8 +95,8 @@
 		key: mode.key,
 		name: mode.feature?.name ?? 'Main game',
 		line: mode.feature?.line ?? 'The standard game. Every bonus can land.',
-		art: mode.feature ? assetUrl(`card.feature.${mode.feature.slot}`) : undefined,
-		lettering: mode.feature ? assetUrl(`title.feature.${mode.feature.slot}`) : undefined,
+		art: mode.feature ? (assetUrl(`card.deck.${mode.feature.slot}`) ?? assetUrl(`card.feature.${mode.feature.slot}`)) : undefined,
+		lettering: mode.feature ? (assetUrl(`title.deck.${mode.feature.slot}`) ?? assetUrl(`title.feature.${mode.feature.slot}`)) : undefined,
 		facts: [
 			['Cost', `${formatMultiple(mode.cost)} ${social ? 'play' : 'bet'}`],
 			['Return', percent(mode.rtp)],
@@ -578,8 +578,8 @@
 		position: absolute;
 		left: 50%;
 		bottom: 6px;
-		max-width: 62%;
-		max-height: 38%;
+		max-width: 66%;
+		max-height: 46%;
 		object-fit: contain;
 		transform: translateX(-50%);
 		filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.67));

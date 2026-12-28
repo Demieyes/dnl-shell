@@ -30,7 +30,7 @@ let failures = 0;
 const gameDef = await import(`../games/${process.argv[2]}/game.js`).then((m) => m.default).catch(() => null);
 for (const slot of manifest) {
 	const present = files.has(slot.path);
-	const required = slot.required || (ship && (slot.kind === 'audio' || slot.id === 'character.idle' || slot.id === 'character.win'));
+	const required = (slot.required && !files.has(slot.path.replace('cards/feature-', 'cards/deck-'))) || (ship && (slot.kind === 'audio' || slot.id === 'character.idle' || slot.id === 'character.win'));
 	let status = present ? 'filled' : required ? 'EMPTY (required)' : 'empty';
 	if (present && slot.kind === 'image' && slot.size) {
 		const meta = await sharp(path.join(assetsDir, slot.path)).metadata();
