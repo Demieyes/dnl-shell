@@ -4,6 +4,7 @@ import { stateBet } from 'state-shared';
 import { formatMoney } from '../shell/format';
 
 export const coinLabel = (prize: number) => {
+	if (import.meta.env.DEV && '__noMoney' in window) return ''; // filming intro clips
 	const money = formatMoney(prize * (stateBet.wageredBetAmount || stateBet.betAmount));
 	// whole amounts drop the cents so the number stays big on a small coin
 	return money.replace(/[.,]00(?=\D*$)/, '');

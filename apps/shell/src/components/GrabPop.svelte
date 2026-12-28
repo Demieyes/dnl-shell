@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Captain Squawk: what a parrot just grabbed, rising over him ("x2" under it when the grab multiplies).
+	// Captain Squawk: what a parrot just grabbed, rising over him (under him on the top row), never across his face ("x2" under it when the grab multiplies).
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
 	import { backOut } from 'svelte/easing';
@@ -24,7 +24,7 @@
 	onMount(() => s.set(1, { duration: 360 * stateShellDerived.pace(), easing: backOut }));
 </script>
 
-<Container {x} y={(props.pop.row - 0.5) * SYMBOL_SIZE - SYMBOL_SIZE * 0.2 * s.current} scale={s.current}>
+<Container {x} y={(props.pop.row - 0.5) * SYMBOL_SIZE + SYMBOL_SIZE * (props.pop.row > 1 ? -0.98 : 1.0) * s.current} scale={s.current}>
 	{#if canPaint(text)}
 	<PaintedAmount {text} x={0} y={0} height={size * 1.45} />
 	{:else}

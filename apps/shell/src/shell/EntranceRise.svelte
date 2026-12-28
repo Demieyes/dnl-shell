@@ -56,8 +56,8 @@
 	{/each}
 	{#if game.fx?.blast}
 		<!-- game.fx.blast: the cannon fires a filmed fireball towards the board (Captain Squawk, Dec 2026) -->
-		<Blast x={smokeX} y={60} delay={1340} size={40} flip={smokeX > 50} />
-	{:else}
+		{#if !props.portrait}<Blast x={smokeX} y={60} delay={1340} size={40} flip={smokeX > 50} />{/if}
+	{:else if game.fx}
 	<div class="flash" style:--x="{smokeX}%"></div>
 	{#each puffs as puff}
 		<i

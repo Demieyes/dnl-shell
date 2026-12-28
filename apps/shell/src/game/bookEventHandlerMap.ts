@@ -539,12 +539,19 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				to,
 				delay: i * 55,
 			}));
+			// he bursts out for his grab, over the neighbours and the frame (his win clip, on the layer the winners play on)
+			const grabber = stateGame.board[parrot.reel]?.reelState.symbols[parrot.row];
+			if (grabber && !stateShell.skipping) {
+				grabber.oncomplete = () => (grabber.symbolState = 'postWinStatic');
+				grabber.symbolState = 'win';
+			}
 			audio.play('sfx.bonusland');
 			await wait((380 + bookEvent.coins.length * 55) * stateShellDerived.pace());
 			stateGame.coinFlights = [];
 			audio.play('sfx.win');
 			stateGame.grabPop = { id: `pop:${bookEvent.index}:${index}`, reel: parrot.reel, row: parrot.row, amount: parrot.amount, multiplier: parrot.multiplier };
-			await wait(700 * stateShellDerived.pace());
+			await wait((index === bookEvent.parrots.length - 1 ? 1150 : 800) * stateShellDerived.pace());
+			if (grabber?.symbolState === 'win') grabber.symbolState = 'postWinStatic';
 		}
 		stateGame.grabPop = null;
 		if (stateGame.gameType === 'freegame') showGrab();

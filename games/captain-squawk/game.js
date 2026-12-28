@@ -48,7 +48,8 @@ export default {
 		scale: 768 / 560,
 		clips: {
 			// only Squawk himself is filmed; the redrawn flat symbols (Dec 27 2026) move by themselves: `react` below
-			P: { frames: 36, ms: 1800 }, P2: { frames: 36, ms: 2300 },
+			// 28 Dec 2026: he leans out of a brass porthole (source/tools/make_parrot_symbol.py)
+			P: { frames: 36, ms: 2000, frame: 320 }, P2: { frames: 36, ms: 2300, frame: 320 },
 		},
 	},
 	// the sign sways on its ropes and gold glints catch the coins and letters (the shell also breathes and shines it)
@@ -105,8 +106,6 @@ export default {
 	winShow: { toss: ['C', 'L1', 'L2', 'L3', 'L4', 'L5', 'H1'], hero: ['max', 'bigwin', 'bonus'] },
 	// the bonus opens with a broadside: three cannons fire across the screen, then the card lands in oak and gold
 	bonusStart: { style: 'broadside' },
-	// Dec 2026: a filmed cannon blast (Layer, source/tools/make_fx.py) wherever a cannon fires
-	fx: { blast: 'fx/cannon-blast' },
 	// the Goat intro, pirate style: one full-scene title screen (logo, Squawk, loading bar, tap to continue), then the
 	// board rises out of the sea, a cannon fires, the logo swings down on its ropes and Squawk slides in
 	titleScreen: { caps: 'symbol:C', films: true, filmsColumn: true, exit: { style: 'sail', mastAt: 0.52 } },

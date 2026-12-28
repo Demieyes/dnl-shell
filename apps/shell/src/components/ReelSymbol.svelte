@@ -32,7 +32,7 @@
 
 {#if show}
 	<!-- game.symbolScale: every symbol a little smaller than its cell, so the frame's corners never cover one -->
-	<Container x={getSymbolX(props.reelIndex)} {y} scale={game.symbolScale ?? 1}>
+	<Container x={getSymbolX(props.reelIndex)} {y} scale={game.symbolScale ?? 1} zIndex={game.grabbers?.includes(props.reelSymbol.rawSymbol.name) ? 5 : 0}>
 		<Symbol
 			state={props.reelSymbol.symbolState}
 			rawSymbol={props.reelSymbol.rawSymbol}

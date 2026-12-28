@@ -57,6 +57,10 @@
 	const move = $derived(reactPose(reacts, act.current));
 	const bits = $derived(reactBits(reacts, act.current, offset));
 
+	// the symbol that grabs (Captain Squawk) is the star of the board: bigger than its neighbours at rest, and it grows out over them
+	// for the whole of its win, not just a swell at the start (Dylan, 28 Dec 2026: "needs a huge lift")
+	const star = $derived(Boolean(game.grabbers?.includes(props.rawSymbol.name)));
+
 	const playWin = async () => {
 		const pace = stateShell.special && !stateShell.hurry ? 1 : stateShellDerived.pace();
 		if (frames) {
@@ -64,7 +68,7 @@
 			await clip.set(0, { duration: 0 });
 			await Promise.all([
 				clip.set(frames.length - 0.001, { duration: liveMs(props.rawSymbol.name) * pace }),
-				pop.set(1, { duration: 200 * pace, easing: cubicOut }).then(() => pop.set(0, { duration: 900 * pace, easing: sineInOut })),
+				pop.set(1, { duration: 200 * pace, easing: cubicOut }).then(() => pop.set(0, { duration: (star ? 500 : 900) * pace, delay: star ? 1150 * pace : 0, easing: sineInOut })),
 			]);
 			clip.set(-1, { duration: 0 });
 			props.oncomplete?.();
@@ -120,7 +124,7 @@
 
 	// Wilds and bonus symbols announce themselves with a short bump when they land.
 	const bump = new Tween(0);
-	const swell = $derived(1 + (frame || reacts ? 0 : 0.14 * pop.current) + 0.16 * bump.current);
+	const swell = $derived((star ? 1.16 : 1) * (1 + (star ? 0.42 * pop.current : frame || reacts ? 0 : 0.14 * pop.current) + 0.16 * bump.current));
 	const playLand = async () => {
 		// a symbol in game.liveOnLand plays its clip as it lands (Captain Squawk arriving on the reel)
 		if (game.liveOnLand?.includes(props.rawSymbol.name)) shine(props.rawSymbol.scatter);

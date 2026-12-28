@@ -56,7 +56,8 @@
 	// game.bonusStart 'broadside' (a sea game): three cannons fire across the screen, flash and smoke, then the card
 	// lands in an oak-and-gold panel
 	const broadside = game.bonusStart?.style === 'broadside';
-	const shots = broadside ? [16, 50, 84].map((x, i) => ({ x: x + (Math.random() - 0.5) * 6, y: 38 + Math.random() * 24, delay: i * 170 })) : [];
+	// (28 Dec 2026, Dylan: on a phone the explosion was "just randomly in the middle of the screen": no shots without a cannon to fire them)
+	const shots = broadside && game.fx?.blast ? [16, 50, 84].map((x, i) => ({ x: x + (Math.random() - 0.5) * 6, y: 38 + Math.random() * 24, delay: i * 170 })) : [];
 	// game.bonusStart 'blizzard' (a snow game): a gust of snow sweeps the screen and three snowballs splat, then the
 	// card lands in an icy panel; snow keeps falling, the presents keep hopping and the title keeps swaying while it waits
 	const blizzard = game.bonusStart?.style === 'blizzard';
