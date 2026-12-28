@@ -104,6 +104,7 @@ export type GameDefinition = {
 		/** clips of his own beyond the usual set (character/<id>.webm + .webp; needs handOver): grab as he takes the coins, max for
 		 *  the max win, idle2 to idle6 to pass the time between spins, boom as bombs go off, dance on a 4th tumble win in one spin, and
 		 *  smallwin and anticipate when he has clips of his own for them (else his win and tease stand in) */
+		/** with a small-win clip of his own: his full win clip from this win up (100 = 1x the bet); else board.calmWin.below */ fullWinFrom?: number;
 		extras?: ('grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'smallwin' | 'anticipate' | /* his lines, each with its voice in audio.fx under the same name */ 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax')[];
 		/** a clip's own length in ms when it is not clipMs long (the moves' clips too) (the iPhone pictures are sent back to idle after it) */
 		/** how far each frame of each clip is from their common pose (tools/make-clip-rest.py), for the hand-over */ clipRest?: Record<string, number[]>; clipLengths?: Record<string, number>;

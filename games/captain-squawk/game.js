@@ -27,7 +27,9 @@ export default {
 	// 0.88 inside their picture (source/tools/shrink_clips.py) so his wings never meet its edge, scale 1.0 makes up for it
 	character: { side: 'right', scale: 0.94, shift: 0.09, canvas: [900, 1600], portrait: true, portraitScale: 1.6, clipMs: 6550, tap: true, handOver: true, clipRest, inset: 0.06,
 		// Dec 2026: he lunges for the coins, dances on the max win, and juggles his coin or gets his spyglass out between spins
-		extras: ['grab', 'max', 'idle2', 'idle3'], clipLengths: { grab: 3125, max: 5150, idle2: 5150, idle3: 5150 } },
+		// Dec 27: a laugh and a coin toss on small wins (his full win from 5x the bet up), and a wide-eyed look one chest short of the bonus
+		fullWinFrom: 500,
+		extras: ['grab', 'max', 'idle2', 'idle3', 'smallwin', 'anticipate'], clipLengths: { grab: 3125, max: 5150, idle2: 5150, idle3: 5150, smallwin: 3875, anticipate: 4540 } },
 
 	intro: {
 		volatility: 4,

@@ -221,6 +221,9 @@ Engine's "low quality assets" is "heavy reliance on generic or AI art, standard 
 - **No generic sets.** Low symbols are never plain gems, card letters or a glowing icon stuck on an object. They are a family with attitude:
   five mean peppers, five cursed skulls, five crushed cans.
 - **Painted win numbers** in the game's own lettering, on the reels and on the big win cards (`tools/make-digits.py`).
+- **The bonus symbol says what it does:** FS or BONUS in big letters on it, readable at 55 px (Dylan, Dec 27 2026).
+- **The character is never short of moves:** besides win, big win, bonus, tease and let-down he has a small win, a look-up one symbol short of
+  the bonus, a max win, and at least four things he does while waiting. Check `source/character` for filmed clips that are not in the game.
 - **No emoji shapes:** star eyes, hearts, white ghosts, smileys.
 - **No fades:** two flat tones with a hard edge, in panels, buttons and lettering. The menu wears the board's own frame.
 - **New art goes everywhere:** phone copies, menu cards, buy coin, intro films, store pictures.

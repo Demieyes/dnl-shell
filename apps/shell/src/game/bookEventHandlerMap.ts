@@ -291,7 +291,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			if (streak === 4 && extras.includes('dance')) stateShellDerived.react('dance');
 			else if (!game.board?.calmWin || bookEvent.totalWin >= 100) {
 				// (with a small-win clip of his own, his full win is for the wins that get the full effects)
-				const small = game.polish?.smallWin && !(extras.includes('smallwin') && bookEvent.totalWin >= (game.board?.calmWin?.below ?? Infinity));
+				const small = game.polish?.smallWin && !(extras.includes('smallwin') && bookEvent.totalWin >= (game.character?.fullWinFrom ?? game.board?.calmWin?.below ?? Infinity));
 				stateShellDerived.react(small ? 'smallwin' : 'win');
 			}
 			await tumbleBoard.win(lastWinPositions, bookEvent.totalWin);

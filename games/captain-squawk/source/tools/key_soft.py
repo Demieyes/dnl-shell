@@ -14,6 +14,8 @@ SMALL = float(sys.argv[4]) if len(sys.argv) > 4 else 1
 if name == 'grab':
     PICK, t = set(), 0.0
     while t < 124: PICK.add(int(t)); t += 2.4 if t < 30 else 1.5
+# 27 Dec 2026: the small win and the look-up, brought back and played faster so they fit the moment
+if name in ('smallwin', 'anticipate'): PICK = {int(k * (1.7 if name == 'smallwin' else 1.45)) for k in range(200)}
 cap = cv2.VideoCapture(src); n = -1; i = 0; frames = []
 while True:
     ok, f = cap.read()
