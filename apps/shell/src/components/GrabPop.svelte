@@ -7,6 +7,7 @@
 
 	import { getSymbolX } from '../game/utils';
 	import { game, numReels } from '../game/gameConfig';
+	import PaintedAmount, { canPaint } from './PaintedAmount.svelte';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { bookAmountToMoney, formatMoney } from '../shell/format';
 	import { stateShellDerived } from '../shell/stateShell.svelte';
@@ -24,6 +25,9 @@
 </script>
 
 <Container {x} y={(props.pop.row - 0.5) * SYMBOL_SIZE - SYMBOL_SIZE * 0.2 * s.current} scale={s.current}>
+	{#if canPaint(text)}
+	<PaintedAmount {text} x={0} y={0} height={size * 1.45} />
+	{:else}
 	<Text
 		anchor={0.5}
 		{text}
@@ -35,6 +39,7 @@
 			dropShadow: { color: 0x000000, alpha: 0.6, blur: 6, distance: 3, angle: Math.PI / 2 },
 		}}
 	/>
+	{/if}
 	{#if props.pop.multiplier > 1}
 		<Text
 			anchor={0.5}

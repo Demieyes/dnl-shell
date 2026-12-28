@@ -78,6 +78,8 @@ export default {
 	board: { kind: 'reels', winFx: 'straw', winBurst: { ground: 'none', symbols: { H1: ['straw', 0xffd98a], H2: ['flame', 0xff7a2a], H3: ['ice', 0x8fd8ff], H4: ['star', 0x5ad07a], L1: ['drop', 0xffc62e], L2: ['drop', 0xe0402a], L3: ['drop', 0x3ac0ff], L4: ['nut', 0xc9d4e0], L5: ['star', 0xb06bff], W: ['straw', 0xffb52e], S: ['star', 0xffc42e] } } },
 	// fence-board wood with a gold trim; the DNL crest as the Buy Bonus coin
 	// Dec 27 2026: the studio's standard bar, the card menu, SKIP BONUS in the coin's place, as in Hot Mess
+	// the painted win numbers (tools/make-digits.py)
+	digits: { width: 2470, height: 150, glyphs: { 0: [4, 26, 90, 103], 1: [98, 26, 62, 102], 2: [164, 25, 78, 103], 3: [246, 26, 78, 103], 4: [328, 27, 80, 101], 5: [412, 26, 78, 103], 6: [494, 25, 83, 104], 7: [581, 25, 74, 103], 8: [659, 26, 82, 103], 9: [745, 25, 83, 104], '.': [832, 76, 43, 49], ',': [879, 76, 43, 64], x: [926, 36, 90, 88], '+': [1020, 45, 72, 80], '$': [1096, 20, 83, 115], '€': [1183, 27, 81, 102], '£': [1268, 19, 78, 109], '¥': [1350, 26, 90, 102], A: [1444, 27, 94, 101], C: [1542, 26, 82, 103], X: [1628, 26, 93, 102], M: [1725, 26, 106, 103], R: [1835, 25, 90, 103], S: [1929, 26, 83, 103], G: [2016, 25, 85, 104], U: [2105, 26, 89, 103], D: [2198, 27, 89, 101], T: [2291, 26, 84, 102], B: [2379, 25, 87, 103] } },
 	hud: { accent: '#ffc933', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Backyard', 'menu'], tones: ['#1c1006', '#43280f', '#d9561a', '#ffc65a'], frame: ['#f6d489', '#dba24a', '#a8671f'] } },
 	titleScreen: { films: true, filmsColumn: true },
 	// he strolls in and burps as the game opens (Dylan, Dec 2026)

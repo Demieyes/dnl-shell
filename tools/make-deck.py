@@ -47,15 +47,15 @@ def words(lines, top, foot, ink):
     from PIL import ImageChops
     for k in range(0, 20, 2): block = ImageChops.lighter(block, ImageChops.offset(fat, 0, k))
     im = Image.new('RGBA', face.size); im.paste(ink + (255,), (0, 0), block)
-    grad = Image.new('RGB', face.size); g = ImageDraw.Draw(grad)
+    mid = tuple(round(top[c] * .45 + (255, 206, 40)[c] * .55) for c in range(3)); grad = Image.new('RGB', face.size); g = ImageDraw.Draw(grad)
     for y in range(face.height):  # each line has the whole run of colour
-        k = min(1, max(0, ((y - (y0 - step / 2)) % step) / step)); g.line((0, y, face.width, y), fill=tuple(round(top[c] + (foot[c] - top[c]) * k) for c in range(3)))
+        k = min(1, max(0, ((y - (y0 - step / 2)) % step) / step)); g.line((0, y, face.width, y), fill=mid if k < .56 else foot)  # two flat tones with a hard edge, no fade
     im.paste(grad, (0, 0), face)
     inner = ImageChops.subtract(face, ImageChops.offset(face, 0, 7)); im.paste((255, 255, 255, 255), (0, 0), inner.point(lambda v: round(v * .75)))
     low = ImageChops.subtract(face, ImageChops.offset(face, 0, -8)); im.paste(ink + (255,), (0, 0), low.point(lambda v: round(v * .28)))
     return im.resize((TW, TH), Image.LANCZOS)
 
-recipe = json.load(open(G + 'source/deck.json')); look = recipe.pop('letters', None)
+recipe = json.load(open(G + 'source/deck.json')); look = recipe.pop('letters', None); recipe.pop('pattern', None)
 for slot, r in recipe.items():
     if look and r.get('name'): words(r['name'], *[ImageColor.getrgb(c) for c in look]).save(f'{A}titles/deck-{slot}.png')
     im = ground(*[ImageColor.getrgb(c) for c in r['rays']])

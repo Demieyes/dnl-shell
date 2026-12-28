@@ -24,6 +24,7 @@
 	import HeldPotion from './HeldPotion.svelte';
 	import SpotMark from './SpotMark.svelte';
 	import SnowFx from './SnowFx.svelte';
+	import PaintedAmount, { canPaint, paintedWidth } from './PaintedAmount.svelte';
 	import SauceBlast from './SauceBlast.svelte';
 	import { burstBits, preloadBlasts } from '../game/sauceBlast';
 	import CoinFlight from './CoinFlight.svelte';
@@ -146,12 +147,23 @@
 		{#if burst}<SauceBlast splats />{/if}
 		{@render symbols()}
 		{#if context.stateGame.showingWin && context.stateGame.winAmount}
+			{@const money = formatMoney(bookAmountToMoney(context.stateGame.winAmount))}
+			{#if canPaint(money)}
+				{@const tall = SYMBOL_SIZE * 0.92}
+				<PaintedAmount
+					text={money}
+					x={layout.width / 2}
+					y={layout.height / 2}
+					height={tall}
+					scale={(game.board?.winFx === 'straw' ? 0.35 + 0.65 * pop.current : 1) * Math.min(1, (layout.width * 0.96) / (paintedWidth(money) * tall))}
+				/>
+			{:else}
 			<Text
 				anchor={0.5}
 				x={layout.width / 2}
 				y={layout.height / 2}
 				scale={game.board?.winFx === 'straw' ? 0.35 + 0.65 * pop.current : 1}
-				text={formatMoney(bookAmountToMoney(context.stateGame.winAmount))}
+				text={money}
 				style={{
 					fontFamily: WIN_FONT,
 					fontSize: SYMBOL_SIZE * 0.68,
@@ -161,6 +173,7 @@
 					letterSpacing: 2,
 				}}
 			/>
+			{/if}
 		{/if}
 		{#if context.stateGame.teaseFrom !== null}
 			{@const from = context.stateGame.teaseFrom}
