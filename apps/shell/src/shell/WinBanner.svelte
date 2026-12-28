@@ -148,6 +148,7 @@
 			clearTimeout(holdTimeout);
 			clearTimeout(go);
 			stopCount?.();
+			audio.hush(); // its long fanfare never rings on into the next spin
 		};
 	});
 </script>

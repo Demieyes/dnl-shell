@@ -53,7 +53,11 @@ DNL game unless he says otherwise for one game. The shell already does everythin
   that shows the logo, the max win, the volatility and two features.
 - Bonus start card and total-win card use the Bride's layout: the scene blurred and dimmed
   behind, lettering, the trigger symbols, the number of free spins, "Press to continue".
-- Entering and leaving a bonus plays a themed wipe (bats for the Husband, roses for the Bride).
+- Entering and leaving a bonus plays a themed wipe (bats for the Husband, roses for the Bride, a ship on a rising sea for the
+  parrot: `wipe.tide`). Something of the game moves on screen the whole way: never a plain fade, and never a moment of one flat
+  colour (Dylan, 28 Dec 2026: "it just goes kind of blank"). Film it on a phone screen and look at every step.
+- Win and bonus sounds take turns (`audio.lane`), over a lowered song (`audio.duck`): `node tools/check-sound-overlap.mjs` on the
+  main game and every bonus. The bonus has its own song, with its own tune and instruments, not the main one with a layer added.
 - The camera pushes in on the reels while a bonus triggers. A teasing reel glows.
 - A win darkens the board, lights the winning symbols and shows the amount in the middle.
 - Each symbol has its own small idle movement. No board-wide wave.

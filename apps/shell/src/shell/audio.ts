@@ -116,7 +116,36 @@ const limit = () => {
 	(window as unknown as { __mix?: AudioNode }).__mix = trim;
 };
 
+// game.audio.lane: win and bonus sounds that take turns. When one of them starts, whatever still rings of the others fades out
+// first, whichever kind it is (a slot sound or one of the game's own effects), so there is never more than one over the music.
+// (Captain Squawk, 28 Dec 2026: "too many overlaps for wins and bonus": long stingers rang on into the next wins)
+const lane = new Set<string>(cfg?.lane ?? []);
+let ringing: { howl: Howl; playing: number; name: string }[] = [];
+const clearLane = (ms = 160) => {
+	for (const { howl, playing } of ringing) {
+		// (one still loading has not sounded yet: it is called off, so it never comes in late over the next)
+		if (!howl.playing(playing)) {
+			howl.stop(playing);
+			continue;
+		}
+		howl.fade(howl.volume(playing) as number, 0, ms, playing);
+		setTimeout(() => howl.stop(playing), ms + 20);
+	}
+	ringing = [];
+};
+const takeLane = (name: string, howl: Howl, playing: number) => {
+	if (!lane.has(name)) return;
+	clearLane();
+	ringing = [{ howl, playing, name }];
+};
+
 export const audio = {
+	/** Fades out the win or bonus sound that is ringing (a banner closed, a card was tapped away) and brings the music back up. */
+	hush: (ms = 350) => {
+		if (!lane.size) return;
+		clearLane(ms);
+		duckFor(1, 0);
+	},
 	/** `rate` above 1 plays the sound higher and a little shorter (1.12 is about two notes up). */
 	play: (id: SoundId, rate = 1) => {
 		if (cfg?.silence?.includes(id)) return;
@@ -146,6 +175,7 @@ export const audio = {
 		if (!howl) return;
 		const playing = howl.play();
 		lastPlay.set(id, playing);
+		takeLane(id, howl, playing);
 		howl.rate(rate, playing);
 		// game.audio.duck works for the shell's own sounds too (a win stinger over the song)
 		const dip = cfg?.duck?.[id];
@@ -167,6 +197,7 @@ export const audio = {
 		if (!list.length) return false;
 		const howl = list[Math.floor(Math.random() * list.length)];
 		const playing = howl.play();
+		takeLane(name, howl, playing);
 		// game.audio.duck: the music and the street dip under this effect while it plays, so the two never fight
 		const dip = cfg?.duck?.[name];
 		if (dip !== undefined) duckFor(dip, (howl.duration() || 3) * 1000 / rate);
@@ -196,6 +227,9 @@ export const audio = {
 		if (!list.length) return false;
 		const howl = list[Math.max(0, Math.min(list.length - 1, index - 1))];
 		const playing = howl.play();
+		takeLane(name, howl, playing);
+		const dip = cfg?.duck?.[name];
+		if (dip !== undefined) duckFor(dip, (howl.duration() || 2) * 1000);
 		howl.volume(volume * (cfg?.volumes?.[name] ?? 1), playing);
 		return true;
 	},
@@ -233,6 +267,7 @@ export const audio = {
 	/** Loads a game's effects ahead of their first use, so nothing is fetched or decoded mid-spin. */
 	warm: () => {
 		for (const name of Object.keys(cfg?.fx ?? {})) extra(name);
+		for (const name of lane) if (!cfg?.fx?.[name]) get(name as SoundId);
 	},
 	/** Sets the music intensity level, 0 (calm) to 3 (full), cross-fading within the playing piece. */
 	level: (next: number) => {

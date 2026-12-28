@@ -79,8 +79,8 @@ export default {
 		glints: { count: 40, wide: [0.15, 0.48, 1, 0.7], tall: [0, 0.555, 1, 0.76] },
 		clouds: { count: 4, wide: [0.03, 0.28], tall: [0.02, 0.2] },
 	},
-	// the gull only crosses the sky: the bonus wipe stays a plain fade, not a swarm of gulls
-	wipe: { flyers: false },
+	// into and out of the bonus: the sea rises over the screen with the ship on it (28 Dec 2026; it was a plain fade that read as blank)
+	wipe: { flyers: false, tide: 'decor/ship.png' },
 	// the high symbols (map, spyglass, barrel, cutlass) on oak-and-gold plates, so they out-rank the gems
 	// his short small-win reaction on every win (Dec 2026, more interactive after Engine review)
 	polish: { stillCamera: true, spinZoom: false, backgroundBlur: 0.35, smallWin: true },
@@ -120,9 +120,14 @@ export default {
 			anticipation: 'audio/anticipation', transitionOut: 'audio/transition-out',
 			winlow: 'audio/winlow', winover: 'audio/winover', countup: 'audio/countup', countupEnd: 'audio/countup-end',
 		},
-		musicVolume: 0.6,
-		// the reel landing sits back (Dylan, 15 Dec 2026: a bit softer)
-		volumes: { 'sfx.reelstop': 0.45 },
+		// one win or bonus sound at a time over a lowered song (Dylan, 28 Dec 2026: "too many overlaps for wins and bonus")
+		lane: ['sfx.win', 'winlow', 'winover', 'scatter', 'sfx.bonusland', 'sfx.bonustrigger', 'sfx.transition', 'transitionOut', 'stinger.bigwin', 'stinger.maxwin'],
+		duck: { scatter: 0.6, 'sfx.bonustrigger': 0.2, 'sfx.transition': 0.25, transitionOut: 0.25, 'stinger.bigwin': 0.12, 'stinger.maxwin': 0.12, winover: 0.6 },
+		limiter: true,
+		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },
+		musicVolume: 0.5,
+		// the reel landing sits back (Dylan, 15 Dec 2026: a bit softer); the count-up roll is silent, the fanfare plays over it
+		volumes: { 'sfx.reelstop': 0.45, countup: 0, countupEnd: 0 },
 	},
 
 	// the slow spin waits for 3 bonus symbols where fewer can never start a bonus
