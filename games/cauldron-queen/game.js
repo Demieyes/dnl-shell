@@ -82,7 +82,7 @@ export default {
 	// The calm board (28 Dec 2026, docs/ENGINE-TOP30-STUDY.md): quiet lows with no box, each high on its own coloured tile, the wild
 	// and the bonus bigger than their cell, the shop darker behind the board
 	plates: {
-		size: 0.96, flat: true,
+		size: 0.895, flat: true,
 		symbols: ['H1'], fill: 0x8f3d10, rim: 0xd98a2a, glow: 0,
 		sets: [
 			{ symbols: ['H2'], fill: 0x2c6a35, rim: 0x6fae55, glow: 0, flat: true },
