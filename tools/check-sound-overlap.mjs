@@ -34,12 +34,16 @@ page.evaluate(() => setInterval(() => document.querySelector('button.start, .sum
 await page.waitForTimeout(+seconds * 1000);
 const log = (await page.evaluate(() => window.__log)).filter(([t]) => t >= from);
 await browser.close();
-const pairs = {}; let last = ''; const songs = new Set();
+const pairs = {}; const run = {}; let last = ''; const songs = new Set();
 log.forEach(([t, row], i) => {
 	const step = i ? t - log[i - 1][0] : 100;
+	const ringing = [];
 	const long = [...row.filter(([, , loop, d]) => !loop && d > 1.5)];
 	for (const [n, , loop, d] of row) if (loop && d > 10) songs.add(n);
-	for (let a = 0; a < long.length; a++) for (let b = a + 1; b < long.length; b++) { const k = `${long[a][0]} + ${long[b][0]}`; pairs[k] = (pairs[k] ?? 0) + step; }
+	for (let a = 0; a < long.length; a++) for (let b = a + 1; b < long.length; b++) ringing.push([long[a][0], long[b][0]].sort().join(' + '));
+	// the longest single stretch counts: a hand-over is a short fade each time, and those are not added up
+	for (const k of Object.keys(run)) if (!ringing.includes(k)) delete run[k];
+	for (const k of new Set(ringing)) pairs[k] = Math.max(pairs[k] ?? 0, (run[k] = (run[k] ?? 0) + step));
 	const line = row.filter(([, g]) => g > 0.04).map(([n, , ]) => n).sort().join(', ');
 	if (line !== last && process.env.LIST) console.log(((t - from) / 1000).toFixed(1).padStart(6), row.map(([n, g]) => `${n}:${g}`).join('  '));
 	last = line;
