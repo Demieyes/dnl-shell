@@ -55,3 +55,14 @@ python3 tools/check-wins.py <id> <maths folder>
 
 `node tools/check-weight.mjs <id>` (after a build): how much a phone fetches before the first spin, the bonus scene's own
 picture, a win move for every symbol, and the replay card at every size. Any FAIL stops the release.
+
+## What Engine means by "Low quality assets" (their tooltip, seen 27 Dec 2026)
+
+"Heavy reliance on generic or AI art, standard fonts, emoji icons or gradient fills". Any one of these is a FAIL here too:
+
+- **Generic or AI look:** symbols, character and scene must look drawn by one hand. Lay the symbols beside the character at the same size. Shiny, faceted or realistic symbols next to a flat cartoon character fail. So does art that turns to mush at 60 px.
+- **Standard fonts:** win amounts are painted (`ui/digits.png` + `digits` in game.js), never a font. The three games that passed on this shell all have them; Hot Mess, Squawk, Wicker and Gear Jammer did not.
+- **Emoji:** no star eyes, hearts, white ghosts, smileys, or anything a phone keyboard has.
+- **Gradient fills:** panels, buttons and lettering in flat tones with hard edges. The menu wears the game board's own frame (`ui/deck-frame.webp`).
+
+Our own score does not predict theirs: Hot Mess got 8.8 on this sheet and failed.

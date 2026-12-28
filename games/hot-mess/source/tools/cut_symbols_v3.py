@@ -7,7 +7,10 @@ G = 'games/hot-mess/'; SIZE, ART = 512, 492; DARK = np.array((38, 12, 10), np.fl
 OUT = sys.argv[1] if len(sys.argv) > 1 else G + 'assets/symbols'
 NAMES = ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5', 'S', 'M']
 HOLES = {'S'}  # paper seen through the pot's handles
-a = np.array(Image.open(G + 'source/symbols-v3.png').convert('RGB')); H, W = a.shape[:2]
+a = np.array(Image.open(G + 'source/symbols-v3.png').convert('RGB')); a[1024:, :512] = 255
+# L5 again (the first one had star eyes, like an emoji)
+a[1024:, :512] = np.array(Image.open(G + 'source/symbol-L5-v3.png').convert('RGB').resize((512, 512), Image.LANCZOS))
+H, W = a.shape[:2]
 near = (a.min(axis=2) > 236).astype(np.uint8); ff = near.copy(); cv2.floodFill(ff, np.zeros((H + 2, W + 2), np.uint8), (2, 2), 2)
 fg = (ff != 2).astype(np.uint8); n, lab, st, cen = cv2.connectedComponentsWithStats(fg)
 for k, name in enumerate(NAMES):

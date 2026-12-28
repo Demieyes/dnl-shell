@@ -28,6 +28,7 @@
 	import { afterTitle } from '../shell/preload';
 	import SnowFx from './SnowFx.svelte';
 	import SauceBlast from './SauceBlast.svelte';
+	import PaintedAmount, { canPaint, paintedWidth } from './PaintedAmount.svelte';
 	import { preloadBlasts } from '../game/sauceBlast';
 	import { boardMarks } from '../game/stateTumble.svelte';
 
@@ -476,6 +477,19 @@
 		{@const amountW = amountText.length * SYMBOL_SIZE * phoneUp * (game.winFont && winFaceReady ? 0.62 : 0.5) + 20}
 		{@const amountFit = Math.min(1, (layout.width * 0.96) / amountW)}
 		{@const amountHalf = Math.max(SYMBOL_SIZE * 1.4, (amountW * amountFit) / 2)}
+		{#if canPaint(amountText)}
+			{@const h = SYMBOL_SIZE * 1.02 * phoneUp}
+			{@const fit = Math.min(1, (layout.width * 0.96) / (paintedWidth(amountText) * h))}
+			{@const half = Math.max(SYMBOL_SIZE * 1.4, (paintedWidth(amountText) * h * fit) / 2)}
+			<PaintedAmount
+				text={amountText}
+				height={h}
+				x={Math.min(layout.width - half, Math.max(half, stateTumble.amountAt.x))}
+				y={stateTumble.amountAt.y}
+				scale={(0.6 + 0.4 * stateTumble.amountPop) * fit * (stateTumble.calm && !stateTumble.strong ? (game.board?.calmWin?.amount ?? 0.7) : 1)}
+				alpha={stateTumble.amountPop}
+			/>
+		{:else}
 		<Text
 			anchor={0.5}
 			x={Math.min(layout.width - amountHalf, Math.max(amountHalf, stateTumble.amountAt.x))}
@@ -500,6 +514,7 @@
 				dropShadow: { color: 0x000000, alpha: 0.6, blur: 6, distance: 4, angle: Math.PI / 2 },
 			}}
 		/>
+		{/if}
 	{/if}
 	{#each stateTumble.boosts as flying (flying.id)}
 		{@const from = flying.fromSign ? multAt : flying}

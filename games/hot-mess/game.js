@@ -48,7 +48,7 @@ export default {
 		tiles: { H1: 'ui/plate-high.png', H2: 'ui/plate-high.png', H3: 'ui/plate-high.png', H4: 'ui/plate-high.png' }, tileSize: 0.97, shadows: true,
 		// wins under 3x the bet (97 in 100) stay calm: a snappy jump, flash and shine (game/popFx.ts), then a pop; the rest
 		// and the bonus pots jump again and again over bigger light
-		calmWin: { blast: { H1: 'drop', H2: 'crumb', H3: 'drop', H4: 'corn', L1: 'flame', L2: 'ice', L3: 'bolt', L4: 'ghost', L5: 'star' }, below: 300, hold: 640, dim: 0.5, amount: 0.62, pop: { H1: 0xe8301a, H2: 0xff8a2a, H3: 0xf0432e, H4: 0xffd23a, L1: 0xf0402a, L2: 0x4fb4ff, L3: 0x7ddc3a, L4: 0xb455ff, L5: 0xff9a2a, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
+		calmWin: { blast: { H1: 'drop', H2: 'crumb', H3: 'drop', H4: 'corn', L1: 'flame', L2: 'ice', L3: 'bolt', L4: 'drop', L5: 'flame' }, below: 300, hold: 640, dim: 0.5, amount: 0.62, pop: { H1: 0xe8301a, H2: 0xff8a2a, H3: 0xf0432e, H4: 0xffd23a, L1: 0xf0402a, L2: 0x4fb4ff, L3: 0x7ddc3a, L4: 0xb455ff, L5: 0xff9a2a, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
 		 tease: true, symbolScale: { H1: 0.9, H2: 0.86, H3: 0.88, H4: 0.88, S: 1.08, L1: 0.97, L2: 0.95, L3: 0.95, L4: 0.96, L5: 0.95, M: 1.04 } },
 
 	// his clips are filmed with room round him for the raised bottle and the fire; source/tools/key_gator.py
@@ -67,6 +67,8 @@ export default {
 	bonusStart: { style: 'sauce' },
 	cardScene: { glow: '#ff8a2e', bright: true, figureRight: '-3.5vw' },
 	entrance: { style: 'sauce' },
+	// the painted win numbers (source/tools/make_digits.py)
+	digits: { width: 3065, height: 150, glyphs: { 0: [4, 23, 112, 125], 1: [120, 21, 77, 123], 2: [201, 19, 98, 124], 3: [303, 22, 99, 125], 4: [406, 23, 99, 122], 5: [509, 21, 97, 125], 6: [610, 21, 105, 125], 7: [719, 22, 93, 123], 8: [816, 19, 103, 125], 9: [923, 21, 103, 125], '.': [1030, 89, 53, 56], ',': [1087, 77, 52, 67], x: [1143, 35, 115, 109], '+': [1262, 49, 88, 94], '$': [1354, 11, 102, 139], '€': [1460, 26, 104, 124], '£': [1568, 13, 100, 134], '¥': [1672, 22, 114, 124], A: [1790, 21, 119, 123], C: [1913, 24, 104, 125], X: [2021, 23, 116, 124], M: [2141, 23, 129, 122], R: [2274, 19, 116, 126], S: [2394, 20, 104, 125], G: [2502, 22, 105, 124], U: [2611, 22, 109, 123], D: [2724, 20, 114, 125], T: [2842, 22, 105, 124], B: [2951, 24, 110, 124] } },
 	hud: { accent: '#ffc933', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'heat'], tones: ['#200806', '#4a1711', '#e0301a', '#ffb347'] } },
 	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, livingBoard: true, litCharacter: true },
 

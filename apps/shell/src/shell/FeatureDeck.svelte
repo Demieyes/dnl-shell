@@ -114,6 +114,7 @@
 		else if (!pending && event.key === 'ArrowLeft') go(-1);
 	};
 
+	const frameArt = fileUrl('ui/deck-frame.webp');
 	const picture = (feature: Feature) => assetUrl(`card.deck.${feature.slot}`) ?? assetUrl(`card.feature.${feature.slot}`);
 	const lettering = (feature: Feature) => assetUrl(`title.deck.${feature.slot}`) ?? assetUrl(`title.feature.${feature.slot}`);
 	const t = deck.tones;
@@ -124,11 +125,11 @@
 {#snippet cross()}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" /></svg>{/snippet}
 {#snippet line(d: string)}<svg viewBox="0 0 24 24" aria-hidden="true"><path {d} /></svg>{/snippet}
 
-<div class="dlg" class:land class:port={!land} style:--f="{unit}px" style:--panel={t?.[0]} style:--raised={t?.[1]} style:--hot={t?.[2]} style:--small={t?.[3]} style:--fa={deck.frame?.[0]} style:--fb={deck.frame?.[1]} style:--fc={deck.frame?.[2]} role="dialog" aria-modal="true" aria-label="Bonus menu" use:socialText={social}>
+<div class="dlg" class:land class:port={!land} style:--f="{unit}px" style:--frame={frameArt ? `url("${frameArt}")` : undefined} style:--panel={t?.[0]} style:--raised={t?.[1]} style:--hot={t?.[2]} style:--small={t?.[3]} style:--fa={deck.frame?.[0]} style:--fb={deck.frame?.[1]} style:--fc={deck.frame?.[2]} role="dialog" aria-modal="true" aria-label="Bonus menu" use:socialText={social}>
 	<div class="backdrop" role="presentation" onclick={close}></div>
 
 	{#if pending}
-		<section class="panel sheet">
+		<section class="panel sheet" class:framed={Boolean(frameArt)}>
 			<header>
 				<h2>{isBonus(pending) ? 'Play this bonus?' : 'Turn this on?'}</h2>
 				<button type="button" class="close" aria-label="Back" onclick={close}>{@render cross()}</button>
@@ -155,7 +156,7 @@
 			</footer>
 		</section>
 	{:else}
-		<section class="panel menu">
+		<section class="panel menu" class:framed={Boolean(frameArt)}>
 			<header>
 				{#if crest}<img class="crest" src={crest} alt="" />{/if}
 				<h2 class="title"><span>{deck.title[0]}</span><span>{deck.title[1]}</span></h2>
@@ -208,7 +209,8 @@
 		--h: var(--hot, var(--primary));
 		--s: var(--small, #ffb45c);
 		--cream: #fff3df;
-		--wood: linear-gradient(180deg, var(--fa, #f3a23c), var(--fb, #d9801f) 45%, var(--fc, #b45c12));
+		/* flat colours only, two tones with a hard edge: fades read as cheap (Engine: "gradient fills", Dec 27 2026) */
+		--wood: linear-gradient(180deg, var(--fa, #f3a23c) 0 58%, var(--fb, #d9801f) 58%);
 		position: absolute;
 		inset: 0;
 		display: grid;
@@ -232,15 +234,19 @@
 		border-radius: calc(var(--f) * 26);
 		border: calc(var(--f) * 3) solid color-mix(in srgb, var(--h) 45%, var(--p));
 		background:
-			radial-gradient(circle, #ffffff12 calc(var(--f) * 1.3), transparent calc(var(--f) * 1.8)) 0 0 / calc(var(--f) * 13) calc(var(--f) * 13),
-			radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--h) 36%, var(--p)), var(--p) 68%);
+			repeating-linear-gradient(180deg, transparent 0 calc(var(--f) * 58), color-mix(in srgb, var(--p) 55%, #000) calc(var(--f) * 58) calc(var(--f) * 61)),
+			repeating-linear-gradient(180deg, color-mix(in srgb, var(--r) 62%, var(--p)) 0 calc(var(--f) * 61), color-mix(in srgb, var(--r) 42%, var(--p)) calc(var(--f) * 61) calc(var(--f) * 122));
 		box-shadow: 0 calc(var(--f) * 12) calc(var(--f) * 40) #000a;
 		animation: dnl-rise 200ms ease both;
 	}
+	/* ui/deck-frame.webp: the game board's own frame round the panel, a nine-slice with 150 px corners of 400 */
+	.framed { border-color: transparent; background-clip: padding-box; border-radius: calc(var(--f) * 8); }
+	.framed::before { content: ''; position: absolute; z-index: 5; inset: calc(var(--t) * -0.52); border: var(--t) solid transparent; border-image: var(--frame) 150 stretch; pointer-events: none; --t: calc(var(--f) * 46); }
+	.port .framed::before { --t: calc(var(--f) * 30); }
 	.close { display: grid; place-items: center; flex: none; width: calc(var(--f) * 44); height: calc(var(--f) * 44); border-radius: calc(var(--f) * 12); background: var(--r); color: #fff; }
 	.close svg { width: 62%; height: 62%; }
 	.go, .no { display: grid; place-items: center; border-radius: calc(var(--f) * 14); color: #fff; font-size: calc(var(--f) * 20); letter-spacing: 0.02em; }
-	.go { background: linear-gradient(180deg, color-mix(in srgb, var(--h) 84%, #fff), var(--h)); box-shadow: inset 0 calc(var(--f) * -5) 0 #0000003d; text-shadow: 0 calc(var(--f) * 2) 0 #0000004d; }
+	.go { background: var(--h); border: calc(var(--f) * 2.5) solid #2a0503; box-shadow: inset 0 calc(var(--f) * -6) 0 #00000040, inset 0 calc(var(--f) * 3) 0 #ffffff40; text-shadow: 0 calc(var(--f) * 2) 0 #0000004d; }
 	.no { background: var(--r); }
 	.go:not(:disabled):hover { filter: brightness(1.08); }
 	.go:not(:disabled):active { transform: translateY(1px); }
@@ -261,7 +267,7 @@
 	.tabs button { flex: 1; background: var(--r); color: color-mix(in srgb, var(--s) 60%, #fff); font-size: calc(var(--f) * 18); transform: skewX(-9deg); }
 	.tabs button:first-child { border-radius: calc(var(--f) * 14) 0 0 calc(var(--f) * 10); }
 	.tabs button:last-child { border-radius: 0 calc(var(--f) * 10) calc(var(--f) * 14) 0; }
-	.tabs button.on { background: linear-gradient(180deg, color-mix(in srgb, var(--h) 84%, #fff), var(--h)); color: #fff; }
+	.tabs button.on { background: var(--h); color: #fff; }
 
 	.stage { position: relative; flex: 1; min-height: 0; touch-action: pan-y; }
 	.face {

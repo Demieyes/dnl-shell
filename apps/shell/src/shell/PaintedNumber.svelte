@@ -70,7 +70,7 @@
 		position: absolute;
 		inset: 0;
 		-webkit-text-stroke: 0;
-		background: linear-gradient(180deg, #fffac8 8%, #ffd640 38%, #ec9614 54%, #ffc43c 72%, #aa500a 96%);
+		background: linear-gradient(180deg, #ffd640 0 62%, #f0a01e 62%);
 		-webkit-background-clip: text;
 		background-clip: text;
 		color: transparent;
