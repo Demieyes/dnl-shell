@@ -38,7 +38,8 @@ import { getSymbolX } from './utils';
 import { SYMBOL_SIZE } from './constants';
 /** Cauldron Queen: where a cell's middle is on the board, its row counting the padding row as the reels do */
 const cellAt = (cell: { reel: number; row: number }): [number, number] => [getSymbolX(cell.reel), (cell.row - 0.5) * SYMBOL_SIZE];
-const potionsOn = () => game.board?.winFx === 'potion' || game.board?.winFx === 'straw';
+const potionsOn = () => game.board?.winFx === 'potion' || game.board?.winFx === 'straw' || game.board?.winFx === 'ink';
+if (game.board?.winFx === 'ink') fxPalette(0xff2f92, 0x9a3cff);
 if (game.board?.winFx === 'straw') fxPalette(0xf2c25a, 0xd9762e);
 const numRowsShown = numRows;
 let moveKey = 0;
@@ -179,6 +180,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShell.special = Boolean(game.character?.handOver) && (stateShell.moveSpin || armedPurchase()?.kind === 'spin');
 		if (game.polish?.spinZoom && !stateShell.skipping && !stateShell.moveSpin) stateShell.spinPulse += 1;
 		if (bookEvent.gameType === 'basegame') lastBats = [];
+		// Bad Ink: a new round starts with nothing covered (the meter goes; a bonus or a special spin puts it back)
+		if (bookEvent.gameType === 'basegame') stateShell.cover = null;
 		if (bookEvent.gameType === 'basegame' && lastThunderIndex !== bookEvent.index - 1) stateGame.thunderMult = null;
 		if (!tumbling) {
 			if (!spinWon) spinStreak = 0;
@@ -660,6 +663,40 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	spots: async (bookEvent: BookEventOfType<'spots'>) => {
 		// Cauldron Queen: the wilds of this spin leave their multipliers in their spots (components/SpotMark.svelte)
 		stateGame.spots = bookEvent.spots;
+	},
+	coverUp: async (bookEvent: BookEventOfType<'coverUp'>) => {
+		// Bad Ink's Cover-Up (shell/CoverMeter.svelte). The maths lands covered colours as wild ink already, so this event has two
+		// jobs: keep the meter (which colours are covered, which is next, the multiplier), and, on the spin a needle lands, ink over
+		// the bottles of the colour it adds: he lunges at the board, each bottle is splashed and turns wild (the tiger on reel 1),
+		// left to right, and only then does the spin pay.
+		const was = stateShell.cover;
+		const grew = Boolean(was) && bookEvent.multiplier > (was?.multiplier ?? 1);
+		stateShell.cover = { covered: bookEvent.covered, fresh: bookEvent.new, multiplier: bookEvent.multiplier, grew, key: bookEvent.index + 1 };
+		const turn = (change: (typeof bookEvent.changes)[number]) => {
+			const reelSymbol = stateGame.board[change.reel]?.reelState.symbols[change.row];
+			if (reelSymbol) reelSymbol.rawSymbol = change.symbol === 'W' ? { name: 'W', wild: true, multiplier: 1 } : { name: change.symbol };
+			return reelSymbol;
+		};
+		if (stateShell.skipping) return void bookEvent.changes.forEach(turn);
+		const pace = stateShellDerived.pace();
+		if (bookEvent.start) return void (await waitForTimeout(650 * pace));
+		if (bookEvent.new.length || grew) {
+			stateShellDerived.react(game.coverUp?.clip ?? 'win');
+			if (!audio.fx('needle')) audio.play('sfx.bonusland', 0.7);
+			await waitForTimeout(420 * pace);
+		}
+		const cells = [...bookEvent.changes].sort((a, b) => a.reel - b.reel || a.row - b.row);
+		// (a board full of one colour is not a slow march: the gap shrinks so the whole cover takes about a second)
+		const gap = Math.max(35, Math.min(120, 1100 / Math.max(1, cells.length))) * pace;
+		for (const [n, change] of cells.entries()) {
+			const reelSymbol = turn(change);
+			if (!reelSymbol) continue;
+			potionFx.splash(...cellAt(change), SYMBOL_SIZE);
+			reelSymbol.symbolState = 'land';
+			if (n % 2 === 0) audio.play('sfx.wildland', 0.7);
+			await waitForTimeout(gap);
+		}
+		if (cells.length || grew) await waitForTimeout(380 * pace);
 	},
 	power: async (bookEvent: BookEventOfType<'power'>) => {
 		// Cauldron Queen: her next spell is a step stronger (shell/PowerMeter.svelte)

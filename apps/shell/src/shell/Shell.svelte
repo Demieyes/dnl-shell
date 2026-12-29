@@ -46,6 +46,7 @@
 	import Road from './Road.svelte';
 	import Moves from './Moves.svelte';
 	import PowerMeter from './PowerMeter.svelte';
+	import CoverMeter from './CoverMeter.svelte';
 	import BonusLook from './BonusLook.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import MessagePanel from './MessagePanel.svelte';
@@ -195,6 +196,7 @@
 			{#if game.character?.throw}<Throws />{/if}
 			{#if game.moves}<Moves {rect} portrait={layoutType === 'portrait'} />{/if}
 			{#if stateShell.power}<PowerMeter {rect} />{/if}
+			{#if stateShell.cover && game.coverUp}<CoverMeter {rect} portrait={layoutType === 'portrait'} />{/if}
 			<Logo />
 			<Ambient />
 			<Life layer="front" />

@@ -113,6 +113,10 @@ type Move = {
 };
 // Cauldron Queen's bonus: how strong her next spell is, sent as the bonus opens and after each one
 type Power = { index: number; type: 'power'; power: number; was: number };
+// Bad Ink's Cover-Up: the bottle colours covered in ink so far and the ones this event adds; the cells of this board that the
+// new colour turns into wild ink (the tiger on reel 1); the free spins' win multiplier (it grows once all five are covered).
+// start: the colours a bonus opens with, before its first spin.
+type CoverUp = { index: number; type: 'coverUp'; covered: string[]; new: string[]; changes: (Position & { symbol: string })[]; multiplier: number; start: boolean };
 // Cauldron Queen's bonus: the multiplier every spot remembers; the next wild that lands there adds to it
 type Spots = { index: number; type: 'spots'; spots: (Position & { multiplier: number })[] };
 // Wicker Husband: every sticky wild on the board this spin; isNew marks those that just landed (or grew)
@@ -151,6 +155,7 @@ export type BookEvent =
 	| Hitch
 	| StickyWilds
 	| Power
+	| CoverUp
 	| Spots
 	| Move
 	| CauldronSync

@@ -25,7 +25,9 @@ export default {
 
 	// He stands on the left and faces the board; the logo takes the right. Two drawn poses moved by code
 	// (source/tools/make_clips.mjs): he is filmed small in the canvas so the lunge fits, and grown here.
-	character: { side: 'left', scale: 0.92, shift: -0.06, canvas: [900, 1600], portrait: true, portraitScale: 1.3, clipMs: 4000, tap: true },
+	character: { side: 'left', scale: 0.92, shift: -0.06, canvas: [900, 1600], portrait: true, portraitScale: 1.3, clipMs: 4000, tap: true,
+		// what he does as a spin starts and when left alone: a quick lunge at the board, a caffeine jolt (source/tools/make_clips.mjs)
+		extras: ['idle2', 'idle3'], spinBeats: ['idle2', 'idle3'], clipLengths: { idle2: 1600, idle3: 1500 } },
 
 	intro: {
 		volatility: 4,
@@ -50,7 +52,14 @@ export default {
 	// the entrance: ink floods down the screen and drains, the board drops in, he bursts up out of it
 	entrance: { style: 'sauce', tones: ['#12060f', '#2a0b22', '#5a1445', '#a0124f', '#e2207a', '#ff7fb8'] },
 	bonusStart: { style: 'sauce' },
+	// the change from the shop to the free spins and back: a tide of ink rolls over the screen with a bottle riding it
+	// (shell/Tide.svelte; pink on the way in, violet on the way out)
+	wipe: { tide: 'decor/rider.png', tones: [{ back: '#ff8fc4', mid: '#f0328a', front: '#b8145e', dark: '#6a1048', ink: '#16060f', foam: '#ffe0ee' }, { back: '#c59bff', mid: '#8a3fe0', front: '#55209c', dark: '#30105e', ink: '#0e0518', foam: '#eadcff' }] },
 	// STAND-IN: how each symbol moves when it wins (apps/shell/src/game/react.ts); pick what suits the art
+	// every symbol's own animation, made in code from its picture (source/tools/sprite_moves.py, tools/spritekit.py): it plays when the
+	// symbol wins, as a quiet spin comes to rest, and now and then while it rests (liveAtRest)
+	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 24, ms: 1400 }, H2: { frames: 24, ms: 1400 }, H3: { frames: 24, ms: 1400 }, H4: { frames: 24, ms: 1400 }, L1: { frames: 24, ms: 1400 }, L2: { frames: 24, ms: 1400 }, L3: { frames: 24, ms: 1400 }, L4: { frames: 24, ms: 1400 }, L5: { frames: 24, ms: 1400 }, S: { frames: 24, ms: 1400 }, W: { frames: 24, ms: 1400 } } },
+	liveAtRest: ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5', 'S', 'W'],
 	react: { H1: 'nod', H2: 'pop', H3: 'hop', H4: 'swing', L1: 'hop', L2: 'swing', L3: 'pop', L4: 'hop', L5: 'swing', W: 'flare', S: 'jump' },
 	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	ambient: {},
@@ -97,6 +106,11 @@ export default {
 	],
 
 	strictLadder: true,
+
+	// Cover-Up's meter on the frame (shell/CoverMeter.svelte): the bottle colours in the order the maths covers them (10, J, Q, K, A),
+	// and pink and violet ink splashes as a bottle is covered (board.winFx)
+	coverUp: { order: ['L5', 'L4', 'L3', 'L2', 'L1'], clip: 'win' },
+	board: { winFx: 'ink' },
 
 	bonus: {
 		name: 'Cover-Up',

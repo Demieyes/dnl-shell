@@ -468,7 +468,8 @@
 			if (!beats.length || stateShell.turbo || stateShell.characterClip !== 'idle' || stateShell.overlay || stateShell.scene === 'bonus' || performance.now() < beatOver) return;
 			// (one that has not loaded yet is left for a later spin: asked for early it showed him twice, the beat over his rest
 			// clip. The other one goes in its place if it is there.)
-			const ready = [1, 2].map((step) => (beat + step) % beats.length).find((index) => usePictures || arrived[beats[index]]);
+			// (a character whose clips are not kept waiting, no handOver, loads a beat as he does any reaction)
+			const ready = [1, 2].map((step) => (beat + step) % beats.length).find((index) => usePictures || !handOver || arrived[beats[index]]);
 			if (ready === undefined) return;
 			beat = ready;
 			beatOver = performance.now() + (game.character.clipLengths?.[beats[beat]] ?? 1700) + 300;

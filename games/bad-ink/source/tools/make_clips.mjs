@@ -45,19 +45,26 @@ const CLIPS={
  bigwin:t=>t<0.14?show(p1,crouch(t,0,0.14)):t<3.4?show(p2,lunge(t,0.14,1.5,1.8)):show(p1,{...rest(t),...land(t,3.4)}),
  bonus:t=>t<0.14?show(p1,crouch(t,0,0.14)):t<1.1?show(p2,lunge(t,0.14)):t<1.75?show(p1,jump(t,1.1,1.75)):t<2.75?show(p2,lunge(t,1.75,2,1.4)):t<3.4?show(p1,jump(t,2.75,3.4)):show(p1,{...rest(t),...land(t,3.4)}),
  tease:t=>{const k=smooth(0,0.5,t)*(1-smooth(3.6,4,t)),j=shake(t,1+3.2*k*(0.6+0.4*sin(TAU*1.5*t)));show(p1,{x:j.x+10*k,y:j.y,r:4*k,sx:1+0.05*k,sy:1-0.07*k+0.012*sin(TAU*3*t)*k})},
+ // what he does as a spin starts, and now and then when left alone (game.character.spinBeats, extras; studio rule 17):
+ // idle2: a quick lunge at the board and back; idle3: a caffeine jolt, a startled hop and a shiver
+ idle2:t=>t<0.12?show(p1,crouch(t,0,0.12)):t<0.95?show(p2,lunge(t,0.12,1.5,1.2)):show(p1,{...rest(t),...land(t,0.95)}),
+ idle3:t=>{if(t<0.1)return show(p1,crouch(t,0,0.1));if(t<0.5){const p=(t-0.1)/0.4,up=sin(Math.PI*p),j=shake(t,3.2);return show(p1,{x:j.x,y:-58*up+j.y,sx:1-0.05*up,sy:1+0.07*up,r:-3.5*sin(TAU*p)})}const j=shake(t,1+3*exp(-5*(t-0.5)));return show(p1,{...rest(t),x:j.x,y:j.y,...land(t,0.5)})},
  letdown:t=>{const k=smooth(0.05,0.35,t)*(1-smooth(3.3,3.9,t)),sag=exp(-5*Math.max(t-0.05,0))*cos(13*t),j=shake(t,1-0.7*k);show(p1,{x:j.x-8*k,y:j.y,r:-5*k+1.2*k*sin(TAU*0.75*t),sx:1+0.06*k+0.04*sag*k,sy:1-0.09*k-0.05*sag*k})},
 };
 window.seek=(c,t)=>CLIPS[c](t);
 </script>`;
 fs.writeFileSync('/tmp/bi_clips.html', page1);
-const want = process.argv.slice(2).length ? process.argv.slice(2) : ['idle', 'win', 'bigwin', 'bonus', 'tease', 'letdown'];
+const want = process.argv.slice(2).length ? process.argv.slice(2) : ['idle', 'idle2', 'idle3', 'win', 'bigwin', 'bonus', 'tease', 'letdown'];
+const LEN = { idle2: 1.6, idle3: 1.5 }; // seconds, where a clip is not the usual four
 const b = await chromium.launch({ executablePath: process.env.CHROME });
 const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
 p.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 300)));
 await p.goto('file:///tmp/bi_clips.html'); await p.waitForTimeout(500);
 for (const c of want) {
 	const dir = '/tmp/bi_clip'; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
-	for (let i = 0; i < FPS * SECS; i++) { await p.evaluate(([c, t]) => window.seek(c, t), [c, i / FPS]); await p.screenshot({ path: `${dir}/${String(i).padStart(4, '0')}.png`, omitBackground: true }); }
+	for (let i = 0; i < Math.round(FPS * (LEN[c] ?? SECS)); i++) { await p.evaluate(([c, t]) => window.seek(c, t), [c, i / FPS]); await p.screenshot({ path: `${dir}/${String(i).padStart(4, '0')}.png`, omitBackground: true }); }
+	// his rest is then brought to life part by part (source/tools/life.py), before it is encoded
+	if (c === 'idle') execFileSync('python3', [G + 'source/tools/life.py', dir], { stdio: 'inherit' });
 	const out = `${G}assets/character/${c}`;
 	execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', dir + '/%04d.png', '-vf', `scale=${W}:${H}:flags=lanczos`, '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '30', '-deadline', 'good', '-cpu-used', '2', '-row-mt', '1', '-auto-alt-ref', '0', out + '.webm']);
 	execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', dir + '/%04d.png', '-vf', 'scale=450:800:flags=lanczos', '-c:v', 'libwebp_anim', '-lossless', '0', '-q:v', '58', '-loop', '0', out + '.webp']);

@@ -301,7 +301,7 @@
 				{/each}
 			</Container>
 		{/if}
-		{#if game.board?.winFx === 'potion'}<SnowFx />{/if}
+		{#if game.board?.winFx === 'potion' || game.board?.winFx === 'ink'}<SnowFx />{/if}
 		{#each context.stateGame.heldPotions as potion (potion.id)}
 			<HeldPotion {potion} />
 		{/each}

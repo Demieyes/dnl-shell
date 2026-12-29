@@ -216,7 +216,7 @@ export type GameDefinition = {
 			/** the wins from `below` up, and the bonus symbols of a trigger, make the same jump again and again (every `beat` seconds)
 			 *  over bigger light, instead of a filmed clip */
 			strong?: { hold: number; beat: number; dim?: number; trigger?: number } };
-		winFx?: 'snow' | 'potion' | 'straw' | 'fire';
+		winFx?: 'snow' | 'potion' | 'straw' | 'fire' | /* Bad Ink: pink and violet splashes as a bottle is inked over */ 'ink';
 		/** tumbling boards: the winners blow up as in calmWin.blast, with any way of showing the win: symbol name -> [bits, colour] */
 		winBlast?: { symbols: Record<string, [import('./sauceBlast').Bit, number]>; ground?: 'sauce' | 'smoke' };
 		/** reel boards, where winners stay put: each winner goes off in a flash with its own bits flying (game/sauceBlast.ts), reel by
@@ -296,6 +296,9 @@ export type GameDefinition = {
 	/** symbols that play their living clip on their own now and then while they rest (every 4 to 9 s, each
 	 *  on its own timer), as well as on a win: Captain Squawk's gold coins */
 	liveAtRest?: string[];
+	/** Bad Ink's Cover-Up: the bottle colours in the order they are covered, for the meter under the board (shell/CoverMeter.svelte);
+	 *  clip: what he plays as he covers one (default 'win'); label: the meter's word */
+	coverUp?: { order: string[]; clip?: 'win' | 'bonus' | 'bigwin'; label?: string };
 	/** symbols that play their living clip as they land */
 	liveOnLand?: string[];
 	/** symbols that play their living clip at each grab (stateGame.coinShine), with the coins: the parrot */
