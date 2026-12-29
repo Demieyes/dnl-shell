@@ -26,7 +26,7 @@ def plank(x,y,X,YY,along,face=(205,118,48,255),dark=(158,82,30,255),lite=(231,15
     n=14; j=lambda a: rnd.uniform(-a,a)
     if along=='x': pts=[(x+(X-x)*i/n,y+j(3)) for i in range(n+1)]+[(X+j(7),y+(YY-y)*i/3) for i in (1,2)]+[(X-(X-x)*i/n,YY+j(3)) for i in range(n+1)]+[(x+j(7),YY-(YY-y)*i/3) for i in (1,2)]
     else: pts=[(x+(X-x)*i/3,y+j(7)) for i in range(4)]+[(X+j(3),y+(YY-y)*i/n) for i in range(1,n)]+[(X-(X-x)*i/3,YY+j(7)) for i in range(4)]+[(x+j(3),YY-(YY-y)*i/n) for i in range(1,n)]
-    m=Image.new('L',fr.size); ImageDraw.Draw(m).polygon([(a*Q,b*Q) for a,b in pts],fill=255); inner=m.filter(ImageFilter.MinFilter(4*Q*2+1))
+    m=Image.new('L',fr.size); ImageDraw.Draw(m).polygon([(min(W-3,max(3,a))*Q,b*Q) for a,b in pts],fill=255); inner=m.filter(ImageFilter.MinFilter(4*Q*2+1))
     fr.paste(INK,(0,0),m); t=Image.new('RGBA',fr.size,face); q=ImageDraw.Draw(t)
     if along=='x': q.rectangle((x*Q,(YY-(YY-y)*.27)*Q,X*Q,(YY+9)*Q),fill=dark); q.rectangle((x*Q,(y-9)*Q,X*Q,(y+13)*Q),fill=lite)
     else: q.rectangle(((X-(X-x)*.27)*Q,y*Q,(X+9)*Q,YY*Q),fill=dark); q.rectangle(((x-9)*Q,y*Q,(x+13)*Q,YY*Q),fill=lite)
