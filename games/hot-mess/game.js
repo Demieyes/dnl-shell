@@ -86,7 +86,9 @@ export default {
 	},
 
 	// only the bomb is filmed: its blast (source/live2), with the new bomb painted into it (source/tools/bomb_blast.py)
-	liveSymbols: { frame: 352, cols: 6, clips: { M: { frames: 30, ms: 1500, scale: 1024 / 460, anchorY: 0.5273, glance: false, front: true } } },
+	// every other symbol's own animation is made in code from its picture, at no cost (source/tools/sprite_moves.py, tools/spritekit.py;
+	// Engine's Discord, 29 Dec 2026: "the symbols on the reels feel a bit static... try using sprite sheets")
+	liveSymbols: { frame: 352, cols: 6, clips: { M: { frames: 30, ms: 1500, scale: 1024 / 460, anchorY: 0.5273, glance: false, front: true }, H1: { frames: 24, ms: 1400, frame: 256, scale: 768 / 560 }, H2: { frames: 24, ms: 1400, frame: 256, scale: 768 / 560 }, H3: { frames: 24, ms: 1400, frame: 256, scale: 768 / 560 }, H4: { frames: 24, ms: 1400, frame: 256, scale: 768 / 560 }, L1: { frames: 24, ms: 1400, frame: 256, scale: 768 / 560 }, L2: { frames: 24, ms: 1400, frame: 256, scale: 768 / 560 }, L3: { frames: 24, ms: 1400, frame: 256, scale: 768 / 560 }, L4: { frames: 24, ms: 1400, frame: 256, scale: 768 / 560 }, L5: { frames: 24, ms: 1400, frame: 256, scale: 768 / 560 }, S: { frames: 24, ms: 1400, frame: 256, scale: 768 / 560 } } },
 
 	// each symbol's own move when it wins (apps/shell/src/game/react.ts), until its animated clip is in
 	react: { H1: 'swing', H2: 'nod', H3: 'hop', H4: 'pop', S: 'jump', M: 'flare', L1: 'swing', L2: 'nod', L3: 'pop', L4: 'nod', L5: 'pop' },

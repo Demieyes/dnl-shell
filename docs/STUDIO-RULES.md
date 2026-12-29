@@ -289,3 +289,9 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    keeps its approved size with frameArt.bleed). Captain Squawk's frame was redrawn with whole corner plates. Still open per game: sharp
    character animation (the softness is in the AI videos, measured against the originals), an animation for every symbol, clear high and
    low symbols in Wicker Husband, Gear Jammer and Captain Squawk. All three published games have every symbol animated.
+   The free way to animate every symbol (Dylan, 29 Dec 2026: "the non fancy version for now"): tools/spritekit.py moves the symbol's own
+   picture in code (parts turned about their joints, flames swayed from their roots, a hop and a squash) and adds small effects in the game's
+   own style; a game's moves are in games/<id>/source/tools/sprite_moves.py. Sheets of 24 frames at 256 px. Hot Mess (10 symbols) and Wicker
+   Husband (16) were done this way first. The three published games used filmed clips (about 7 Layer credits a symbol) or a rig, so how
+   reviewers take the free version is not yet known.
+

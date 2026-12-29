@@ -85,6 +85,11 @@ export default {
 	// he strolls in and burps as the game opens (Dylan, Dec 2026)
 	entrance: { style: 'move', move: 'M5' },
 	// each symbol's own move when it wins (shell game/react.ts)
+	// every symbol's own animation, made in code from its picture at no cost (source/tools/sprite_moves.py, tools/spritekit.py;
+	// Engine's Discord, 29 Dec 2026: "the symbols on the reels feel a bit static... try using sprite sheets"). It plays when the
+	// symbol wins, and now and then while it rests (liveAtRest), so the board is never still.
+	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 24, ms: 1400 }, H2: { frames: 24, ms: 1400 }, H3: { frames: 24, ms: 1400 }, H4: { frames: 24, ms: 1400 }, L1: { frames: 24, ms: 1400 }, L2: { frames: 24, ms: 1400 }, L3: { frames: 24, ms: 1400 }, L4: { frames: 24, ms: 1400 }, L5: { frames: 24, ms: 1400 }, S: { frames: 24, ms: 1400 }, W: { frames: 24, ms: 1400 }, M1: { frames: 24, ms: 1400 }, M2: { frames: 24, ms: 1400 }, M3: { frames: 24, ms: 1400 }, M4: { frames: 24, ms: 1400 }, M5: { frames: 24, ms: 1400 } } },
+	liveAtRest: ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5', 'S', 'W'],
 	react: { H1: 'nod', H2: 'sizzle', H3: 'pop', H4: 'unfold', L1: 'roll', L2: 'hop', L3: 'slap', L4: 'swing', L5: 'flip', W: 'flare', S: 'jump' },
 	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 

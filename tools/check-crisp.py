@@ -40,6 +40,14 @@ def check(game):
         rows.append(('FAIL' if cut else 'ok', 'frame art cut by the picture edge: ' + (', '.join(f'{k} {v:.0%}' for k, v in cut.items()) if cut else 'none')))
     # 3 and 4 symbol sheets
     names = sorted(os.path.basename(p)[:-4] for p in glob.glob(base + 'assets/symbols/*.png') if '.' not in os.path.basename(p)[:-4])
+    try:  # only the symbols that land on the reels (the maths' own list): not a feature's card pictures kept beside them
+        listed = json.load(open(base + 'math/config_fe.json'))['symbols']
+        on_reels = set()
+        for x in (listed if isinstance(listed, list) else [listed]):
+            on_reels |= set(x) if isinstance(x, dict) else {x}
+        names = [n for n in names if n in on_reels] or names
+    except Exception:
+        pass
     sheets = {os.path.basename(p).split('.')[0]: p for p in glob.glob(base + 'assets/symbols/live/*') if p.lower().endswith(('.webp', '.png'))}
     rigged = 'l2d' in cfg
     missing = [n for n in names if n not in sheets]
