@@ -76,3 +76,4 @@ stop before Publish / Start Approval for Dylan to confirm.
 - Then launch with `?launch=true&...&math=<n>&front=<n>` and spin once: both took the bet and landed.
 
 - Dice Yard front end v5 (0.5.0) uploaded 29 Dec 2026 with maths v3: smooth clips, idle acts, landings. 44 files changed, 239 reused. Not submitted.
+- Dice Yard front end v6 (0.6.0) uploaded 29 Dec 2026 with maths v3: a paid nest shows x64 and the coin worth, the pay jumps out on its own. 5 files changed, 278 unchanged. Bumper Crop played on Engine: $230.40, adds up. Not submitted. Store films still show the old nests.
