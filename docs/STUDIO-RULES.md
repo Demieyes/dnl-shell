@@ -266,7 +266,7 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    passed review measure 75 to 157 there; Cauldron Queen measured 334 to 362 when it got "Poor animations" x3 (28 Dec 2026).
 10. **The character acts on every card**: the Free Spins and Total Win cards play one of her filmed clips (`game.cardScene.clips`), never a still that
    sways (Dylan, 28 Dec 2026). Pick clips where the face stays clean in every frame, and look at them on a phone: nothing runs behind the words.
-11. **One buy, one round**: a bought bonus or special spin is let go when its round ends, so the next press of Spin costs the normal bet
+11. **One buy, one round**: a bought bonus or special spin is let go when its round ends, so the next press of Spin costs the normal bet (Dice Studios asked for the other way for special spins, Dec 2026: `polish.keepSpins` keeps one chosen, at its price in the bar, until the X is pressed; a bought bonus is still one round)
    (game/utils.ts, playBet). Only an enhancer stays on.
 12. **A multiplier badge is small**: at most 0.42 of a symbol, in its corner, and WILD can be read in full (`WILD_BADGE`, game/constants.ts).
 13. **Films are shot large**: she fills the picture (source/character/card-first.png), so no screen draws her bigger than she was filmed.

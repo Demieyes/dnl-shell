@@ -38,7 +38,10 @@ for (const slot of manifest) {
 		const own = slot.id === 'ui.digits' && gameDef?.digits && meta.width === gameDef.digits.width && meta.height === gameDef.digits.height;
 		// a logo may be any shape: the game measures it (shell/Logo.svelte), so it only has to be sharp enough
 		const logo = slot.id === 'title.logo' && meta.width >= 900 && meta.width / meta.height >= 1.3;
-		if (!own && !logo && (meta.width !== slot.size[0] || meta.height !== slot.size[1])) {
+		// the title films' stills are the films' own shape (game.titleScreen.filmsAspect)
+		const [fw, fh] = String(gameDef?.titleScreen?.filmsAspect ?? '').split('/').map(Number);
+		const still = slot.id.startsWith('card.callout.') && fw > 0 && meta.width >= 640 && Math.abs(meta.width / meta.height - fw / fh) < 0.02;
+		if (!own && !logo && !still && (meta.width !== slot.size[0] || meta.height !== slot.size[1])) {
 			status = `WRONG SIZE ${meta.width}x${meta.height}, wants ${slot.size.join('x')}`;
 		}
 	}

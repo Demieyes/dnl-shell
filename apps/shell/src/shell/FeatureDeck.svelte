@@ -5,7 +5,7 @@
 	import { stateBet, stateConfig } from 'state-shared';
 
 	import { getContext } from '../game/context';
-	import { game, features, getModeStats, BASE_MODE, type Feature } from '../game/gameConfig';
+	import { game, features, getModeStats, BASE_MODE, type Feature, staysOn } from '../game/gameConfig';
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { formatMoney, socialText } from './format';
@@ -20,8 +20,6 @@
 	const social = $derived(Boolean(stateShellDerived.jurisdiction().socialCasino));
 
 	/** slots 7 to 9 of the ladder start a bonus straight away (9 is often a mystery one) */
-	/** only an enhancer stays on; everything else is one round (game/utils.ts, playBet) */
-	const staysOn = (feature: Feature) => feature.kind === 'chance';
 	const isBonus = (feature: Feature) => feature.kind === 'buy' || feature.slot >= 7;
 
 	// ---- what is on show ----------------------------------------------------

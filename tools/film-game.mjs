@@ -36,6 +36,7 @@ await page.waitForSelector('.title .tap.on, .intro:not(.title)', { timeout: 1200
 await page.waitForTimeout(2500);
 await page.locator('.intro').click({ force: true });
 await page.waitForSelector('.hud .bar');
+if (process.env.ALONE) await page.addStyleTag({ content: '.stage .character { visibility: hidden !important; } .stage .character * { visibility: hidden !important; }' }); // the board without him: a hand of his at the edge of a small film looks cut off
 await page.waitForTimeout(4000);
 if (mode !== 'base') {
 	await page.locator('.bonus-btn').click(); await page.waitForTimeout(1200);
@@ -47,16 +48,19 @@ await page.clock.pauseAt(now + 1500);
 await page.evaluate(() => window.__hold());
 await page.locator('.spin').first().click();
 fs.mkdirSync(out, { recursive: true });
+// WAIT_FOR: a selector; the film starts `from` seconds after it first shows (a wheel that turns up in the middle of a bonus)
+let base = process.env.WAIT_FOR ? null : 0;
 const DT = 1000 / +(process.env.STEP ?? 24); let k = 0; let t = 0;
-const last = +from + +seconds;
-while (t < last) {
+while (base === null || t < base + +from + +seconds) {
+	if (base === null && t > 90) throw new Error('never showed: ' + process.env.WAIT_FOR);
+	if (base === null && (await page.locator(process.env.WAIT_FOR).count())) base = t;
 	await page.clock.runFor(DT);
 	await page.evaluate((dt) => window.__tick(dt), DT);
 	const card = page.locator('.start .tap.ready');
 	if (await card.count()) { await page.mouse.click(+W / 2, +H * 0.3); await page.clock.runFor(DT); continue; }
 	t += DT / 1000;
-	if (process.env.EVERY && t >= +from && Math.round(t * 24) % +process.env.EVERY === 0) await page.screenshot({ path: `${out}/look-${t.toFixed(2).padStart(6, '0')}.jpg`, type: 'jpeg', quality: 70 });
-	if (!process.env.EVERY && t >= +from) { await page.screenshot({ path: `${out}/${String(k++).padStart(4, '0')}.png`, clip: { x: +x, y: +y, width: +w, height: +h } }); }
+	if (process.env.EVERY && t >= (base ?? 0) + +from && Math.round(t * 24) % +process.env.EVERY === 0) await page.screenshot({ path: `${out}/look-${t.toFixed(2).padStart(6, '0')}.jpg`, type: 'jpeg', quality: 70 });
+	if (!process.env.EVERY && base !== null && t >= base + +from) { await page.screenshot({ path: `${out}/${String(k++).padStart(4, '0')}.png`, clip: { x: +x, y: +y, width: +w, height: +h } }); }
 }
 console.log(k, 'frames');
 await browser.close();

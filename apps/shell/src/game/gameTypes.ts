@@ -88,7 +88,7 @@ export type GameDefinition = {
 		/** show the intro films (intro.callouts[].video) as two small framed cards on the title screen */
 		films?: boolean;
 		/** on a phone, stand the two films in a column at the left so they never cover the character's face */
-		/** their width on a wide screen, e.g. '21vw' */ filmsWide?: string; filmsColumn?: boolean;
+		/** the films' shape, '16 / 10' when unset: Dice Yard's show the square of nests alone */ filmsAspect?: string; /** their width on a wide screen, e.g. '21vw' */ filmsWide?: string; filmsColumn?: boolean;
 		/** on upright screens: how far he stands from the right edge */
 		heroRight?: string;
 		/** on upright screens: his size, 1 as usual, so the films clear his face */
@@ -245,7 +245,7 @@ export type GameDefinition = {
 	 * clip (character/smallwin) on every win below the banners. anticipation: he plays his anticipation clip
 	 * (character/anticipate) as the bonus symbols build up, two short of the trigger.
 	 */
-	polish?: { /** every win is bigger (Dylan, 29 Dec 2026: "the wins need to be more exaggerated"): the winners swell, coins are thrown out over the board, the amount grows with the win and counts up, the board jolts, the banners start louder, and the character hops with every spin and win */ bigWins?: boolean; /** the character is never still for long between spins */ restless?: boolean; /** the big win screen darkens the board but not the character (right-hand side games) */ litCharacter?: boolean; /** the camera never pushes in for the tease or the bonus trigger (Dylan, Dec 2026: far too much, and it made the game stutter) */ stillCamera?: boolean; spinZoom?: boolean; backgroundBlur?: number; livingBoard?: boolean; smallWin?: boolean; anticipation?: boolean };
+	polish?: { /** every win is bigger (Dylan, 29 Dec 2026: "the wins need to be more exaggerated"): the winners swell, coins are thrown out over the board, the amount grows with the win and counts up, the board jolts, the banners start louder, and the character hops with every spin and win */ /** a special spin stays chosen, spin after spin, until the player turns it off */ keepSpins?: boolean; bigWins?: boolean; /** the character is never still for long between spins */ restless?: boolean; /** the big win screen darkens the board but not the character (right-hand side games) */ litCharacter?: boolean; /** the camera never pushes in for the tease or the bonus trigger (Dylan, Dec 2026: far too much, and it made the game stutter) */ stillCamera?: boolean; spinZoom?: boolean; backgroundBlur?: number; livingBoard?: boolean; smallWin?: boolean; anticipation?: boolean };
 	liveSymbols?: { frame: number; cols: number; scale?: number; clips: Record<string, { frames: number; ms: number; /** its own frame size, scale and middle, for a clip filmed with room for fire round it */ frame?: number; scale?: number; anchorY?: number; /** false: never played between spins (livingBoard), for an effect so big it would read as a win */ glance?: boolean; /** it climbs out of its cell: drawn over every neighbour while it plays */ front?: boolean }> };
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
 	ambient?: {

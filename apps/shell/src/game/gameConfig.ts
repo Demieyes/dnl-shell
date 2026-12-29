@@ -87,6 +87,8 @@ export const modes: Mode[] = Object.entries(math.betModes).map(([key, value]) =>
 	feature: featureByMode.get(key),
 }));
 
+/** what stays chosen after its round: an enhancer always; a special spin too with game.polish.keepSpins (Dice Studios, Dylan 29 Dec 2026). A bought bonus never does. */
+export const staysOn = (feature: { kind?: string }) => feature.kind === 'chance' || Boolean(game.polish?.keepSpins && feature.kind === 'spin');
 export const BASE_MODE = 'base';
 export const getMode = (key: string) =>
 	modes.find((mode) => mode.key.toLowerCase() === key.toLowerCase()) ?? modes[0];

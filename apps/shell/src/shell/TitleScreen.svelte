@@ -164,7 +164,7 @@
 	{/if}
 
 	{#if films.length}
-		<div class="films" class:column={game.titleScreen?.filmsColumn} class:wide={game.titleScreen?.filmsWide} style:--wide={game.titleScreen?.filmsWide}>
+		<div class="films" class:column={game.titleScreen?.filmsColumn} class:wide={game.titleScreen?.filmsWide} style:--wide={game.titleScreen?.filmsWide} style:--shape={game.titleScreen?.filmsAspect}>
 			{#each films as film, i}
 				<figure class="film" class:carved={Boolean(signs)}>
 					<div class="screen">
@@ -297,7 +297,7 @@
 		display: block;
 		background: #1a0c04;
 		width: 100%;
-		aspect-ratio: 16 / 10;
+		aspect-ratio: var(--shape, 16 / 10);
 		object-fit: cover;
 		border-radius: 0.8vmin;
 		box-shadow: 0 0 0 0.35vmin #f2b53a, 0 0 0 0.8vmin #4a2810, 0 0 0 1vmin #1a0c04, 0 1vmin 2.4vmin rgba(0, 0, 0, 0.5);

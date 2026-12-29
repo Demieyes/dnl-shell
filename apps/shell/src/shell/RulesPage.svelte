@@ -6,7 +6,7 @@
 	// maths config, so the page cannot disagree with the maths files.
 	import { stateBet } from 'state-shared';
 
-	import { game, symbols, modes, maxWin, numReels, numRows, paylines, features } from '../game/gameConfig';
+	import { game, symbols, modes, maxWin, numReels, numRows, paylines, features, staysOn } from '../game/gameConfig';
 	import { assetUrl } from '../game/assets';
 	import { studioName } from 'virtual:dnl-assets';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
@@ -15,6 +15,14 @@
 	const social = $derived(Boolean(stateShellDerived.jurisdiction().socialCasino));
 	const betWord = $derived(social ? 'play amount' : 'bet');
 	const close = () => (stateShell.panel = null);
+
+	// what is played once and what stays chosen (gameConfig staysOn)
+	const names = (list: { name: string }[]) => list.map((feature) => feature.name).join(' and ');
+	const kept = features.filter((feature) => staysOn(feature));
+	const spinsStay = features.some((feature) => feature.kind === 'spin' && staysOn(feature));
+	const featureRule =
+		(spinsStay ? 'A bought bonus is played once, then the game goes back to a normal spin.' : 'A bonus or a special spin is played once, then the game goes back to a normal spin.') +
+		(kept.length ? ` ${names(kept)} ${kept.length > 1 ? 'stay on, at their own price for every spin, until you switch them off.' : 'stays on until you switch it off.'}` : '');
 
 	const percent = (rtp: number) => `${(rtp * 100).toFixed(2)}%`;
 	// A tumbling board pays for enough of a symbol anywhere on it: no ways, no lines.
@@ -109,7 +117,7 @@
 
 	const controls = $derived([
 		['SPIN', 'Spin. Press again, or press space, to stop the reels early. It never changes the result.'],
-		['FEATURES', 'Choose a feature, confirm it, then press spin. Nothing starts until you press spin. ' + (features.some((feature) => feature.kind === 'chance') ? 'A bonus or a special spin is played once, then the game goes back to a normal spin. ' + features.filter((feature) => feature.kind === 'chance').map((feature) => feature.name).join(', ') + '' + (features.filter((feature) => feature.kind === 'chance').length > 1 ? ' stay on until you switch them off.' : ' stays on until you switch it off.') : 'It is played once, then the game goes back to a normal spin.')],
+		['FEATURES', 'Choose a feature, confirm it, then press spin. Nothing starts until you press spin. ' + featureRule],
 		['− +', `Lower or raise the ${social ? 'play amount' : 'bet'}.`],
 		['AUTO', 'Play a number of rounds in a row. Autoplay stops when a bonus is won.'],
 		['TURBO', 'Press once for faster spins and twice for the fastest. A bonus that lands starts at normal speed, and win banners are never sped up.'],

@@ -12,7 +12,7 @@ export default {
 	id: 'dice-yard',
 	studio: 'dice-studios',
 	title: 'Dice Yard',
-	version: '0.2.0',
+	version: '0.3.0',
 
 	questionnaire: {
 		character: 'Farm Dad: a dad with a big white dice for a head, an orange jacket, a cream vest and a grumpy brown hen under his arm',
@@ -47,7 +47,7 @@ export default {
 
 	// his clips: MiniMax H3 through Layer, keyed by source/tools/keyvid.py; every one starts and ends in the same pose
 	character: { side: 'right', scale: 0.84, shift: 0.1, canvas: [768, 1344], portrait: true, portraitScale: 1.36, cut: true, clipMs: 5167, clipLengths: { 'bonus': 4875, 'idle3': 3700, 'bigwin': 4208, 'win': 4917, 'idle2': 4875, 'dance': 4958, 'letdown': 5083, 'hero-cardstart': 4833, 'hero-cardwin': 5000, 'hero-maxwin': 5083 }, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, smallwin: 1.1875, bonus: 1.1875, dance: 1.1875, idle2: 1.1875, idle3: 1.1875, 'hero-cardstart': 1.1875, 'hero-cardwin': 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484, 'hero-maxwin': 1.484 } },
-	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, filmsWide: '21vw', heroRight: '-4vw', heroScale: 0.88 },
+	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, filmsWide: '21vw', filmsAspect: '5 / 4', heroRight: '-4vw', heroScale: 0.88 },
 	entrance: { style: 'barrow', barrow: 'decor/barrow.webp' },
 	cardScene: { filmHeight: '101vh', uprightHeight: '43vh', glow: '#ffb347', bright: true, crisp: true, sign: 'decor/win-sign.webp', clips: { start: 'hero-cardstart', end: 'hero-cardwin' }, uprightRight: '1vw' },
 	wipe: { stampede: { wall: 'decor/straw-wall.webp', hens: 'yard/hens.webp' } },
@@ -57,7 +57,7 @@ export default {
 	// the painted win numbers (tools/make-digits.py)
 	digits: { width: 2470, height: 150, glyphs: { 0: [4, 26, 90, 103], 1: [98, 26, 62, 102], 2: [164, 25, 78, 103], 3: [246, 26, 78, 103], 4: [328, 27, 80, 101], 5: [412, 26, 78, 103], 6: [494, 25, 83, 104], 7: [581, 25, 74, 103], 8: [659, 26, 82, 103], 9: [745, 25, 83, 104], '.': [832, 76, 43, 49], ',': [879, 76, 43, 64], x: [926, 36, 90, 88], '+': [1020, 45, 72, 80], '$': [1096, 20, 83, 115], '€': [1183, 27, 81, 102], '£': [1268, 19, 78, 109], '¥': [1350, 26, 90, 102], A: [1444, 27, 94, 101], C: [1542, 26, 82, 103], X: [1628, 26, 93, 102], M: [1725, 26, 106, 103], R: [1835, 25, 90, 103], S: [1929, 26, 83, 103], G: [2016, 25, 85, 104], U: [2105, 26, 89, 103], D: [2198, 27, 89, 101], T: [2291, 26, 84, 102], B: [2379, 25, 87, 103] } },
 	hud: { accent: '#ffd23a', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'eggs'], tones: ['#2a120c', '#5a2a16', '#f0700c', '#ffd23a'] } },
-	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, litCharacter: true, bigWins: true, restless: true },
+	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, litCharacter: true, bigWins: true, keepSpins: true, restless: true },
 	labelFont: 'Titan One',
 
 	// Soundza AI takes (source/tools/import_sounds.py, source/SOUNDS.md) and a few made here (source/tools/make_sounds.py). Main song: Dylan's pick (29 Dec 2026)
@@ -118,7 +118,7 @@ export default {
 		'The wagon wheel can turn up between egg spins. It gives 2 more spins (40%), 5 golden eggs (35%) or doubles every marked nest (25%).',
 		'When the egg spins are over, a coin worth 0.5x to 100x the bet rolls on every marked nest. Each coin is paid times the number on its nest.',
 		'Extra Eggs costs 3x the bet a spin and the bonuses land about five times as often.',
-		'Hen Stampede costs 50x the bet for one spin that always wins. When the reels stop, hens run over them and turn 3 to 12 symbols on reels 2, 3 and 4 into wilds, at least one on each of these reels. Then a golden hen may follow and multiply the whole win by x2, x3, x5 or x10. No bonus eggs land in this spin.',
+		'Hen Stampede costs 50x the bet a spin and every spin wins. It stays on until you turn it off. When the reels stop, hens run over them and turn 3 to 12 symbols on reels 2, 3 and 4 into wilds, at least one on each of these reels. Then a golden hen may follow and multiply the whole win by x2, x3, x5 or x10. No bonus eggs land in this spin.',
 		'The most a round can pay is 10,000x the bet. The round ends if that is reached.',
 	],
 
