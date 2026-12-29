@@ -23,7 +23,7 @@
 	};
 </script>
 
-<div class="tide" class:bonus style:--ms="{WIPE_MS}ms" style:--wave="{art.wave}px" style:--drop={tone?.mid} style:--foam={tone?.foam} style:--dropInk={tone?.ink} aria-hidden="true">
+<div class="tide" class:bonus class:rising={Boolean(game.wipe?.rider)} style:--ms="{WIPE_MS}ms" style:--wave="{art.wave}px" style:--drop={tone?.mid} style:--foam={tone?.foam} style:--dropInk={tone?.ink} aria-hidden="true">
 	<div class="sea"><div class="run" style:width="{art.wide}px" style:height="{art.sea.tall}px" style:top="{-art.top - window.innerHeight * 0.07}px" use:put={art.sea.pics}></div></div>
 	<!-- the ship and the wave before it stay in view the whole way: the swell rises behind them -->
 	<div class="near">
@@ -62,6 +62,9 @@
 	/* the sunset water lies over the day's and only fades in or out */
 	.run :global(.pic:last-child) { opacity: 0; transition: opacity 0.3s linear; will-change: opacity; }
 	.bonus .run :global(.pic:last-child) { opacity: 1; }
+	/* two liquids of far-apart colours went grey half-way through a fade: here the new one comes up over the old, crest first */
+	.rising .run :global(.pic:last-child) { opacity: 1; transform: translate3d(0, 135vh, 0); transition: transform 0.46s cubic-bezier(0.3, 0.1, 0.35, 1); will-change: transform; }
+	.rising.bonus .run :global(.pic:last-child) { transform: none; }
 
 	.course { position: absolute; left: 0; top: 0; animation: sail var(--ms) both; will-change: transform; }
 	/* straight across at one speed, a touch slower in the middle of the screen */
