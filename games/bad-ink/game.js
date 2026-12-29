@@ -1,8 +1,7 @@
 // Bad Ink on the DNL shell.
 //
-// STAND-IN: started by tools/new-game.mjs from Vampire Husband. The id, title and version are this
-// game's; every feature name, rule, bonus name and tier line below still describes Vampire Husband
-// and its maths. Rewrite them as BRIEF.md is answered and the maths in maths/bad-ink is built.
+// Started by tools/new-game.mjs from Vampire Husband (Dec 29 2026); the features, rules, bonus and art below are Bad Ink's own,
+// measured from its own maths (maths/bad-ink).
 
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
 export default {
@@ -14,7 +13,7 @@ export default {
 		character: 'A scrawny, jittery tattoo artist on his ninth coffee: bloodshot eyes, walrus moustache, stained tank top, doodle tattoos',
 		setting: 'A grimy, cheerful tattoo parlour: LICENSED-ISH on the wall, DAYS SINCE LAST MISTAKE: 0',
 		mathsModel: '5x4, 1,024 ways, left to right',
-		twist: 'Bat Swarm: wild bats with multipliers that walk one reel left every free spin',
+		twist: 'Cover-Up: in the free spins bottle colours get covered in wild ink one after another, a needle on reel 3 covers the next',
 		maxWin: 50000,
 	},
 
@@ -75,7 +74,7 @@ export default {
 	// the change from the shop to the free spins and back: a tide of ink rolls over the screen with a bottle riding it
 	// (shell/Tide.svelte; pink on the way in, violet on the way out)
 	wipe: { tide: 'decor/rider.png', tones: [{ back: '#ff8fc4', mid: '#f0328a', front: '#b8145e', dark: '#6a1048', ink: '#16060f', foam: '#ffe0ee' }, { back: '#c59bff', mid: '#8a3fe0', front: '#55209c', dark: '#30105e', ink: '#0e0518', foam: '#eadcff' }] },
-	// STAND-IN: how each symbol moves when it wins (apps/shell/src/game/react.ts); pick what suits the art
+	// how each symbol moves when it wins (apps/shell/src/game/react.ts)
 	// every symbol's own animation, made in code from its picture (source/tools/sprite_moves.py, tools/spritekit.py): it plays when the
 	// symbol wins, as a quiet spin comes to rest, and now and then while it rests (liveAtRest)
 	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 24, ms: 1400 }, H2: { frames: 24, ms: 1400 }, H3: { frames: 24, ms: 1400 }, H4: { frames: 24, ms: 1400 }, L1: { frames: 24, ms: 1400 }, L2: { frames: 24, ms: 1400 }, L3: { frames: 24, ms: 1400 }, L4: { frames: 24, ms: 1400 }, L5: { frames: 24, ms: 1400 }, S: { frames: 24, ms: 1400 }, W: { frames: 24, ms: 1400 } } },
