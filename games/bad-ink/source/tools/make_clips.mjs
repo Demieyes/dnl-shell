@@ -11,6 +11,11 @@ execFileSync('python3', ['-c', `
 from PIL import Image
 for n in ('artist-idle','artist-lunge'):
     im=Image.open('${G}source/art/'+n+'.png').convert('RGBA'); im=im.crop(im.getbbox()); im.save('/tmp/bi_'+n+'.png'); print(n, im.size)
+# and scaled to the size they are drawn at, with a sharp filter: a browser scaling a big picture down softens it (the first clips
+# kept 67% of the still's detail; Engine's Discord, 29 Dec 2026: "the character's animation looks pretty blurry")
+a=Image.open('/tmp/bi_artist-idle.png'); b=Image.open('/tmp/bi_artist-lunge.png'); s=985/a.height
+# (twice that size: the page is filmed at double size and each frame brought down with a sharp filter, so the small turns and squashes do not blur him either)
+a.resize((round(a.width*s*2),1970),Image.LANCZOS).save('/tmp/bi_artist-idle-s.png'); b.resize((round(b.width*s*2.116),round(b.height*s*2.116)),Image.LANCZOS).save('/tmp/bi_artist-lunge-s.png')
 `], { stdio: 'inherit' });
 const size = (f) => { const b = fs.readFileSync(f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 const [w1, h1] = size('/tmp/bi_artist-idle.png'), [w2, h2] = size('/tmp/bi_artist-lunge.png');
@@ -20,7 +25,7 @@ const page1 = `<!doctype html><style>html,body{margin:0;background:transparent}#
 img{position:absolute;transform-origin:${CX}px ${FLOOR}px;will-change:transform}
 #p1{left:${(CX - P1W / 2).toFixed(1)}px;top:${(FLOOR - P1H).toFixed(1)}px;width:${P1W.toFixed(1)}px;height:${P1H}px;transform-origin:${(P1W / 2).toFixed(1)}px ${P1H}px}
 #p2{left:3px;top:${(FLOOR + 4 - P2H).toFixed(1)}px;width:${P2W.toFixed(1)}px;height:${P2H.toFixed(1)}px;transform-origin:${(CX - 3).toFixed(1)}px ${P2H.toFixed(1)}px}</style>
-<div id="c"><img id="p1" src="data:image/png;base64,${fs.readFileSync('/tmp/bi_artist-idle.png').toString('base64')}"><img id="p2" src="data:image/png;base64,${fs.readFileSync('/tmp/bi_artist-lunge.png').toString('base64')}"></div>
+<div id="c"><img id="p1" src="data:image/png;base64,${fs.readFileSync('/tmp/bi_artist-idle-s.png').toString('base64')}"><img id="p2" src="data:image/png;base64,${fs.readFileSync('/tmp/bi_artist-lunge-s.png').toString('base64')}"></div>
 <script>
 const TAU=Math.PI*2,sin=Math.sin,cos=Math.cos,abs=Math.abs,exp=Math.exp;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), smooth=(a,b,t)=>{const x=clamp((t-a)/(b-a));return x*x*(3-2*x)}, outCubic=x=>1-Math.pow(1-clamp(x),3);
@@ -47,17 +52,17 @@ window.seek=(c,t)=>CLIPS[c](t);
 fs.writeFileSync('/tmp/bi_clips.html', page1);
 const want = process.argv.slice(2).length ? process.argv.slice(2) : ['idle', 'win', 'bigwin', 'bonus', 'tease', 'letdown'];
 const b = await chromium.launch({ executablePath: process.env.CHROME });
-const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
 p.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 300)));
 await p.goto('file:///tmp/bi_clips.html'); await p.waitForTimeout(500);
 for (const c of want) {
 	const dir = '/tmp/bi_clip'; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
 	for (let i = 0; i < FPS * SECS; i++) { await p.evaluate(([c, t]) => window.seek(c, t), [c, i / FPS]); await p.screenshot({ path: `${dir}/${String(i).padStart(4, '0')}.png`, omitBackground: true }); }
 	const out = `${G}assets/character/${c}`;
-	execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', dir + '/%04d.png', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '36', '-deadline', 'good', '-cpu-used', '2', '-row-mt', '1', '-auto-alt-ref', '0', out + '.webm']);
-	execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', dir + '/%04d.png', '-vf', 'scale=450:800', '-c:v', 'libwebp_anim', '-lossless', '0', '-q:v', '58', '-loop', '0', out + '.webp']);
+	execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', dir + '/%04d.png', '-vf', `scale=${W}:${H}:flags=lanczos`, '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '30', '-deadline', 'good', '-cpu-used', '2', '-row-mt', '1', '-auto-alt-ref', '0', out + '.webm']);
+	execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', dir + '/%04d.png', '-vf', 'scale=450:800:flags=lanczos', '-c:v', 'libwebp_anim', '-lossless', '0', '-q:v', '58', '-loop', '0', out + '.webp']);
 	if (c === 'win') fs.copyFileSync(dir + '/0030.png', '/tmp/bi_win_frame.png');
-	fs.rmSync(dir, { recursive: true, force: true });
+	if (!process.env.KEEP) fs.rmSync(dir, { recursive: true, force: true });
 	console.log(c, Math.round(fs.statSync(out + '.webm').size / 1024) + ' KB webm', Math.round(fs.statSync(out + '.webp').size / 1024) + ' KB webp');
 }
 await b.close();

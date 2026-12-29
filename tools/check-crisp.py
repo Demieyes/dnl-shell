@@ -6,7 +6,9 @@
  2. The frame's ornaments not cut by the edge of the frame picture ("this part doesn't look right": a corner badge cut flat).
  3. Every paying and special symbol has its own animation sheet ("the symbols on the reels feel a bit static").
  4. No symbol animation cut by the edge of its frame ("the parrot symbol animation is cut off").
- 5. No dyed band round the board in the bonus (game.bonus.looks; "an extra frame appears outside the reels").
+ 5. No lit box round a painted frame in the bonus (game.bonus.looks; "an extra frame appears outside the reels"). Since
+    29 Dec 2026 the shell draws no box when the game says frameDye: false, and keeps the whole frame picture on a phone's
+    screen (stateGame frameFit), so a corner ornament is never cut by the screen's edge.
 Not measured here (looked at or heard by a person): reel and win animation, sound, symbol hierarchy, the board cut off."""
 import glob, json, os, re, subprocess, sys
 import numpy as np
@@ -53,8 +55,14 @@ def check(game):
         if cells and bad / len(cells) > 0.05: cutoff.append(f'{n} ({bad} of {len(cells)} frames)')
     rows.append(('FAIL' if cutoff else 'ok', 'symbol animation cut by its frame: ' + (', '.join(cutoff) if cutoff else 'none')))
     # 5 the dyed band in the bonus
-    dye = 'looks:' in cfg and 'frameDye: false' not in cfg
-    rows.append(('FAIL' if dye else 'ok', 'a dyed band round the board in the bonus (bonus.looks)' if dye else 'no dyed band round the board in the bonus'))
+    # (a plain box frame may be dyed and lit: the box is the frame. A painted frame with ornaments must say frameDye: false, and
+    # the shell then washes the painted frame itself in the bonus's colour and draws nothing round it.)
+    ornate = False
+    if os.path.exists(f):
+        a = np.asarray(Image.open(f).convert('RGBA'))[..., 3] > 60
+        ornate = min(a[0].mean(), a[-1].mean(), a[:, 0].mean(), a[:, -1].mean()) < 0.9
+    box = 'looks:' in cfg and 'frameDye: false' not in cfg and ornate
+    rows.append(('FAIL' if box else 'ok', 'a lit box is drawn round a painted frame in the bonus: set frameDye: false' if box else 'no extra box round the frame in the bonus'))
     return rows
 
 fail = False

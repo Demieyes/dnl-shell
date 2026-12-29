@@ -284,3 +284,8 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    its own animation sheet; no sheet frame cut at its edge; no dyed band round the board in the bonus. First run: Squawk fails 4 of 5, Cauldron
    Queen 3, Gear Jammer 3, Wicker Husband 2, Hot Mess 1 (clips 79%, 75%, 45%, 99%, 98%). Not measurable, so looked at by a person every time:
    reel and win animation (shared by every game), sound, which symbols read as high or low, and the board at odd screen sizes.
+   Fixed in the shell the same day, for every game: a painted frame (frameDye: false) gets no lit box in the bonus, the frame picture itself
+   takes a wash of the bonus's colour (BoardFrame); the whole frame picture stays on a phone's screen (stateGame frameFit; a published game
+   keeps its approved size with frameArt.bleed). Captain Squawk's frame was redrawn with whole corner plates. Still open per game: sharp
+   character animation (the softness is in the AI videos, measured against the originals), an animation for every symbol, clear high and
+   low symbols in Wicker Husband, Gear Jammer and Captain Squawk. All three published games have every symbol animated.

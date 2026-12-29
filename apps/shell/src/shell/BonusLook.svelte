@@ -23,10 +23,13 @@
 				<i class={look.air} style:left="{bit.x}%" style:top="{look.air === 'embers' ? 104 : bit.y}%" style:--s={bit.s} style:--dx="{bit.dx}vw" style:--r="{bit.r}deg" style:animation-duration="{bit.t}s" style:animation-delay="{bit.d}s"></i>
 			{/each}
 		{:else}
+			<!-- a plain box frame is dyed and lit in the bonus's colour. A painted frame with ornaments (frameDye: false) gets no box at
+			     all: an outline that does not follow its shape reads as an extra frame round the reels (Engine's Discord on Captain
+			     Squawk, 29 Dec 2026). The painted frame itself takes the bonus's colour instead (BoardFrame). -->
 			{#if game.frameDye !== false}
 				<div class="frame" style:left="{rect.left - edge}px" style:top="{rect.top - edge}px" style:width="{rect.width + edge * 2}px" style:height="{rect.height + edge * 2}px" style:border-width="{edge}px"></div>
+				<div class="glow" style:left="{rect.left - edge}px" style:top="{rect.top - edge}px" style:width="{rect.width + edge * 2}px" style:height="{rect.height + edge * 2}px"></div>
 			{/if}
-			<div class="glow" style:left="{rect.left - edge}px" style:top="{rect.top - edge}px" style:width="{rect.width + edge * 2}px" style:height="{rect.height + edge * 2}px"></div>
 		{/if}
 	</div>
 {/if}

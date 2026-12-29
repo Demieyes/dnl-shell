@@ -21,7 +21,7 @@ export default {
 	palette: { primary: '#c40b0d', secondary: '#e8be64' },
 
 	// Dec 2026 remake in the studio's cartoon style (source/art-cartoon, cut by cut.py): the frame's window for the 5x4 board
-	frameArt: { size: [1400, 1333], window: [124, 232, 1153, 952] },
+	frameArt: { size: [1400, 1333], window: [124, 232, 1153, 952], bleed: true },
 
 	// He stands on the right, opposite the Bride's side; the logo takes the left.
 	// Dec 2026 remake: cartoon husband, eight see-through clips (source/keys/rest_magenta.png -> Layer MiniMax H3 Max,
