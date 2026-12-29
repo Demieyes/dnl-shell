@@ -100,7 +100,7 @@ export default {
 			4: { color: '#ffb52e', accent: '#ffe27a', air: 'straw', tag: 'Shhh, they are laying…', opens: 'Every egg doubles its nest', light: 'rgba(255,170,60,0.05)' },
 			5: { color: '#ff5a3c', accent: '#ffd23a', air: 'embers', tag: 'The whole coop is up!', opens: 'The first eggs start at x4', light: 'rgba(210,50,20,0.22)' },
 		},
-		retrigger: 'The bonus cannot be started again from inside itself. 3 or more eggs on one egg spin give 1 extra spin, up to 15 egg spins in all.',
+		retrigger: 'The bonuses cannot be retriggered: no bonus symbols land during the egg spins. 3 or more eggs on one egg spin give 1 extra spin, up to 15 egg spins in all.',
 	},
 
 	rules: [

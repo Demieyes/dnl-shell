@@ -103,7 +103,7 @@
 	.worth { left: 6%; right: 6%; top: 81%; height: 32%; background: #2a1005; border: calc(var(--s) * 0.025) solid #120a08; border-radius: calc(var(--s) * 0.1); }
 	.win { top: 71%; animation: winpop calc(380ms * var(--p)) cubic-bezier(0.3, 1.9, 0.5, 1) both; }
 	@keyframes winpop { from { transform: translateY(-50%) scale(0.4); } to { transform: translateY(-50%); } }
-	.sign { position: absolute; left: 50%; top: calc(var(--s) * -0.56); width: calc(var(--s) * 1.5); height: calc(var(--s) * 0.74); margin-left: calc(var(--s) * -0.75); transform-origin: 50% -30%; animation: sway 3.4s ease-in-out infinite alternate; }
+	.sign { position: absolute; left: 50%; top: calc(var(--s) * -0.71); width: calc(var(--s) * 1.5); height: calc(var(--s) * 0.74); margin-left: calc(var(--s) * -0.75); transform-origin: 50% -30%; animation: sway 3.4s ease-in-out infinite alternate; }
 	/* upright, the logo stands over the board: the sign hangs under it, on the side away from him */
 	.sign.portrait { left: 2%; top: calc(100% + var(--s) * 0.2); width: calc(var(--s) * 2.5); height: calc(var(--s) * 1.35); margin-left: 0; }
 	.sign.portrait .words b { font-size: calc(var(--s) * 0.24); }
