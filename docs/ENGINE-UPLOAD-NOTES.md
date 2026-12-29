@@ -64,3 +64,4 @@ stop before Publish / Start Approval for Dylan to confirm.
   Stills: `games/dice-yard/source/tools/make_store_art.py`. Films: `tools/film-game.mjs` (about 2 s a frame at full size).
 - Dice Yard v2 uploaded 29 Dec 2026 (Hen Stampede, teases, after the harsh review). Not submitted.
 - Dice Yard front end v3 (0.3.0) uploaded 29 Dec 2026 with maths v2: special spins stay chosen, title films show only the board. 13 files changed, 249 reused. Not submitted.
+- Dice Yard maths v3 + front end v4 (0.4.0) uploaded 29 Dec 2026: Bumper Crop, metal coins. Engine: 6 of 6, $1,000 top bet. Its $1,000 template allows a mode to cost 500x at most: anything dearer lowers the top bet. Not submitted. (The scratch files cannot be read back: 403, so send the whole set.)
