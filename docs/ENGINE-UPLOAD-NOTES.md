@@ -61,3 +61,18 @@ stop before Publish / Start Approval for Dylan to confirm.
   maths has not changed. It makes a Studio test version, not a submission.
 - Then launch with `?launch=true&...&math=<n>&front=<n>` and spin once: both took the bet and landed.
 
+## 29 Dec 2026, second upload the same day (Hot Mess front v7, Wicker Husband front v11)
+- File Explorer was still granted from the morning (click only), so no new approval was needed. Its view of
+  `D:\Slot\Downloads` does not show a file just written there until Refresh is pressed.
+- The helpers answer `/quit`: after the upload each helper this session started was closed from the Engine page
+  (`fetch('http://localhost:<port>/quit')`, after checking `/info` names the folder it is meant to be), so no window is left
+  for Dylan to close. A helper lending another session's folder is never touched.
+- A helper started with a folder reads its file list once: a new build needs a new folder and a new helper, files written
+  into the old folder are not seen.
+- Engine's page refuses `eval` and scripts from a blob, so the uploader's text is run in each game's Files page anew
+  (it cannot be kept in sessionStorage and woken up on the next page).
+- In a browser pane that is not on show the page gets no animation frames (`requestAnimationFrame` ran 0 times in a second):
+  a tumbling board then looks stuck empty for seconds after a spin. That is the pane, not the game; a screenshot forces a
+  frame. Judge timing in the studio's own filmed checks, not there.
+- Only the files that changed went up: 25 for Wicker Husband (the three character clips, 13 sheets, the code), 8 for Hot Mess.
+
