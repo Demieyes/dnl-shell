@@ -1,14 +1,14 @@
-// Coop Dreams on the DNL shell.
+// Dice Yard on the DNL shell.
 //
 // STAND-IN: started by tools/new-game.mjs from Vampire Husband. The id, title and version are this
 // game's; every feature name, rule, bonus name and tier line below still describes Vampire Husband
-// and its maths. Rewrite them as BRIEF.md is answered and the maths in maths/coop-dreams is built.
+// and its maths. Rewrite them as BRIEF.md is answered and the maths in maths/dice-yard is built.
 
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
 export default {
-	id: 'coop-dreams',
+	id: 'dice-yard',
 	studio: 'dice-studios',
-	title: 'Coop Dreams',
+	title: 'Dice Yard',
 	version: '0.1.0',
 
 	questionnaire: {

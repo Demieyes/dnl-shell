@@ -4,5 +4,5 @@ export default {
 	name: 'Dice Studios',
 	client: true,
 	// every game of theirs has the dice-headed mascot beside the reels
-	mascot: 'A character with a big white dice for a head, happy closed eyes, in an orange jacket',
+	mascot: 'The dice head: a big white dice with happy closed eyes and orange clothes. The head never changes; the body, outfit and props are new in every game (Dylan, 28 Dec 2026)',
 };

@@ -1,10 +1,10 @@
-"""Simulate, optimise to 96.70% and write the files for Coop Dreams.
+"""Simulate, optimise to 96.70% and write the files for Dice Yard.
 
-    python games/dnl_coop_dreams/run.py            dev run (readable books)
-    python games/dnl_coop_dreams/run.py publish    compressed books for upload, then the SDK's format checks
-    python games/dnl_coop_dreams/run.py publish noopt   the same, keeping the weight tables already optimised
+    python games/dice_yard/run.py            dev run (readable books)
+    python games/dice_yard/run.py publish    compressed books for upload, then the SDK's format checks
+    python games/dice_yard/run.py publish noopt   the same, keeping the weight tables already optimised
                                                        (rounds are seeded, so the books come out identical)
-    python games/dnl_coop_dreams/run.py only=base,boost         just these modes; add nosims to re-optimise from existing books
+    python games/dice_yard/run.py only=base,boost         just these modes; add nosims to re-optimise from existing books
 """
 import sys
 from gamestate import GameState
@@ -18,15 +18,14 @@ if __name__ == "__main__":
     publish = "publish" in sys.argv
     skip_sims = "nosims" in sys.argv
     num_threads = 2
-    sims = {"base": 100000, "boost": 100000, "blood": 100000, "crown": 100000,
-            "attack": 50000, "spins": 50000, "maxh": 50000, "swarm": 50000, "super": 50000, "mystery": 50000}
+    sims = {"base": 100000, "boost": 100000, "bonus": 50000, "super": 50000}
 
     config = GameConfig()
     gamestate = GameState(config)
     OptimizationSetup(config)
     only = next((a[5:].split(",") for a in sys.argv if a.startswith("only=")), list(sims))
     if not skip_sims:
-        create_books(gamestate, config, {m: n for m, n in sims.items() if m in only}, 50000, num_threads, publish, False)
+        create_books(gamestate, config, {m: n for m, n in sims.items() if m in only}, 25000, num_threads, publish, False)
     generate_configs(gamestate)
     if "noopt" not in sys.argv:
         OptimizationExecution().run_all_modes(config, only, num_threads)

@@ -16,3 +16,6 @@ apps/shell/l2d-assets/
 tools/review/shots/
 out/
 __pycache__/
+
+# Math SDK output: rebuilt from the seeded rounds
+maths/*/library

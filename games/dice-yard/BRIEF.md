@@ -1,0 +1,22 @@
+# Dice Yard: brief (Dice Studios' first game; choices by DiceDad and Dylan, 28 Dec 2026)
+
+**Decided**
+1. **Name:** Dice Yard. Studio: Dice Studios.
+2. **Character:** Farm Dad (option C): dice head, orange jacket, cream vest, dad belly, cargo shorts, socks and orange sandals, a grumpy
+   brown hen under one arm, a golden egg held up in the other hand. Layer file `da2a5081-1863-4866-8fbe-3a6c4d67fbc3`.
+   His dice head is the studio's: it stays in every game, the rest of him changes.
+3. **Bonus:** eggs, hold and win. Every egg doubles its tile. Then coins roll, each paid times its tile.
+4. **Wheel:** a wagon wheel or tractor wheel.
+5. **Pay symbols:** dice in different colours.
+6. **Volatility:** lower ("id rather lower volatility but whatever works").
+
+**Ours to settle, unless he says otherwise**
+- Farmyard at sunrise; the inside of the hen house at night in the bonus. Orange and cream.
+- Nine dice, each with its own face and attitude, not nine recolours (Engine calls recolours and plain sets "low quality assets").
+  Highs: golden, chrome, wooden, hay. Lows: red, blue, green, purple, brown. Wild: a dice with WILD on it. Bonus: a cracked egg with BONUS on it.
+- Max win 10,000x. Options: Extra Eggs 3x, Egg Bonus 50x, Super Egg Bonus 150x.
+- Star symbol: the egg. Entrance: he skids in on a wheelbarrow. Into the bonus: a stampede of hens crosses the screen.
+
+**Maths:** built and passing, see `maths/dice-yard/README.md`.
+**Still stand-in:** all art and sound, every line in `game.js`, and `math/` and `dev-books/` (Vampire Husband's). The shell does not know the
+yard events yet (`yardStart`, `yardSpin`, `yardWheel`, `yardCoins`); they and this game's rounds go in together.
