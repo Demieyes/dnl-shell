@@ -75,3 +75,4 @@ stop before Publish / Start Approval for Dylan to confirm.
   maths has not changed. It makes a Studio test version, not a submission.
 - Then launch with `?launch=true&...&math=<n>&front=<n>` and spin once: both took the bet and landed.
 
+- Dice Yard front end v5 (0.5.0) uploaded 29 Dec 2026 with maths v3: smooth clips, idle acts, landings. 44 files changed, 239 reused. Not submitted.
