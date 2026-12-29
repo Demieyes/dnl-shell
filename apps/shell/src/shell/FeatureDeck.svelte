@@ -20,6 +20,8 @@
 	const social = $derived(Boolean(stateShellDerived.jurisdiction().socialCasino));
 
 	/** slots 7 to 9 of the ladder start a bonus straight away (9 is often a mystery one) */
+	/** only an enhancer stays on; everything else is one round (game/utils.ts, playBet) */
+	const staysOn = (feature: Feature) => feature.kind === 'chance';
 	const isBonus = (feature: Feature) => feature.kind === 'buy' || feature.slot >= 7;
 
 	// ---- what is on show ----------------------------------------------------
@@ -131,7 +133,7 @@
 	{#if pending}
 		<section class="panel sheet" class:framed={Boolean(frameArt)}>
 			<header>
-				<h2>{isBonus(pending) ? 'Play this bonus?' : 'Turn this on?'}</h2>
+				<h2>{isBonus(pending) ? 'Play this bonus?' : staysOn(pending) ? 'Turn this on?' : 'Play this spin?'}</h2>
 				<button type="button" class="close" aria-label="Back" onclick={close}>{@render cross()}</button>
 			</header>
 			<div class="ticket">
@@ -139,14 +141,14 @@
 				<div class="what">
 					<strong class:long={pending.name.length > 11}>{pending.name}</strong>
 					{#if pending.tag}<b>{pending.tag}</b>{/if}
-					<em>{isBonus(pending) ? 'Starts when you press spin' : 'Stays on until you switch it off'}</em>
+					<em>{staysOn(pending) ? 'Stays on until you switch it off' : isBonus(pending) ? 'Starts when you press spin' : 'One spin, when you press spin'}</em>
 				</div>
 			</div>
 			<p class="line">{pending.line}</p>
 			<p class="facts">{#each facts(pending) as [label, value]}<span>{label} <b>{value}</b></span>{/each}</p>
 			<dl>
 				<div><dt>{social ? 'PLAY' : 'BET'}</dt><dd>{formatMoney(stateBet.betAmount)}</dd></div>
-				<div class="main"><dt>{isBonus(pending) ? 'PRICE' : 'EACH SPIN'} <i>{pending.cost}x</i></dt><dd class="price">{formatMoney(price(pending))}</dd></div>
+				<div class="main"><dt>{staysOn(pending) ? 'EACH SPIN' : 'PRICE'} <i>{pending.cost}x</i></dt><dd class="price">{formatMoney(price(pending))}</dd></div>
 				<div><dt>CHARGED NOW</dt><dd>{formatMoney(0)}</dd></div>
 			</dl>
 			{#if short}<p class="low">Balance is lower than the price at this {social ? 'play amount' : 'bet'}.</p>{/if}

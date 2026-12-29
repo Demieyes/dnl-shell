@@ -6,7 +6,7 @@
 	// maths config, so the page cannot disagree with the maths files.
 	import { stateBet } from 'state-shared';
 
-	import { game, symbols, modes, maxWin, numReels, numRows, paylines } from '../game/gameConfig';
+	import { game, symbols, modes, maxWin, numReels, numRows, paylines, features } from '../game/gameConfig';
 	import { assetUrl } from '../game/assets';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { formatMoney, formatMultiple, socialText } from './format';
@@ -108,7 +108,7 @@
 
 	const controls = $derived([
 		['SPIN', 'Spin. Press again, or press space, to stop the reels early. It never changes the result.'],
-		['FEATURES', 'Choose a feature, confirm it, then press spin. Nothing starts until you press spin, and a chosen feature stays chosen until you switch it off.'],
+		['FEATURES', 'Choose a feature, confirm it, then press spin. Nothing starts until you press spin. ' + (features.some((feature) => feature.kind === 'chance') ? 'A bonus or a special spin is played once, then the game goes back to a normal spin. ' + features.filter((feature) => feature.kind === 'chance').map((feature) => feature.name).join(', ') + '' + (features.filter((feature) => feature.kind === 'chance').length > 1 ? ' stay on until you switch them off.' : ' stays on until you switch it off.') : 'It is played once, then the game goes back to a normal spin.')],
 		['− +', `Lower or raise the ${social ? 'play amount' : 'bet'}.`],
 		['AUTO', 'Play a number of rounds in a row. Autoplay stops when a bonus is won.'],
 		['TURBO', 'Press once for faster spins and twice for the fastest. A bonus that lands starts at normal speed, and win banners are never sped up.'],
