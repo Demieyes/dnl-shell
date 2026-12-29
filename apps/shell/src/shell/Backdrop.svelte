@@ -92,8 +92,8 @@
 	}
 	.figure.upright { right: -4vw; bottom: -5vh; height: 42vh; }
 	/* her film: she stands in the lower half of it, feet on its bottom edge */
-	.figure.film { right: -5vw; bottom: -9vh; height: 152vh; aspect-ratio: 9 / 16; filter: none; animation: enter 560ms 160ms cubic-bezier(0.25, 1.5, 0.45, 1) both; }
-	.figure.film.upright { right: -7vw; bottom: 3vh; height: 66vh; }
+	.figure.film { right: 0; bottom: -4vh; height: 118vh; aspect-ratio: 9 / 16; filter: none; animation: enter 560ms 160ms cubic-bezier(0.25, 1.5, 0.45, 1) both; }
+	.figure.film.upright { right: -4vw; bottom: 3vh; height: 52vh; }
 	video.film:not(.moving) { visibility: hidden; }
 	/* Gear Jammer: the whole truck and him, all in view: in the middle over the line that says to press, or beside the words
 	   (the picture is 1000 x 741) */

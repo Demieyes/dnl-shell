@@ -262,3 +262,8 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    sways (Dylan, 28 Dec 2026). Pick clips where the face stays clean in every frame, and look at them on a phone: nothing runs behind the words.
 11. **One buy, one round**: a bought bonus or special spin is let go when its round ends, so the next press of Spin costs the normal bet
    (game/utils.ts, playBet). Only an enhancer stays on.
+12. **A multiplier badge is small**: at most 0.42 of a symbol, in its corner, and WILD can be read in full (`WILD_BADGE`, game/constants.ts).
+13. **Films are shot large**: she fills the picture (source/character/card-first.png), so no screen draws her bigger than she was filmed.
+14. **Nothing is sent to Dylan before `node tools/check-polish.mjs <id>` passes and every picture in release/<id>/polish.jpg has been looked at.**
+   Packing a build runs it and stops if it fails. When he points out something new, it goes into that check the same day, and the check is shown to
+   fail on the old fault before it is trusted.

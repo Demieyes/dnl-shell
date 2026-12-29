@@ -66,8 +66,8 @@ export default {
 	// she stands on the right, turned to the board (studio rule: the mascot always faces it)
 	character: { side: 'right', scale: 0.96, shift: 0.17, canvas: [768, 1344], portrait: true, portraitScale: 1.7, clipMs: 2417, tap: true, handOver: true, clipRest,
 		// filmed smaller so nothing is cut off at the picture's side; shown at her own size
-		clipZoom: { M1: 1.3, M2: 1.3, M3: 1.3, M4: 1.3, M5: 1.3, win: 1.3, smallwin: 1.3, bigwin: 1.3, bonus: 1.3, letdown: 1.3, tease: 1.3, anticipate: 1.3, 'hero-bigwin': 1.3, 'hero-M4': 1.3 },
-		clipLengths: { M1: 3708, M2: 3667, M3: 4167, M4: 3958, M5: 3917, win: 2417, bigwin: 4667, bonus: 4125, letdown: 4125, 'hero-bigwin': 4667, 'hero-M4': 3959 } },
+		clipZoom: { M1: 1.3, M2: 1.3, M3: 1.3, M4: 1.3, M5: 1.3, win: 1.3, smallwin: 1.3, bigwin: 1.3, bonus: 1.3, letdown: 1.3, tease: 1.3, anticipate: 1.3, 'hero-cardwin': 1, 'hero-cardstart': 1 },
+		clipLengths: { M1: 3708, M2: 3667, M3: 4167, M4: 3958, M5: 3917, win: 2417, bigwin: 4667, bonus: 4125, letdown: 4125, 'hero-cardwin': 4125, 'hero-cardstart': 4042 } },
 
 	intro: {
 		volatility: 4,
@@ -97,7 +97,7 @@ export default {
 	// Dec 27 2026 (Engine: poor bet UI bar): the studio's standard bar, the card menu, SKIP BONUS in the coin's place
 	hud: { accent: '#b6f45a', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ["What's", 'brewing?'], tones: ['#170a2c', '#331654', '#8a3fd1', '#c9f07a'], frame: ['#c79bff', '#8a4fd6', '#4c2390'] } },
 	wildBadge: true,
-	cardScene: { glow: '#7de04a', clips: { start: 'hero-M4', end: 'hero-bigwin' } },
+	cardScene: { glow: '#7de04a', clips: { start: 'hero-cardstart', end: 'hero-cardwin' } },
 	titleScreen: { caps: 'bubble', films: true, filmsColumn: true },
 	// she strolls in and blows herself up as the game opens
 	entrance: { style: 'move', move: 'M5' },
@@ -114,7 +114,7 @@ export default {
 	// big wins: the whole shop goes up in the air, with her dancing in the middle of the max win
 	// one bonus symbol short: her brew boils up the waiting reels
 	tease: { style: 'brew', tones: [0xf2ffc8, 0xb4f046, 0x4fb023, 0x0c4522] },
-	winShow: { toss: ['L1', 'L2', 'L3', 'L4', 'L5', 'H3', 'H4'], hero: ['hero-bigwin', 'hero-M4'], fire: 'green', fine: true, raised: true },
+	winShow: { toss: ['L1', 'L2', 'L3', 'L4', 'L5', 'H3', 'H4'], hero: ['hero-cardwin', 'hero-cardstart'], fire: 'green', fine: true, raised: true },
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.
 	digits: {
