@@ -27,6 +27,7 @@ def rays(cols):
 PRP=lambda n: tight(op(R+f'prop/{n}.png'))
 ART={'1':('Extra-Eggs',[(sym('S'),260,300,300,-12),(sym('S'),980,300,300,12),(sym('S'),620,520,640,0)]),
      '4':('Hen-Stampede',[(PRP('hen2'),210,650,400,-6),(PRP('hen4'),930,670,390,6),(PRP('goldhen'),570,470,740,0)]),
+     '5':('Bumper-Crop',[(PRP('x64'),240,240,300,-10),(PRP('x64'),1000,240,300,10),(PRP('coin'),180,740,270,-14),(PRP('coin'),1060,740,270,14),(PRP('cart'),620,520,740,-4)]),
      '7':('Egg-Bonus',[(dad,620,760,880,0)]),
      '8':('Super-Egg-Bonus',[(sym('S'),165,300,260,-12),(sym('S'),1075,300,260,12),(sym('H1'),620,520,640,0)])}
 for k,(name,art) in ART.items():
