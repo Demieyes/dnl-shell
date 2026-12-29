@@ -1,15 +1,22 @@
 """Events specific to Bad Ink."""
 
-BAT_SWARM = "batSwarm"
+COVER_UP = "coverUp"
 
 
-def bat_swarm_event(gamestate, new_bats: list) -> None:
-    """Sent before a reveal: where every bat is on this spin. `isNew` marks bats that just landed;
-    the rest stepped one reel left. The reveal that follows already has them on the board as wilds."""
-    pad = 1 if gamestate.config.include_padding else 0
-    new_keys = {(b["reel"], b["row"]) for b in new_bats}
-    bats = [
-        {"reel": b["reel"], "row": b["row"] + pad, "multiplier": b["mult"], "isNew": (b["reel"], b["row"]) in new_keys}
-        for b in gamestate.bats
-    ]
-    gamestate.book.add_event({"index": len(gamestate.book.events), "type": BAT_SWARM, "bats": bats})
+def cover_up_event(gamestate, new: list, changes: list, start: bool = False) -> None:
+    """The artist covers up bottle colours. `covered`: every colour covered so far (they land as wilds on reels 2-5
+    and as the tiger on reel 1). `new`: the colours covered by this event. `changes`: the cells of the board just
+    revealed that turn over now (row counted with the padding row, as in reveal). `multiplier`: the bonus's win
+    multiplier (above 1 once all five are covered and the needle lands again, or on a feature spin).
+    `start`: sent once as a bonus begins, before its first spin."""
+    gamestate.book.add_event(
+        {
+            "index": len(gamestate.book.events),
+            "type": COVER_UP,
+            "covered": list(gamestate.config.cover_order[: gamestate.covered]),
+            "new": list(new),
+            "changes": changes,
+            "multiplier": gamestate.ink_mult,
+            "start": start,
+        }
+    )

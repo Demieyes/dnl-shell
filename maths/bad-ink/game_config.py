@@ -1,32 +1,32 @@
-"""Bad Ink: 5x4, 1,024 ways, Bat Swarm walking wilds, the DNL nine-feature ladder."""
+"""Bad Ink: 5x4, 1,024 ways, Cover-Up (bottle colours turn wild), the DNL nine-feature ladder."""
 
 import os
 from src.config.config import Config
 from src.config.distributions import Distribution
 from src.config.betmode import BetMode
 
-# Bat multiplier tables. A bat counts as that many ways on its reel.
-BLUE = {2: 60, 3: 40}
-SILVER = {2: 55, 3: 35, 5: 10}
-MIXED = {2: 50, 3: 30, 5: 12, 10: 6, 15: 2}
-RICH = {2: 25, 3: 25, 5: 20, 10: 15, 15: 8, 25: 5, 50: 2}
-ROYAL = {3: 20, 5: 25, 10: 25, 15: 15, 25: 10, 50: 5}
-CAP = {25: 1, 50: 2, 100: 1}
+# Cover-Up: the artist covers bottle colours, cheapest first. A covered colour is wild on reels 2-5 and the tiger on reel 1.
+ORDER = ["L5", "L4", "L3", "L2", "L1"]
 
-# The three Bat Swarm tiers, by number of bonus symbols.
+# The three bonus sizes, by number of bonus symbols: free spins and how many colours are covered from the start.
+# In the bonus a wild on reel 3 (the needle, on the FR0 strip) covers the next colour; with all five covered it adds +1
+# to the win multiplier instead. Tuned on a quick simulation (averages near 100x, 330x, 2,260x with the Blackout floor).
 BONUS_TIERS = {
-    3: {"name": "swarm", "spins": 10, "seed": 2, "bat_chance": 0.020, "mults": BLUE},
-    4: {"name": "super", "spins": 12, "seed": 3, "bat_chance": 0.030, "mults": SILVER},
-    5: {"name": "royal", "spins": 15, "seed": 4, "bat_chance": 0.045, "mults": SILVER},
+    3: {"name": "swarm", "spins": 10, "start": 1},
+    4: {"name": "super", "spins": 8, "start": 2},
+    5: {"name": "royal", "spins": 12, "start": 3},
 }
 
-# One-spin features: which reels (0-based) always get a bat, and how rich the bats are.
+# One-spin features: how many colours are covered, and the chance of one more.
 FEATURE_SPINS = {
-    "attack": {"reels": [1, 2], "extra_reel": 3, "extra_chance": 0.35, "strip": "FR0"},
-    "spins": {"reels": [1, 2, 3], "extra_reel": 4, "extra_chance": 0.25, "strip": "FR0"},
-    # Max Husband (Dec 2026, like the Bride's Max Bride): a chance at max win; the other spins pay a high-symbol spin
-    "maxh": {"reels": [1, 2, 3], "extra_reel": 4, "extra_chance": 0.4, "strip": "HR0"},
+    "attack": {"covered": 3, "more_chance": 0.75, "strip": "FS0"},
+    "spins": {"covered": 5, "more_chance": 0.0, "strip": "FS0"},
+    # Max Ink: a chance at the max win; every other spin has four colours covered, sometimes all five
+    "maxh": {"covered": 4, "more_chance": 0.23, "strip": "FS0"},
 }
+# a feature spin's own win multiplier: almost always x1
+SPIN_MULTS = {1: 96, 2: 3, 3: 1}
+CAP = {25: 1, 50: 2, 100: 1}
 
 
 class GameConfig(Config):
@@ -52,7 +52,7 @@ class GameConfig(Config):
         self.num_reels = 5
         self.num_rows = [4] * self.num_reels
 
-        # Pay per way, x bet. H1 ring, H2 chalice, H3 top hat, H4 pocket watch; L1 A ... L5 10.
+        # Pay per way, x bet. H1 tiger, H2 skull, H3 chicken, H4 heart; L1 A ... L5 10 (ink bottles).
         # Stake Engine only accepts payouts in steps of 0.1x, so every pay is a multiple of 0.1.
         pays = {
             "H1": (0.4, 1.0, 3.0),
@@ -71,10 +71,10 @@ class GameConfig(Config):
         self.special_symbols = {"wild": ["W"], "scatter": ["S"], "multiplier": ["W"]}
 
         self.bonus_tiers = BONUS_TIERS
-        # the least a Royal Bat Swarm pays, in bets (gamestate.run_spin)
+        # the least a Blackout (5 bonus symbols) pays, in bets (gamestate.run_spin)
         self.royal_floor = 1000
         self.feature_spins = FEATURE_SPINS
-        self.max_bat_mult = 100
+        self.cover_order = ORDER
         self.freespin_triggers = {
             self.basegame_type: {count: tier["spins"] for count, tier in BONUS_TIERS.items()},
             self.freegame_type: {3: 0},
@@ -83,7 +83,7 @@ class GameConfig(Config):
 
         self.reels = {
             name: self.read_reels_csv(os.path.join(self.reels_path, f"{name}.csv"))
-            for name in ("BR0", "FR0", "HR0")
+            for name in ("BR0", "FR0", "FS0", "CR0")
         }
 
         # what the reels show while they spin
@@ -108,19 +108,17 @@ class GameConfig(Config):
             )
 
         def wincap(quota):
-            # the royal bonus with the richest bats: how every mode reaches 50,000x
+            # the Blackout bonus on the strip where the needle lands most spins: how every mode reaches 50,000x
             return Distribution(
                 criteria="wincap",
                 quota=quota,
                 win_criteria=self.wincap,
                 conditions={
-                    "reel_weights": {self.basegame_type: {"BR0": 1}, self.freegame_type: {"HR0": 1}},
+                    "reel_weights": {self.basegame_type: {"BR0": 1}, self.freegame_type: {"CR0": 1}},
                     "force_wincap": True,
                     "force_freegame": True,
                     "scatter_triggers": {5: 1},
                     "mult_values": {1: 1},
-                    "bat_mults": CAP,
-                    "bat_chance": 0.2,
                 },
             )
 
@@ -144,12 +142,12 @@ class GameConfig(Config):
                         quota=cap_quota,
                         win_criteria=self.wincap,
                         conditions={
-                            "reel_weights": {self.basegame_type: {"HR0": 1}, self.freegame_type: {"FR0": 1}},
+                            "reel_weights": {self.basegame_type: {"FS0": 1}, self.freegame_type: {"FR0": 1}},
                             "force_wincap": True,
                             "force_freegame": False,
                             "mult_values": {1: 1},
-                            "bat_mults": CAP,
-                            "all_reels": True,
+                            "ink_mults": CAP,
+                            "all_five": True,
                         },
                     ),
                     Distribution(
@@ -160,7 +158,7 @@ class GameConfig(Config):
                             "force_wincap": False,
                             "force_freegame": False,
                             "mult_values": {1: 1},
-                            "bat_mults": mults,
+                            "ink_mults": mults,
                         },
                     ),
                 ],
@@ -185,9 +183,9 @@ class GameConfig(Config):
             mode("blood", 6.0, [wincap(0.001), bonus("royal", 0.05, 5), bonus("super", 0.25, 4), zero, basegame]),
             mode("crown", 20.0, [wincap(0.002), bonus("royal", 0.3, 5), zero, basegame]),
             # ladder slots 4-6: feature spins
-            spin_mode("attack", 250.0, {2: 10, 3: 25, 5: 35, 10: 22, 15: 8}),
-            spin_mode("spins", 1000.0, {2: 18, 3: 30, 5: 30, 10: 18, 15: 4}),
-            spin_mode("maxh", 2000.0, {2: 52, 3: 40, 5: 8}, cap_quota=0.05),
+            spin_mode("attack", 250.0, SPIN_MULTS),
+            spin_mode("spins", 1000.0, SPIN_MULTS),
+            spin_mode("maxh", 2000.0, {1: 1}, cap_quota=0.05),
             # ladder slots 7-8: bonus buys
             mode("swarm", 100.0, [wincap(0.002), bonus("freegame", 0.998, 3)], feature=False, buy=True),
             mode("super", 300.0, [wincap(0.002), bonus("super", 0.998, 4)], feature=False, buy=True),

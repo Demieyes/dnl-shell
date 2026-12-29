@@ -38,14 +38,21 @@ def tier(count):
 PROFIT = {"profit": "1"}  # plain spins paying more than the mode costs
 ZERO = ConstructConditions(rtp=0, av_win=0, search_conditions=0).return_dict()
 
+# What each bonus size pays on average straight off the reels (measured from the books by measure.py), and from it how
+# often each must come up for its share of a mode's return: hr = average / (share x cost).
+AVG = {3: 97.0, 4: 298.0, 5: 2200.0}
+SHARE = {"base": (1, {5: 0.045, 4: 0.08, 3: 0.27}), "boost": (3, {5: 0.09, 4: 0.16, 3: 0.50}), "blood": (6, {5: 0.31, 4: 0.54}),
+         "crown": (20, {5: 0.88}), "mystery": (500, {5: 0.6188, 4: 0.2419})}
+HR = {mode: {n: round(AVG[n] / (share * cost), 3) for n, share in shares.items()} for mode, (cost, shares) in SHARE.items()}
+
 # rtp shares per mode. Each row adds up to 0.967.
 MODES = {
-    "base": {"wincap": wincap(0.002), "0": ZERO, "royal": cond(0.045, 59800, tier(5)), "super": cond(0.08, 3750, tier(4)), "freegame": cond(0.27, 381, tier(3)), "profit": cond(0.501, 6.5, PROFIT), "basegame": cond(0.069, 5.5)},
-    "boost": {"wincap": wincap(0.0023), "0": ZERO, "royal": cond(0.09, 9963, tier(5)), "super": cond(0.16, 625, tier(4)), "freegame": cond(0.50, 68.7, tier(3)), "profit": cond(0.1595, 14, PROFIT), "basegame": cond(0.0552, 4)},
-    "blood": {"wincap": wincap(0.0037), "0": ZERO, "royal": cond(0.31, 1446, tier(5)), "super": cond(0.54, 92.6, tier(4)), "profit": cond(0.0628, 30, PROFIT), "basegame": cond(0.0505, 3.7)},
+    "base": {"wincap": wincap(0.002), "0": ZERO, "royal": cond(0.045, HR["base"][5], tier(5)), "super": cond(0.08, HR["base"][4], tier(4)), "freegame": cond(0.27, HR["base"][3], tier(3)), "profit": cond(0.501, 6.5, PROFIT), "basegame": cond(0.069, 5.5)},
+    "boost": {"wincap": wincap(0.0023), "0": ZERO, "royal": cond(0.09, HR["boost"][5], tier(5)), "super": cond(0.16, HR["boost"][4], tier(4)), "freegame": cond(0.50, HR["boost"][3], tier(3)), "profit": cond(0.1595, 14, PROFIT), "basegame": cond(0.0552, 4)},
+    "blood": {"wincap": wincap(0.0037), "0": ZERO, "royal": cond(0.31, HR["blood"][5], tier(5)), "super": cond(0.54, HR["blood"][4], tier(4)), "profit": cond(0.0628, 30, PROFIT), "basegame": cond(0.0505, 3.7)},
     # Royal Hunt: every Royal pays 1,000x or more, which is 50x the cost, so Stake's tail check (no more
     # than 90% of the return from wins of 40x cost or more) caps the royal share; plain spins carry 8%.
-    "crown": {"wincap": wincap(0.007), "0": ZERO, "royal": cond(0.88, 152.8, tier(5)), "basegame": cond(0.08, 2.0)},
+    "crown": {"wincap": wincap(0.007), "0": ZERO, "royal": cond(0.88, HR["crown"][5], tier(5)), "basegame": cond(0.08, 2.0)},
     "attack": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
     "spins": {"wincap": wincap(0.01), "basegame": cond(0.957, "x")},
     # Max Husband (Dec 2026), like the Bride's Max Bride: a 2,000x buy (its ladder price) that hits max win about 1 in 33
@@ -54,7 +61,7 @@ MODES = {
     "maxh": {"wincap": wincap(0.757576), "basegame": cond(0.209424, "x")},
     "swarm": {"wincap": wincap(0.01), "freegame": cond(0.957, "x")},
     "super": {"wincap": wincap(0.01), "super": cond(0.957, "x")},
-    "mystery": {"wincap": wincap(0.0102), "royal": cond(0.6188, 8.7, tier(5)), "super": cond(0.2419, 2.439, tier(4)), "freegame": cond(0.0961, "x")},
+    "mystery": {"wincap": wincap(0.0102), "royal": cond(0.6188, HR["mystery"][5], tier(5)), "super": cond(0.2419, HR["mystery"][4], tier(4)), "freegame": cond(0.0961, "x")},
 }
 
 # Stake's risk checks cap how often a mode may pay 5,000x or more (5%) and 10,000x or more (1%).
@@ -65,7 +72,7 @@ TRIM_BIG_WINS = ("spins", "mystery")
 # How far the average win may sit above the middle win (mean / median). The optimiser's usual
 # 4 to 8 suits the main game. The bonuses come off the reels at 2.5 to 3 and Max Husband at 1.2;
 # forcing those up to 4 only makes them harsher and fattens the top end, so they keep their own.
-M2M = {"swarm": (2, 4), "super": (2, 4), "mystery": (2, 4.5), "maxh": (1.0, 3.0)}
+M2M = {"swarm": (1.5, 4), "super": (1.2, 3), "mystery": (1.5, 4.5), "maxh": (1.0, 3.0), "attack": (1.5, 4), "spins": (1.0, 2.5)}
 
 
 class OptimizationSetup:

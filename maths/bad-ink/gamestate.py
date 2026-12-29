@@ -2,6 +2,8 @@
 
 import random
 from game_override import GameStateOverride
+from game_events import cover_up_event
+from src.events.events import reveal_event
 
 
 class GameState(GameStateOverride):
@@ -25,7 +27,7 @@ class GameState(GameStateOverride):
                     self.record({"profit": "1", "gametype": self.gametype})
             self.evaluate_finalwin()
             self.check_repeat()
-            # House rule: a Royal Bat Swarm (5 bonus symbols) never pays less than 1,000x the bet,
+            # House rule: a Blackout (5 bonus symbols) never pays less than 1,000x the bet,
             # nor less than twice the price of the mode it landed in. A round that falls short is drawn again.
             if not self.repeat and self.criteria == "royal":
                 floor = max(self.config.royal_floor, 2 * self.get_current_betmode().get_cost())
@@ -34,17 +36,16 @@ class GameState(GameStateOverride):
         self.imprint_wins()
 
     def run_feature_spin(self) -> None:
-        """Bat Attack, Bat Swarm Spins, Max Husband: one spin, a bat guaranteed on each listed reel."""
+        """Touch-Up, Blackout Spin, Max Ink: one spin on which the artist covers several colours at once."""
         spec = self.config.feature_spins[self.betmode]
         conditions = self.get_current_distribution_conditions()
         self.draw_board(emit_event=False)
-        reels = list(spec["reels"])
-        if conditions.get("all_reels"):
-            reels = [1, 2, 3, 4]
-        elif spec["extra_reel"] is not None and random.random() < spec["extra_chance"]:
-            reels.append(spec["extra_reel"])
-        new_bats = [dict(self.add_bat(reel, self.random_row(reel), self.bat_mult({2: 1}))) for reel in reels]
-        self.reveal_with_bats(new_bats)
+        reveal_event(self)
+        covered = spec["covered"] + (1 if random.random() < spec["more_chance"] else 0)
+        self.covered = 5 if conditions.get("all_five") else min(covered, 5)
+        self.ink_mult = self.ink_mult_roll()
+        order = self.config.cover_order[: self.covered]
+        cover_up_event(self, order, self.cover(order))
         self.evaluate_ways_board()
         self.win_manager.update_gametype_wins(self.gametype)
         if self.win_manager.running_bet_win >= 5000:
@@ -52,26 +53,29 @@ class GameState(GameStateOverride):
             self.record({"big": "1", "gametype": self.gametype})
 
     def run_freespin(self) -> None:
-        """Bat Swarm. Bats start on reel 5, step one reel left before each spin, and more land as it goes."""
+        """Cover-Up. Colours already covered land as wilds (the tiger on reel 1). A wild on reel 3 is the needle: it
+        covers the next colour on that spin, or with all five covered adds +1 to the win multiplier."""
         self.reset_fs_spin()
         tier = self.config.bonus_tiers[min(max(self.count_special_symbols("scatter"), 3), 5)]
-        conditions = self.get_current_distribution_conditions()
-        bat_chance = conditions.get("bat_chance", tier["bat_chance"])
-        self.bats = []
-        seed_rows = random.sample(range(self.config.num_rows[4]), tier["seed"])
-        new_bats = [dict(self.add_bat(4, row, self.bat_mult(tier["mults"]))) for row in seed_rows]
+        order = self.config.cover_order
+        self.covered = tier["start"]
+        self.ink_mult = 1
+        cover_up_event(self, order[: self.covered], [], start=True)
 
         while self.fs < self.tot_fs and not self.wincap_triggered:
             self.update_freespin()
             self.draw_board(emit_event=False)
-            if self.fs > 1:
-                self.walk_bats()
-                new_bats = []
-                for reel in (2, 3, 4):
-                    for row in range(self.config.num_rows[reel]):
-                        if random.random() < bat_chance:
-                            new_bats.append(dict(self.add_bat(reel, row, self.bat_mult(tier["mults"]))))
-            self.reveal_with_bats(new_bats)
+            needle = self.needle_landed()
+            self.cover(order[: self.covered])
+            reveal_event(self)
+            if needle:
+                if self.covered < len(order):
+                    self.covered += 1
+                    new = [order[self.covered - 1]]
+                    cover_up_event(self, new, self.cover(new))
+                else:
+                    self.ink_mult += 1
+                    cover_up_event(self, [], [])
             self.evaluate_ways_board()
             self.win_manager.update_gametype_wins(self.gametype)
         self.end_freespin()

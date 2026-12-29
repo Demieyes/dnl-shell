@@ -60,3 +60,20 @@ here is already decided for every DNL game (see `docs/STUDIO-RULES.md`) and is n
 ## Anything this game must do differently from Vampire Husband
 
 14.
+
+---
+
+# Answers and decisions (Dylan, 29 Dec 2026)
+
+- **Why this game:** Cauldron Queen failed review again; Dylan wants funny / raunchy (crude adult humour, nothing sexual), pointing at Dead Beat Dads (6ix Studios) passing. Every symbol is a joke.
+- **Look:** illustrated bold-outline cartoon. Code-drawn flat art was judged NOT good enough ("It is not"). The art is Layer **Muse Image 2.0 at 0.3 units a picture** (7 pictures, 2.1 units), cut off green by `source/tools/key.py`. Layer had 0.16 units left afterwards.
+- **Character:** the shaky tattoo artist, left of the board, facing it. Two drawn poses (idle, lunge); his six clips are filmed from them in code (`source/tools/make_clips.mjs`). More poses (sad, cheering) would be 0.3 units each.
+- **Symbols:** H1 tiger labelled LION, H2 skull BORN TO LOOSE, H3 chicken-eagle FREEDUM (it came with a US flag; Dylan has not said whether to keep it), H4 heart with a scribbled-out name and MOM; L1-L5 ink bottles A K Q J 10; W tattoo machine; S upside-down horseshoe FREE SPINS. Spare: a dragon (source/art/sym/H5.png). The tiger has four faces (source/art/tiger) for its win.
+- **UI:** "Fix the UI like have for studio": the shell's own bar, buy coin and menus, themed; no drawn stand-ins.
+- **Bonus: Cover-Up** (Dylan: bottles turn WILD, not into the tiger; "create it in a way where they feel they only need one more symbol turned into a wild for a huge win"):
+  - A covered bottle colour is wild on reels 2-5 and the tiger on reel 1, for the rest of the bonus. Order 10, J, Q, K, A.
+  - In free spins a wild on reel 3 is the needle: it covers the next colour that spin; with all five covered it adds +1 to the win multiplier.
+  - 3 / 4 / 5 bonus symbols: Cover-Up 10 spins 1 colour, Super Cover-Up 8 spins 2 colours, Blackout 12 spins 3 colours (at least 1,000x).
+  - No bonus symbols land in the bonus (his standing rule). The "one more" feeling must be honest: a meter of the five bottles with the next one marked, and the real steep ladder (one spin averages about 5x, 29x, 111x, 283x, 928x with 1 to 5 colours covered). No faked near-misses.
+  - Feature spins: Touch-Up (250x, 3 colours, a 4th on 3 in 4), Full Sleeve (1,000x, all five), Max Ink (2,000x, chance at max win).
+- **Process:** build pattern as always: media, Engine test version, never submit without his yes. "Bad Ink" is a working name (a US TV show used it; Stake not checked).

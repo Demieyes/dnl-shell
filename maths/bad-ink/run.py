@@ -21,6 +21,10 @@ if __name__ == "__main__":
     sims = {"base": 100000, "boost": 100000, "blood": 100000, "crown": 100000,
             "attack": 50000, "spins": 50000, "maxh": 50000, "swarm": 50000, "super": 50000, "mystery": 50000}
 
+    import os
+    scale = float(os.environ.get("SIMS_SCALE", 1))  # a quick trial run: SIMS_SCALE=0.02
+    sims = {m: int(n * scale) for m, n in sims.items()}
+
     config = GameConfig()
     gamestate = GameState(config)
     OptimizationSetup(config)
