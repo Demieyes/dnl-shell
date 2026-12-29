@@ -29,6 +29,12 @@
             "cost": 50.0,
             "events": "books_stampede.jsonl.zst",
             "weights": "lookUpTable_stampede_0.csv"
+        },
+        {
+            "name": "crop",
+            "cost": 500.0,
+            "events": "books_crop.jsonl.zst",
+            "weights": "lookUpTable_crop_0.csv"
         }
     ]
 }

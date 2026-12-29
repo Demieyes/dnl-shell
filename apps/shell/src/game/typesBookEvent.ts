@@ -146,6 +146,8 @@ type YardSpin = { index: number; type: 'yardSpin'; eggs: (Position & { mult: num
 type YardWheel = { index: number; type: 'yardWheel'; prize: 'spins' | 'eggs' | 'double'; tiles: (Position & { mult: number })[]; spinsLeft: number };
 /** Hen Stampede: the cells the hens turn into white dice, and what a golden hen multiplies the win by (1: no golden hen). */
 type YardHens = { index: number; type: 'yardHens'; wilds: Position[]; mult: number };
+/** Bumper Crop: every nest on the board shows this number, over the main game's reels. */
+type YardFull = { index: number; type: 'yardFull'; mult: number };
 type YardCoins = { index: number; type: 'yardCoins'; coins: (Position & { mult: number; coin: number; win: number })[] };
 type CreateBonusSnapshot = { index: number; type: 'createBonusSnapshot'; bookEvents: BookEvent[] };
 
@@ -154,6 +156,7 @@ export type BookEvent =
 	| YardSpin
 	| YardWheel
 	| YardCoins
+	| YardFull
 	| YardHens
 	| RoadSpecial
 	| Rigs

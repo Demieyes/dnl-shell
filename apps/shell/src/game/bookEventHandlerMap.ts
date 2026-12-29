@@ -33,7 +33,7 @@ import { stateShell, stateShellDerived, moveClock, type MoveClip } from '../shel
 import { bookAmountToMultiple } from '../shell/format';
 import { audio } from '../shell/audio';
 import { stateRoad } from './road.svelte';
-import { yardClose, yardHandlers, yardOpen, yardResume } from './yard.svelte';
+import { yardClose, yardFill, yardHandlers, yardOpen, yardResume, stateYard } from './yard.svelte';
 import { potionFx, fxPalette } from './snowFx';
 import { getSymbolX } from './utils';
 import { SYMBOL_SIZE } from './constants';
@@ -173,6 +173,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 		stateGame.gameType = bookEvent.gameType;
 		stateShell.spinWin = 0;
+		// Dice Yard's Bumper Crop board stays up with its win until the next spin
+		if (stateYard.crop) yardClose();
 		// game.polish.spinZoom: the board pushes in as each spin's symbols arrive (free spins too)
 		// ... but never on a spin with one of his moves, and its tease does not push in either (Dylan, Dec 2026)
 		const after = bookEvents.slice(bookEvents.indexOf(bookEvent) + 1);
@@ -897,6 +899,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateShell.freeSpins = { current: 0, total: trigger.totalFs };
 			if (game.yard) yardResume(bookEvents);
 		}
+		const full = findLast('yardFull');
+		if (full) yardFill(full.mult);
 		// Cauldron Queen: left during Pouring, so the kept potions and the POURING counter come back
 		// Wicker Husband: the sticky wilds already on the board when the player left are held there again
 		const stuck = findLast('stickyWilds');

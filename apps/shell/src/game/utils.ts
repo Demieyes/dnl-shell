@@ -39,7 +39,7 @@ export const playBet = async (bet: Bet) => {
 // coinsHeld and reveal: Captain Squawk's held coins and the parrots seen so far, which set his grab level
 // brewEnd: Cauldron Queen's potions kept for Pouring (a Brewing spin carries its whole shelf, so it needs nothing)
 // yardStart, yardSpin, yardWheel: Dice Yard's nests, and the egg spins used and left
-const EVENTS_KEPT_FOR_SNAPSHOT = ['freeSpinTrigger', 'updateFreeSpin', 'setTotalWin', 'batSwarm', 'coinsHeld', 'reveal', 'brewEnd', 'stickyWilds', 'power', 'spots', 'yardStart', 'yardSpin', 'yardWheel'];
+const EVENTS_KEPT_FOR_SNAPSHOT = ['freeSpinTrigger', 'updateFreeSpin', 'setTotalWin', 'batSwarm', 'coinsHeld', 'reveal', 'brewEnd', 'stickyWilds', 'power', 'spots', 'yardStart', 'yardSpin', 'yardWheel', 'yardFull'];
 
 export const convertToResumableBet = (betToResume: Bet): Bet => {
 	const resumingIndex = Number(betToResume.event);

@@ -5,6 +5,7 @@
 import { waitForTimeout } from 'utils-shared/wait';
 import { recordBookEvent } from 'utils-book';
 import { stateGame } from './stateGame.svelte';
+import { game } from './gameConfig';
 
 import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 import { audio } from '../shell/audio';
@@ -57,6 +58,9 @@ export const stateYard = $state({
 	/** the coins are rolling: the sign shows the total */
 	paying: false,
 	total: 0,
+	/** Bumper Crop: the full board over the main game's reels, and the barrow that brings it (how long it takes to cross, 0 when it has gone) */
+	crop: false,
+	cart: 0,
 });
 
 const cell = (at: { reel: number; row: number }) => stateYard.cells[at.reel * ROWS + at.row - 1];
@@ -88,12 +92,17 @@ export const sweat = () => {
 
 /** The board of nests, with the eggs that started the bonus already on it (called as the scene changes). */
 export const yardOpen = (start: BookEventOfType<'yardStart'>) => {
-	Object.assign(stateYard, { on: true, cells: nests(), roll: 0, extra: 0, wheel: null, paying: false, total: 0, last: null, focus: null });
+	Object.assign(stateYard, { on: true, cells: nests(), roll: 0, extra: 0, wheel: null, paying: false, total: 0, last: null, focus: null, crop: false, cart: 0 });
 	for (const tile of start.tiles) mark(tile);
 	stateYard.left = start.spins;
 };
 export const yardClose = () => {
-	stateYard.on = false;
+	Object.assign(stateYard, { on: false, crop: false, cart: 0, focus: null });
+};
+/** Bumper Crop's board at once: every nest on the same number (a skipped or picked-up round). */
+export const yardFill = (mult: number) => {
+	Object.assign(stateYard, { on: true, crop: true, cart: 0, cells: nests(), roll: 0, extra: 0, wheel: null, paying: true, total: 0, last: null, focus: null, mult: 0 });
+	for (const nest of stateYard.cells) nest.mult = mult;
 };
 
 /** Eggs drop on their nests one after another, crack, and each doubles its nest. */
@@ -253,11 +262,43 @@ export const yardHandlers = {
 		stateYard.run = null;
 		stateShell.hurry = false;
 	},
+	// Bumper Crop: the barrow tears across the reels and leaves a yard full of nests, whose numbers race up together to x64
+	yardFull: async (event: BookEventOfType<'yardFull'>) => {
+		if (stateShell.skipping) return yardFill(event.mult);
+		stateShell.hurry = false;
+		const pace = Math.max(0.55, stateShellDerived.pace());
+		await beat(180 * pace);
+		stateShell.hurry = false;
+		const ms = 1150 * pace;
+		yardFill(0);
+		stateYard.cart = ms;
+		audio.fx('barrow');
+		audio.play('sfx.transition');
+		stateShellDerived.react('smallwin');
+		await beat(ms);
+		stateYard.cart = 0;
+		// (a press shortens the race, never the sight of the full board)
+		const steps = Math.log2(event.mult);
+		for (let step = 1; step <= steps; step += 1) {
+			for (const nest of stateYard.cells) {
+				nest.mult = 2 ** step;
+				nest.hits += 1;
+			}
+			audio.fx('crack');
+			stateShellDerived.cheer(0.08 * step);
+			await beat((step === steps ? 0 : 210) * pace);
+		}
+		audio.play('sfx.bonustrigger');
+		stateShellDerived.react('win');
+		stateShell.hurry = false;
+		await beat(620 * pace);
+	},
 	yardCoins: async (event: BookEventOfType<'yardCoins'>) => {
 		recordBookEvent({ bookEvent: event });
 		const settle = () => {
 			for (const coin of event.coins) Object.assign(cell(coin), { coin: 3, worth: coin.coin, win: coin.win });
-			stateYard.total = event.coins.reduce((sum, coin) => sum + coin.win, 0);
+			// (never more than the round can pay)
+			stateYard.total = Math.min(game.questionnaire.maxWin * 100, event.coins.reduce((sum, coin) => sum + coin.win, 0));
 			stateShell.spinWin = stateYard.total;
 		};
 		stateYard.paying = true;
@@ -270,7 +311,7 @@ export const yardHandlers = {
 		for (const [index, coin] of event.coins.entries()) {
 			// the last three are the biggest: the roll slows down for them
 			const last = count - index;
-			const time = (last <= 3 ? [1150, 900, 720][last - 1] : Math.max(300, Math.min(560, 4200 / count))) * stateShellDerived.pace();
+			const time = (last <= 3 ? [1150, 900, 720][last - 1] : Math.max(stateYard.crop ? 200 : 300, Math.min(560, 4200 / count))) * stateShellDerived.pace();
 			const nest = cell(coin);
 			// the last and biggest coin rolls on alone
 			if (last === 1 && count > 1) {
@@ -288,12 +329,14 @@ export const yardHandlers = {
 			nest.coin = 3;
 			nest.win = coin.win;
 			nest.hits += 1;
-			stateYard.total += coin.win;
+			stateYard.total = Math.min(game.questionnaire.maxWin * 100, stateYard.total + coin.win);
 			stateShell.spinWin = stateYard.total;
 			audio.fx('coinpay');
 			const worth = bookAmountToMultiple(coin.win);
-			if (worth >= 4 || last <= 1) stateShellDerived.cheer(stateShellDerived.loudness(worth / 3));
-			if (worth >= 10) stateShellDerived.react(worth >= 100 ? 'bigwin' : 'win');
+			// (every Bumper Crop coin is paid times 64: he only jumps at the ones that are big for that)
+			const big = stateYard.crop ? 16 : 5; // (a shower for every small coin hid the coins: Dec 2026)
+			if (worth >= 4 * big || last <= 1) stateShellDerived.cheer(stateShellDerived.loudness(worth / (3 * big)));
+			if (worth >= (stateYard.crop ? 160 : 10)) stateShellDerived.react(worth >= (stateYard.crop ? 1600 : 100) ? 'bigwin' : 'win');
 			await beat(time * 0.45);
 			if (stateShell.skipping) break;
 			// one press pays out everything still rolling

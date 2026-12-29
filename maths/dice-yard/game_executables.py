@@ -1,7 +1,7 @@
 import random
 from game_calculations import GameCalculations
-from game_config import TIERS, WHEEL, TOP_STEP, MAX_SPINS, RUN_WILDS, RUN_GOLD
-from game_events import yard_start, yard_spin, yard_wheel, yard_coins, yard_hens
+from game_config import TIERS, WHEEL, TOP_STEP, MAX_SPINS, RUN_WILDS, RUN_GOLD, CROP_MULT, CROP_COINS, CROP_CAP
+from game_events import yard_start, yard_spin, yard_wheel, yard_coins, yard_hens, yard_full
 from src.calculations.statistics import get_random_outcome
 from src.calculations.ways import Ways
 from src.events.events import reveal_event, set_win_event, set_total_event
@@ -26,6 +26,11 @@ class GameExecutables(GameCalculations):
                 slow += 1
                 self.anticipation[r] = slow
             seen += sum(s.name == "S" for s in self.board[r])
+        # Bumper Crop pays its coins only: the dice under them never show a win
+        if self.get_current_distribution_conditions().get("tier") == "crop":
+            while Ways.get_ways_data(self.config, self.board)["totalWin"] > 0:
+                self.create_board_reelstrips()
+            self.get_special_symbols_on_board()
         reveal_event(self)
 
     def evaluate_ways_board(self):
@@ -79,6 +84,21 @@ class GameExecutables(GameCalculations):
         set_total_event(self)
         self.win_manager.update_gametype_wins(self.gametype)
         self.end_freespin()
+
+    def run_crop(self, cap):
+        """Bumper Crop: every nest x64 and a coin on each, smallest pay first."""
+        coins = []
+        for r, w in self.all_cells():
+            coin = get_random_outcome(CROP_CAP if cap else CROP_COINS)
+            coins.append({"reel": r, "row": w + 1, "mult": CROP_MULT, "coin": int(round(coin * 100)), "win": int(round(coin * CROP_MULT * 100))})
+        random.shuffle(coins)
+        coins.sort(key=lambda c: c["win"])
+        yard_full(self, CROP_MULT)
+        yard_coins(self, coins)
+        self.win_manager.update_spinwin(round(sum(c["win"] for c in coins) / 100, 1))
+        self.evaluate_wincap()
+        set_win_event(self)
+        set_total_event(self)
 
     def run_hens(self, cap):
         """Hen Stampede: white dice on reels 2 to 4, one at least on each, then the win times the golden hen."""

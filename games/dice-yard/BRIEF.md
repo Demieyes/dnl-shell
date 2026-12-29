@@ -23,3 +23,6 @@ are never drawn at once. Max or Nothing out, Hen Stampede in. Nothing goes to En
 **Teases (Dylan, 29 Dec 2026: "Game needs teases"):** the reels slow from 4 eggs down (it was 5: 1 spin in 145, nobody saw it), the eggs jump, a sign
 counts what is missing; LAST SPIN in the bonus, eggs one by one; the last coin rolls on alone; the golden hen looks in on every stampede and sometimes comes.
 None of it changes what a round pays.
+**DiceDad, 29 Dec 2026** (after watching it played: "it's so fire"): one more feature spin, "the whole board is 64x and it's full screen coins", "a degen spin", max win 20x the
+spin's price, "like Duck Hunters mixed with Razor Returns". Built as Bumper Crop, 500x. He also wrote "like duck hunters 128x": we kept the 64 he asked for first.
+**DiceDad, 29 Dec 2026:** coins are bronze, silver or gold by what they are worth, in every coin roll (source/tools/make_coins.py; shell/Yard.svelte metal()).

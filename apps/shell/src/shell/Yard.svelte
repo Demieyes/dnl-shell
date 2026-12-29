@@ -2,15 +2,18 @@
 	// Dice Yard's bonus board (game.yard; the running order is game/yard.svelte.ts): twenty nests over the reels, the sign with the
 	// spins left, the wagon wheel. Only pictures that are moved, turned and scaled, so it runs smoothly on a phone.
 	import { fileUrl } from '../game/assets';
-	import { stateYard, HEN_RUN, type YardPrize } from '../game/yard.svelte';
+	import { stateYard, yardClose, HEN_RUN, type YardPrize } from '../game/yard.svelte';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { bookAmountToMoney, formatMoney } from './format';
 	import PaintedNumber from './PaintedNumber.svelte';
 
 	const { rect, portrait }: { portrait: boolean; rect: { left: number; top: number; width: number; height: number } } = $props();
 	const art = (name: string) => fileUrl(`yard/${name}.webp`);
-	const [tiles, egg, golden, coin, wheel, sign, shells, strip, prizes, hens, goldhen] = ['tiles', 'egg', 'golden', 'coin', 'wheel', 'sign', 'shells', 'strip', 'prizes', 'hens', 'goldhen'].map(art);
+	const [tiles, egg, golden, coin, wheel, sign, shells, strip, prizes, hens, goldhen, cart] = ['tiles', 'egg', 'golden', 'coins', 'wheel', 'sign', 'shells', 'strip', 'prizes', 'hens', 'goldhen', 'cart'].map(art);
 	const size = $derived(rect.width / 5);
+	// bronze, silver or gold by what the coin is worth (DiceDad, Dec 2026); a rolling one flickers through all three. Bumper Crop's coins are smaller, being paid times 64
+	const metal = (worth: number) => (worth <= (stateYard.crop ? 20 : 100) ? 0 : worth <= (stateYard.crop ? 200 : 400) ? 1 : 2);
+	const METALS = ['#d6813f', '#d3dced', '#ffd21e'];
 	const money = (amount: number) => formatMoney(bookAmountToMoney(amount));
 	// a long amount is written smaller, so it stays inside its nest
 	const fit = (text: string, most: number, wide: number) => `${Math.min(most, wide / (text.length * 0.6)) * size}px`;
@@ -29,6 +32,7 @@
 		if (stateShell.spins === spun) return;
 		spun = stateShell.spins;
 		stateYard.mult = 0;
+		if (stateYard.crop) yardClose();
 	});
 	const duck = (_: Element) => ({ duration: 200, css: (t: number) => `translate: ${(t - 1) * 60}% 0` });
 	const slow = $derived(Math.max(0.5, stateShellDerived.pace()));
@@ -58,7 +62,7 @@
 		{#if stateYard.peek}<div class="peek" out:duck><b style:background-image="url({goldhen})"></b></div>{/if}
 		{#if stateYard.mult}{#key stateYard.slam}<span class="times" class:portrait><PaintedNumber text="x{stateYard.mult}" height="{size * 1.5}px" /></span>{/key}{/if}
 		{#if stateYard.on}
-		<div class="bed">
+		<div class="bed" class:sown={stateYard.cart > 0} style:--ms="{stateYard.cart}ms">
 			{#each stateYard.cells as nest (`${nest.reel}:${nest.row}`)}
 				{@const level = nest.mult ? Math.log2(nest.mult) : 0}
 				<div class="nest" style:left="{nest.reel * 20}%" style:top="{nest.row * 25}%" class:paid={nest.coin === 3}>
@@ -75,14 +79,15 @@
 					{#if nest.egg === 1}<img class="egg" src={nest.golden ? golden : egg} alt="" />{/if}
 					{#if nest.egg === 2}{#each SHARDS as [x, y, r], i}<i class="shard" style:background-image="url({shells})" style:background-position="{i * 33.333}% {nest.golden ? 100 : 0}%" style:--x="{x * size}px" style:--y="{y * size}px" style:--r="{r}deg"></i>{/each}{/if}
 					{#if nest.coin === 1 || nest.coin === 2}
-						<img class="coin" class:rolling={nest.coin === 1} src={coin} alt="" style:--d="{((nest.reel * 7 + nest.row * 3) % 5) * -90}ms" />
+						<i class="coin" class:rolling={nest.coin === 1} style:background-image="url({coin})" style:background-position="{metal(nest.worth) * 50}% 0" style:--d="{((nest.reel * 7 + nest.row * 3) % 6) * -230}ms"></i>
 					{/if}
 					{#if nest.coin === 2}<span class="worth"><PaintedNumber text={money(nest.worth)} height={fit(money(nest.worth), 0.3, 0.86)} /></span>{/if}
-					{#if nest.coin === 3}<span class="win"><PaintedNumber text={money(nest.win)} height={fit(money(nest.win), 0.4, 0.96)} /></span>{/if}
+					{#if nest.coin === 3}<i class="rim" style:border-color={METALS[metal(nest.worth)]}></i><span class="win"><PaintedNumber text={money(nest.win)} height={fit(money(nest.win), 0.4, 0.96)} /></span>{/if}
 				</div>
 			{/each}
 		</div>
 
+		{#if stateYard.cart}<div class="cart" style:--ms="{stateYard.cart}ms"><img src={cart} alt="" /></div>{/if}
 		<div class="sign" class:portrait>
 			<img src={sign} alt="" />
 			<div class="words">
@@ -101,9 +106,9 @@
 			<div class="shade light"></div>
 			<div class="nest star" style:left="{nest.reel * 20}%" style:top="{nest.row * 25}%">
 				<i class="tile" style:background-image="url({tiles})" style:background-position="{(Math.log2(nest.mult || 1) / 7) * 100}% {nest.coin === 3 ? 100 : 0}%"></i>
-				{#if nest.coin < 3}<img class="coin" class:rolling={nest.coin === 1} src={coin} alt="" />{/if}
+				{#if nest.coin < 3}<i class="coin" class:rolling={nest.coin === 1} style:background-image="url({coin})" style:background-position="{metal(nest.worth) * 50}% 0"></i>{/if}
 				{#if nest.coin === 2}<span class="worth"><PaintedNumber text={money(nest.worth)} height={fit(money(nest.worth), 0.3, 0.86)} /></span>{/if}
-				{#if nest.coin === 3}<span class="win"><PaintedNumber text={money(nest.win)} height={fit(money(nest.win), 0.4, 0.96)} /></span>{/if}
+				{#if nest.coin === 3}<i class="rim" style:border-color={METALS[metal(nest.worth)]}></i><span class="win"><PaintedNumber text={money(nest.win)} height={fit(money(nest.win), 0.4, 0.96)} /></span>{/if}
 				<i class="thump"></i>
 			</div>
 		{/if}
@@ -123,6 +128,12 @@
 <style>
 	.yard { position: absolute; pointer-events: none; }
 	.bed { position: absolute; inset: 0; overflow: hidden; background: #2a1312; border-radius: calc(var(--s) * 0.06); }
+	/* Bumper Crop: the board comes out from behind the barrow (both cross in the same time) */
+	.bed.sown { animation: sow var(--ms) linear both; }
+	@keyframes sow { from { clip-path: inset(0 100% 0 0); } 14% { clip-path: inset(0 100% 0 0); } 86% { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+	.cart { position: absolute; left: 0; bottom: calc(var(--s) * -0.1); width: calc(var(--s) * 4.1); animation: cart var(--ms) linear both; will-change: transform; }
+	.cart img { width: 100%; animation: hop 130ms ease-in-out infinite alternate; }
+	@keyframes cart { from { transform: translateX(calc(var(--s) * -3.1)); } to { transform: translateX(calc(var(--s) * 5.9)); } }
 	.nest { position: absolute; width: 20%; height: 25%; }
 	i, img { display: block; }
 	.tile { position: absolute; inset: 1.5%; background-size: 800% 200%; }
@@ -134,12 +145,16 @@
 	@keyframes drop { 0% { transform: translateY(-330%); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); } 62% { transform: translateY(0) scale(1.18, 0.78); } 80% { transform: translateY(-9%) scale(0.95, 1.06); } 100% { transform: none; } }
 	.shard { position: absolute; left: 30%; top: 30%; width: 40%; aspect-ratio: 1; background-size: 400% 200%; animation: fly calc(620ms * var(--p)) cubic-bezier(0.2, 0.6, 0.5, 1) both; }
 	@keyframes fly { 0% { transform: none; opacity: 1; } 55% { transform: translate(var(--x), var(--y)) rotate(calc(var(--r) * 0.6)); opacity: 1; } 100% { transform: translate(calc(var(--x) * 1.35), calc(var(--s) * 0.35)) rotate(var(--r)); opacity: 0; } }
-	.coin { position: absolute; left: 9%; top: 9%; width: 82%; height: 82%; object-fit: contain; }
-	.coin.rolling { animation: coinin calc(420ms * var(--p)) both, spin 460ms 0ms var(--d) linear infinite; }
+	.coin { position: absolute; left: 9%; top: 9%; width: 82%; height: 82%; background-size: 300% 100%; }
+	.coin.rolling { animation: coinin calc(420ms * var(--p)) both, spin 460ms var(--d, 0ms) linear infinite, metals 690ms calc(var(--d, 0ms) - 115ms) step-end infinite; }
+	/* (the colour changes while the coin is edge-on) */
+	@keyframes metals { 0% { background-position: 0 0; } 33.333% { background-position: 50% 0; } 66.667% { background-position: 100% 0; } }
 	.coin:not(.rolling) { animation: stop calc(300ms * var(--p)) cubic-bezier(0.3, 1.8, 0.5, 1) both; }
 	@keyframes coinin { from { translate: 0 -300%; } to { translate: 0 0; } }
 	@keyframes spin { 0%, 100% { transform: scaleX(1); } 25% { transform: scaleX(0.12); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(-0.12); } }
 	@keyframes stop { from { transform: scale(1.25); } to { transform: none; } }
+	/* what kind of coin it was stays on its nest */
+	.rim { position: absolute; inset: 5%; box-sizing: border-box; border: calc(var(--s) * 0.035) solid; border-radius: calc(var(--s) * 0.09); }
 	.worth, .win { position: absolute; left: -10%; right: -10%; top: 50%; transform: translateY(-50%); display: grid; place-items: center; }
 	.worth { left: 6%; right: 6%; top: 81%; height: 32%; background: #2a1005; border: calc(var(--s) * 0.025) solid #120a08; border-radius: calc(var(--s) * 0.1); }
 	.win { top: 71%; animation: winpop calc(380ms * var(--p)) cubic-bezier(0.3, 1.9, 0.5, 1) both; }

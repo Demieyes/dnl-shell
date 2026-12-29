@@ -28,5 +28,11 @@
   "anyBonusOneIn": null,
   "maxWinOneIn": 50000.0,
   "rounds": 50000
+ },
+ "crop": {
+  "profitChance": 0.21594955897767307,
+  "anyBonusOneIn": null,
+  "maxWinOneIn": 400.0,
+  "rounds": 50000
  }
 }

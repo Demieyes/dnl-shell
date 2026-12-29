@@ -11,7 +11,10 @@ class GameState(GameStateOverride):
             self.draw_with_eggs()
             conditions = self.get_current_distribution_conditions()
             hens = conditions.get("tier") == "run"
-            if hens:
+            crop = conditions.get("tier") == "crop"
+            if crop:
+                self.run_crop(conditions["force_wincap"])
+            elif hens:
                 self.run_hens(conditions["force_wincap"])
             else:
                 self.evaluate_ways_board()
@@ -24,7 +27,7 @@ class GameState(GameStateOverride):
                 self.run_yard()
             self.evaluate_finalwin()
             self.check_repeat()
-        if not conditions["force_freegame"] and not hens and self.final_win > self.get_current_betmode().get_cost():
+        if not conditions["force_freegame"] and not hens and not crop and self.final_win > self.get_current_betmode().get_cost():
             self.record({"profit": "1", "gametype": self.gametype})
         self.imprint_wins()
 

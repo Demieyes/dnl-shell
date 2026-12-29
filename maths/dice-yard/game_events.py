@@ -24,6 +24,11 @@ def yard_wheel(gamestate, prize, cells):
     _add(gamestate, "yardWheel", prize=prize, tiles=_cells(gamestate, cells), spinsLeft=gamestate.tot_fs - gamestate.fs)
 
 
+def yard_full(gamestate, mult):
+    """Bumper Crop: every nest on the board shows mult."""
+    _add(gamestate, "yardFull", mult=mult)
+
+
 def yard_coins(gamestate, coins):
     """The coins, in the order they flip (smallest pay first). coin and win are x bet x 100."""
     _add(gamestate, "yardCoins", coins=coins)
