@@ -42,6 +42,8 @@ export type IntroCallout = { title: string; line: string; featureSlot?: number;
 export type GameDefinition = {
 	id: string;
 	title: string;
+	/** whose game it is: a folder in studios/ (default 'dnl') */
+	studio?: string;
 	version: string;
 	questionnaire: {
 		character: string;

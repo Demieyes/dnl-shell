@@ -5,6 +5,8 @@
 //                                                                        bombs, super bonus symbols (from Sample Scatter)
 //   e.g. node tools/new-game.mjs voodoo-king "Voodoo King"
 //
+//   --studio <id>   whose game it is (studios/<id>, default dnl): its name, intro film, logo and menu mark
+//
 // What it makes:
 //   games/<id>/game.js      the game definition, copied from Vampire Husband with the name changed.
 //                           Every themed line in it (features, rules, bonus names) is a stand-in to rewrite.
@@ -23,7 +25,12 @@ import { root } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const template = args.includes('--template') ? args[args.indexOf('--template') + 1] : 'ways';
-const [id, title] = args.filter((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--template');
+const studioId = args.includes('--studio') ? args[args.indexOf('--studio') + 1] : 'dnl';
+const [id, title] = args.filter((arg, i) => !arg.startsWith('--') && !['--template', '--studio'].includes(args[i - 1]));
+if (!fs.existsSync(path.join(root, 'studios', studioId ?? '', 'studio.js'))) {
+	console.error(`unknown studio "${studioId}": it needs studios/<id>/studio.js`);
+	process.exit(1);
+}
 const TEMPLATES = { ways: { source: 'vampire-husband', title: 'Vampire Husband' }, scatter: { source: 'sample-scatter', title: 'Sample Scatter' } };
 if (!TEMPLATES[template]) {
 	console.error(`unknown template "${template}": use ${Object.keys(TEMPLATES).join(' or ')}`);
@@ -66,6 +73,7 @@ else definition = definition
 	.replace("\tcharacter: { side: 'right' },", "\tcharacter: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true },\n\t// the Goat intro: a full-scene title screen, then the entrance (storm: from the sky; rise: from the sea)\n\ttitleScreen: {},\n\tentrance: { style: 'storm' },\n\thud: { skipAside: true },");
 // each symbol's own move when it wins (game/react.ts): stand-ins, picked again once the symbols are drawn
 if (!/\n\treact: /.test(definition)) definition = definition.replace(/\n\tidle: /, "\n\t// STAND-IN: how each symbol moves when it wins (apps/shell/src/game/react.ts); pick what suits the art\n\treact: { H1: 'nod', H2: 'pop', H3: 'hop', H4: 'swing', L1: 'flip', L2: 'roll', L3: 'hop', L4: 'swing', L5: 'pop', W: 'flare', S: 'jump' },\n\tidle: ");
+if (studioId !== 'dnl') definition = definition.replace(`id: '${id}',`, `id: '${id}',\n\tstudio: '${studioId}',`);
 fs.writeFileSync(path.join(to, 'game.js'), definition);
 fs.copyFileSync(path.join(root, 'docs', 'NEW-GAME-BRIEF.md'), path.join(to, 'BRIEF.md'));
 
@@ -82,7 +90,9 @@ const SHARED = [
 ];
 const shared = [];
 for (const file of SHARED) {
-	const source = path.join(from, 'assets', file);
+	// the intro, the logo and the mark come from the studio the game is for; the rest is the shell's
+	const own = path.join(root, 'studios', studioId, 'assets', file);
+	const source = fs.existsSync(own) ? own : path.join(from, 'assets', file);
 	if (!fs.existsSync(source)) continue;
 	fs.mkdirSync(path.dirname(path.join(to, 'assets', file)), { recursive: true });
 	fs.copyFileSync(source, path.join(to, 'assets', file));

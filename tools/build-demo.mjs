@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const gameId = process.env.DNL_GAME || 'sample-lines';
 const { default: game } = await import(`../games/${gameId}/game.js`);
+const { default: studio } = await import(`../studios/${game.studio ?? 'dnl'}/studio.js`);
 const out = path.join(root, 'apps', 'shell', 'build', `${gameId}-demo`);
 
 execSync('pnpm --filter shell build', { cwd: root, stdio: 'inherit', env: { ...process.env, DNL_GAME: gameId, VITE_DNL_DEMO: '1' } });
@@ -35,7 +36,7 @@ for (const file of walk(out).filter((f) => path.basename(f).startsWith('_'))) {
 // A title and a short description, for hosts that list or search their pages.
 const index = path.join(out, 'index.html');
 const title = `${game.title} demo`;
-const about = `A playable demo of the slot game ${game.title} by DNL Studios. Spin the reels, try the bonus menu and features, and hear the game's sounds. It plays with pretend money from a small sample of rounds and takes no real bets. Also called a slot demo or free-play build.`;
+const about = `A playable demo of the slot game ${game.title} by ${studio.name}. Spin the reels, try the bonus menu and features, and hear the game's sounds. It plays with pretend money from a small sample of rounds and takes no real bets. Also called a slot demo or free-play build.`;
 let html = fs.readFileSync(index, 'utf8');
 html = html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n\t\t<title>${title}</title>\n\t\t<meta name="claude:search" content="${about}" />`);
 fs.writeFileSync(index, html);

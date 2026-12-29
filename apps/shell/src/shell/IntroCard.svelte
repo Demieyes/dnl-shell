@@ -5,6 +5,7 @@
 	// either side on wide screens and in a row underneath on upright ones.
 	// The press is also the first user gesture, which is what lets the browser start the music.
 	import LogoArt from './LogoArt.svelte';
+	import { studioName } from 'virtual:dnl-assets';
 	import { getContext } from '../game/context';
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game, maxWin, symbolIds } from '../game/gameConfig';
@@ -117,7 +118,7 @@
 			<div class="pair">{@render callout(0)}{@render callout(1)}</div>
 		{/if}
 		<div class="go press">PRESS TO CONTINUE</div>
-		{#if studio}<img class="studio" src={studio} alt="DNL Studios" draggable="false" />{/if}
+		{#if studio}<img class="studio" src={studio} alt={studioName} draggable="false" />{/if}
 	</div>
 
 	{#if !portrait}<div class="side r">{@render callout(1)}</div>{/if}

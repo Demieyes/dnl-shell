@@ -1,6 +1,7 @@
 <script lang="ts">
 	// DNL Studios splash while the art loads, then the intro card.
 	import { onMount } from 'svelte';
+	import { studioName } from 'virtual:dnl-assets';
 
 	import { getContext } from '../game/context';
 	import { assetUrl, htmlPreloadUrls } from '../game/assets';
@@ -86,9 +87,9 @@
 		</div>
 	{:else}
 		{#if studio}
-			<img src={studio} alt="DNL Studios" draggable="false" />
+			<img src={studio} alt={studioName} draggable="false" />
 		{:else}
-			<span class="display">DNL Studios</span>
+			<span class="display">{studioName}</span>
 		{/if}
 		<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress * 100)}>
 			<div class="fill" style:width="{Math.round(progress * 100)}%"></div>

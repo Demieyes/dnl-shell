@@ -19,6 +19,7 @@ const SIZES = [['desktop', 1920, 1080], ['laptop', 1280, 720], ['small', 1024, 5
 const MIN_SEEN = 0.7; // share of the mascot's picture above the bar's highest button
 
 const { default: game } = await import(`../games/${gameId}/game.js`);
+const { default: studio } = await import(`../studios/${game.studio ?? 'dnl'}/studio.js`);
 // where the face is in the character's picture: the top fifth of what is drawn in his poster (0..1 of the canvas)
 let face = null;
 try {
@@ -37,9 +38,9 @@ let fails = 0;
 	const hash = (f) => (fs.existsSync(f) ? createHash('md5').update(fs.readFileSync(f)).digest('hex') : 'missing');
 	for (const file of ['studio-intro.mp4', 'studio.png']) {
 		const mine = hash(new URL(`../games/${gameId}/assets/titles/${file}`, import.meta.url));
-		const brand = hash(new URL(`../games/snowball-brawl/assets/titles/${file}`, import.meta.url));
+		const brand = hash(new URL(`../studios/${game.studio ?? 'dnl'}/assets/titles/${file}`, import.meta.url));
 		const ok = mine === brand;
-		rows.push(`${ok ? 'PASS' : 'FAIL'}  brand     ${file} is the current DNL Studios ${file.endsWith('mp4') ? 'intro' : 'logo'}${ok ? '' : ' (old or missing: copy it from Snowball Brawl)'}`);
+		rows.push(`${ok ? 'PASS' : 'FAIL'}  brand     ${file} is the current ${studio.name} ${file.endsWith('mp4') ? 'intro' : 'logo'}${ok ? '' : ' (old or missing: copy it from studios/)'}`);
 		fails += !ok;
 	}
 }

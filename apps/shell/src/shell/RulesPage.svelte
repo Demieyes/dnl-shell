@@ -8,6 +8,7 @@
 
 	import { game, symbols, modes, maxWin, numReels, numRows, paylines } from '../game/gameConfig';
 	import { assetUrl } from '../game/assets';
+	import { studioName } from 'virtual:dnl-assets';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { formatMoney, formatMultiple, socialText } from './format';
 
@@ -267,7 +268,7 @@
 					purposes only. Winnings are settled according to the amount received from the Remote Game Server and not
 					from events within the web browser. TM and © 2026 Engine.
 				</p>
-				<p class="version">{game.title} · DNL Studios · v{game.version}</p>
+				<p class="version">{game.title} · {studioName} · v{game.version}</p>
 			</section>
 		</div>
 	</div>

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
@@ -8,6 +8,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const game = process.env.DNL_GAME || 'sample-lines';
 const gameDir = path.join(root, 'games', game);
 const assetsDir = path.join(gameDir, 'assets');
+// whose game it is: game.studio names a folder in studios/ (DNL when it says nothing)
+const { default: definition } = await import(pathToFileURL(path.join(gameDir, 'game.js')).href);
+const { default: studio } = await import(pathToFileURL(path.join(root, 'studios', definition.studio ?? 'dnl', 'studio.js')).href);
 // a build serves the small copies tools/shrink-assets.mjs has just made (see svelte.config.js); the dev server the originals
 const namesFile = path.join(root, 'out', 'shrunk', game, 'names.json');
 const names = process.argv.includes('build') && fs.existsSync(namesFile) ? JSON.parse(fs.readFileSync(namesFile, 'utf8')) : { renamed: {}, phone: {} };
@@ -29,7 +32,7 @@ const dnlAssets = () => ({
 	resolveId: (id) => (id === 'virtual:dnl-assets' ? '\0virtual:dnl-assets' : undefined),
 	load: (id) =>
 		id === '\0virtual:dnl-assets'
-			? `export const gameId = ${JSON.stringify(game)};\nexport const files = ${JSON.stringify(listFiles(assetsDir))};\nexport const renamed = ${JSON.stringify(names.renamed)};\nexport const phone = ${JSON.stringify(names.phone)};`
+			? `export const gameId = ${JSON.stringify(game)};\nexport const studioName = ${JSON.stringify(studio.name)};\nexport const files = ${JSON.stringify(listFiles(assetsDir))};\nexport const renamed = ${JSON.stringify(names.renamed)};\nexport const phone = ${JSON.stringify(names.phone)};`
 			: undefined,
 });
 

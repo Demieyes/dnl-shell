@@ -1,5 +1,6 @@
 declare module 'virtual:dnl-assets' {
 	export const gameId: string;
+	export const studioName: string;
 	export const files: string[];
 	/** pictures a build renamed (.png, .jpg -> .webp) and the smaller copies phones get (tools/shrink-assets.mjs) */
 	export const renamed: Record<string, string>;
