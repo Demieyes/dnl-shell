@@ -11,12 +11,12 @@
 	const { rect, portrait = false }: { rect: { left: number; top: number; width: number; height: number }; portrait?: boolean } = $props();
 	const order = game.coverUp?.order ?? [];
 	const cover = $derived(stateShell.cover);
-	const size = $derived(Math.max(32, rect.width * (portrait ? 0.11 : 0.085)));
+	const size = $derived(Math.max(30, rect.width * (portrait ? 0.098 : 0.085)));
 	const next = $derived(order.find((id) => !cover?.covered.includes(id)));
 	const all = $derived(Boolean(cover) && order.every((id) => cover!.covered.includes(id)));
 	// on a computer it sits on the frame's top edge (the wall above the board is free); on a phone held upright the logo is
-	// there, so it sits on the bottom edge, to the right of his head
-	const left = $derived(rect.left + rect.width * (portrait ? 0.6 : 0.5));
+	// there, so it hangs from the bottom edge, its right end at the frame's right end: he stands under the left of the board
+	const left = $derived(rect.left + rect.width * (portrait ? 1 : 0.5));
 	const top = $derived(portrait ? rect.top + rect.height : rect.top);
 </script>
 
@@ -50,7 +50,7 @@
 
 <style>
 	.meter { position: absolute; z-index: 5; display: flex; align-items: center; gap: calc(var(--s) * 0.14); padding: calc(var(--s) * 0.12) calc(var(--s) * 0.4); transform: translate(-50%, -78%); border-radius: calc(var(--s) * 0.5); background: #140c18ee; border: calc(var(--s) * 0.05) solid #ff2f92; box-shadow: 0 calc(var(--s) * 0.08) calc(var(--s) * 0.3) #000a; pointer-events: none; animation: drop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
-	.meter.portrait { transform: translate(-50%, -18%); }
+	.meter.portrait { transform: translate(-100%, 2%); }
 	.word { margin-right: calc(var(--s) * 0.26); font-family: 'Titan One', sans-serif; font-size: calc(var(--s) * 0.34); line-height: 1; letter-spacing: 0.02em; color: #ffe9f4; text-transform: uppercase; white-space: nowrap; }
 	.bottle { position: relative; width: var(--s); height: var(--s); }
 	.bottle img { width: 100%; height: 100%; object-fit: contain; filter: saturate(0.7) brightness(0.78); transition: filter 300ms; }

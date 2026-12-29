@@ -77,7 +77,7 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="start" class:cast={Boolean(game.cardScene)} class:road={Boolean(game.road)} class:storm class:broadside class:blizzard class:sauce onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
+<button class="start" class:cast={Boolean(game.cardScene)} class:road={Boolean(game.road)} class:storm class:broadside class:blizzard class:sauce style:--drip={game.bonusStart?.drip} onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
 	<Backdrop figure="start" bonus />
 	{#if look}<div class="wash" style:background={look.light} aria-hidden="true"></div>{/if}
 	{#if storm}
@@ -502,7 +502,8 @@
 		animation: land 520ms 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 	}
 	.run { position: absolute; left: calc(-2 * var(--c)); top: calc(-2.4 * var(--c)); width: calc(100% + 4 * var(--c)); overflow: visible; }
-	.run path { fill: #ff4a1c; }
+	/* game.bonusStart.drip: what runs over the plank in another game's colour (Bad Ink: pink ink) */
+	.run path { fill: var(--drip, #ff4a1c); }
 	.run .edge { stroke: #2a0806; stroke-width: 1.6; stroke-linejoin: round; }
 	.run .glint { fill: #ffd9b8; }
 	.sauce .row { margin-top: calc(3 * var(--c)); }

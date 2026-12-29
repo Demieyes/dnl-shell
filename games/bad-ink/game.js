@@ -47,11 +47,17 @@ export default {
 	// no plates: the symbols are stickers on a dark board (top-30 study: no box round every symbol)
 	symbolScale: 0.96,
 	// the DNL crest as the Buy Bonus coin, the studio's title screen
-	hud: { accent: '#ffd23f', buyCoin: true },
-	titleScreen: {},
+	hud: { accent: '#ffd23f', buyCoin: true, skipCoin: true },
+	// the title screen's labels are painted shop signs (source/tools/make_signs.py), its two films are the game itself being played
+	// (source/tools/make_films.sh)
+	titleScreen: { films: true, filmsColumn: true, signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'] } },
+	// he acts on the Free Spins and Total Win cards (studio rule 10)
+	cardScene: { glow: '#ff2f92', clips: { start: 'bonus', end: 'bigwin' } },
+	// the slow spin for the last bonus symbol: ink boils up the waiting reels (shell TeaseBrew; foam, light, mid, deep)
+	tease: { style: 'brew', tones: [0xffd9ec, 0xff5fae, 0xd81b72, 0x3a0a2a] },
 	// the entrance: ink floods down the screen and drains, the board drops in, he bursts up out of it
 	entrance: { style: 'sauce', tones: ['#12060f', '#2a0b22', '#5a1445', '#a0124f', '#e2207a', '#ff7fb8'] },
-	bonusStart: { style: 'sauce' },
+	bonusStart: { style: 'sauce', drip: '#ff2f92' },
 	// the change from the shop to the free spins and back: a tide of ink rolls over the screen with a bottle riding it
 	// (shell/Tide.svelte; pink on the way in, violet on the way out)
 	wipe: { tide: 'decor/rider.png', tones: [{ back: '#ff8fc4', mid: '#f0328a', front: '#b8145e', dark: '#6a1048', ink: '#16060f', foam: '#ffe0ee' }, { back: '#c59bff', mid: '#8a3fe0', front: '#55209c', dark: '#30105e', ink: '#0e0518', foam: '#eadcff' }] },
