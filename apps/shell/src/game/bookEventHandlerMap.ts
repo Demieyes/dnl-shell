@@ -250,6 +250,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// a press that came before the result did stops these reels as soon as they can stop
 		if (stateShell.hurry) stateGameDerived.enhancedBoard.stop();
 		await spinning;
+		// nothing won, no move and no bonus on this spin: the symbols that landed still answer it (Symbol.svelte)
+		if (!stateShell.skipping && !(next < 0 ? after : after.slice(0, next)).some((event) => ['winInfo', 'move', 'freeSpinTrigger'].includes(event.type))) stateGame.settled += 1;
 		for (const potion of kept) {
 			const reelSymbol = stateGame.board[potion.reel]?.reelState.symbols[potion.row];
 			if (reelSymbol) reelSymbol.rawSymbol = { name: 'W', wild: true, multiplier: potion.multiplier };

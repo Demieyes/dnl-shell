@@ -111,9 +111,21 @@
 			timer = setTimeout(() => {
 				shine(Math.random() < 0.6);
 				next();
-			}, props.rawSymbol.prize || game.grabbers?.includes(props.rawSymbol.name) ? 4000 + Math.random() * 5000 : 5000 + Math.random() * 17000);
+			}, props.rawSymbol.prize || game.grabbers?.includes(props.rawSymbol.name) ? 4000 + Math.random() * 5000 : 3500 + Math.random() * 10500);
 		};
 		next();
+		return () => clearTimeout(timer);
+	});
+	// As a spin comes to rest with nothing won, one symbol in five plays its clip there and then (stateGame.settled), so the
+	// board answers every spin and not only a win. Before this a symbol waited 5 s or more at rest for its first move, which
+	// a player who keeps spinning never saw (Dylan, 29 Dec 2026: "symbols feel stiff").
+	let settledSeen = stateGame.settled;
+	$effect(() => {
+		const count = stateGame.settled;
+		if (count === settledSeen) return;
+		settledSeen = count;
+		if (!atRest || !resting || Math.random() > 0.2) return;
+		const timer = setTimeout(() => shine(Math.random() < 0.6), Math.random() * 450);
 		return () => clearTimeout(timer);
 	});
 	let shineSeen = stateGame.coinShine;
@@ -126,7 +138,7 @@
 
 	// Wilds and bonus symbols announce themselves with a short bump when they land.
 	const bump = new Tween(0);
-	const swell = $derived((star ? 1.16 : 1) * (1 + (star ? 0.42 * pop.current : frame || reacts ? 0 : 0.14 * pop.current) + 0.16 * bump.current));
+	const swell = $derived((star ? 1.16 : 1) * (1 + (star ? 0.42 * pop.current : reacts ? 0 : frame ? 0.1 * pop.current : 0.14 * pop.current) + 0.16 * bump.current));
 	const playLand = async () => {
 		// a symbol in game.liveOnLand plays its clip as it lands (Captain Squawk arriving on the reel)
 		if (game.liveOnLand?.includes(props.rawSymbol.name)) shine(props.rawSymbol.scatter);

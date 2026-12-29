@@ -9,10 +9,44 @@
  5. No lit box round a painted frame in the bonus (game.bonus.looks; "an extra frame appears outside the reels"). Since
     29 Dec 2026 the shell draws no box when the game says frameDye: false, and keeps the whole frame picture on a phone's
     screen (stateGame frameFit), so a corner ornament is never cut by the screen's edge.
+And the two Dylan named in Wicker Husband the same day ("the husband has 0 animation while spinning", "symbols feel stiff"):
+ 6. The character moves while he rests, which is what he does while the reels turn: how far the part of him that moves
+    most travels in idle.webm, as a share of his height. The games that passed review measure 4.9% to 7.9%; Wicker Husband's
+    rest was the still end of a take, 1.5%. Under 3.5% fails. (What he does as a spin starts, game.character.spinBeats,
+    is reported beside it.)
+ 7. Every symbol's animation moves the symbol, not just something on it: the share of its solid shape that is somewhere
+    new at the busiest frame of its sheet. The games that passed measure 26% and up; the stiff ones here were 8% to 24%
+    (a picture nudged a few pixels). Under 25% fails. A symbol that is meant to stay inside its outline says so in
+    game.js with still: true on its clip, and is then only reported.
 Not measured here (looked at or heard by a person): reel and win animation, sound, symbol hierarchy, the board cut off."""
-import glob, json, os, re, subprocess, sys
+import glob, json, os, re, shutil, subprocess, sys
 import numpy as np
 from PIL import Image
+
+def travel(clip):
+    """How far the part of the figure that moves most travels in a see-through clip, as a share of his height."""
+    import cv2
+    d = '/tmp/crisp-frames'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-c:v', 'libvpx-vp9', '-i', clip, '-vf', 'select=not(mod(n\\,3)),scale=180:-1', '-vsync', '0', f'{d}/%03d.png'])
+    fs = [np.asarray(Image.open(f).convert('RGBA')) for f in sorted(glob.glob(d + '/*.png'))]
+    if len(fs) < 3: return None
+    grey = lambda f: (f[..., :3].mean(-1) * (f[..., 3] / 255.0) + 90 * (1 - f[..., 3] / 255.0)).astype(np.uint8)
+    fig = fs[0][..., 3] > 128; ys = np.where(fig.any(1))[0]
+    if not len(ys): return None
+    g0 = grey(fs[0]); best = 0.0
+    for f in fs[1:]:
+        fl = cv2.calcOpticalFlowFarneback(g0, grey(f), None, 0.5, 4, 19, 3, 5, 1.2, 0)
+        best = max(best, float(np.percentile(np.hypot(fl[..., 0], fl[..., 1])[fig], 95)))
+    return best / max(1, ys.max() - ys.min())
+
+def outline_move(sheet, cols):
+    """The share of a symbol's solid shape that is somewhere new at the busiest frame of its sheet."""
+    a = np.asarray(Image.open(sheet).convert('RGBA'))[..., 3] > 200; h, w = a.shape; c = w // cols
+    if not c or w % cols: return None
+    cells = [a[r * c:(r + 1) * c, k * c:(k + 1) * c] for r in range(h // c) for k in range(cols)]
+    cells = [x for x in cells if x.mean() > 0.01]
+    if len(cells) < 3: return None
+    return max(float((x ^ cells[0]).sum() / max(1, cells[0].sum())) for x in cells[1:])
 
 def detail(im):
     a = np.asarray(im)[..., 3] > 128
@@ -71,6 +105,22 @@ def check(game):
         ornate = min(a[0].mean(), a[-1].mean(), a[:, 0].mean(), a[:, -1].mean()) < 0.9
     box = 'looks:' in cfg and 'frameDye: false' not in cfg and ornate
     rows.append(('FAIL' if box else 'ok', 'a lit box is drawn round a painted frame in the bonus: set frameDye: false' if box else 'no extra box round the frame in the bonus'))
+    # 6 the character at rest (and so while the reels turn)
+    if os.path.exists(clip):
+        t = travel(clip)
+        beats = re.search(r'spinBeats:\s*\[([^\]]*)\]', cfg)
+        lost = [b for b in re.findall(r"'([^']+)'", beats.group(1)) if not os.path.exists(f'{base}assets/character/{b}.webm')] if beats else []
+        doing = (f'; as a spin starts: {beats.group(1).strip()}' if beats else '; nothing of his own as a spin starts') + (f' (no clip for {", ".join(lost)})' if lost else '')
+        if t is not None: rows.append(('FAIL' if t < 0.035 or lost else 'ok', f'character at rest travels {t:.1%} of his height (3.5% or more: he must not stand frozen while the reels turn)' + doing))
+    # 7 symbols that move, not pictures being nudged
+    stiff, held = [], []
+    for n, p in sorted(sheets.items()):
+        own = re.search(r"\b%s:\s*\{[^}]*\}" % re.escape(n), cfg[cfg.find('liveSymbols'):] if 'liveSymbols' in cfg else '')
+        v = outline_move(p, cols)
+        if v is None: continue
+        if own and 'still: true' in own.group(0): held.append(f'{n} {v:.0%}')
+        elif v < 0.25: stiff.append(f'{n} {v:.0%}')
+    if sheets: rows.append(('FAIL' if stiff else 'ok', 'symbol animations that barely move the symbol (under 25% of its shape): ' + (', '.join(stiff) if stiff else 'none') + (f'; meant to stay in their outline: {", ".join(held)}' if held else '')))
     return rows
 
 fail = False

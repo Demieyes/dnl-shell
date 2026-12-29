@@ -294,4 +294,25 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    own style; a game's moves are in games/<id>/source/tools/sprite_moves.py. Sheets of 24 frames at 256 px. Hot Mess (10 symbols) and Wicker
    Husband (16) were done this way first. The three published games used filmed clips (about 7 Layer credits a symbol) or a rig, so how
    reviewers take the free version is not yet known.
-
+17. **Never standing still, never stiff (Dylan on Wicker Husband, 29 Dec 2026: "the husband has 0 animation while spinning", "symbols also
+   feel stiff"; measures 6 and 7 of `python3 tools/check-crisp.py <id>`, run by packing).**
+   What was wrong: his rest clip was the still end of a take, played there and back, so he stood frozen through every spin and only moved
+   for a win (he travelled 1.5% of his height at rest; the games that passed review travel 4.9% to 7.9%). The symbols played their sheets
+   only on a win, or after 5 s or more untouched, which a player who keeps spinning never reaches; they landed as rigid tiles; and the top
+   symbols' sheets only nudged the picture (8% to 24% of the shape moved; the games that passed are 26% and up).
+   The rule, for every game:
+   - **The character moves at rest**: at least 3.5% of his height (check-crisp 6). With no film of it, the rest frames are made to breathe
+     and shift their weight in code (games/wicker-husband/source/tools/key_moves.py `breathe`, free).
+   - **He does something as a spin starts**: `game.character.spinBeats`, two or more short clips (1.4 to 1.8 s) named in `extras`, cut
+     from his own films so they are filmed quality and free (key_moves.py `BEATS`: a swig of his drink, a lean-in look at the reels). The
+     shell plays one each spin in turn, not in turbo or the bonus, and a win, a tease or a move hurries him out of it. They also play as
+     his pastimes when he is left alone. A beat that leans towards the board steps aside as it leans, so he never covers the first reel.
+   - **Symbols give when they land**: every reel symbol squashes as its reel hits the stop and stretches as it bounces back (ReelSymbol,
+     on unless `game.polish.landSquash: false`; a tumbling board already squashed its drops).
+   - **The board answers every spin**: on a spin with nothing won, one symbol in five plays its sheet as it comes to rest
+     (`stateGame.settled`), and symbols left alone play theirs every 3.5 to 14 s (was 5 to 22).
+   - **A win swells**: a symbol with a sheet also grows 10% as it wins.
+   - **A sheet moves the whole symbol**: a crouch, a hop with a stretch, a hard landing and a springy settle (`bounce()` in
+     tools/spritekit.py), with the part moves on top. Under 25% of the shape moved fails (check-crisp 7); a symbol meant to stay inside
+     its outline says `still: true` on its clip.
+   Hot Mess's gator already moved at rest (5.4%); five of its symbols were stiff and were redone the same day.

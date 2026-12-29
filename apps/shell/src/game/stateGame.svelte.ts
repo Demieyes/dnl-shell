@@ -142,6 +142,8 @@ export const stateGame = $state({
 	/** Captain Squawk: what a parrot just grabbed, shown over him (book units), or null. */
 	/** Captain Squawk: counts up at each grab; every coin on show plays its glint clip as it does */
 	coinShine: 0,
+	/** counts up as a spin's reels come to rest with nothing won: a few symbols then play their own clips (Symbol.svelte) */
+	settled: 0,
 	grabPop: null as null | { id: string; reel: number; row: number; amount: number; multiplier: number },
 	/** Captain Squawk: the grab level in the free spins (index into game.grab.levels) and parrots towards the next. */
 	grab: null as null | { level: number; seen: number },

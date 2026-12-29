@@ -87,6 +87,20 @@ def jump(t, t0=0.1, t1=0.5, height=0.08, squash=0.08):
     return dict(dy=-height * air, sy=1 - squash * crouch + squash * 0.8 * air - squash * land, sx=1 + squash * 0.8 * crouch - squash * 0.5 * air + squash * 0.8 * land)
 
 
+def bounce(t, t0=0.07, t1=0.42, height=0.09, squash=0.11, lean=0.0, wobble=0.0):
+    """A fuller cartoon hop than jump(), for body(): a deep crouch, a stretch in the air, a hard squash on landing and a
+    springy settle after it. lean tips it while it is in the air and wobble rocks it as it settles (degrees). The crouch
+    comes first and the settle rings on, which is what a plain hop lacked: it read as a picture being nudged (Dylan,
+    29 Dec 2026: "symbols feel stiff"). Keep height + 0.7 * squash under 0.17, the room a frame has above the symbol."""
+    crouch = window(t, 0, t0, t0 * 0.5)
+    air = hop(t, t0, t1)
+    land = window(t, t1 - 0.02, t1 + 0.12, 0.05)
+    ring = spring(t, t1 + 0.05, 2.5, 4.5)
+    return dict(dy=-height * air, rot=lean * air + wobble * ring,
+                sy=1 - squash * crouch + squash * 0.7 * air - squash * 0.9 * land + squash * 0.45 * ring,
+                sx=1 + squash * 0.7 * crouch - squash * 0.45 * air + squash * 0.8 * land - squash * 0.35 * ring)
+
+
 def arc(part_, age, g=0.0):
     """Where a flying() bit is, age into its flight (in clip lengths): its x and y offset in canvas pixels."""
     ox, oy, vx, vy, size, spin = part_

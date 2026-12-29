@@ -50,7 +50,9 @@
 	// They come in one after another once the title screen is up, his opening move first (DNL, Dec 2026: all of them at once,
 	// before the title screen, were half of what a phone had to fetch before the first spin). One wanted sooner loads there and then.
 	const opening = game.entrance?.style === 'move' ? game.entrance.move : undefined;
-	const clipOrder = [...waitingClips].sort((a, b) => Number(b === opening) - Number(a === opening));
+	// (what he does as a spin starts, game.character.spinBeats, is wanted from the first spin on: next after the opening)
+	const early = (id: string) => (id === opening ? 2 : game.character.spinBeats?.includes(id) ? 1 : 0);
+	const clipOrder = [...waitingClips].sort((a, b) => early(b) - early(a));
 	let arrived = $state<Record<string, boolean>>({});
 	let turn = $state(0);
 	$effect(() => {
@@ -446,6 +448,32 @@
 			stateShellDerived.react(nextPastime());
 		}, pastimes.length > 3 ? 3200 + Math.random() * 2600 : 6500 + Math.random() * 5000);
 		return () => clearInterval(timer);
+	});
+
+	// While the reels turn he does not just stand there (game.character.spinBeats: short clips of his own, each about a
+	// spin long, named in extras): one starts with the spin, a different one each time. They rank with his pastimes, so a
+	// win, a tease or a move hurries him out of one. Not in turbo (the spin is over before he has moved), not in the
+	// bonus (his moves fill it), and not on the heels of the last one.
+	// (Dylan, Wicker Husband, 29 Dec 2026: "the husband has 0 animation while spinning". He stood on his rest clip through
+	// every spin and only moved for a win.)
+	const beats = extras.filter((id) => game.character.spinBeats?.includes(id)).sort((a, b) => game.character.spinBeats!.indexOf(a) - game.character.spinBeats!.indexOf(b));
+	let beat = -1;
+	let beatOver = 0;
+	let spinsSeen = stateShell.spins;
+	$effect(() => {
+		const spins = stateShell.spins;
+		if (spins === spinsSeen) return;
+		spinsSeen = spins;
+		untrack(() => {
+			if (!beats.length || stateShell.turbo || stateShell.characterClip !== 'idle' || stateShell.overlay || stateShell.scene === 'bonus' || performance.now() < beatOver) return;
+			// (one that has not loaded yet is left for a later spin: asked for early it showed him twice, the beat over his rest
+			// clip. The other one goes in its place if it is there.)
+			const ready = [1, 2].map((step) => (beat + step) % beats.length).find((index) => usePictures || arrived[beats[index]]);
+			if (ready === undefined) return;
+			beat = ready;
+			beatOver = performance.now() + (game.character.clipLengths?.[beats[beat]] ?? 1700) + 300;
+			stateShellDerived.react(beats[beat]);
+		});
 	});
 
 	// Without a reaction clip the poster gives a short bounce instead.

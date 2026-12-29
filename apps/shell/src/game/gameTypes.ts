@@ -111,6 +111,9 @@ export type GameDefinition = {
 		 *  the max win, idle2 to idle6 to pass the time between spins, boom as bombs go off, dance on a 4th tumble win in one spin, and
 		 *  smallwin and anticipate when he has clips of his own for them (else his win and tease stand in) */
 		/** with a small-win clip of his own: his full win clip from this win up (100 = 1x the bet); else board.calmWin.below */ fullWinFrom?: number;
+		/** short clips (named in extras) he plays as a spin starts, one each spin in turn, so he is never just standing while the
+		 *  reels turn. Each should be about a spin long (1.4 to 1.8 s); a win or a move hurries him out of one. */
+		spinBeats?: string[];
 		extras?: ('grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'smallwin' | 'anticipate' | /* his lines, each with its voice in audio.fx under the same name */ 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax')[];
 		/** a clip's own length in ms when it is not clipMs long (the moves' clips too) (the iPhone pictures are sent back to idle after it) */
 		/** how far each frame of each clip is from their common pose (tools/make-clip-rest.py), for the hand-over */ clipRest?: Record<string, number[]>; clipLengths?: Record<string, number>;
@@ -239,7 +242,7 @@ export type GameDefinition = {
 	 * clip (character/smallwin) on every win below the banners. anticipation: he plays his anticipation clip
 	 * (character/anticipate) as the bonus symbols build up, two short of the trigger.
 	 */
-	polish?: { /** the big win screen darkens the board but not the character (right-hand side games) */ litCharacter?: boolean; /** the camera never pushes in for the tease or the bonus trigger (Dylan, Dec 2026: far too much, and it made the game stutter) */ stillCamera?: boolean; spinZoom?: boolean; backgroundBlur?: number; livingBoard?: boolean; smallWin?: boolean; anticipation?: boolean };
+	polish?: { /** false: the symbols do not squash as their reel lands (every reel game has it unless it says so) */ landSquash?: boolean; /** the big win screen darkens the board but not the character (right-hand side games) */ litCharacter?: boolean; /** the camera never pushes in for the tease or the bonus trigger (Dylan, Dec 2026: far too much, and it made the game stutter) */ stillCamera?: boolean; spinZoom?: boolean; backgroundBlur?: number; livingBoard?: boolean; smallWin?: boolean; anticipation?: boolean };
 	liveSymbols?: { frame: number; cols: number; scale?: number; clips: Record<string, { frames: number; ms: number; /** its own frame size, scale and middle, for a clip filmed with room for fire round it */ frame?: number; scale?: number; anchorY?: number; /** false: never played between spins (livingBoard), for an effect so big it would read as a win */ glance?: boolean; /** it climbs out of its cell: drawn over every neighbour while it plays */ front?: boolean }> };
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
 	ambient?: {
