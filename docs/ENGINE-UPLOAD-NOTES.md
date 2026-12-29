@@ -58,3 +58,8 @@ stop before Publish / Start Approval for Dylan to confirm.
 - Files alone cannot be played or shared: Files > Publish makes a numbered version inside the studio. It is not a
   release; `isLive` stays false until Start Approval passes.
 - Files > Share makes demo links pinned to a version, for people outside the studio.
+- Media page, "Requested art" (seen 29 Dec 2026): 12 pieces, 4 needed. 3:4 tile 1440x1920 and 16:9 cover from the Media Editor; background 1920x1080, character 1080x1080,
+  logo and banner 1920x640, square 1080x1080, bonus buy art 1920x960, symbols 1080x1080, animated thumbnail and trailer 1920x1080, vertical clip 1080x1920.
+  Each has its own hidden file input; several files at once work, but wait for one batch to land before the next or it is dropped.
+  Stills: `games/dice-yard/source/tools/make_store_art.py`. Films: `tools/film-game.mjs` (about 2 s a frame at full size).
+- Dice Yard v2 uploaded 29 Dec 2026 (Hen Stampede, teases, after the harsh review). Not submitted.
