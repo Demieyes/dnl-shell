@@ -51,7 +51,8 @@ export default {
 		// wins under 3x the bet (97 in 100) stay calm: a snappy jump, flash and shine (game/popFx.ts), then a pop; the rest
 		// and the bonus pots jump again and again over bigger light
 		calmWin: { blast: { H1: 'drop', H2: 'crumb', H3: 'drop', H4: 'corn', L1: 'flame', L2: 'ice', L3: 'bolt', L4: 'drop', L5: 'flame' }, below: 300, hold: 640, dim: 0.5, amount: 0.62, pop: { H1: 0xe8301a, H2: 0xff8a2a, H3: 0xf0432e, H4: 0xffd23a, L1: 0xf0402a, L2: 0x4fb4ff, L3: 0x7ddc3a, L4: 0xb455ff, L5: 0xff9a2a, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
-		 tease: true, symbolScale: { H1: 0.9, H2: 0.86, H3: 0.88, H4: 0.88, S: 1.08, L1: 0.97, L2: 0.95, L3: 0.95, L4: 0.96, L5: 0.95, M: 1.2 } },
+		 // (teaseEarly: also held with two pots down while three or more columns are still to come: 1 spin in 37, was 1 in 130)
+		 tease: true, teaseEarly: 1, symbolScale: { H1: 0.9, H2: 0.86, H3: 0.88, H4: 0.88, S: 1.08, L1: 0.97, L2: 0.95, L3: 0.95, L4: 0.96, L5: 0.95, M: 1.2 } },
 
 	// his clips are filmed with room round him for the raised bottle and the fire; source/tools/key_gator.py
 	character: { side: 'right', scale: 1.08, shift: 0.17, canvas: [900, 1600], portrait: true, portraitScale: 2, clipMs: 5167, tap: true, handOver: true, clipRest,
@@ -62,12 +63,14 @@ export default {
 		clipLengths: { win: 3625, bigwin: 4708, bonus: 4125, tease: 4542, letdown: 4125, smallwin: 1917, anticipate: 4292, boom: 4333, dance: 4958, max: 4833, idle2: 4167, idle3: 4500, idle4: 4208, idle5: 4667, idle6: 4375, idle7: 4417, sayhi: 4708, sayone: 4542, sayshucks: 3958, saybonus: 4542, saybig: 1792, saymore: 4792, saymax: 5000 } },
 	// a nearly solid backing, so the scene behind never competes with the symbols
 	glass: { color: '#1b1030', alpha: 0.92 },
-	titleScreen: { caps: 'symbol:L1', films: true },
+	// signs: the three labels are planks from the sauce shack, painted in code (source/tools/make_signs.py), not outlined pills
+	titleScreen: { caps: 'symbol:L1', films: true, filmsColumn: true, signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'] } },
 	// the bonus and total cards: his bright night scene with him in it, and a plank running with sauce
 	// one pot short of a bonus, the columns still to come catch fire (the studio's own fire, tools/fx)
 	tease: { style: 'blaze', clears: true, color: 0xff7a1a, fire: { src: 'decor/fire.webp', frames: 32, size: [192, 384], fps: 24 } },
 	bonusStart: { style: 'sauce' },
-	cardScene: { glow: '#ff8a2e', bright: true, figureRight: '-3.5vw' },
+	// clips: he really moves on the two cards (his own filmed bonus laugh and his dance), not a still that sways
+	cardScene: { glow: '#ff8a2e', bright: true, figureRight: '-3.5vw', clips: { start: 'bonus', end: 'dance' } },
 	entrance: { style: 'sauce' },
 	// into and out of the bonus: a wave of hot sauce rises over the screen with him riding it in his boiling pot (28 Dec 2026,
 	// source/tools/make_scatter.py); the sauce burns darker in the night scene

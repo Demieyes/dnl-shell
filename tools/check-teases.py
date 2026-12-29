@@ -4,7 +4,8 @@
 
 Reads every main-game round with its real weight and counts the spins the shell holds up, by the shell's own rules:
   reels     the rounds the maths marks (anticipation) or, with game.tease.teaseAt.base, those with that many bonus symbols down and a reel to come
-  tumbling  (board.kind 'tumble', board.tease) exactly one bonus symbol short with a column still to come, on the first drop
+  tumbling  (board.kind 'tumble', board.tease) one bonus symbol short with a column still to come, on the first drop; with
+            board.teaseEarly also two short, while the columns to come outnumber the symbols still needed by that many
 Wanted: 1 spin in 20 to 1 in 60. Fails outside that, when a teased bonus can never happen, or when there is no tease.
 Writes games/<id>/math/teases.json, which tools/check-polish.mjs asks for: run it after every maths build, once mode_stats.json is written.
 """
@@ -18,7 +19,7 @@ import zstandard
 
 game_id, library = sys.argv[1], Path(sys.argv[2]) / "publish_files"
 script = f"""import g from {json.dumps((root / 'games' / game_id / 'game.js').as_uri())};
-console.log(JSON.stringify({{ at: g.tease?.teaseAt?.base ?? null, need: g.bonus.triggerCount, tumble: g.board?.kind === 'tumble', on: Boolean(g.board?.tease),
+console.log(JSON.stringify({{ at: g.tease?.teaseAt?.base ?? null, need: g.bonus.triggerCount, tumble: g.board?.kind === 'tumble', on: Boolean(g.board?.tease), early: g.board?.teaseEarly ?? null,
 symbols: [g.bonus.triggerSymbol ?? 'S', g.board?.bombs?.superSymbol].filter(Boolean) }}))"""
 game = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True).stdout)
 
@@ -26,11 +27,13 @@ game = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], 
 def held(first, bonus):
     if game["tumble"]:
         so_far = 0
-        for n in bonus[:-1]:
+        for index, n in enumerate(bonus[:-1]):
             so_far += n
-            if so_far >= game["need"]:
+            gap, left = game["need"] - so_far, len(bonus) - 1 - index
+            if gap <= 0:
                 return False
-            if so_far == game["need"] - 1:
+            # the shell's own rule (stateTumble heldFor): one short, or with board.teaseEarly two short while columns to spare
+            if gap == 1 or (game["early"] is not None and gap == 2 and left >= 2 + game["early"]):
                 return game["on"]
         return False
     return sum(bonus[:-1]) >= game["at"] if game["at"] else max(first["anticipation"]) > 0
