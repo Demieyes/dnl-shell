@@ -50,3 +50,11 @@ the uploader will be written fresh.
 A small script on Dylan's PC (run by Claude through the desktop app's folder
 link): create game → upload math folder → upload front folder → upload media →
 stop before Publish / Start Approval for Dylan to confirm.
+
+## Uploading without the PC helper (Dice Yard v1, 2026-12-29)
+- Works from Claude in Chrome alone, no bat to double-click: split both release zips into 3.75 MB parts, add a
+  temporary file input to the game's Files page, send the parts one call each, join and check the SHA-256, unzip in
+  the page, then hand the files to Engine's own uploader the way `engine-upload.js` does (`setDirectory`, `sync`).
+- Files alone cannot be played or shared: Files > Publish makes a numbered version inside the studio. It is not a
+  release; `isLive` stays false until Start Approval passes.
+- Files > Share makes demo links pinned to a version, for people outside the studio.
