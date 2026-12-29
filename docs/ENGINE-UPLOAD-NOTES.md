@@ -76,3 +76,16 @@ stop before Publish / Start Approval for Dylan to confirm.
   frame. Judge timing in the studio's own filmed checks, not there.
 - Only the files that changed went up: 25 for Wicker Husband (the three character clips, 13 sheets, the code), 8 for Hot Mess.
 
+## 29 Dec 2026: Wicker Husband resubmitted (front v11, math v3), on Dylan's "Do it"
+- Before pressing it: package-release (art, polish, crisp, weight) passed, polish.jpg looked at, check-guidelines 31 of 31,
+  check-bonus-play and check-wins passed. check-parity is a comparison with Goat, not a gate (Trash Alley passed review
+  with 9 items missing); Wicker Husband has 4 missing, three of them things the check does not yet know the newer form of
+  (painted digits, scene life, per-clip lengths).
+- Approval page, "Resubmit Game": one dialog, "Update to the latest version? Your approval request is set to front v9, but
+  you've since uploaded front v11", with Cancel / Resubmit without updating / Update to latest & resubmit. No terms to
+  accept and no readiness step on a resubmission. After it the page says "With Engine, Waiting for a reviewer".
+- The earlier comment with the game details stays in the thread (the page says the conversation is cleared; it was not) and
+  is now tagged "Math v3 - Front v11". Its heading still says front v8 and one testing note is out of date (a bought bonus
+  is one round since the "one buy, one round" fix). A new comment needs Dylan's yes.
+- The last round's result, for the record: "Low quality assets x2, Poor animations x2" on front v9.
+
