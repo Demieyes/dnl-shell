@@ -50,3 +50,14 @@ the uploader will be written fresh.
 A small script on Dylan's PC (run by Claude through the desktop app's folder
 link): create game → upload math folder → upload front folder → upload media →
 stop before Publish / Start Approval for Dylan to confirm.
+
+## 29 Dec 2026: two games in one go (Hot Mess front v6, Wicker Husband front v10)
+- Parts (25,000,000 bytes) went to `D:\Slot\Downloads\<Name>-r<N>-parts\`; one bat (`Start-DNL-HotMess-Wicker.bat`, also in
+  `D:\Slot\Downloads`, found in File Explorer by its name and opened there) unpacked both and started a helper for each.
+  Helpers take the first free port of 47321-47325; another session's helper (Daddy Issues) already held the first.
+- In the page: set `globalThis.__dnlFolder` to the exact folder name before running `engine-upload.js`, so only that folder
+  is taken. Open a tab of your own for it; the first tab may be another session's.
+- Publish (Files page) opens "Publish new version" with Math and Front end as separate ticks: tick Front end only when the
+  maths has not changed. It makes a Studio test version, not a submission.
+- Then launch with `?launch=true&...&math=<n>&front=<n>` and spin once: both took the bet and landed.
+
