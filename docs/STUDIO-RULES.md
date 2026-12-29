@@ -258,3 +258,7 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
 8. **Every effect comes from something drawn in the scene**, on phone and wide screen.
 9. **Speed**: `node tools/check-speed.mjs`, nothing else running, at most 160 ms a frame on the build machine at rest and spinning. The games that
    passed review measure 75 to 157 there; Cauldron Queen measured 334 to 362 when it got "Poor animations" x3 (28 Dec 2026).
+10. **The character acts on every card**: the Free Spins and Total Win cards play one of her filmed clips (`game.cardScene.clips`), never a still that
+   sways (Dylan, 28 Dec 2026). Pick clips where the face stays clean in every frame, and look at them on a phone: nothing runs behind the words.
+11. **One buy, one round**: a bought bonus or special spin is let go when its round ends, so the next press of Spin costs the normal bet
+   (game/utils.ts, playBet). Only an enhancer stays on.
