@@ -5,11 +5,12 @@ from PIL import Image, ImageDraw
 A = 'games/captain-squawk/assets/'; Q = 3
 INK, WOOD, SHADE, LIGHT, GOLD, DEEP, PALE, CREAM = (38, 12, 10), (176, 84, 34), (140, 60, 24), (206, 110, 48), (255, 196, 32), (224, 140, 16), (255, 226, 120), (255, 240, 206)
 # the skull and bones, cut out of the new flag: the light parts only
-w = Image.open(A + 'symbols/W.png').convert('RGB').crop((150, 90, 440, 380)); sk = Image.new('RGBA', w.size); px, out = w.load(), sk.load()
+# (29 Dec 2026: taken from source/frame-skull.png, the plate as first drawn, since the flag symbol now carries the word WILD)
+w = Image.open('games/captain-squawk/source/frame-skull.png').convert('RGB'); w = w.resize((w.width * 4, w.height * 4), Image.LANCZOS); sk = Image.new('RGBA', w.size); px, out = w.load(), sk.load()
 for y in range(w.height):
     for x in range(w.width):
         r, g, b = px[x, y]
-        if min(r, g, b) > 150: out[x, y] = (*CREAM, 255)
+        if min(r, g, b) > 170: out[x, y] = (*CREAM, 255)
 sk = sk.crop(sk.getbbox())
 def beam(d, x0, y0, x1, y1, side, seed):
     """a plank from (x0,y0) to (x1,y1); side = where the board is: 'b','t','l','r'"""
@@ -45,8 +46,12 @@ def frame(W, H, l, t, r, b, th, rad, extras=True):
         if extras:
             for f in (.14, .86): nail(d, P(L * f, mid))
             for f in ((.3, .7) if side in 'tb' else (.5,)): tie(d, P, L * f, th)
+    # nothing sticks out past the beams except the corner plates (a wood splinter used to poke out under the bottom corners)
+    keep = Image.new('L', im.size, 0); k = ImageDraw.Draw(keep); k.rectangle([(l - th - 8) * Q, (t - th - 8) * Q, (r + th + 8) * Q, (b + th + 8) * Q], fill=255)
+    im.putalpha(Image.composite(im.getchannel('A'), keep, keep))
     for x in (l - th / 2, r + th / 2):
         for y in (t - th / 2, b + th / 2): plate(im, x, y, rad)
     return im.resize((W, H), Image.LANCZOS)
-frame(1320, 1124, 84, 102, 1238, 1024, 62, 62).save(A + 'frame/reels.png')
+# 29 Dec 2026: 20 px more room each side and 8 below, so the corner plates are whole (they were cut flat by the picture's edge)
+frame(1360, 1132, 104, 102, 1258, 1024, 62, 62).save(A + 'frame/reels.png')
 frame(400, 400, 108, 108, 292, 292, 66, 62, extras=False).save(A + 'ui/deck-frame.webp', lossless=True)

@@ -179,7 +179,8 @@ export type GameDefinition = {
 	logoWide?: number;
 	/** false: a bonus lights the frame's edge in its colour but leaves the painted frame's own colours alone */
 	frameDye?: boolean;
-	frameArt?: { size: [number, number]; window: [number, number, number, number] };
+	/** bleed: a published game whose frame may run a little past a phone's edge, kept at the size it passed review with */
+	frameArt?: { size: [number, number]; window: [number, number, number, number]; bleed?: boolean };
 	/** The character's named moves (the maths' `move` event): move symbol -> its name card, colour and drawn effect */
 	moves?: Record<string, { name: string; color: string; effect: 'fire' | 'splash' | 'quake' | 'mow' | 'burp' | 'frogs' | 'broom' | 'claws' | 'goo' | 'poof';
 		/** his own clip for it, character/<move>.webm + .webp: ms into it the move lands (the effect starts there) */

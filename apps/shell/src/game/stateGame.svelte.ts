@@ -160,12 +160,27 @@ const boardLayout = () => {
 	// (game.placement) draws in a little so the bar never covers its bottom row
 	const canvas = stateLayoutDerived.canvasSizes();
 	const short = Boolean(game.placement) && canvas.height < 500 && canvas.width > canvas.height * 1.05;
+	const placed = { ...placement, ...(short ? { scale: placement.scale * 0.93, y: placement.y - 24 } : {}) };
 	return {
-		...placement,
-		...(short ? { scale: placement.scale * 0.93, y: placement.y - 24 } : {}),
+		...placed,
+		scale: frameFit(placed.x, placed.scale, stateLayoutDerived.mainLayout().width),
 		pivot: { x: BOARD_SIZES.width / 2, y: BOARD_SIZES.height / 2 },
 		...BOARD_SIZES,
 	};
+};
+
+// The whole frame picture stays on the screen. Where its corner ornaments would run off the left or right edge (a wide
+// frame on a phone), the board is drawn in until they fit: a corner badge cut flat by the screen's edge reads as a mistake
+// (Engine's Discord on Captain Squawk, 29 Dec 2026). A frame that already fits is not touched, and a published game keeps
+// the size it passed review with (frameArt.bleed).
+const FRAME_MARGIN = 6;
+const frameFit = (x: number, scale: number, mainWidth: number) => {
+	const art = game.frameArt;
+	if (!art || art.bleed) return scale;
+	const per = BOARD_SIZES.width / art.window[2];
+	const left = (art.window[0] + art.window[2] / 2) * per;
+	const right = (art.size[0] - art.window[0] - art.window[2] / 2) * per;
+	return Math.min(scale, (x - FRAME_MARGIN) / left, (mainWidth - x - FRAME_MARGIN) / right);
 };
 
 /** The board's rectangle in CSS pixels, so the HTML layer can line up with it. */

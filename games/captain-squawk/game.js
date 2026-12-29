@@ -176,7 +176,7 @@ export default {
 		portrait: { x: 450, y: 722, scale: 1.045 },
 	},
 	// the oak-and-gold frame (Layer, 15 Dec 2026), made slimmer for a bigger board (source/tools/make_frame.py, Dec 2026)
-	frameArt: { size: [1320, 1124], window: [85, 101, 1152, 922] },
+	frameArt: { size: [1360, 1132], window: [105, 101, 1152, 922] },
 	frameDye: false,
 	strictLadder: true,
 
