@@ -20,3 +20,6 @@
 **Maths:** built and passing, see `maths/dice-yard/README.md`.
 **29 Dec 2026, Dylan:** a third arm showed in one clip (the sneeze): recut. His clips now cut straight from one to the next (`character.cut`), so two of him
 are never drawn at once. Max or Nothing out, Hen Stampede in. Nothing goes to Engine until he says so.
+**Teases (Dylan, 29 Dec 2026: "Game needs teases"):** the reels slow from 4 eggs down (it was 5: 1 spin in 145, nobody saw it), the eggs jump, a sign
+counts what is missing; LAST SPIN in the bonus, eggs one by one; the last coin rolls on alone; the golden hen looks in on every stampede and sometimes comes.
+None of it changes what a round pays.

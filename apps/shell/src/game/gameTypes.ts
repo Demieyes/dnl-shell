@@ -109,7 +109,7 @@ export type GameDefinition = {
 	/** style: the look of the tease. teaseAt: for a bought mode where fewer bonus symbols can never give a bonus,
 	 *  how many bonus symbols must be down before the slow spin and the lean-in start (by mode key, lower case);
 	 *  the usual start is one short of bonus.triggerCount. */
-	tease?: { /** 'blaze': a column's fire goes out as its symbols land, so it never hides them */ clears?: boolean; style?: 'glow' | /** hay pours down the waiting reels, each in a thumping frame (shell/TeaseHay.svelte) */ 'hay' | 'storm' | 'frost' | 'blaze' | /** the brew boils up the waiting reels (TeaseBrew); tones: foam, light, mid, deep */ 'brew'; color?: number; /** 'blaze': bright edges, embers, outer ring, its shine */ tones?: [number, number, number, number]; /** 'blaze': realistic fire strip climbing the waiting columns */ fire?: Strip; teaseAt?: Record<string, number> };
+	tease?: { /** how long a waiting reel spins on (5 when unset, about a second; 11 is two) */ long?: number; /** 'blaze': a column's fire goes out as its symbols land, so it never hides them */ clears?: boolean; style?: 'glow' | /** hay pours down the waiting reels, each in a thumping frame (shell/TeaseHay.svelte) */ 'hay' | 'storm' | 'frost' | 'blaze' | /** the brew boils up the waiting reels (TeaseBrew); tones: foam, light, mid, deep */ 'brew'; color?: number; /** 'blaze': bright edges, embers, outer ring, its shine */ tones?: [number, number, number, number]; /** 'blaze': realistic fire strip climbing the waiting columns */ fire?: Strip; teaseAt?: Record<string, number> };
 	character: {
 		/** all his clips start and end in the same pose: each is played to its end and the next follows on, all kept loaded */
 		handOver?: boolean;

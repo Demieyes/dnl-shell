@@ -55,7 +55,7 @@ const SPIN_OPTIONS_SHARED = {
 	reelSpinSpeedBeforeBounce: 4,
 	reelPaddingMultiplierNormal: 1.2,
 	// how much longer a teasing reel spins: about a second a reel in Vampire Bride
-	reelPaddingMultiplierAnticipated: 5,
+	reelPaddingMultiplierAnticipated: game.tease?.long ?? 5,
 	// reels land this far apart: 0.115 s in Vampire Bride
 	reelSpinDelay: 115,
 };

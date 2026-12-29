@@ -29,6 +29,10 @@ fs.mkdirSync(out, { recursive: true });
 const badge = +(fs.readFileSync(path.join(root, 'apps/shell/src/game/constants.ts'), 'utf8').match(/WILD_BADGE = ([\d.]+)/)?.[1] ?? 9);
 check('multiplier badge', badge <= 0.42, `${badge} of a symbol (limit 0.42)`);
 check('tease', Boolean(game.tease?.style), game.tease?.style ? `animated, '${game.tease.style}'` : 'the waiting reels have no animated tease (game.tease.style)');
+// (a tease that exists but shows once in 145 spins is no tease: Dice Yard, 29 Dec 2026)
+const measured = path.join(gameDir, 'math', 'teases.json');
+const seen = fs.existsSync(measured) ? JSON.parse(fs.readFileSync(measured, 'utf8')) : undefined;
+check('how often it teases', Boolean(seen?.pass) && seen.from === (game.tease?.teaseAt?.base ?? null), !seen ? 'never measured: python3 tools/check-teases.py <id> <maths library>' : seen.from !== (game.tease?.teaseAt?.base ?? null) ? 'game.tease.teaseAt changed since it was measured: run tools/check-teases.py again' : `1 spin in ${seen.oneIn}, 1 in ${seen.realOneIn} of them a bonus (wanted: 1 in 20 to 1 in 60)`);
 const labels = [game.titleScreen?.signs?.max, ...(game.titleScreen?.signs?.films ?? [])].filter(Boolean);
 const named = game.titleScreen?.films ? (game.intro?.callouts ?? []).filter((c) => c.video).length : 0;
 check('title labels', (game.titleScreen?.maxWin === false || Boolean(game.titleScreen?.signs?.max)) && (game.titleScreen?.signs?.films?.length ?? 0) >= named && labels.every((f) => fs.existsSync(path.join(assetsDir, f))), labels.length ? `painted: ${labels.join(', ')}` : 'outlined pills: paint them (game.titleScreen.signs, see games/cauldron-queen/source/tools/make_signs.py)');

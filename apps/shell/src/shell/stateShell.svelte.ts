@@ -290,7 +290,7 @@ const react = (asked: Exclude<CharacterClip, 'idle'>) => {
 			held = false;
 			holdFor = 0;
 			show(clip);
-		} else if (((clip !== 'tease' && clip !== 'sayone') || PASTIMES.includes(now)) && !PASTIMES.includes(clip) && (!waiting || CLIP_RANK[clip] >= CLIP_RANK[waiting.clip])) {
+		} else if (((clip !== 'tease' && clip !== 'sayone') || PASTIMES.includes(now) || (game.yard && now === 'smallwin' && waiting?.clip !== 'tease')) && !PASTIMES.includes(clip) && (!waiting || CLIP_RANK[clip] >= CLIP_RANK[waiting.clip])) {
 			waiting = { clip, at: performance.now() };
 			// the bigger the moment waiting, the sooner he is done with this one
 			// (a line is spoken to its end, never gabbled: only a big moment may cut it off)

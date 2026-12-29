@@ -30,6 +30,8 @@ export type YardPrize = 'spins' | 'eggs' | 'double';
 
 /** the hens' run across the board, in board widths: where they start, where they end, and how late each row sets off (shares of the run) */
 export const HEN_RUN = { from: 0.35, to: 1.55, lag: [0.04, 0.16, 0, 0.11] };
+/** this many eggs in one spin give another spin */
+const EGGS_FOR_MORE = 3;
 const REELS = 5;
 const ROWS = 4;
 const nests = (): YardCell[] => Array.from({ length: REELS * ROWS }, (_, i) => ({ reel: Math.floor(i / ROWS), row: i % ROWS, mult: 0, egg: 0, golden: false, hits: 0, coin: 0, worth: 0, win: 0 }));
@@ -48,6 +50,10 @@ export const stateYard = $state({
 	run: null as null | { key: number; gold: boolean; ms: number },
 	mult: 0,
 	slam: 0,
+	/** the build-ups: the last spin (and how many eggs short of another one it is), the nest whose coin is still rolling when all others are paid, the golden hen looking in */
+	last: null as null | { need: number },
+	focus: null as null | { reel: number; row: number },
+	peek: false,
 	/** the coins are rolling: the sign shows the total */
 	paying: false,
 	total: 0,
@@ -72,7 +78,7 @@ const mark = (at: { reel: number; row: number; mult: number }) => {
 };
 
 /** He leans in while a wheel turns. (Asked again until he is free: a clip still playing would leave him standing there through all of it.) */
-const sweat = () => {
+export const sweat = () => {
 	const lean = () => stateShell.characterClip !== 'tease' && stateShellDerived.react('tease');
 	lean();
 	if (stateShell.characterClip !== 'tease') stateShell.clipRush = performance.now() + 500;
@@ -82,7 +88,7 @@ const sweat = () => {
 
 /** The board of nests, with the eggs that started the bonus already on it (called as the scene changes). */
 export const yardOpen = (start: BookEventOfType<'yardStart'>) => {
-	Object.assign(stateYard, { on: true, cells: nests(), roll: 0, extra: 0, wheel: null, paying: false, total: 0 });
+	Object.assign(stateYard, { on: true, cells: nests(), roll: 0, extra: 0, wheel: null, paying: false, total: 0, last: null, focus: null });
 	for (const tile of start.tiles) mark(tile);
 	stateYard.left = start.spins;
 };
@@ -91,12 +97,13 @@ export const yardClose = () => {
 };
 
 /** Eggs drop on their nests one after another, crack, and each doubles its nest. */
-const hatch = async (eggs: { reel: number; row: number; mult: number }[], golden: boolean) => {
+const hatch = async (eggs: { reel: number; row: number; mult: number }[], golden: boolean, slowly = false) => {
 	const pace = stateShellDerived.pace();
 	for (const egg of eggs) {
 		Object.assign(cell(egg), { egg: 1, golden });
 		audio.fx('eggland');
-		await beat(110 * pace);
+		if (stateYard.last) stateYard.last.need = Math.max(0, stateYard.last.need - 1);
+		await beat((slowly ? 520 : 110) * pace);
 	}
 	await beat(330 * pace);
 	for (const egg of eggs) {
@@ -131,11 +138,23 @@ export const yardHandlers = {
 		// a press hurries only the spin it was made in
 		stateShell.hurry = false;
 		setLeft(event.spinsLeft - event.addedSpins);
+		// the last spin: everything holds its breath, the nests roll longer and the eggs come one by one (3 of them give another spin)
+		const last = event.spinsLeft - event.addedSpins === 0;
+		let calm = () => {};
+		if (last) {
+			stateYard.last = { need: EGGS_FOR_MORE };
+			const [hush, settle] = [audio.fxLoop('tease'), sweat()];
+			calm = () => (hush?.(), settle(), stateShellDerived.endTeaseClip());
+			await beat(750 * stateShellDerived.pace());
+		}
 		stateYard.roll += 1;
 		audio.fx('roll');
 		stateShellDerived.cheer(0.08);
-		await beat(880 * stateShellDerived.pace());
-		if (event.eggs.length) await hatch(event.eggs, false);
+		await beat((last ? 1750 : 880) * stateShellDerived.pace());
+		if (last && event.eggs.length < 2) calm();
+		if (event.eggs.length) await hatch(event.eggs, false, last);
+		calm();
+		stateYard.last = null;
 		if (event.addedSpins) {
 			stateYard.extra = event.addedSpins;
 			stateYard.extraKey += 1;
@@ -194,6 +213,7 @@ export const yardHandlers = {
 		stateShell.hurry = false;
 		const ms = 1700 * pace;
 		stateYard.run = { key: (stateYard.run?.key ?? 0) + 1, gold: false, ms };
+		const runs = stateYard.run.key;
 		audio.play('sfx.transition');
 		stateShellDerived.react('smallwin');
 		// each cell turns as the first hen of its row runs over it (HEN_RUN: shell/Yard.svelte moves them by the same numbers)
@@ -206,10 +226,20 @@ export const yardHandlers = {
 			stateShellDerived.cheer(0.1);
 		}
 		await beat(began + ms * 0.86 - performance.now());
+		// she looks in from the side every time, and only sometimes comes
+		stateShell.hurry = false;
+		stateYard.run = null;
+		stateYard.peek = true;
+		const [hush, settle] = [audio.fxLoop('tease'), sweat()];
+		await beat(1250 * pace);
+		hush?.();
+		settle();
+		stateShellDerived.endTeaseClip();
+		stateYard.peek = false;
 		if (event.mult > 1) {
 			// the golden hen is always seen
 			stateShell.hurry = false;
-			stateYard.run = { key: stateYard.run!.key + 1, gold: true, ms: 1300 * pace };
+			stateYard.run = { key: runs + 1, gold: true, ms: 1300 * pace };
 			audio.fx('wheel', 1.5);
 			await beat(620 * pace);
 			stateYard.mult = event.mult;
@@ -242,6 +272,16 @@ export const yardHandlers = {
 			const last = count - index;
 			const time = (last <= 3 ? [1150, 900, 720][last - 1] : Math.max(300, Math.min(560, 4200 / count))) * stateShellDerived.pace();
 			const nest = cell(coin);
+			// the last and biggest coin rolls on alone
+			if (last === 1 && count > 1) {
+				stateYard.focus = { reel: nest.reel, row: nest.row };
+				const [hush, settle] = [audio.fxLoop('tease'), sweat()];
+				await beat(1700 * stateShellDerived.pace());
+				hush?.();
+				settle();
+				stateShellDerived.endTeaseClip();
+				if (stateShell.skipping || stateShell.hurry) break;
+			}
 			nest.coin = 2;
 			audio.fx('coinstop');
 			await beat(time * 0.55);
@@ -260,6 +300,7 @@ export const yardHandlers = {
 			if (stateShell.hurry) break;
 		}
 		settle();
+		stateYard.focus = null;
 		await beat(stateShell.hurry ? 0 : 700);
 		stateShell.hurry = false;
 		if (!stateShell.skipping) await beat(350);

@@ -30,6 +30,7 @@
 		spun = stateShell.spins;
 		stateYard.mult = 0;
 	});
+	const duck = (_: Element) => ({ duration: 200, css: (t: number) => `translate: ${(t - 1) * 60}% 0` });
 	const slow = $derived(Math.max(0.5, stateShellDerived.pace()));
 	const SHARDS = [[-0.52, -0.5, -200], [0.5, -0.58, 160], [-0.3, -0.75, 90], [0.36, -0.3, -120]];
 
@@ -41,7 +42,7 @@
 	});
 </script>
 
-{#if stateYard.on || stateYard.run || stateYard.mult}
+{#if stateYard.on || stateYard.run || stateYard.mult || stateYard.peek}
 	<div class="yard" bind:this={root} style:left="{rect.left}px" style:top="{rect.top}px" style:width="{rect.width}px" style:height="{rect.height}px" style:--s="{size}px" style:--slow={slow} style:--p={stateShellDerived.pace()} aria-hidden="true">
 		{#if stateYard.run}
 			{#key stateYard.run.key}
@@ -54,6 +55,7 @@
 				{/if}
 			{/key}
 		{/if}
+		{#if stateYard.peek}<div class="peek" out:duck><b style:background-image="url({goldhen})"></b></div>{/if}
 		{#if stateYard.mult}{#key stateYard.slam}<span class="times" class:portrait><PaintedNumber text="x{stateYard.mult}" height="{size * 1.5}px" /></span>{/key}{/if}
 		{#if stateYard.on}
 		<div class="bed">
@@ -65,7 +67,7 @@
 			{/each}
 			{#if stateYard.roll}
 				{#key stateYard.roll}
-					{#each [0, 1, 2, 3, 4] as reel}<i class="strip" style:left="{reel * 20}%" style:background-image="url({strip})" style:background-position="{reel * 25}% 0" style:--d="{reel * 70}ms"></i>{/each}
+					{#each [0, 1, 2, 3, 4] as reel}<i class="strip" class:long={stateYard.last} style:left="{reel * 20}%" style:background-image="url({strip})" style:background-position="{reel * 25}% 0" style:--d="{reel * 70}ms"></i>{/each}
 				{/key}
 			{/if}
 			{#each stateYard.cells as nest (`${nest.reel}:${nest.row}`)}
@@ -89,6 +91,22 @@
 			</div>
 			{#if stateYard.extra}{#key stateYard.extraKey}<span class="extra"><PaintedNumber text="+{stateYard.extra}" height="{size * 0.62}px" /></span>{/key}{/if}
 		</div>
+
+		{#if stateYard.last}
+			<i class="thump"></i>
+			{#key stateYard.last.need}<span class="call">{stateYard.last.need === 3 ? 'LAST SPIN!' : stateYard.last.need ? `${stateYard.last.need} MORE!` : 'YES!'}</span>{/key}
+		{/if}
+		{#if stateYard.focus}
+			{@const nest = stateYard.cells[stateYard.focus.reel * 4 + stateYard.focus.row]}
+			<div class="shade light"></div>
+			<div class="nest star" style:left="{nest.reel * 20}%" style:top="{nest.row * 25}%">
+				<i class="tile" style:background-image="url({tiles})" style:background-position="{(Math.log2(nest.mult || 1) / 7) * 100}% {nest.coin === 3 ? 100 : 0}%"></i>
+				{#if nest.coin < 3}<img class="coin" class:rolling={nest.coin === 1} src={coin} alt="" />{/if}
+				{#if nest.coin === 2}<span class="worth"><PaintedNumber text={money(nest.worth)} height={fit(money(nest.worth), 0.3, 0.86)} /></span>{/if}
+				{#if nest.coin === 3}<span class="win"><PaintedNumber text={money(nest.win)} height={fit(money(nest.win), 0.4, 0.96)} /></span>{/if}
+				<i class="thump"></i>
+			</div>
+		{/if}
 
 		{#if stateYard.wheel}
 			<div class="shade"></div>
@@ -145,6 +163,18 @@
 	.peg { position: absolute; left: 44%; top: -4%; width: 12%; fill: #ffce18; stroke: #120a08; stroke-width: 5; stroke-linejoin: round; }
 	.prize { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 4.2); height: calc(var(--s) * 1.47); margin: calc(var(--s) * -0.735) 0 0 calc(var(--s) * -2.1); background-size: 100% 300%; animation: prize 420ms cubic-bezier(0.3, 1.8, 0.5, 1) both; }
 	@keyframes prize { from { transform: scale(0.2) rotate(-14deg); } to { transform: rotate(-3deg); } }
+	/* the build-ups: the last spin, the last coin, the golden hen looking in */
+	.strip.long { animation-duration: calc(760ms * var(--p)); animation-iteration-count: 2; }
+	.thump { position: absolute; inset: 0; box-sizing: border-box; border: calc(var(--s) * 0.07) solid #ffce18; outline: calc(var(--s) * 0.025) solid #120a08; border-radius: calc(var(--s) * 0.12); animation: thump 280ms cubic-bezier(0.3, 0, 0.4, 1) infinite alternate; }
+	@keyframes thump { from { transform: scale(0.985); } to { transform: scale(1.02); } }
+	.call { position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap; font: 400 calc(var(--s) * 0.78) / 1 'Titan One', sans-serif; color: #ffce18; -webkit-text-stroke: calc(var(--s) * 0.17) #120a08; paint-order: stroke fill; animation: call 900ms both; }
+	@keyframes call { 0% { transform: scale(2.2) rotate(-8deg); opacity: 0; } 18% { transform: scale(0.92) rotate(-3deg); opacity: 1; } 28%, 72% { transform: rotate(-3deg); opacity: 1; } 100% { transform: rotate(-3deg) scale(0.7); opacity: 0; } }
+	.shade.light { opacity: 0.62; }
+	.star { animation: star 1700ms cubic-bezier(0.3, 0, 0.3, 1) both; }
+	@keyframes star { from { transform: none; } to { transform: scale(1.45); } }
+	.peek { position: absolute; left: calc(var(--s) * -1.75); top: 24%; width: calc(var(--s) * 2.7); height: calc(var(--s) * 2.7); animation: peek 1250ms both; }
+	.peek b { position: absolute; inset: 0; background-size: 400% 100%; background-position: 66.667% 0; animation: thump 170ms infinite alternate; }
+	@keyframes peek { 0% { transform: translateX(-60%); } 22% { transform: translateX(4%); } 32%, 46% { transform: none; } 56%, 66% { transform: translateX(-30%); } 78%, 100% { transform: translateX(6%); } }
 	/* Hen Stampede */
 	.hen { position: absolute; left: 0; width: var(--w); height: var(--w); animation: dash var(--ms) var(--d) linear both; will-change: transform; }
 	@keyframes dash { from { transform: translateX(calc(var(--from) * var(--s))); } to { transform: translateX(calc(var(--to) * var(--s))); } }
