@@ -309,3 +309,6 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    `games/dice-yard/source/tools/idle_moves.py`), a landing is weight plus something only that symbol would do (`game.landing`, game/land.ts).
 22. **A multiplier and a paid amount never share a cell** (DiceDad, 29 Dec 2026, on "x64" over "$32.00": "wait, is that 32 times 64?"). The cell keeps the sum, the multiplier
    and what it multiplies ("x64" and "$0.50"); what that pays is shown apart, on its way to the total.
+23. **Idle movement is seen at a glance, and the scene behind the board moves too** (Dylan, 29 Dec 2026, Dice Yard, second time of asking: "the dice still have little to no idle
+   animation … Have some background movement too"): at least 10% squash or 9 degrees of lean at rest, in the symbol's own manner; look at two screenshots half a second
+   apart and every symbol must differ. The scene has at least three moving things. The mascot's hands and props stay on the screen; he may overlap the board's frame, never a symbol.

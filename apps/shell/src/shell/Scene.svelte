@@ -6,6 +6,7 @@
 	import { game } from '../game/gameConfig';
 	import { stateShell } from './stateShell.svelte';
 	import Life from './Life.svelte';
+	import FarmLife from './FarmLife.svelte';
 	import SceneLife from './SceneLife.svelte';
 
 	const context = getContext();
@@ -36,6 +37,7 @@
 	{#if game.sceneLife && base}<SceneLife src={base} bonus={game.sceneLife.same ? undefined : bonus} {portrait} />{/if}
 	{#if game.sceneShade && stateShell.screen !== 'loading'}<div class="shade" style:background={night ? game.sceneShade[1] : game.sceneShade[0]}></div>{/if}
 	<Life layer="back" />
+	{#if game.farm}<FarmLife {portrait} {night} />{/if}
 </div>
 
 <style>

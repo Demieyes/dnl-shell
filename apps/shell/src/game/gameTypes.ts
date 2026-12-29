@@ -119,7 +119,7 @@ export type GameDefinition = {
 		/** with a small-win clip of his own: his full win clip from this win up (100 = 1x the bet); else board.calmWin.below */ fullWinFrom?: number;
 		extras?: ('grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'smallwin' | 'anticipate' | /* his lines, each with its voice in audio.fx under the same name */ 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax')[];
 		/** a clip's own length in ms when it is not clipMs long (the moves' clips too) (the iPhone pictures are sent back to idle after it) */
-		/** how far each frame of each clip is from their common pose (tools/make-clip-rest.py), for the hand-over */ clipRest?: Record<string, number[]>; clipLengths?: Record<string, number>;
+		/** how far each frame of each clip is from their common pose (tools/make-clip-rest.py), for the hand-over */ clipRest?: Record<string, number[]>; clipLengths?: Record<string, number>; /** on a phone: this much further in from the right edge, in vw */ portraitIn?: number; /** his height is at most this many times the room between the board's frame and the screen's edge */ gapFit?: number;
 		/** a clip filmed with him smaller in the picture (room for wide arms): how much to grow it, about his feet, to his usual size */
 		clipZoom?: Record<string, number>;
 		/** a clip that leans over the reels is moved off them by this share of his picture's width (minus = left) */
@@ -235,7 +235,11 @@ export type GameDefinition = {
 	landing?: Record<string, import('./land').LandKind>;
 	/** at rest every symbol plays its second clip (liveSymbols.clips '<id>2') now and then, and its small movement is bigger */
 	liveIdle?: boolean;
-	idle?: Record<string, 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe'>;
+	idle?: Record<string, import('./idle.svelte').IdleKind>;
+	/** every so often a hop runs across the resting board from left to right, one symbol after the other */
+	idleWave?: boolean;
+	/** the farmyard behind the board moves (shell/FarmLife.svelte) */
+	farm?: boolean;
 	/**
 	 * Living symbols: each symbol's hand-drawn win clip, a sheet of frames in a grid (symbols/live/<id>.webp).
 	 * The clip starts and ends on the symbol's own picture. `scale` is the clip frame's size against the

@@ -12,7 +12,7 @@ export default {
 	id: 'dice-yard',
 	studio: 'dice-studios',
 	title: 'Dice Yard',
-	version: '0.6.0',
+	version: '0.7.0',
 
 	questionnaire: {
 		character: 'Farm Dad: a dad with a big white dice for a head, an orange jacket, a cream vest and a grumpy brown hen under his arm',
@@ -46,7 +46,7 @@ export default {
 	yard: true,
 
 	// his clips: MiniMax H3 through Layer, keyed by source/tools/keyvid.py; every one starts and ends in the same pose
-	character: { side: 'right', scale: 0.84, shift: 0.1, canvas: [768, 1344], portrait: true, portraitScale: 1.36, cut: true, clipMs: 5167, clipLengths: { 'idle3': 3750, 'bigwin': 4667, 'bonus': 4958 }, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, smallwin: 1.1875, bonus: 1.1875, dance: 1.1875, idle2: 1.1875, idle3: 1.1875, 'hero-cardstart': 1.1875, 'hero-cardwin': 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484, 'hero-maxwin': 1.484 } },
+	character: { side: 'right', scale: 0.84, gapFit: 2.15, shift: 0.01, canvas: [768, 1344], portrait: true, portraitScale: 1.36, portraitIn: 2.5, cut: true, clipMs: 5167, clipLengths: { 'idle3': 3750, 'bigwin': 4667, 'bonus': 4958 }, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, smallwin: 1.1875, bonus: 1.1875, dance: 1.1875, idle2: 1.1875, idle3: 1.1875, 'hero-cardstart': 1.1875, 'hero-cardwin': 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484, 'hero-maxwin': 1.484 } },
 	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, filmsWide: '21vw', filmsAspect: '5 / 4', heroRight: '-4vw', heroScale: 0.88 },
 	entrance: { style: 'barrow', barrow: 'decor/barrow.webp' },
 	cardScene: { filmHeight: '101vh', uprightHeight: '43vh', glow: '#ffb347', bright: true, crisp: true, sign: 'decor/win-sign.webp', clips: { start: 'hero-cardstart', end: 'hero-cardwin' }, uprightRight: '1vw' },
@@ -77,7 +77,9 @@ export default {
 	liveIdle: true,
 	landing: { H1: 'strut', H2: 'clank', H3: 'flop', H4: 'rattle', W: 'party', S: 'wobble', L1: 'stomp', L2: 'blub', L3: 'reel', L4: 'swagger', L5: 'gasp' },
 	react: { H1: 'jump', H2: 'swing', H3: 'hop', H4: 'nod', L1: 'sizzle', L2: 'slap', L3: 'roll', L4: 'flip', L5: 'pop', W: 'flare', S: 'unfold' },
-	idle: { H1: 'tip', H2: 'rock', H3: 'bob', H4: 'tick', W: 'beat', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
+	idle: { H1: 'strut', H2: 'boil', H3: 'munch', H4: 'sprout', W: 'laugh', S: 'hatch', L1: 'rage', L2: 'sob', L3: 'woozy', L4: 'swagger', L5: 'startle' },
+	idleWave: true,
+	farm: true, // scarecrow, clouds, hens, lantern (source/tools/make_farm.py)
 	ambient: {},
 
 	intro: {

@@ -12,14 +12,14 @@
 	import type { SymbolState, RawSymbol } from '../game/types';
 	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 	import { game } from '../game/gameConfig';
-	import { idleClock, idlePose } from '../game/idle.svelte';
+	import { idleClock, idlePose, waveHop } from '../game/idle.svelte';
 	import { reactBits, reactPose } from '../game/react';
 	import { landBits, landPose, LAND_MS } from '../game/land';
 	import { liveFrames, liveMs, liveScale } from '../game/liveSymbols';
 	import { stateGame } from '../game/stateGame.svelte';
 	import { coinLabel, COIN_TEXT } from '../game/coins';
 
-	type Props = { state: SymbolState; rawSymbol: RawSymbol; oncomplete?: () => void };
+	type Props = { state: SymbolState; rawSymbol: RawSymbol; /** how far along the board it stands, for the hop that runs over it */ place?: number; oncomplete?: () => void };
 
 	const props: Props = $props();
 
@@ -43,9 +43,9 @@
 	// At rest the symbol makes its own small movement, out of step with its neighbours.
 	const offset = Math.random() * 20;
 	const resting = $derived(props.state === 'static' || props.state === 'postWinStatic');
-	const lift = game.liveIdle ? 1.7 : 1;
 	const calm = $derived(idlePose(resting ? game.idle?.[props.rawSymbol.name] : undefined, idleClock.now + offset));
-	const pose = $derived(lift === 1 ? calm : { rotation: calm.rotation * lift, scaleX: 1 + (calm.scaleX - 1) * lift, scaleY: 1 + (calm.scaleY - 1) * lift, y: calm.y * lift });
+	const wave = $derived(game.idleWave && resting && props.place !== undefined ? waveHop(idleClock.now, props.place) : undefined);
+	const pose = $derived({ rotation: calm.rotation, x: calm.x ?? 0, scaleX: calm.scaleX * (wave?.scaleX ?? 1), scaleY: calm.scaleY * (wave?.scaleY ?? 1), y: calm.y + (wave?.y ?? 0) });
 
 	// A living symbol plays its own hand-drawn clip on a win in place of the swell.
 	const frames = $derived(liveFrames(props.rawSymbol.name));
@@ -132,10 +132,10 @@
 		const next = (wait: number) => {
 			timer = setTimeout(() => {
 				if (!document.hidden) void shine(true, true);
-				next(liveMs(`${props.rawSymbol.name}2`) + 700 + Math.random() * 3200);
+				next(liveMs(`${props.rawSymbol.name}2`) + 300 + Math.random() * 1500);
 			}, wait);
 		};
-		next(250 + Math.random() * 2600);
+		next(200 + Math.random() * 1500);
 		return () => clearTimeout(timer);
 	});
 	let shineSeen = stateGame.coinShine;
@@ -271,7 +271,7 @@
 
 <Container
 	scale={{ x: swell * pose.scaleX * move.scaleX * thud.scaleX * (1 - 0.45 * c * c), y: swell * pose.scaleY * move.scaleY * thud.scaleY * (1 - 0.45 * c * c) }}
-	x={(move.x + thud.x) * SYMBOL_SIZE}
+	x={(pose.x + move.x + thud.x) * SYMBOL_SIZE}
 	rotation={pose.rotation + move.rotation + thud.rotation + (c > 0 ? Math.sin(c * 40) * 0.12 * (1 - c) : 0)}
 	y={(pose.y + move.y + thud.y) * SYMBOL_SIZE}
 	alpha={1 - Math.max(0, c - 0.55) / 0.45}

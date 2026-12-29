@@ -520,7 +520,7 @@
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:cut={Boolean(game.character.cut)} class:port={portrait} class:cropped={Boolean(game.character.cropped)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
+<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:cut={Boolean(game.character.cut)} class:port={portrait} class:cropped={Boolean(game.character.cropped)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--gap-fit:{game.character.gapFit ?? 99};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-in:{game.character.portraitIn ?? 0}vw;--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -559,9 +559,10 @@
 	   Sideways he is centred in the space between the reel frame and the edge of the screen. */
 	.character {
 		position: absolute;
-		--h: calc(100vh * var(--char-scale, 1));
-		--w: calc(var(--h) * 900 / 1400);
 		--frame: calc(var(--board-width) / 12);
+		/* game.character.gapFit: never taller than this many times the room beside the board, so on a squarer screen he shrinks instead of covering symbols */
+		--h: min(calc(100vh * var(--char-scale, 1)), calc((100vw - var(--board-left) - var(--board-width) - var(--frame)) * var(--gap-fit, 99)));
+		--w: calc(var(--h) * 900 / 1400);
 		height: var(--h);
 		width: var(--w);
 		/* his feet stay the same distance below the screen edge whatever his size */
@@ -796,7 +797,7 @@
 		top: var(--port-top, 100vh);
 		bottom: auto;
 		left: auto;
-		right: -3vw;
+		right: calc(-3vw + var(--port-in, 0vw));
 	}
 	/* clips cropped at the knees: on a phone their lower edge can clear the bar, so it melts away */
 	.character.port.cropped video,
