@@ -65,13 +65,15 @@ export default {
 
 	// the studio polish every game gets (Engine reviewer, Dec 2026)
 	polish: { stillCamera: true, spinZoom: true, smallWin: true, anticipation: true },
-	// every symbol on a plate (studio rule): highs gold-rimmed, lows on straw
+	// every symbol on a plate (studio rule). The highs keep the thick bright gold rim; the lows sit on a plain dark tile with a
+	// thin dull rim, so high and low can be told apart at a glance (Engine's Discord on Captain Squawk, 29 Dec 2026: "no real
+	// hierarchy for the symbols"; both rims were gold here. Dylan the same day: "fix the border").
 	plates: {
 		symbols: ['H1', 'H2', 'H3', 'H4'],
 		fill: 0x3a2210,
 		rim: 0xf2b53a,
 		glow: 0x8a4a1c,
-		sets: [{ symbols: ['L1', 'L2', 'L3', 'L4', 'L5'], fill: 0x2a2416, rim: 0xd8c08a, glow: 0x5a4a22 }],
+		sets: [{ symbols: ['L1', 'L2', 'L3', 'L4', 'L5'], fill: 0x1d1a14, rim: 0x55493a, glow: 0x1d1a14, flat: true }],
 	},
 	symbolScale: 0.88,
 	// straw-and-gold splashes as wicker wilds land (shell game/snowFx.ts potionFx, straw palette)
