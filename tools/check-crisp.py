@@ -18,7 +18,20 @@ And the two Dylan named in Wicker Husband the same day ("the husband has 0 anima
     new at the busiest frame of its sheet. The games that passed measure 26% and up; the stiff ones here were 8% to 24%
     (a picture nudged a few pixels). Under 25% fails. A symbol that is meant to stay inside its outline says so in
     game.js with still: true on its clip, and is then only reported.
-Not measured here (looked at or heard by a person): reel and win animation, sound, symbol hierarchy, the board cut off."""
+And the two that made Wicker Husband fail again (Dylan, 29 Dec 2026: "choppy and laggy and so many after images ... should never
+have been submitted"). Measures 6 and 7 only asked whether things move; these ask whether they move cleanly:
+ 8. No double images in the character's clips. A clip must never fake an in-between by fading one picture over another: for a
+    few frames he has two hats and two cups (Wicker Husband: 20 such frames in 5 clips, two of them played on every spin). A
+    cross-fade leaves the parts only one of the two pictures covers at exactly its weight, so a frame is a double image when
+    it has an area wider than an edge that is half see-through at one or two flat levels (0.88 or more of it; real soft
+    edges, smoke and flame spread over every level: 0.30 to 0.72 in the games measured) and the clip's other frames have no
+    such area. The games that passed review have none.
+ 9. Every clip starts and ends on the rest pose. The shell fades one clip in over the last, so a clip that begins or ends
+    somewhere else shows two bodies for that moment. Measured as the shell places it (game.character.clipZoom, clipShift):
+    the share of the two outlines that do not overlap, against the nearest frame of the rest clip. The games that passed
+    measure 0% to 3%; Wicker Husband's tease 46%. Over 8% fails.
+Not measured here (looked at or heard by a person): reel and win animation, sound, symbol hierarchy, the board cut off.
+Not measured anywhere yet: how smoothly a real phone draws the game (the test machine draws every game equally slowly)."""
 import glob, json, os, re, shutil, subprocess, sys
 import numpy as np
 from PIL import Image
@@ -47,6 +60,38 @@ def outline_move(sheet, cols):
     cells = [x for x in cells if x.mean() > 0.01]
     if len(cells) < 3: return None
     return max(float((x ^ cells[0]).sum() / max(1, cells[0].sum())) for x in cells[1:])
+
+def clip_frames(path, w=360, h=640):
+    """Every frame of a see-through clip, small: (frames, height, width, RGBA)."""
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-c:v', 'libvpx-vp9', '-i', path, '-vf', f'scale={w}:{h}:flags=area', '-pix_fmt', 'rgba', '-f', 'rawvideo', '-'], capture_output=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(-1, h, w, 4)
+
+def double_images(frames):
+    """The frames that are one picture faded over another (measure 8)."""
+    import cv2
+    rows = []
+    for f in frames:
+        a = f[..., 3]; core = cv2.erode(((a > 40) & (a < 215)).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0   # wider than an edge
+        wide = core.sum() / max(1, (a > 40).sum()); v = a[core]; flat = 0.0
+        if len(v) >= 30:
+            hist = np.bincount(v.astype(int), minlength=256).astype(float); win = np.convolve(hist, np.ones(21), 'same'); p = int(win.argmax())
+            rest = hist.copy(); rest[max(0, p - 14):p + 15] = 0
+            flat = (win[p] + np.convolve(rest, np.ones(21), 'same').max()) / len(v)
+        rows.append((wide, flat))
+    usual = float(np.median([w for w, _ in rows])) if rows else 0.0
+    return [i for i, (w, flat) in enumerate(rows) if flat >= 0.88 and w - usual >= 0.008]
+
+def placed(f, zoom, shift):
+    """A clip's frame where the shell draws it: scaled about the bottom middle, then moved along (Character.svelte zoomClip)."""
+    import cv2
+    if not zoom and not shift: return f
+    h, w = f.shape[:2]; z = zoom or 1.0
+    return cv2.warpAffine(f, np.float32([[z, 0, (1 - z) * w / 2 + (shift or 0) * w], [0, z, (1 - z) * h]]), (w, h), flags=cv2.INTER_LINEAR, borderValue=0)
+
+def apart(a, b):
+    """The share of two figures' outlines that do not overlap."""
+    A, B = a[..., 3] > 128, b[..., 3] > 128
+    return float((A ^ B).sum() / max(1, (A | B).sum()))
 
 def detail(im):
     a = np.asarray(im)[..., 3] > 128
@@ -120,6 +165,30 @@ def check(game):
         if v is None: continue
         if own and 'still: true' in own.group(0): held.append(f'{n} {v:.0%}')
         elif v < 0.25: stiff.append(f'{n} {v:.0%}')
+    # 8 and 9 clean motion: no picture faded over another, and every clip begins and ends where he rests
+    clips = sorted(glob.glob(base + 'assets/character/*.webm'))
+    if os.path.exists(clip) and len(clips) > 1:
+        try:
+            got = json.loads(subprocess.run(['node', '-e', f"import('./{base}game.js').then(m=>console.log(JSON.stringify({{c:m.default.character??{{}},m:Object.keys(m.default.moves??{{}})}})))"], capture_output=True, text=True).stdout)
+            ch, moves = got['c'], got['m']
+        except Exception:
+            ch, moves = {}, []
+        zoom, shift = ch.get('clipZoom') or {}, ch.get('clipShift') or {}
+        # the clips the shell fades in over his rest (Character.svelte REACTIONS, his extras, the game's moves); a clip made
+        # for a card or an entrance is never drawn over the rest clip, so it has no pose to meet
+        over_rest = {'win', 'bigwin', 'bonus', 'letdown', 'tease', 'smallwin', 'anticipate', *(ch.get('extras') or []), *moves}
+        rest = [placed(f, zoom.get('idle'), shift.get('idle')) for f in clip_frames(clip)[::3]]
+        doubled, off, frames_seen = [], [], 0
+        for path in clips:
+            n = os.path.basename(path)[:-5]; fr = clip_frames(path)
+            if len(fr) < 3: continue
+            frames_seen += len(fr); bad = double_images(fr)
+            if bad: doubled.append(f'{n} ({len(bad)} frames: {", ".join(map(str, bad[:6]))}{"..." if len(bad) > 6 else ""})')
+            if n in over_rest:
+                a, b = (min(apart(placed(fr[k], zoom.get(n), shift.get(n)), r) for r in rest) for k in (0, -1))
+                if max(a, b) > 0.08: off.append(f'{n} ({"starts %.0f%%" % (a * 100) if a > 0.08 else ""}{" and " if a > 0.08 and b > 0.08 else ""}{"ends %.0f%%" % (b * 100) if b > 0.08 else ""} off)')
+        rows.append(('FAIL' if doubled else 'ok', f'double images in the character\'s clips (one picture faded over another): ' + (', '.join(doubled) if doubled else f'none in {len(clips)} clips, {frames_seen} frames')))
+        rows.append(('FAIL' if off else 'ok', 'clips that do not start and end on the rest pose (two bodies as one fades into the other): ' + (', '.join(off) if off else 'none')))
     if sheets: rows.append(('FAIL' if stiff else 'ok', 'symbol animations that barely move the symbol (under 25% of its shape): ' + (', '.join(stiff) if stiff else 'none') + (f'; meant to stay in their outline: {", ".join(held)}' if held else '')))
     return rows
 

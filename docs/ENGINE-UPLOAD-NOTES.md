@@ -89,3 +89,14 @@ stop before Publish / Start Approval for Dylan to confirm.
   is one round since the "one buy, one round" fix). A new comment needs Dylan's yes.
 - The last round's result, for the record: "Low quality assets x2, Poor animations x2" on front v9.
 
+
+## 29 Dec 2026, evening: Wicker Husband front v11 failed review
+
+- Dylan, the same evening: "Wicker failed but that makes sense, its animations are choppy and laggy and have so many after images
+  etc. it's really bad, and should never have been submitted." (The reviewers' own tags were not read off the page that day.)
+- What was found in the build that was submitted: 20 double-image frames in 5 character clips (both spin beats at each end, so on
+  every spin; win twice; letdown; the Lawn Mower move), and a tease clip that starts and ends 46% away from the rest pose. See
+  docs/STUDIO-RULES.md rule 18 and `tools/check-crisp.py` measures 8 and 9, which now stop a pack with either fault.
+- The lesson for this file: "resubmit whenever you say" was offered on the strength of checks that measured how much moved, and of
+  stills. Do not offer a submit again until the last rejection's reason is answered by a measure or a film made after the change.
+- Wicker Husband must not be resubmitted as it is. Its faked clips have to go first (rule 18).

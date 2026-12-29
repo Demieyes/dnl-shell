@@ -303,8 +303,9 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    The rule, for every game:
    - **The character moves at rest**: at least 3.5% of his height (check-crisp 6). With no film of it, the rest frames are made to breathe
      and shift their weight in code (games/wicker-husband/source/tools/key_moves.py `breathe`, free).
-   - **He does something as a spin starts**: `game.character.spinBeats`, two or more short clips (1.4 to 1.8 s) named in `extras`, cut
-     from his own films so they are filmed quality and free (key_moves.py `BEATS`: a swig of his drink, a lean-in look at the reels). The
+   - **He does something as a spin starts**: `game.character.spinBeats`, two or more short clips (1.4 to 1.8 s) named in `extras`.
+     (As first built, 29 Dec 2026, these were cut from his films and faded into the rest pose: that is what rule 18 forbids. A beat is
+     a continuous piece of film that starts and ends on the rest pose, or there is no beat.) The
      shell plays one each spin in turn, not in turbo or the bonus, and a win, a tease or a move hurries him out of it. They also play as
      his pastimes when he is left alone. A beat that leans towards the board steps aside as it leans, so he never covers the first reel.
    - **Symbols give when they land**: every reel symbol squashes as its reel hits the stop and stretches as it bounces back (ReelSymbol,
@@ -316,3 +317,27 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
      tools/spritekit.py), with the part moves on top. Under 25% of the shape moved fails (check-crisp 7); a symbol meant to stay inside
      its outline says `still: true` on its clip.
    Hot Mess's gator already moved at rest (5.4%); five of its symbols were stiff and were redone the same day.
+18. **Moving is not enough: it must move cleanly (Dylan on Wicker Husband, 29 Dec 2026, after it failed review again with rule 17's
+   changes in it: "its animations are choppy and laggy and have so many after images ... it's really bad, and should never have been
+   submitted"; measures 8 and 9 of `python3 tools/check-crisp.py <id>`, run by packing).**
+   What was wrong: rule 17 was met by faking motion. The two spin beats were cut from his films and joined to the rest pose by fading
+   one picture over the other for three frames at each end, so on every spin he had two hats and two cups; the same fade hid the joins
+   inside three older clips (win twice, letdown, the Lawn Mower move): 20 double-image frames in 5 clips. His tease clip begins and ends
+   leaned in, 46% away from the rest pose, so the shell's hand-over showed two bodies each time. The checks of the day only asked whether
+   he and the symbols moved enough; none asked whether the movement was clean, and stills and numbers were taken for a look at the game.
+   The games that passed review have none of this: every clip is one continuous take that starts and ends on the rest pose.
+   The rule, for every game:
+   - **No picture is ever faded over another to make a frame** (no `mix()` of two poses, no cross-fade at a join, no blend to "meet"
+     the rest pose). check-crisp 8 finds every such frame and fails.
+   - **A clip is one continuous take.** If a take must be cut, it is cut where the two frames already match, or the part is left out.
+   - **Every clip the shell plays over his rest starts and ends on the rest pose**: at most 8% of the outlines apart, as the shell
+     places it (check-crisp 9). A clip that waits in another pose (a tease that holds a lean) still begins from rest and returns to it.
+   - **A beat or a pastime is real film or it does not ship.** If there is no film of it, he keeps his rest clip and the game waits for
+     film: a stand-in made of warped or blended frames is not a stand-in.
+   - **Before any submit or resubmit is recommended**: check-crisp passes with 8 and 9, and the reason for the last rejection is
+     answered by something that was measured or filmed after the change, not by the change having been made.
+   Not measured yet: how smoothly a real phone draws the game. `tools/check-speed.mjs` (rule 9) reads the build machine only; there
+   Wicker Husband measured 116 ms a frame at rest and 142 spinning the day it failed, inside the limit, so "laggy" is not something the
+   studio can see for itself yet.
+   Where the games stood that day: Vampire Husband, Trash Alley, Snowball Brawl and Goat pass 8 and 9; Bad Ink passes; Wicker Husband
+   fails both; Hot Mess fails 9 (saybig ends 23% off); Cauldron Queen fails both; Captain Squawk and Gear Jammer fail 9.
