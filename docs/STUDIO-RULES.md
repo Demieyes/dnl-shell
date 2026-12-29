@@ -188,10 +188,12 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - No camera push at all in a game with a big live scene (`polish.stillCamera`): the tease and the bonus trigger used to scale the whole stage by 16%, which looked like far too much and made the game stutter (Dylan, Dec 2026).
 - A character's clips all start and end in his rest pose, and each plays to its end before the next one starts (`character.handOver`). A move waits for him; an effect never lands before he does it.
 - The main game teases the bonus rarely: slowed reels on about 1 spin in 40, about 1 in 4 of them a real bonus (maths `calm_tease.py`, no change to what the game pays).
-- That rate is measured, not assumed (`tools/check-teases.py <id> <library>`, 1 spin in 20 to 1 in 60; check-polish fails a game that was never measured). Dice Yard
-  shipped a tease nobody saw, 1 spin in 145, because the check only asked if one existed (Dylan, 29 Dec 2026: "are you even keeping these things in the studio?").
-- Every part of a game has its own build-up, not only the reels: the last bonus spin, the last or biggest prize, the special spin. What is teased can always
-  really happen, and a tease never changes what the round pays. He leans in (tease clip) through each.
+- That rate is measured, not assumed: `tools/check-teases.py <id> <maths library>` after every maths build (1 spin in 20 to 1 in 60). check-polish, and so the
+  release, fails a game never measured or measured on older maths. Dice Yard had a tease nobody saw, 1 spin in 145, because the check only asked if one existed
+  (Dylan, 29 Dec 2026: "are you even keeping these things in the studio?").
+  Too rare: hold the reels one bonus symbol earlier when one reel can still bring the rest (`game.tease.teaseAt.base`). Too often: `calm_tease.py`. Neither changes what a game pays.
+- Every part of a game has its own build-up, not only the reels: the last bonus spin, the biggest prize, the special spin. What is teased can always really
+  happen, and he leans in (his tease clip) through each. No check sees this one: look for it.
 - No bonus symbols on the board once the bonus scene opens, or rolling past in a one-spin feature, in a game where they cannot land there.
 - He opens the game with one of his own moves (`entrance.style: 'move'`), never with another game's smoke, spray or cannon.
 - The wild landing sound is quiet (`audio.volumes['sfx.wildland']` about 0.18).
@@ -273,3 +275,12 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    fail on the old fault before it is trusted.
 15. **No generic labels**: words on the title screen are painted on things from the game's world (a sign, a potion label, a crate), never in an outlined
    pill. An outlined pill reads as AI-made (Dylan, 28 Dec 2026).
+16. **Crisp and alive (Engine's Discord on Captain Squawk, 29 Dec 2026; `python3 tools/check-crisp.py <id>`, run by packing).**
+   bush: "the character's animation looks pretty blurry, and the transitions aren't very smooth"; "the symbols on the reels also feel a bit
+   static... try using sprite sheets"; a frame corner badge cut flat; "on the bonus screen, an extra frame appears outside the reels. The top
+   section should change too". REKT: "music/sound is a straight mute", "reel animation is cheap", "no real hierarchy for the symbols", "idle
+   animation is pretty basic", "board is cut off", "the parrot symbol animation is cut off and janky", "win animation is pretty basic".
+   The check measures: character clips keep at least 88% of the still's fine detail; no frame ornament cut by the picture edge; every symbol has
+   its own animation sheet; no sheet frame cut at its edge; no dyed band round the board in the bonus. First run: Squawk fails 4 of 5, Cauldron
+   Queen 3, Gear Jammer 3, Wicker Husband 2, Hot Mess 1 (clips 79%, 75%, 45%, 99%, 98%). Not measurable, so looked at by a person every time:
+   reel and win animation (shared by every game), sound, which symbols read as high or low, and the board at odd screen sizes.

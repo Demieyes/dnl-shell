@@ -13,6 +13,9 @@
 	type Props = { portrait: boolean };
 	const props: Props = $props();
 
+	// the liquid's colours, back sheet then front sheet (dark, mid, light); hot sauce unless the game pours something else (ink)
+	const tones = game.entrance?.tones ?? ['#6d0a0a', '#a3140d', '#d8452a', '#b3140c', '#e92a18', '#ff8a5c'];
+
 	const W = window.innerWidth;
 	const H = window.innerHeight;
 	const unit = Math.min(W, H) / 100;
@@ -84,8 +87,8 @@
 {/snippet}
 
 <div class="entrance" aria-hidden="true" style:--in="{-back.tall - 10}px" style:--cover="{-front.base + H * 1.02}px" style:--out="{H + 20}px">
-	{@render sauce(back, 'back', '#6d0a0a', '#a3140d', '#d8452a')}
-	{@render sauce(front, 'front', '#b3140c', '#e92a18', '#ff8a5c')}
+	{@render sauce(back, 'back', tones[0], tones[1], tones[2])}
+	{@render sauce(front, 'front', tones[3], tones[4], tones[5])}
 	{@render drops(landing)}
 	{@render drops(burst)}
 </div>

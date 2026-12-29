@@ -1,0 +1,64 @@
+{
+    "modes": [
+        {
+            "name": "base",
+            "cost": 1.0,
+            "events": "books_base.jsonl.zst",
+            "weights": "lookUpTable_base_0.csv"
+        },
+        {
+            "name": "boost",
+            "cost": 3.0,
+            "events": "books_boost.jsonl.zst",
+            "weights": "lookUpTable_boost_0.csv"
+        },
+        {
+            "name": "blood",
+            "cost": 6.0,
+            "events": "books_blood.jsonl.zst",
+            "weights": "lookUpTable_blood_0.csv"
+        },
+        {
+            "name": "crown",
+            "cost": 20.0,
+            "events": "books_crown.jsonl.zst",
+            "weights": "lookUpTable_crown_0.csv"
+        },
+        {
+            "name": "attack",
+            "cost": 250.0,
+            "events": "books_attack.jsonl.zst",
+            "weights": "lookUpTable_attack_0.csv"
+        },
+        {
+            "name": "spins",
+            "cost": 1000.0,
+            "events": "books_spins.jsonl.zst",
+            "weights": "lookUpTable_spins_0.csv"
+        },
+        {
+            "name": "maxh",
+            "cost": 2000.0,
+            "events": "books_maxh.jsonl.zst",
+            "weights": "lookUpTable_maxh_0.csv"
+        },
+        {
+            "name": "swarm",
+            "cost": 100.0,
+            "events": "books_swarm.jsonl.zst",
+            "weights": "lookUpTable_swarm_0.csv"
+        },
+        {
+            "name": "super",
+            "cost": 300.0,
+            "events": "books_super.jsonl.zst",
+            "weights": "lookUpTable_super_0.csv"
+        },
+        {
+            "name": "mystery",
+            "cost": 500.0,
+            "events": "books_mystery.jsonl.zst",
+            "weights": "lookUpTable_mystery_0.csv"
+        }
+    ]
+}

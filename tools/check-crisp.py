@@ -1,0 +1,65 @@
+"""The faults Engine's community named in Captain Squawk (Discord, 29 Dec 2026: bush, REKT), measured for any game.
+    python3 tools/check-crisp.py <game> [<game> ...]        exit 1 if any game has a FAIL
+
+ 1. Character clips as sharp as his still picture ("the character's animation looks pretty blurry"): fine detail in a
+    frame of idle.webm against poster.png; under 88% fails.
+ 2. The frame's ornaments not cut by the edge of the frame picture ("this part doesn't look right": a corner badge cut flat).
+ 3. Every paying and special symbol has its own animation sheet ("the symbols on the reels feel a bit static").
+ 4. No symbol animation cut by the edge of its frame ("the parrot symbol animation is cut off").
+ 5. No dyed band round the board in the bonus (game.bonus.looks; "an extra frame appears outside the reels").
+Not measured here (looked at or heard by a person): reel and win animation, sound, symbol hierarchy, the board cut off."""
+import glob, json, os, re, subprocess, sys
+import numpy as np
+from PIL import Image
+
+def detail(im):
+    a = np.asarray(im)[..., 3] > 128
+    g = np.asarray(Image.alpha_composite(Image.new('RGBA', im.size, (40, 40, 40, 255)), im).convert('L')).astype(np.float32)
+    lap = 4 * g[1:-1, 1:-1] - g[:-2, 1:-1] - g[2:, 1:-1] - g[1:-1, :-2] - g[1:-1, 2:]
+    m = a[1:-1, 1:-1]
+    return float(np.abs(lap[m]).mean()) if m.sum() > 100 else 0.0
+
+def check(game):
+    base = f'games/{game}/'; cfg = open(base + 'game.js').read(); rows = []
+    # 1 sharpness
+    clip, poster = base + 'assets/character/idle.webm', base + 'assets/character/poster.png'
+    if os.path.exists(clip) and os.path.exists(poster):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-c:v', 'libvpx-vp9', '-ss', '1', '-i', clip, '-frames:v', '1', '/tmp/crisp.png'])
+        f = Image.open('/tmp/crisp.png').convert('RGBA'); p = Image.open(poster).convert('RGBA').resize(f.size, Image.LANCZOS)
+        r = detail(f) / max(detail(p), 1e-6)
+        rows.append(('FAIL' if r < 0.88 else 'ok', f'character clip keeps {r:.0%} of the still picture\'s detail ({f.width}x{f.height})'))
+    else:
+        rows.append(('note', 'no idle.webm with a poster to compare (another kind of character)'))
+    # 2 frame ornaments cut by the picture's edge (a plain bar along a whole edge is not a cut)
+    f = base + 'assets/frame/reels.png'
+    if os.path.exists(f):
+        a = np.asarray(Image.open(f).convert('RGBA'))[..., 3] > 60
+        cut = {k: v for k, v in {'top': a[0].mean(), 'bottom': a[-1].mean(), 'left': a[:, 0].mean(), 'right': a[:, -1].mean()}.items() if 0.01 < v < 0.9}
+        rows.append(('FAIL' if cut else 'ok', 'frame art cut by the picture edge: ' + (', '.join(f'{k} {v:.0%}' for k, v in cut.items()) if cut else 'none')))
+    # 3 and 4 symbol sheets
+    names = sorted(os.path.basename(p)[:-4] for p in glob.glob(base + 'assets/symbols/*.png') if '.' not in os.path.basename(p)[:-4])
+    sheets = {os.path.basename(p).split('.')[0]: p for p in glob.glob(base + 'assets/symbols/live/*') if p.lower().endswith(('.webp', '.png'))}
+    rigged = 'l2d' in cfg
+    missing = [n for n in names if n not in sheets]
+    rows.append(('ok' if not missing or rigged else 'FAIL', f'symbols with their own animation: {len(names) - len(missing)} of {len(names)}' + (' (rigged set)' if rigged else '') + (f'; none for {", ".join(missing)}' if missing and not rigged else '')))
+    m = re.search(r'liveSymbols:\s*\{[^\n]*?cols:\s*(\d+)', cfg); cols = int(m.group(1)) if m else 6
+    cutoff = []
+    for n, p in sorted(sheets.items()):
+        a = np.asarray(Image.open(p).convert('RGBA'))[..., 3] > 60; h, w = a.shape; c = w // cols
+        if not c or w % cols: continue
+        cells = [a[r * c:(r + 1) * c, k * c:(k + 1) * c] for r in range(h // c) for k in range(cols)]
+        cells = [x for x in cells if x.mean() > 0.01]
+        bad = sum(np.concatenate([x[0], x[-1], x[:, 0], x[:, -1]]).mean() > 0.03 for x in cells)
+        if cells and bad / len(cells) > 0.05: cutoff.append(f'{n} ({bad} of {len(cells)} frames)')
+    rows.append(('FAIL' if cutoff else 'ok', 'symbol animation cut by its frame: ' + (', '.join(cutoff) if cutoff else 'none')))
+    # 5 the dyed band in the bonus
+    dye = 'looks:' in cfg and 'frameDye: false' not in cfg
+    rows.append(('FAIL' if dye else 'ok', 'a dyed band round the board in the bonus (bonus.looks)' if dye else 'no dyed band round the board in the bonus'))
+    return rows
+
+fail = False
+for game in sys.argv[1:]:
+    print(game)
+    for state, text in check(game):
+        fail |= state == 'FAIL'; print(f'  {state:4} {text}')
+sys.exit(1 if fail else 0)
