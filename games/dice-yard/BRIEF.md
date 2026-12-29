@@ -14,9 +14,9 @@
 - Farmyard at sunrise; the inside of the hen house at night in the bonus. Orange and cream.
 - Nine dice, each with its own face and attitude, not nine recolours (Engine calls recolours and plain sets "low quality assets").
   Highs: golden, chrome, wooden, hay. Lows: red, blue, green, purple, brown. Wild: a dice with WILD on it. Bonus: a cracked egg with BONUS on it.
-- Max win 10,000x. Options (Dylan, 29 Dec 2026): Extra Eggs 3x, Egg Bonus 100x, Super Egg Bonus 300x, Max or Nothing 2,070x (1 in 5).
+- Max win 10,000x. Options (Dylan, 29 Dec 2026): Extra Eggs 3x, Egg Bonus 100x, Super Egg Bonus 300x, Hen Stampede 50x (one spin, always wins; it took the place of Max or Nothing).
 - Star symbol: the egg. Entrance: he skids in on a wheelbarrow. Into the bonus: a stampede of hens crosses the screen.
 
 **Maths:** built and passing, see `maths/dice-yard/README.md`.
-**Still stand-in:** all art and sound, every line in `game.js`, and `math/` and `dev-books/` (Vampire Husband's). The shell does not know the
-yard events yet (`yardStart`, `yardSpin`, `yardWheel`, `yardCoins`); they and this game's rounds go in together.
+**29 Dec 2026, Dylan:** a third arm showed in one clip (the sneeze): recut. His clips now cut straight from one to the next (`character.cut`), so two of him
+are never drawn at once. Max or Nothing out, Hen Stampede in. Nothing goes to Engine until he says so.

@@ -144,8 +144,8 @@ type Hitch = { index: number; type: 'hitch'; loads: (Position & { value: number;
 type YardStart = { index: number; type: 'yardStart'; tier: 'bonus' | 'super'; spins: number; tiles: (Position & { mult: number })[] };
 type YardSpin = { index: number; type: 'yardSpin'; eggs: (Position & { mult: number })[]; addedSpins: number; spinsLeft: number };
 type YardWheel = { index: number; type: 'yardWheel'; prize: 'spins' | 'eggs' | 'double'; tiles: (Position & { mult: number })[]; spinsLeft: number };
-/** Max or Nothing: the field the wheel stops on (0 to 9 clockwise from the top; 0 and 5 are golden) and where in it, 0 to 99. */
-type YardMax = { index: number; type: 'yardMax'; field: number; offset: number; win: boolean };
+/** Hen Stampede: the cells the hens turn into white dice, and what a golden hen multiplies the win by (1: no golden hen). */
+type YardHens = { index: number; type: 'yardHens'; wilds: Position[]; mult: number };
 type YardCoins = { index: number; type: 'yardCoins'; coins: (Position & { mult: number; coin: number; win: number })[] };
 type CreateBonusSnapshot = { index: number; type: 'createBonusSnapshot'; bookEvents: BookEvent[] };
 
@@ -154,7 +154,7 @@ export type BookEvent =
 	| YardSpin
 	| YardWheel
 	| YardCoins
-	| YardMax
+	| YardHens
 	| RoadSpecial
 	| Rigs
 	| FullLoad

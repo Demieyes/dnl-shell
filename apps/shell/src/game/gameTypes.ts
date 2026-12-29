@@ -137,7 +137,7 @@ export type GameDefinition = {
 		/** his height against the screen's (1 = full height); smaller so what he holds fits beside the board */
 		scale?: number;
 		/** how long one play of a reaction clip lasts, in ms (default 5150, Goat's); the iPhone pictures go back to idle after it */
-		clipMs?: number;
+		clipMs?: number; /** one clip cuts straight to the next, with no fade between them: a flat cartoon whose clips all start and end in one pose showed two bodies (a third arm) while they crossed (Dylan, 29 Dec 2026) */ cut?: boolean;
 		/** he throws at the board (Snowball Brawl): a bomb that falls in stays hidden until a snowball from `from` (his
 		 *  hand, as fractions of the clip canvas) hits its cell, and the bomb splats in where it lands (like Goat's zap) */
 		throw?: { from: [number, number]; /** his throw clip (character/<clip>.webm + .webp) and the ms into it the ball leaves his hand */ clip?: string; releaseMs?: number };

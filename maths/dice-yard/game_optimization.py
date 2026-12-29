@@ -31,7 +31,7 @@ PLAN = {
                          ("profit", 6.9, 20, PROFIT), ("basegame", 0.76, None, None)]),
     "bonus": (100, 0.004, [("freegame", None, "x", None)]),
     "super": (300, 0.005, [("super", None, "x", None)]),
-}  # (Max or Nothing has two outcomes: its weights are set in steady.py)
+}  # (the Hen Stampede's weights are set in steady.py)
 
 M2M = {"bonus": (1.05, 1.7), "super": (1.05, 1.7)}
 

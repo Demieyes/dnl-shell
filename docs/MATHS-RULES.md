@@ -16,7 +16,7 @@ Learned building Vampire Husband. `tools/check-maths.py` tests the ones marked (
 
 - A max-or-nothing spin always fails two of the six (tail liability, big win frequency). That is allowed, but it lowers the top bet: two
   failed checks cap a round's price at $250,000, so at 2,070x the bet can be at most about $120. Engine also wants a paying round at
-  least 1 in 50 (its math-verification page, 29 Dec 2026). Dice Yard's is 1 in 5 for 2,070x.
+  least 1 in 50 (its math-verification page, 29 Dec 2026). Tried in Dice Yard (1 in 5 for 2,070x) and taken out by Dylan the same day.
 
 ## DNL's own
 

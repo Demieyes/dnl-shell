@@ -204,7 +204,7 @@ const gapAt = (ahead = 0) => {
 const show = (clip: CharacterClip) => {
 	// (a clip that starts in a pose of its own, as the tease does, counts that gap too)
 	const gap = Math.max(gapAt() ?? 14, clip === 'idle' ? 0 : (game.character?.clipRest?.[clip]?.[0] ?? 0));
-	stateShell.clipFade = gap > 18 ? 70 : 130;
+	stateShell.clipFade = game.character?.cut ? 0 : gap > 18 ? 70 : 130;
 	if (gap > 18) stateShell.clipSquash += 1;
 	stateShell.clipRush = 0;
 	stateShell.characterClip = clip;

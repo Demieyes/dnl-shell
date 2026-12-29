@@ -344,7 +344,7 @@
 	// one clip hands over to the next with a short cross-fade, so a reaction that cuts in on another never jumps
 	// A clip change is a true cross-fade: the new clip fades in on top while the old one stays solid underneath
 	// until it is covered, so he never turns see-through (both half-faded let the scene show through him).
-	const CROSS_MS = game.character.crossMs ?? 220;
+	const CROSS_MS = game.character.cut ? 0 : (game.character.crossMs ?? 220);
 	const fadeIn = (_node: Element, { duration }: { duration: number }) => ({ duration, css: (t: number) => `opacity:${t};z-index:2` });
 	const holdOut = (_node: Element, { duration }: { duration: number }) => ({ duration, css: () => 'z-index:1' });
 	let reacting = $state(false);
@@ -493,7 +493,7 @@
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} class:cropped={Boolean(game.character.cropped)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
+<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:cut={Boolean(game.character.cut)} class:port={portrait} class:cropped={Boolean(game.character.cropped)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -580,6 +580,9 @@
 	video.away.slow {
 		transition: visibility 0s var(--leave, 140ms);
 	}
+
+	/* game.character.cut: never two of him at once */
+	.character.cut video, .character.cut video.throwclip.handover, .character.cut video.throwclip.handover.on, .character.cut video.away.slow { transition: none; }
 
 	/* turned to face the board: mirrored about his own centre (the scale property sits on top of any
 	   transform his clips or a seat use) */

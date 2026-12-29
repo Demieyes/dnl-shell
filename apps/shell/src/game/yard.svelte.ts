@@ -4,7 +4,7 @@
 // yardWheel, yardCoins (maths/dice-yard/README.md). Drawn by shell/Yard.svelte; this file holds the state and the running order.
 import { waitForTimeout } from 'utils-shared/wait';
 import { recordBookEvent } from 'utils-book';
-import { eventEmitter } from './eventEmitter';
+import { stateGame } from './stateGame.svelte';
 
 import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 import { audio } from '../shell/audio';
@@ -28,6 +28,8 @@ export type YardCell = {
 };
 export type YardPrize = 'spins' | 'eggs' | 'double';
 
+/** the hens' run across the board, in board widths: where they start, where they end, and how late each row sets off (shares of the run) */
+export const HEN_RUN = { from: 0.35, to: 1.55, lag: [0.04, 0.16, 0, 0.11] };
 const REELS = 5;
 const ROWS = 4;
 const nests = (): YardCell[] => Array.from({ length: REELS * ROWS }, (_, i) => ({ reel: Math.floor(i / ROWS), row: i % ROWS, mult: 0, egg: 0, golden: false, hits: 0, coin: 0, worth: 0, win: 0 }));
@@ -42,8 +44,10 @@ export const stateYard = $state({
 	extra: 0,
 	extraKey: 0,
 	wheel: null as null | { prize: YardPrize; key: number; shown: boolean },
-	/** Max or Nothing: its own wheel, over the reels in the main game */
-	max: null as null | { field: number; offset: number; win: boolean; shown: boolean },
+	/** Hen Stampede, over the reels in the main game: the flock on its run, then the golden hen; and what she multiplies the win by */
+	run: null as null | { key: number; gold: boolean; ms: number },
+	mult: 0,
+	slam: 0,
 	/** the coins are rolling: the sign shows the total */
 	paying: false,
 	total: 0,
@@ -176,36 +180,47 @@ export const yardHandlers = {
 		}
 		setLeft(event.spinsLeft);
 	},
-	yardMax: async (event: BookEventOfType<'yardMax'>) => {
-		if (stateShell.skipping) return;
-		const wait = Math.max(0.6, stateShellDerived.pace());
-		// a press before the wheel is up belongs to the reels
+	yardHens: async (event: BookEventOfType<'yardHens'>) => {
+		const turn = (at: { reel: number; row: number }) => {
+			const symbol = stateGame.board[at.reel]?.reelState.symbols[at.row];
+			if (!symbol || symbol.rawSymbol.name === 'W') return;
+			symbol.rawSymbol = { name: 'W', wild: true };
+			symbol.symbolState = 'land';
+		};
+		if (stateShell.skipping) return event.wilds.forEach(turn);
 		stateShell.hurry = false;
-		await beat(420 * wait);
+		const pace = Math.max(0.55, stateShellDerived.pace());
+		await beat(260 * pace);
 		stateShell.hurry = false;
-		stateYard.max = { field: event.field, offset: event.offset, win: event.win, shown: false };
-		const settle = sweat();
-		audio.fx('wheel', 0.62);
-		await beat(5900 * wait);
-		settle();
-		stateShellDerived.endTeaseClip();
-		if (stateYard.max) stateYard.max.shown = true;
-		// how it came out is always read, even when the wheel was hurried
-		stateShell.hurry = false;
-		if (event.win) {
-			audio.play('sfx.bonustrigger');
-			stateShellDerived.cheer(1);
-			stateShellDerived.react('bigwin');
-			await beat(1300);
-			stateYard.max = null;
-			// every egg on the board hatches, and the max win banner follows (wincap)
-			await eventEmitter.broadcastAsync({ type: 'boardWithAnimateSymbols', symbolPositions: stateYard.cells.map((nest) => ({ reel: nest.reel, row: nest.row + 1 })) });
-		} else {
+		const ms = 1700 * pace;
+		stateYard.run = { key: (stateYard.run?.key ?? 0) + 1, gold: false, ms };
+		audio.play('sfx.transition');
+		stateShellDerived.react('smallwin');
+		// each cell turns as the first hen of its row runs over it (HEN_RUN: shell/Yard.svelte moves them by the same numbers)
+		const due = event.wilds.map((at) => ({ at, when: ms * (HEN_RUN.lag[(at.row - 1) % 4] + (1 - 0.2) * ((HEN_RUN.from + (at.reel + 0.5) / REELS) / (HEN_RUN.from + HEN_RUN.to))) })).sort((a, b) => a.when - b.when);
+		const began = performance.now();
+		for (const { at, when } of due) {
+			await beat(began + when - performance.now());
+			turn(at);
 			audio.fx('crack');
-			stateShellDerived.react('letdown');
-			await beat(1700);
-			stateYard.max = null;
+			stateShellDerived.cheer(0.1);
 		}
+		await beat(began + ms * 0.86 - performance.now());
+		if (event.mult > 1) {
+			// the golden hen is always seen
+			stateShell.hurry = false;
+			stateYard.run = { key: stateYard.run!.key + 1, gold: true, ms: 1300 * pace };
+			audio.fx('wheel', 1.5);
+			await beat(620 * pace);
+			stateYard.mult = event.mult;
+			stateYard.slam += 1;
+			audio.play('sfx.bonustrigger');
+			stateShellDerived.cheer(0.5 + event.mult / 20);
+			stateShellDerived.react('win');
+			stateShell.hurry = false;
+			await beat(1150);
+		}
+		stateYard.run = null;
 		stateShell.hurry = false;
 	},
 	yardCoins: async (event: BookEventOfType<'yardCoins'>) => {

@@ -46,7 +46,7 @@
 		film.currentTime = 0;
 		film.play().catch(() => undefined);
 	});
-	const fade = (_node: Element, { hold = false }: { hold?: boolean }) => ({ duration: 200, css: (t: number) => (hold ? 'z-index:1' : `opacity:${t};z-index:2`) });
+	const fade = (_node: Element, { hold = false }: { hold?: boolean }) => ({ duration: game.character?.cut ? 0 : 200, css: (t: number) => (hold ? 'z-index:1' : `opacity:${t};z-index:2`) });
 
 	onMount(() => {
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -96,7 +96,7 @@
 	{#if flat}<div class="burst" class:full={max && lit} style:--a={flat[0]} style:--b={flat[1]} style:--k={max ? 0.5 : 0.42 + POWER[tier] * 0.75}><i></i></div>{/if}
 	<div class="layer" bind:this={behind}></div>
 	{#if clip && (max || stepped)}
-		<div class="hero" class:raised={game.winShow?.raised} style:--size={game.winShow?.size ?? 1} style:--lift={game.winShow?.lift ?? '0'} style:--size-up={game.winShow?.sizeUp ?? 1}>
+		<div class="hero" class:cut={game.character?.cut} class:raised={game.winShow?.raised} style:--size={game.winShow?.size ?? 1} style:--lift={game.winShow?.lift ?? '0'} style:--size-up={game.winShow?.sizeUp ?? 1}>
 			{#if pictures}
 				{#if up}{#key act}<img style:scale={zoom} src="{clip}#{act}" alt="" in:fade={{}} out:fade={{ hold: true }} />{/key}{/if}
 			{:else}
@@ -125,6 +125,7 @@
 	.hero video, .hero img { position: absolute; inset: auto 0 0 0; width: 100%; height: auto; transform-origin: 50% 100%; }
 	.hero video { opacity: 0; transition: opacity 0s 200ms; }
 	.hero video.up { opacity: 1; z-index: 2; transition: opacity 200ms; }
+	.hero.cut video, .hero.cut video.up { transition: none; }
 	/* (on the clip, not on the box: his arms reach out past the box) */
 	.hero video, .hero img { -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 97%); mask-image: linear-gradient(180deg, #000 80%, transparent 97%); filter: drop-shadow(0 0 3vh rgba(255, 140, 30, 0.75)); }
 	:global(.dnl[data-layout='portrait']) .hero { height: calc(78vh * var(--size-up)); bottom: 4vh; }

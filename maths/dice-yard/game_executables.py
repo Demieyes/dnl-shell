@@ -1,7 +1,7 @@
 import random
 from game_calculations import GameCalculations
-from game_config import TIERS, WHEEL, TOP_STEP, MAX_SPINS, MAX_FIELDS
-from game_events import yard_start, yard_spin, yard_wheel, yard_coins, yard_max
+from game_config import TIERS, WHEEL, TOP_STEP, MAX_SPINS, RUN_WILDS, RUN_GOLD
+from game_events import yard_start, yard_spin, yard_wheel, yard_coins, yard_hens
 from src.calculations.statistics import get_random_outcome
 from src.calculations.ways import Ways
 from src.events.events import reveal_event, set_win_event, set_total_event
@@ -22,7 +22,7 @@ class GameExecutables(GameCalculations):
         seen, slow = 0, 0
         self.anticipation = [0] * self.config.num_reels
         for r in range(self.config.num_reels):
-            if count < 20 and seen >= self.config.anticipation_triggers[self.config.basegame_type]:
+            if seen >= self.config.anticipation_triggers[self.config.basegame_type]:
                 slow += 1
                 self.anticipation[r] = slow
             seen += sum(s.name == "S" for s in self.board[r])
@@ -80,12 +80,17 @@ class GameExecutables(GameCalculations):
         self.win_manager.update_gametype_wins(self.gametype)
         self.end_freespin()
 
-    def run_max(self, win):
-        """Max or Nothing: one turn of the wheel."""
-        field = random.choice([f for f in range(10) if (f in MAX_FIELDS) == win])
-        yard_max(self, field, random.randrange(100), win)
-        if win:
-            self.win_manager.update_spinwin(self.config.wincap)
-            self.evaluate_wincap()
-            set_total_event(self)
-            self.win_manager.update_gametype_wins(self.gametype)
+    def run_hens(self, cap):
+        """Hen Stampede: white dice on reels 2 to 4, one at least on each, then the win times the golden hen."""
+        count = 12 if cap else get_random_outcome(RUN_WILDS)
+        cells = {(r, random.randrange(4)) for r in (1, 2, 3)}
+        rest = [(r, w) for r in (1, 2, 3) for w in range(4) if (r, w) not in cells]
+        cells = sorted(cells | set(random.sample(rest, count - 3)))
+        mult = 10 if cap else get_random_outcome(RUN_GOLD)
+        for r, w in cells:
+            self.board[r][w] = self.create_symbol("W")
+        self.get_special_symbols_on_board()
+        yard_hens(self, cells, mult)
+        self.win_data = Ways.get_ways_data(self.config, self.board, global_multiplier=mult, multiplier_strategy="global")
+        self.win_manager.update_spinwin(round(self.win_data["totalWin"], 1))
+        Ways.emit_wayswin_events(self)

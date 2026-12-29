@@ -22,10 +22,11 @@ TIERS = {                        # start: multiplier step each egg starts on (1 
     "super": {"start": 2, "spins": 6, "egg": 0.06, "wheel": 0.20, "coins": COINS_SUPER},
     "wincap": {"start": 2, "spins": 6, "egg": 0.16, "wheel": 0.40, "coins": COINS_CAP},
 }
-# Max or Nothing: 20 eggs land, then a wheel with 2 golden fields out of 10 stops on the max win or on nothing. The price
-# (2,070x) makes 1 in 5 come out at 96.70%: a cheaper spin would have to hit less often (Engine: RTP 96.0 to 96.7%).
-MAX_FIELDS = (0, 5)
-MAX_COST = 2070.0
+# Hen Stampede (29 Dec 2026, in place of Max or Nothing): the reels stop, hens run over reels 2 to 4 and leave this many white dice
+# (at least one on each of the three, so it always wins); now and then a golden hen follows and multiplies the win.
+RUN_WILDS = {3: 5, 4: 30, 5: 28, 6: 19, 7: 10.5, 8: 5, 9: 1.8, 10: 0.6, 12: 0.1}
+RUN_GOLD = {1: 70, 2: 18, 3: 8, 5: 3.2, 10: 0.8}
+RUN_COST = 50.0
 # eggs on a main game spin that does not start the bonus
 EGGS = {0: 34, 1: 30, 2: 19, 3: 11, 4: 4.5, 5: 1.5}
 
@@ -81,13 +82,13 @@ class GameConfig(Config):
             return BetMode(name=name, cost=cost, rtp=self.rtp, max_win=self.wincap, auto_close_disabled=False,
                            is_feature=not buy, is_buybonus=buy, distributions=d)
 
-        flip = {**plain, "tier": "max", "eggs": {20: 1}}
+        run = {**plain, "tier": "run", "eggs": {0: 1}}
         self.bet_modes = [
             mode("base", 1.0, [cap(0.001), bonus("super", 0.05), bonus("freegame", 0.149), zero, basegame]),
             mode("boost", 3.0, [cap(0.001), bonus("super", 0.05), bonus("freegame", 0.149), zero, basegame]),
             mode("bonus", 100.0, [cap(0.002), bonus("freegame", 0.998)], buy=True),
             mode("super", 300.0, [cap(0.002), bonus("super", 0.998)], buy=True),
-            mode("max", MAX_COST, [
-                Distribution(criteria="wincap", quota=0.4, win_criteria=self.wincap, conditions={**flip, "force_wincap": True}),
-                Distribution(criteria="0", quota=0.6, win_criteria=0.0, conditions=flip)], buy=True),
+            mode("stampede", RUN_COST, [
+                Distribution(criteria="wincap", quota=0.002, win_criteria=self.wincap, conditions={**run, "force_wincap": True}),
+                Distribution(criteria="basegame", quota=0.998, conditions=run)], buy=True),
         ]

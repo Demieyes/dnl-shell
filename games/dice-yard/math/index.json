@@ -25,10 +25,10 @@
             "weights": "lookUpTable_super_0.csv"
         },
         {
-            "name": "max",
-            "cost": 2070.0,
-            "events": "books_max.jsonl.zst",
-            "weights": "lookUpTable_max_0.csv"
+            "name": "stampede",
+            "cost": 50.0,
+            "events": "books_stampede.jsonl.zst",
+            "weights": "lookUpTable_stampede_0.csv"
         }
     ]
 }

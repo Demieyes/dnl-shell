@@ -46,7 +46,7 @@ export default {
 	yard: true,
 
 	// his clips: MiniMax H3 through Layer, keyed by source/tools/keyvid.py; every one starts and ends in the same pose
-	character: { side: 'right', scale: 0.84, shift: 0.1, canvas: [768, 1344], portrait: true, portraitScale: 1.5, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, smallwin: 1.1875, bonus: 1.1875, dance: 1.1875, idle2: 1.1875, idle3: 1.1875, 'hero-cardstart': 1.1875, 'hero-cardwin': 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484, 'hero-maxwin': 1.484 } },
+	character: { side: 'right', scale: 0.84, shift: 0.1, canvas: [768, 1344], portrait: true, portraitScale: 1.5, cut: true, clipMs: 5167, clipLengths: { idle3: 3700 }, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, smallwin: 1.1875, bonus: 1.1875, dance: 1.1875, idle2: 1.1875, idle3: 1.1875, 'hero-cardstart': 1.1875, 'hero-cardwin': 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484, 'hero-maxwin': 1.484 } },
 	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, heroRight: '-4vw', heroScale: 0.88 },
 	entrance: { style: 'barrow', barrow: 'decor/barrow.webp' },
 	cardScene: { filmHeight: '101vh', glow: '#ffb347', bright: true, clips: { start: 'hero-cardstart', end: 'hero-cardwin' }, uprightRight: '1vw' },
@@ -85,11 +85,11 @@ export default {
 
 	features: [
 		{ slot: 1, mode: 'boost', name: 'Extra Eggs', tag: 'More bonuses', line: 'The bonuses land about five times as often.', rating: 2 },
-		{ slot: 6, mode: 'max', name: 'Max or Nothing', tag: '1 in 5', line: 'One turn of the wheel. 2 of its 10 fields pay the 10,000x max win, the other 8 pay nothing.', rating: 5 },
+		{ slot: 4, mode: 'stampede', name: 'Hen Stampede', tag: 'Always wins', line: 'Hens run over the reels and leave 3 to 12 wilds. A golden hen may multiply the win up to x10.', rating: 3 },
 		{ slot: 7, mode: 'bonus', name: 'Egg Bonus', tag: 'Bonus', line: '6 egg spins. Every egg doubles its nest, then coins pay times the nest.', rating: 3 },
 		{ slot: 8, mode: 'super', name: 'Super Egg Bonus', tag: 'Super bonus', line: '6 egg spins. The first eggs start their nests at x4.', rating: 4 },
 	],
-	strictLadder: false, // four options at their own prices (Dylan, 29 Dec 2026: 100x and 300x bonuses, and Max or Nothing)
+	strictLadder: false, // four options at their own prices (Dylan, 29 Dec 2026: 100x and 300x bonuses, and the 50x Hen Stampede)
 
 	bonus: {
 		name: 'Egg Bonus',
@@ -117,7 +117,7 @@ export default {
 		'The wagon wheel can turn up between egg spins. It gives 2 more spins (40%), 5 golden eggs (35%) or doubles every marked nest (25%).',
 		'When the egg spins are over, a coin worth 0.5x to 100x the bet rolls on every marked nest. Each coin is paid times the number on its nest.',
 		'Extra Eggs costs 3x the bet a spin and the bonuses land about five times as often.',
-		'Max or Nothing costs 2,070x the bet. 20 eggs land, then a wheel with 10 equal fields turns once: 2 golden fields pay the max win of 10,000x the bet and 8 fields pay nothing. The eggs do not start a bonus in this spin and nothing else pays.',
+		'Hen Stampede costs 50x the bet for one spin that always wins. When the reels stop, hens run over them and turn 3 to 12 symbols on reels 2, 3 and 4 into wilds, at least one on each of these reels. Then a golden hen may follow and multiply the whole win by x2, x3, x5 or x10. No bonus eggs land in this spin.',
 		'The most a round can pay is 10,000x the bet. The round ends if that is reached.',
 	],
 

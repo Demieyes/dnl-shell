@@ -29,6 +29,6 @@ def yard_coins(gamestate, coins):
     _add(gamestate, "yardCoins", coins=coins)
 
 
-def yard_max(gamestate, field, offset, win):
-    """Max or Nothing: the field (0-9, clockwise from the top; 0 and 5 are golden) the wheel stops on, and where in it (0-99)."""
-    _add(gamestate, "yardMax", field=field, offset=offset, win=win)
+def yard_hens(gamestate, cells, mult):
+    """Hen Stampede: the cells that turn into white dice, and the golden hen's multiplier (1: she stayed home)."""
+    _add(gamestate, "yardHens", wilds=[{"reel": r, "row": w + 1} for r, w in cells], mult=mult)

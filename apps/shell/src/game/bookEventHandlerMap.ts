@@ -386,7 +386,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const price = inBonus ? 0 : (armedPurchase()?.cost ?? 0);
 		const enhancer = features.find((feature) => feature.mode === stateShell.armedMode && feature.kind === 'chance');
 		const per = enhancer?.cost ?? 1;
-		const tier = multiple >= price * 2 ? stateShellDerived.tierForMultiple(multiple / per) : null;
+		// (polish.bigWins: a spin that paid more than it cost is celebrated)
+		const tier = multiple >= price * (game.polish?.bigWins ? 1 : 2) ? stateShellDerived.tierForMultiple(multiple / per) : null;
 		if (tier) {
 			stateShellDerived.react(['nice', 'amazing'].includes(tier) ? 'win' : 'bigwin');
 			await stateShellDerived.present({ type: 'banner', tier, amount: bookEvent.amount, per });

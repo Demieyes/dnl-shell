@@ -23,10 +23,10 @@
   "maxWinOneIn": 8333.3,
   "rounds": 50000
  },
- "max": {
-  "profitChance": 0.20016900200169002,
+ "stampede": {
+  "profitChance": 0.31807112900982903,
   "anyBonusOneIn": null,
-  "maxWinOneIn": 5.0,
+  "maxWinOneIn": 50000.0,
   "rounds": 50000
  }
 }
