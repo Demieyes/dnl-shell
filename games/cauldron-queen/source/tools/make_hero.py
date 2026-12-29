@@ -19,6 +19,6 @@ for name in sys.argv[1:]:
     for i, k in enumerate(idx):
         q = fine(F[k], (1152, 2016)); cv2.imwrite(f'{t}/{i:04d}.png', q, [cv2.IMWRITE_PNG_COMPRESSION, 1])
         if i % 2 == 0: small.append(Image.fromarray(cv2.cvtColor(q, cv2.COLOR_BGRA2RGBA)).resize((576, 1008), Image.LANCZOS))
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', t + '/%04d.png', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '30', '-deadline', 'good', '-cpu-used', '3', '-row-mt', '1', '-auto-alt-ref', '0', f'assets/character/hero-{name}.webm'], check=True)
-    small[0].save(f'assets/character/hero-{name}.webp', save_all=True, append_images=small[1:], duration=83, loop=0, quality=70, method=3)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', t + '/%04d.png', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '37', '-deadline', 'good', '-cpu-used', '2', '-row-mt', '1', '-auto-alt-ref', '0', f'assets/character/hero-{name}.webm'], check=True)
+    small[0].save(f'assets/character/hero-{name}.webp', save_all=True, append_images=small[1:], duration=83, loop=0, quality=62, method=4)
     print(name, len(idx), [os.path.getsize(f'assets/character/hero-{name}.{e}') // 1000 for e in ('webm', 'webp')], flush=True); shutil.rmtree(t)

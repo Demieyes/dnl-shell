@@ -18,7 +18,7 @@ def cut(f):
     k = cv2.resize(k, (OUTW, round(OUTW * H / W / 2) * 2), interpolation=cv2.INTER_AREA); k[..., :3] /= np.maximum(k[..., 3:] / 255, 1e-3); return np.clip(k, 0, 255).astype(np.uint8)
 S = [cut(F[i]) for i in range(A, B)]; t = '/tmp/surfk'; shutil.rmtree(t, ignore_errors=True); os.makedirs(t)
 for i, k in enumerate(S): cv2.imwrite(f'{t}/{i:04d}.png', k, [cv2.IMWRITE_PNG_COMPRESSION, 1])
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '48', '-i', t + '/%04d.png', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '36', '-deadline', 'good', '-cpu-used', '3', '-row-mt', '1', '-auto-alt-ref', '0', 'assets/decor/rider.webm'], check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '48', '-i', t + '/%04d.png', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '42', '-deadline', 'good', '-cpu-used', '3', '-row-mt', '1', '-auto-alt-ref', '0', 'assets/decor/rider.webm'], check=True)
 I = [Image.open(f'{t}/{i:04d}.png').resize((420, round(420 * H / W)), Image.LANCZOS) for i in range(0, len(S), 3)]
 I[0].save('assets/decor/rider-live.webp', save_all=True, append_images=I[1:], duration=62, loop=0, quality=60, method=4)
 Image.open(t + '/0000.png').save('assets/decor/rider.webp', quality=86, method=6)
