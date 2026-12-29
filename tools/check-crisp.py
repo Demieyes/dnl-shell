@@ -48,6 +48,12 @@ def check(game):
         names = [n for n in names if n in on_reels] or names
     except Exception:
         pass
+    # 5 the dice at rest and as they land (Dylan, 29 Dec 2026, Dice Yard: "None of the dice have idle animations and all of the spin landing animations are dull or non existent")
+    if "studio: 'dice-studios'" in cfg:
+        landing = re.search(r"landing: \{([^}]*)\}", cfg); lands = set(re.findall(r"(\w+):", landing.group(1))) if landing else set()
+        idles = {os.path.basename(p)[:-6] for p in glob.glob(base + 'assets/symbols/live/*2.webp')} if 'liveIdle: true' in cfg else set()
+        for what, have in (('a landing of its own', lands), ('an idle act of its own', idles)):
+            short = [n for n in names if n not in have]; rows.append(('FAIL' if short else 'ok', f'every symbol has {what}: ' + (f'missing {short}' if short else f'{len(names)} of {len(names)}')))
     sheets = {os.path.basename(p).split('.')[0]: p for p in glob.glob(base + 'assets/symbols/live/*') if p.lower().endswith(('.webp', '.png'))}
     rigged = 'l2d' in cfg
     missing = [n for n in names if n not in sheets]

@@ -231,6 +231,10 @@ export type GameDefinition = {
 		scatterFire?: Strip & { at: [number, number]; w: number; /** follow a bone of the symbol's skeleton, so the fire grows and moves with it: bone-space bottom centre [x, y up] and width, in skeleton units */ bone?: { name: string; at: [number, number]; w: number } } };
 	/** how each symbol reacts when it wins, drawn in code (game/react.ts); a symbol with its own clip plays that instead */
 	react?: Record<string, import('./react').ReactKind>;
+	/** how each symbol arrives as its reel stops (game/land.ts) */
+	landing?: Record<string, import('./land').LandKind>;
+	/** at rest every symbol plays its second clip (liveSymbols.clips '<id>2') now and then, and its small movement is bigger */
+	liveIdle?: boolean;
 	idle?: Record<string, 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe'>;
 	/**
 	 * Living symbols: each symbol's hand-drawn win clip, a sheet of frames in a grid (symbols/live/<id>.webp).

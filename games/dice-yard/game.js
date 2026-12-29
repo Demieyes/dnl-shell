@@ -12,7 +12,7 @@ export default {
 	id: 'dice-yard',
 	studio: 'dice-studios',
 	title: 'Dice Yard',
-	version: '0.4.0',
+	version: '0.5.0',
 
 	questionnaire: {
 		character: 'Farm Dad: a dad with a big white dice for a head, an orange jacket, a cream vest and a grumpy brown hen under his arm',
@@ -46,7 +46,7 @@ export default {
 	yard: true,
 
 	// his clips: MiniMax H3 through Layer, keyed by source/tools/keyvid.py; every one starts and ends in the same pose
-	character: { side: 'right', scale: 0.84, shift: 0.1, canvas: [768, 1344], portrait: true, portraitScale: 1.36, cut: true, clipMs: 5167, clipLengths: { 'bonus': 4875, 'idle3': 3700, 'bigwin': 4208, 'win': 4917, 'idle2': 4875, 'dance': 4958, 'letdown': 5083, 'hero-cardstart': 4833, 'hero-cardwin': 5000, 'hero-maxwin': 5083 }, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, smallwin: 1.1875, bonus: 1.1875, dance: 1.1875, idle2: 1.1875, idle3: 1.1875, 'hero-cardstart': 1.1875, 'hero-cardwin': 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484, 'hero-maxwin': 1.484 } },
+	character: { side: 'right', scale: 0.84, shift: 0.1, canvas: [768, 1344], portrait: true, portraitScale: 1.36, cut: true, clipMs: 5167, clipLengths: { 'idle3': 3750, 'bigwin': 4667, 'bonus': 4958 }, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, smallwin: 1.1875, bonus: 1.1875, dance: 1.1875, idle2: 1.1875, idle3: 1.1875, 'hero-cardstart': 1.1875, 'hero-cardwin': 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484, 'hero-maxwin': 1.484 } },
 	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, filmsWide: '21vw', filmsAspect: '5 / 4', heroRight: '-4vw', heroScale: 0.88 },
 	entrance: { style: 'barrow', barrow: 'decor/barrow.webp' },
 	cardScene: { filmHeight: '101vh', uprightHeight: '43vh', glow: '#ffb347', bright: true, crisp: true, sign: 'decor/win-sign.webp', clips: { start: 'hero-cardstart', end: 'hero-cardwin' }, uprightRight: '1vw' },
@@ -71,7 +71,11 @@ export default {
 	},
 
 	// every symbol is filmed for its win (MiniMax H3 through Layer, source/live, tools/make-live-symbols.py); the egg is the star: a chick bursts out
-	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 36, ms: 1700 }, H2: { frames: 36, ms: 1450 }, H3: { frames: 36, ms: 1500 }, H4: { frames: 36, ms: 1700 }, L1: { frames: 36, ms: 1500 }, L2: { frames: 36, ms: 1450 }, L3: { frames: 36, ms: 1500 }, L4: { frames: 36, ms: 1600 }, L5: { frames: 36, ms: 1350 }, S: { frames: 36, ms: 1700 }, W: { frames: 36, ms: 1200 } } },
+	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 36, ms: 1700 }, H2: { frames: 36, ms: 1450 }, H3: { frames: 36, ms: 1500 }, H4: { frames: 36, ms: 1700 }, L1: { frames: 36, ms: 1500 }, L2: { frames: 36, ms: 1450 }, L3: { frames: 36, ms: 1500 }, L4: { frames: 36, ms: 1600 }, L5: { frames: 36, ms: 1350 }, S: { frames: 36, ms: 1700 }, W: { frames: 36, ms: 1200 },
+		// what each does while it waits (source/tools/idle_moves.py, free)
+		H12: { frames: 24, ms: 1900, frame: 208, scale: 640 / 560 }, H22: { frames: 24, ms: 1700, frame: 208, scale: 640 / 560 }, H32: { frames: 24, ms: 2000, frame: 208, scale: 640 / 560 }, H42: { frames: 24, ms: 1900, frame: 208, scale: 640 / 560 }, W2: { frames: 24, ms: 1600, frame: 208, scale: 640 / 560 }, S2: { frames: 24, ms: 1700, frame: 208, scale: 640 / 560 }, L12: { frames: 24, ms: 1500, frame: 208, scale: 640 / 560 }, L22: { frames: 24, ms: 2000, frame: 208, scale: 640 / 560 }, L32: { frames: 24, ms: 2100, frame: 208, scale: 640 / 560 }, L42: { frames: 24, ms: 1800, frame: 208, scale: 640 / 560 }, L52: { frames: 24, ms: 1700, frame: 208, scale: 640 / 560 } } },
+	liveIdle: true,
+	landing: { H1: 'strut', H2: 'clank', H3: 'flop', H4: 'rattle', W: 'party', S: 'wobble', L1: 'stomp', L2: 'blub', L3: 'reel', L4: 'swagger', L5: 'gasp' },
 	react: { H1: 'jump', H2: 'swing', H3: 'hop', H4: 'nod', L1: 'sizzle', L2: 'slap', L3: 'roll', L4: 'flip', L5: 'pop', W: 'flare', S: 'unfold' },
 	idle: { H1: 'tip', H2: 'rock', H3: 'bob', H4: 'tick', W: 'beat', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	ambient: {},

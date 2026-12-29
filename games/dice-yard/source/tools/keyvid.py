@@ -52,6 +52,10 @@ while True:
     if k_!=1: o=cv2.warpAffine(o,np.float32([[k_,0,W*(1-k_)/2],[0,k_,H*(1-k_)]]),(W,H),flags=cv2.INTER_AREA)
     al=o[...,3:]/255; o=np.dstack([np.where(al>.004,o[...,:3]/np.maximum(al,.004),0),o[...,3]]).clip(0,255)
     if PAD: o=close(o)
+    # these four were filmed from a smaller start picture, not quite 80%: they stood 1.6% bigger and lower than the rest, so he popped at every change to and from them
+    if name in ('win','bigwin','letdown','hero-maxwin'):
+        q=o.copy(); q[...,:3]*=q[...,3:]/255; s_=1.4606/1.484; q=cv2.warpAffine(q,np.float32([[s_,0,OW*(1-s_)/2],[0,s_,OH*(1-s_)-10.4]]),(OW,OH),flags=cv2.INTER_CUBIC).clip(0,255); al=q[...,3:]/255
+        o=np.dstack([np.where(al>.004,q[...,:3]/np.maximum(al,.004),0),q[...,3]]).clip(0,255)
     o=o.astype(np.uint8); wr.stdin.write(o.tobytes())
     edge=max(edge,(m[:, :2]>.5).sum(),(m[:, -2:]>.5).sum(),(m[:2]>.5).sum())
     if i==0 and name=='idle': cv2.imwrite(A+'poster.png',o)

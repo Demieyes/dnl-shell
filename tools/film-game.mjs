@@ -15,7 +15,7 @@ await page.addInitScript(() => {
 	const at = (window.__films = new Map());
 	const { play, pause } = HTMLMediaElement.prototype;
 	window.__step = false;
-	HTMLMediaElement.prototype.play = function () { if (!window.__step) return play.call(this); at.set(this, this.currentTime); return Promise.resolve(); };
+	HTMLMediaElement.prototype.play = function () { if (!window.__step) return play.call(this); at.set(this, this.currentTime); queueMicrotask(() => this.dispatchEvent(new Event('playing'))); return Promise.resolve(); };
 	HTMLMediaElement.prototype.pause = function () { at.delete(this); return pause.call(this); };
 	window.__hold = () => { window.__step = true; for (const v of document.querySelectorAll('video')) if (!v.paused) { at.set(v, v.currentTime); pause.call(v); } };
 	// an effect that starts between two steps waits at its first moment for the next one

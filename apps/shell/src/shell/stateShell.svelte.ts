@@ -190,7 +190,7 @@ const setScene = (scene: 'base' | 'bonus') => {
 //      fade between them showed him double, as a ghost);
 //   4. a small reaction that would run into a move about to come is not started.
 /** Where the clip on screen is, in ms, read off its own clock (set by Character.svelte). */
-export const clipClock: { now?: () => number | undefined; canHold?: boolean } = {};
+export const clipClock: { now?: () => number | undefined; canHold?: boolean; /** straightens up out of the lean, then calls back; false when it cannot */ straighten?: (done: () => void) => boolean } = {};
 const REST_STEP = 1000 / 12;
 /** How far the clip is from the clips' common pose `ahead` ms from now (0 = the same). */
 const gapAt = (ahead = 0) => {
@@ -208,6 +208,19 @@ const show = (clip: CharacterClip) => {
 	if (gap > 18) stateShell.clipSquash += 1;
 	stateShell.clipRush = 0;
 	stateShell.characterClip = clip;
+};
+/** He leans in through a tease, a pose of its own: with straight cuts (character.cut) he used to snap upright out of it. Now the clip goes to its own way
+ *  back up (a quarter of a second), and what comes next follows from there (Dylan, 29 Dec 2026: "on transitions of animation"). */
+let rising = false;
+const riseFrom = (next?: CharacterClip) => {
+	if (!game.character?.cut || !clipClock.canHold || !clipClock.straighten || stateShell.characterClip !== 'tease') return false;
+	if (next && (!waiting || CLIP_RANK[next] >= CLIP_RANK[waiting.clip])) waiting = { clip: next, at: performance.now() };
+	if (rising) return true;
+	rising = clipClock.straighten(() => {
+		rising = false;
+		if (stateShell.characterClip === 'tease') clipEnded();
+	});
+	return rising;
 };
 /** What he does to pass the time: anything that happens hurries him out of it. */
 const PASTIMES: CharacterClip[] = ['idle2', 'idle3', 'idle4', 'idle5', 'idle6', 'idle7'];
@@ -289,6 +302,7 @@ const react = (asked: Exclude<CharacterClip, 'idle'>) => {
 			waiting = undefined;
 			held = false;
 			holdFor = 0;
+			if (now === 'tease' && riseFrom(clip)) return;
 			show(clip);
 		} else if (((clip !== 'tease' && clip !== 'sayone') || PASTIMES.includes(now) || (game.yard && now === 'smallwin' && waiting?.clip !== 'tease')) && !PASTIMES.includes(clip) && (!waiting || CLIP_RANK[clip] >= CLIP_RANK[waiting.clip])) {
 			waiting = { clip, at: performance.now() };
@@ -306,6 +320,7 @@ const react = (asked: Exclude<CharacterClip, 'idle'>) => {
 const endTeaseClip = () => {
 	teasing = false;
 	if (waiting?.clip === 'tease' || waiting?.clip === 'sayone') waiting = undefined;
+	if (riseFrom()) return;
 	if (stateShell.characterClip === 'tease') stateShell.characterClip = 'idle';
 };
 

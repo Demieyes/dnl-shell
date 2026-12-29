@@ -14,6 +14,7 @@
 	import { game } from '../game/gameConfig';
 	import { idleClock, idlePose } from '../game/idle.svelte';
 	import { reactBits, reactPose } from '../game/react';
+	import { landBits, landPose, LAND_MS } from '../game/land';
 	import { liveFrames, liveMs, liveScale } from '../game/liveSymbols';
 	import { stateGame } from '../game/stateGame.svelte';
 	import { coinLabel, COIN_TEXT } from '../game/coins';
@@ -42,10 +43,17 @@
 	// At rest the symbol makes its own small movement, out of step with its neighbours.
 	const offset = Math.random() * 20;
 	const resting = $derived(props.state === 'static' || props.state === 'postWinStatic');
-	const pose = $derived(idlePose(resting ? game.idle?.[props.rawSymbol.name] : undefined, idleClock.now + offset));
+	const lift = game.liveIdle ? 1.7 : 1;
+	const calm = $derived(idlePose(resting ? game.idle?.[props.rawSymbol.name] : undefined, idleClock.now + offset));
+	const pose = $derived(lift === 1 ? calm : { rotation: calm.rotation * lift, scaleX: 1 + (calm.scaleX - 1) * lift, scaleY: 1 + (calm.scaleY - 1) * lift, y: calm.y * lift });
 
 	// A living symbol plays its own hand-drawn clip on a win in place of the swell.
 	const frames = $derived(liveFrames(props.rawSymbol.name));
+	// how it arrives (game.landing)
+	const landing = $derived(game.landing?.[props.rawSymbol.name]);
+	const arrive = new Tween(0, { duration: 0 });
+	const thud = $derived(landPose(landing, arrive.current));
+	const kicked = $derived(landing && arrive.current > 0 && (props.rawSymbol.wild || props.rawSymbol.scatter || props.rawSymbol.name.startsWith('H')) ? landBits(arrive.current, offset) : []);
 	// a second clip of its own (game.liveSymbols.clips '<id>2') for landing and resting, so it does not make one move for everything
 	const more = $derived(liveFrames(`${props.rawSymbol.name}2`));
 	let second = $state(false);
@@ -96,11 +104,11 @@
 	// (other symbols in liveAtRest move less often than the coins, so the board is alive but never all moving)
 	// A coin (game.liveAtRest) plays its clip on its own now and then while it rests, and every coin on show
 	// flashes it at each of Squawk's grabs (stateGame.coinShine), just before it flies.
-	const shine = async (other = false) => {
+	const shine = async (other = false, calmly = false) => {
 		if (!frames || clip.current >= 0) return;
 		second = other && Boolean(more);
 		await clip.set(0, { duration: 0 });
-		await clip.set((shown ?? frames).length - 0.001, { duration: liveMs(second ? `${props.rawSymbol.name}2` : props.rawSymbol.name) * stateShellDerived.pace() });
+		await clip.set((shown ?? frames).length - 0.001, { duration: liveMs(second ? `${props.rawSymbol.name}2` : props.rawSymbol.name) * (calmly ? 1 : stateShellDerived.pace()) });
 		clip.set(-1, { duration: 0 });
 	};
 	const atRest = $derived(Boolean(game.liveAtRest?.includes(props.rawSymbol.name)));
@@ -114,6 +122,20 @@
 			}, props.rawSymbol.prize || game.grabbers?.includes(props.rawSymbol.name) ? 4000 + Math.random() * 5000 : 5000 + Math.random() * 17000);
 		};
 		next();
+		return () => clearTimeout(timer);
+	});
+	// game.liveIdle: every symbol does its own little act (its second clip) soon after it lands and every couple of seconds after that,
+	// each in its own time, so somebody on the board is always up to something (Dylan, 29 Dec 2026)
+	$effect(() => {
+		if (!game.liveIdle || !resting || !more) return;
+		let timer: ReturnType<typeof setTimeout>;
+		const next = (wait: number) => {
+			timer = setTimeout(() => {
+				if (!document.hidden) void shine(true, true);
+				next(liveMs(`${props.rawSymbol.name}2`) + 700 + Math.random() * 3200);
+			}, wait);
+		};
+		next(250 + Math.random() * 2600);
 		return () => clearTimeout(timer);
 	});
 	let shineSeen = stateGame.coinShine;
@@ -130,7 +152,11 @@
 	const playLand = async () => {
 		// a symbol in game.liveOnLand plays its clip as it lands (Captain Squawk arriving on the reel)
 		if (game.liveOnLand?.includes(props.rawSymbol.name)) shine(props.rawSymbol.scatter);
-		if (props.rawSymbol.wild || props.rawSymbol.scatter) {
+		if (landing) {
+			await arrive.set(0, { duration: 0 });
+			await arrive.set(1, { duration: LAND_MS * Math.max(0.6, stateShellDerived.pace()) });
+			arrive.set(0, { duration: 0 });
+		} else if (props.rawSymbol.wild || props.rawSymbol.scatter) {
 			const pace = stateShellDerived.pace();
 			await bump.set(1, { duration: 110 * pace, easing: cubicOut });
 			await bump.set(0, { duration: 190 * pace, easing: sineInOut });
@@ -244,16 +270,16 @@
 {/if}
 
 <Container
-	scale={{ x: swell * pose.scaleX * move.scaleX * (1 - 0.45 * c * c), y: swell * pose.scaleY * move.scaleY * (1 - 0.45 * c * c) }}
-	x={move.x * SYMBOL_SIZE}
-	rotation={pose.rotation + move.rotation + (c > 0 ? Math.sin(c * 40) * 0.12 * (1 - c) : 0)}
-	y={(pose.y + move.y) * SYMBOL_SIZE}
+	scale={{ x: swell * pose.scaleX * move.scaleX * thud.scaleX * (1 - 0.45 * c * c), y: swell * pose.scaleY * move.scaleY * thud.scaleY * (1 - 0.45 * c * c) }}
+	x={(move.x + thud.x) * SYMBOL_SIZE}
+	rotation={pose.rotation + move.rotation + thud.rotation + (c > 0 ? Math.sin(c * 40) * 0.12 * (1 - c) : 0)}
+	y={(pose.y + move.y + thud.y) * SYMBOL_SIZE}
 	alpha={1 - Math.max(0, c - 0.55) / 0.45}
 >
 	<!-- both stay mounted: the clip's frame shows over the picture's place while it plays -->
 	<Sprite {key} anchor={0.5} width={big} height={big} alpha={frame ? 0 : 1} tint={char} />
 	{#if frames}
-		<BaseSprite texture={frame ?? frames[0]} anchor={0.5} width={big * liveScale()} height={big * liveScale()} alpha={frame ? 1 : 0} />
+		<BaseSprite texture={frame ?? frames[0]} anchor={0.5} width={big * liveScale(second && more ? `${props.rawSymbol.name}2` : props.rawSymbol.name)} height={big * liveScale(second && more ? `${props.rawSymbol.name}2` : props.rawSymbol.name)} alpha={frame ? 1 : 0} />
 	{/if}
 	{#if !frame && hasAsset(`${key}.mid`)}
 		<Sprite
@@ -298,6 +324,6 @@
 	{/if}
 </Container>
 
-{#each bits as bit}
+{#each [...bits, ...kicked] as bit}
 	<Circle anchor={0.5} x={bit.x * SYMBOL_SIZE} y={bit.y * SYMBOL_SIZE} diameter={bit.size * SYMBOL_SIZE} backgroundColor={bit.color} backgroundAlpha={bit.alpha} />
 {/each}

@@ -128,8 +128,12 @@
 		untrack(() => figure)?.animate([{ transform: 'scale(1.07, 0.9)' }, { transform: 'scale(0.965, 1.045)', offset: 0.45 }, { transform: 'scale(1.012, 0.988)', offset: 0.75 }, { transform: 'scale(1, 1)' }], { duration: 300, easing: 'ease-out', composite: 'add' });
 	});
 	// game.polish.bigWins: he bounces as each spin goes off and jumps with every win, on top of whatever clip he is playing
-	const bounce = (up: number, wide: number, ms: number) =>
-		untrack(() => figure)?.animate(
+	// (one hop at a time: with coins paying five a second they piled up on each other and he jittered. A bigger one may take over near the end.)
+	let hopping: { move: Animation; up: number } | undefined;
+	const bounce = (up: number, wide: number, ms: number) => {
+		if (hopping?.move.playState === 'running' && (hopping.move.effect?.getComputedTiming().progress ?? 1) < 0.74) return;
+		hopping?.move.cancel();
+		const move = untrack(() => figure)?.animate(
 			[
 				{ transform: 'translateY(0) scale(1, 1)' },
 				{ transform: `translateY(0) scale(${1 + wide}, ${1 - wide})`, offset: 0.16, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
@@ -140,6 +144,8 @@
 			],
 			{ duration: ms, composite: 'add' },
 		);
+		hopping = move && { move, up };
+	};
 	const lively = Boolean(game.polish?.bigWins) && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 	$effect(() => {
 		if (lively && stateShell.spins) bounce(2.5, 0.05, 380);
@@ -159,6 +165,27 @@
 		if (!clipClock.canHold) return performance.now() - shownAt;
 		const video = moving ? moveVideos[clipFor(stateShell.characterClip)] : idleVideo;
 		return video && !video.error ? video.currentTime * 1000 : undefined;
+	};
+	const leanRest = game.character.clipRest?.tease ?? [];
+	clipClock.straighten = (done) => {
+		const video = moveVideos.tease;
+		const last = leanRest.findLastIndex((gap) => gap > 30);
+		if (!video || video.error || last < 0) return false;
+		const step = 1000 / 12;
+		const upright = leanRest.findIndex((gap, i) => i > last && gap <= 10) * step;
+		const now = video.currentTime * 1000;
+		// (not leaning yet, or already back up)
+		if ((leanRest[Math.floor(now / step)] ?? 0) <= 12) { setTimeout(done); return true; }
+		video.loop = false;
+		if (now < last * step) video.currentTime = (last * step) / 1000;
+		const until = performance.now() + 900;
+		const watch = () => {
+			if (video.currentTime * 1000 < upright && !video.ended && performance.now() < until) return void requestAnimationFrame(watch);
+			video.loop = true;
+			done();
+		};
+		requestAnimationFrame(watch);
+		return true;
 	};
 	// once a clip has faded out it stops and goes back to its first frame, ready for the next time
 	const windBack = (id: string, video: HTMLVideoElement) =>

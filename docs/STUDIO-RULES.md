@@ -300,3 +300,10 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    Husband (16) were done this way first. The three published games used filmed clips (about 7 Layer credits a symbol) or a rig, so how
    reviewers take the free version is not yet known.
 
+20. **His clips run into each other** (Dylan, 29 Dec 2026, Dice Yard: "Animation breaks a bit in the celebration make sure it doesnt for any of the others too on transitions
+   of animation"): `python3 tools/check-joins.py <id>`, run by packing for a game that cuts straight between clips. Every clip stands at the same size and place as his rest
+   clip in its first and last frame, and no clip has a cut in the middle of a movement. A smeared frame is an in-between: taken out, he jumps. Only a frame with a real
+   fault goes (an extra arm, a thing in his face), and what is left on each side has to match. He straightens up out of a tease; he never snaps out of it.
+21. **Every symbol has an idle act and a landing** (Dylan, the same day: "None of the dice have idle animations and all of the spin landing animations are dull or non
+   existent"): a small sway of 1 to 4% is not seen by anybody. An act is a second clip of its own (`<ID>2`, `game.liveIdle`; free, from its picture:
+   `games/dice-yard/source/tools/idle_moves.py`), a landing is weight plus something only that symbol would do (`game.landing`, game/land.ts).

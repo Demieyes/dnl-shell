@@ -33,6 +33,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # canvas, the symbol's size on it, a frame's size on the sheet, frames, frames a row. (256 px a frame: a sheet is then 6 MB of
 # picture memory on a phone, 100 MB for a game of 16 symbols, the level of the studio's filmed sheets; 320 was 157 MB.)
 C, S, OUT, N, COLS = 768, 560, 256, 24, 6
+# (a sheet of small moves, a symbol's idle, needs less room round it: SPRITE_CANVAS=640 SPRITE_OUT=208 keeps the symbol as sharp in a third less memory)
+C, OUT = int(os.environ.get('SPRITE_CANVAS', C)), int(os.environ.get('SPRITE_OUT', OUT))
 O = (C - S) // 2
 TAU = 2 * math.pi
 Y0, X0 = np.mgrid[0:C, 0:C].astype(np.float32)
