@@ -52,7 +52,12 @@ export default {
 		musicVolume: 0.45,
 		// a wild landing: a small tick, no more (Dylan, Dec 2026)
 		volumes: { 'sfx.wildland': 0.18 },
-		duck: { M1: 0.35, M2: 0.35, M3: 0.35, M4: 0.35, M5: 0.35 },
+		// one win or bonus sound at a time (docs/STUDIO-RULES.md, the Captain Squawk standard): no sound is changed, they take turns
+		lane: ['sfx.win', 'sfx.bonusland', 'sfx.bonustrigger', 'sfx.transition', 'stinger.bigwin', 'stinger.maxwin', 'M1', 'M2', 'M3', 'M4', 'M5'],
+		// what still rings steps aside for the next thing
+		cuts: { 'sfx.bonusland': ['sfx.bonusland'], 'sfx.bonustrigger': ['sfx.bonusland', 'sfx.win'], 'sfx.transition': ['sfx.bonustrigger', 'sfx.bonusland', 'sfx.win'], 'stinger.bigwin': ['sfx.win'], 'stinger.maxwin': ['sfx.win'] },
+		// and the song dips under each
+		duck: { M1: 0.35, M2: 0.35, M3: 0.35, M4: 0.35, M5: 0.35, 'sfx.bonusland': 0.6, 'sfx.bonustrigger': 0.2, 'sfx.transition': 0.25, 'stinger.bigwin': 0.12, 'stinger.maxwin': 0.12 },
 	},
 
 	intro: {
@@ -65,13 +70,15 @@ export default {
 
 	// the studio polish every game gets (Engine reviewer, Dec 2026)
 	polish: { stillCamera: true, spinZoom: true, smallWin: true, anticipation: true },
-	// every symbol on a plate (studio rule): highs gold-rimmed, lows on straw
+	// every symbol on a plate (studio rule). The highs keep the thick bright gold rim; the lows sit on a plain dark tile with a
+	// thin dull rim, so high and low can be told apart at a glance (Engine's Discord on Captain Squawk, 29 Dec 2026: "no real
+	// hierarchy for the symbols"; both rims were gold here. Dylan the same day: "fix the border").
 	plates: {
 		symbols: ['H1', 'H2', 'H3', 'H4'],
 		fill: 0x3a2210,
 		rim: 0xf2b53a,
 		glow: 0x8a4a1c,
-		sets: [{ symbols: ['L1', 'L2', 'L3', 'L4', 'L5'], fill: 0x2a2416, rim: 0xd8c08a, glow: 0x5a4a22 }],
+		sets: [{ symbols: ['L1', 'L2', 'L3', 'L4', 'L5'], fill: 0x1d1a14, rim: 0x55493a, glow: 0x1d1a14, flat: true }],
 	},
 	symbolScale: 0.88,
 	// straw-and-gold splashes as wicker wilds land (shell game/snowFx.ts potionFx, straw palette)
@@ -80,11 +87,22 @@ export default {
 	// Dec 27 2026: the studio's standard bar, the card menu, SKIP BONUS in the coin's place, as in Hot Mess
 	// the painted win numbers (tools/make-digits.py)
 	digits: { width: 2470, height: 150, glyphs: { 0: [4, 26, 90, 103], 1: [98, 26, 62, 102], 2: [164, 25, 78, 103], 3: [246, 26, 78, 103], 4: [328, 27, 80, 101], 5: [412, 26, 78, 103], 6: [494, 25, 83, 104], 7: [581, 25, 74, 103], 8: [659, 26, 82, 103], 9: [745, 25, 83, 104], '.': [832, 76, 43, 49], ',': [879, 76, 43, 64], x: [926, 36, 90, 88], '+': [1020, 45, 72, 80], '$': [1096, 20, 83, 115], '€': [1183, 27, 81, 102], '£': [1268, 19, 78, 109], '¥': [1350, 26, 90, 102], A: [1444, 27, 94, 101], C: [1542, 26, 82, 103], X: [1628, 26, 93, 102], M: [1725, 26, 106, 103], R: [1835, 25, 90, 103], S: [1929, 26, 83, 103], G: [2016, 25, 85, 104], U: [2105, 26, 89, 103], D: [2198, 27, 89, 101], T: [2291, 26, 84, 102], B: [2379, 25, 87, 103] } },
+	// the change from game to bonus: a wave of beer rises over the screen with the cooler riding its crest, the scene changes
+	// behind it, and it drains away (shell/Tide.svelte; painted waves for painted art). Amber by day, darker at dusk.
+	wipe: { tide: 'decor/rider.png', painted: true, tones: [{ back: '#ffd772', mid: '#f4a92c', front: '#d47d14', dark: '#9c540c', ink: '#3a1c05', foam: '#fff6d6' }, { back: '#ffb45a', mid: '#dc7420', front: '#a84c12', dark: '#702e0a', ink: '#2a1004', foam: '#ffe6b0' }] },
 	hud: { accent: '#ffc933', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Backyard', 'menu'], tones: ['#1c1006', '#43280f', '#d9561a', '#ffc65a'], frame: ['#f6d489', '#dba24a', '#a8671f'] } },
-	titleScreen: { films: true, filmsColumn: true },
+	// signs: the three labels are cedar boards from his yard, painted in code (source/tools/make_signs.py), not outlined pills
+	titleScreen: { films: true, filmsColumn: true, signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'] } },
+	// the bonus's start and total cards keep the yard in view and he acts on them (his own filmed laugh and his cheer)
+	cardScene: { glow: '#ffc65a', clips: { start: 'bonus', end: 'bigwin' } },
 	// he strolls in and burps as the game opens (Dylan, Dec 2026)
 	entrance: { style: 'move', move: 'M5' },
 	// each symbol's own move when it wins (shell game/react.ts)
+	// every symbol's own animation, made in code from its picture at no cost (source/tools/sprite_moves.py, tools/spritekit.py;
+	// Engine's Discord, 29 Dec 2026: "the symbols on the reels feel a bit static... try using sprite sheets"). It plays when the
+	// symbol wins, and now and then while it rests (liveAtRest), so the board is never still.
+	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 24, ms: 1400 }, H2: { frames: 24, ms: 1400 }, H3: { frames: 24, ms: 1400 }, H4: { frames: 24, ms: 1400 }, L1: { frames: 24, ms: 1400 }, L2: { frames: 24, ms: 1400 }, L3: { frames: 24, ms: 1400 }, L4: { frames: 24, ms: 1400 }, L5: { frames: 24, ms: 1400 }, S: { frames: 24, ms: 1400 }, W: { frames: 24, ms: 1400 }, M1: { frames: 24, ms: 1400 }, M2: { frames: 24, ms: 1400 }, M3: { frames: 24, ms: 1400 }, M4: { frames: 24, ms: 1400 }, M5: { frames: 24, ms: 1400 } } },
+	liveAtRest: ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5', 'S', 'W'],
 	react: { H1: 'nod', H2: 'sizzle', H3: 'pop', H4: 'unfold', L1: 'roll', L2: 'hop', L3: 'slap', L4: 'swing', L5: 'flip', W: 'flare', S: 'jump' },
 	idle: { H1: 'bob', H2: 'tip', H3: 'beat', H4: 'tick', W: 'rock', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 
@@ -92,7 +110,9 @@ export default {
 	tease: { style: 'blaze', color: 0xff7a1a, fire: { src: 'decor/fire.webp', frames: 32, size: [192, 384], fps: 24 } },
 	labelFont: 'Titan One',
 	// big wins: the cookout goes up in fire and fireworks; the max win has him in the middle of it
-	winShow: { toss: ['L1', 'L2', 'L3', 'L4', 'L5', 'H2', 'H3'], hero: ['bigwin', 'bonus', 'M5'] },
+	// raised: he stands higher and the max win's title sits under his face, with the amount and the multiple all on the screen
+	// (studio polish check, 29 Dec 2026: the title reached over his chin and the multiple ran off the bottom)
+	winShow: { toss: ['L1', 'L2', 'L3', 'L4', 'L5', 'H2', 'H3'], hero: ['bigwin', 'bonus', 'M5'], raised: true },
 
 	features: [
 		{ slot: 1, mode: 'boost', name: 'Cookout Boost', tag: 'More bonuses', line: 'Sticky Wicker lands about three times as often.', rating: 2 },

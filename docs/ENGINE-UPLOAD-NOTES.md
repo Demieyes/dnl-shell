@@ -65,3 +65,13 @@ stop before Publish / Start Approval for Dylan to confirm.
 - Dice Yard v2 uploaded 29 Dec 2026 (Hen Stampede, teases, after the harsh review). Not submitted.
 - Dice Yard front end v3 (0.3.0) uploaded 29 Dec 2026 with maths v2: special spins stay chosen, title films show only the board. 13 files changed, 249 reused. Not submitted.
 - Dice Yard maths v3 + front end v4 (0.4.0) uploaded 29 Dec 2026: Bumper Crop, metal coins. Engine: 6 of 6, $1,000 top bet. Its $1,000 template allows a mode to cost 500x at most: anything dearer lowers the top bet. Not submitted. (The scratch files cannot be read back: 403, so send the whole set.)
+## 29 Dec 2026: two games in one go (Hot Mess front v6, Wicker Husband front v10)
+- Parts (25,000,000 bytes) went to `D:\Slot\Downloads\<Name>-r<N>-parts\`; one bat (`Start-DNL-HotMess-Wicker.bat`, also in
+  `D:\Slot\Downloads`, found in File Explorer by its name and opened there) unpacked both and started a helper for each.
+  Helpers take the first free port of 47321-47325; another session's helper (Daddy Issues) already held the first.
+- In the page: set `globalThis.__dnlFolder` to the exact folder name before running `engine-upload.js`, so only that folder
+  is taken. Open a tab of your own for it; the first tab may be another session's.
+- Publish (Files page) opens "Publish new version" with Math and Front end as separate ticks: tick Front end only when the
+  maths has not changed. It makes a Studio test version, not a submission.
+- Then launch with `?launch=true&...&math=<n>&front=<n>` and spin once: both took the bet and landed.
+

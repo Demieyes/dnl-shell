@@ -294,3 +294,9 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
 18. **Look at a phone full size, twice** (tall and short): what the board leaves free is part of the scene, never an empty plain. After changing a background run
    `tools/make-mobile.mjs`, or phones keep showing the old one.
 19. **Nothing drawn runs behind words:** plank lines, a hen, a rope. The Total Win hangs on something from the game's world (`cardScene.sign`).
+   The free way to animate every symbol (Dylan, 29 Dec 2026: "the non fancy version for now"): tools/spritekit.py moves the symbol's own
+   picture in code (parts turned about their joints, flames swayed from their roots, a hop and a squash) and adds small effects in the game's
+   own style; a game's moves are in games/<id>/source/tools/sprite_moves.py. Sheets of 24 frames at 256 px. Hot Mess (10 symbols) and Wicker
+   Husband (16) were done this way first. The three published games used filmed clips (about 7 Layer credits a symbol) or a rig, so how
+   reviewers take the free version is not yet known.
+

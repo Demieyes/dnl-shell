@@ -129,6 +129,19 @@ const hold = async (ms: number) => {
 const isBonus = (cell: Cell) => cell.symbol.name === game.bonus.triggerSymbol || cell.symbol.name === game.board?.bombs?.superSymbol;
 const find = (position: Position) => stateTumble.cells.find((cell) => cell.reel === position.reel && cell.row === position.row);
 
+/**
+ * Is the board held for the bonus here? With `count` bonus symbols down and `left` columns still to come: one symbol short
+ * with a column to come, always; and (board.teaseEarly) two short while the columns to come outnumber the symbols still
+ * needed by at least that many, so the rest can really still arrive (a column brings one at most). Hot Mess held its
+ * board on 1 spin in 130 with the first rule alone; with teaseEarly 1 it is 1 in 37 (tools/check-teases.py counts by the
+ * same rule; studio rule: 1 spin in 20 to 60).
+ */
+const heldFor = (count: number, left: number) => {
+	const gap = game.bonus.triggerCount - count;
+	const early = game.board?.teaseEarly;
+	return (gap === 1 && left >= 1) || (early !== undefined && gap === 2 && left >= 2 + early);
+};
+
 /** Falls each cell from where it is to its row, column by column, with a squash on landing. */
 const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new Set()) => {
 	const starts = new Map(cells.map((cell) => [cell.id, cell.y]));
@@ -139,18 +152,23 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 	// a column at a time, while the camera pushes in (Dylan, Dec 2026: every game, like Goat's slow spin and zoom).
 	const teaseGap = game.board?.tease && !stateShell.skipping ? 1100 : 0;
 	let teaseFrom = -1;
+	// the last column that is held: once the columns still to come can no longer bring the bonus, the rest drop as usual
+	// (what is teased can always really happen)
+	let teaseUntil = columns.length - 1;
 	if (teaseGap) {
 		let count = stateTumble.cells.filter((cell) => isBonus(cell) && !cells.includes(cell)).length;
 		for (const [index, reel] of columns.entries()) {
 			count += cells.filter((cell) => cell.reel === reel && isBonus(cell)).length;
-			if (count === game.bonus.triggerCount - 1 && index < columns.length - 1) {
-				teaseFrom = index;
+			if (teaseFrom < 0) {
+				if (heldFor(count, columns.length - 1 - index)) teaseFrom = index;
+				else if (count >= game.bonus.triggerCount) break;
+			} else if (count < game.bonus.triggerCount && game.bonus.triggerCount - count > columns.length - 1 - index) {
+				teaseUntil = index;
 				break;
 			}
-			if (count >= game.bonus.triggerCount) break;
 		}
 	}
-	const extra = (reel: number) => (teaseFrom < 0 ? 0 : Math.max(0, order.get(reel)! - teaseFrom) * teaseGap);
+	const extra = (reel: number) => (teaseFrom < 0 ? 0 : Math.max(0, Math.min(order.get(reel)!, teaseUntil) - teaseFrom) * teaseGap);
 	// what he throws becomes its symbol (game.character.throw): a bomb that falls in is hidden until his snowball hits
 	// Nothing gives it away: until the snowball hits, the cell shows an ordinary low symbol (the one least seen on the
 	// board, so it never looks like part of a win), and the hit splats it away into the bomb (Dylan, Dec 2026).
@@ -166,7 +184,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 	}
 	// a bonus symbol needs room to finish its pop after the last one lands
 	const total =
-		260 + columnDelay * columns.length + longest * 0.12 + (cells.some(isBonus) ? 380 : 0) + (teaseFrom < 0 ? 0 : (columns.length - 1 - teaseFrom) * teaseGap);
+		260 + columnDelay * columns.length + longest * 0.12 + (cells.some(isBonus) ? 380 : 0) + (teaseFrom < 0 ? 0 : (teaseUntil - teaseFrom) * teaseGap);
 	const teaseAt = teaseFrom < 0 ? 2 : (teaseFrom * columnDelay + 260) / total;
 	let teasing = false;
 	let hush: (() => void) | undefined;
@@ -518,8 +536,8 @@ const land = async (board: RawSymbol[][]) => {
 			if (bonus.length) stateTumble.shake = (1 - t) * 10 * Math.min(3, now);
 		});
 	};
-	for (const roll of mine) {
-		if (game.board?.tease && stateShell.scene !== 'bonus' && coming === game.bonus.triggerCount - 1 && !stateShell.skipping) {
+	for (const [index, roll] of mine.entries()) {
+		if (game.board?.tease && stateShell.scene !== 'bonus' && (teasing || heldFor(coming, mine.length - index)) && coming < game.bonus.triggerCount && game.bonus.triggerCount - coming <= mine.length - index && !stateShell.skipping) {
 			await Promise.all(landed);
 			if (!teasing) {
 				teasing = true;

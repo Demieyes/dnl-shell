@@ -43,12 +43,18 @@ const there = (clip) => clip && ['webm', 'webp'].every((kind) => fs.existsSync(p
 for (const card of ['start', 'end']) check(`${card === 'start' ? 'Free Spins' : 'Total Win'} card`, there(clips[card]), there(clips[card]) ? `she acts there (${clips[card]})` : 'a still picture: give it a filmed clip (game.cardScene.clips)');
 /** how tall she stands on the film itself, in pixels, and as a share of the clip as it is used */
 const filmed = async (clip) => {
-	const film = path.join(gameDir, 'source', 'character', `${clip.replace(/^hero-/, '')}-green.mp4`);
-	if (!fs.existsSync(film)) return undefined;
+	// the film as it was shot: source/character/<clip>-green.mp4, or the game's own folder of films on another flat colour
+	// (Hot Mess: source/gator/<clip>.mp4, on blue). Symbol films (source/live) are not hers.
+	const name = clip.replace(/^hero-/, '');
+	const folders = fs.existsSync(path.join(gameDir, 'source')) ? fs.readdirSync(path.join(gameDir, 'source'), { withFileTypes: true }).filter((d) => d.isDirectory() && !/^live/.test(d.name)).map((d) => d.name) : [];
+	const film = [path.join(gameDir, 'source', 'character', `${name}-green.mp4`), ...folders.map((d) => path.join(gameDir, 'source', d, `${name}.mp4`))].find((f) => fs.existsSync(f));
+	if (!film) return undefined;
 	const { stdout } = spawnSync('ffmpeg', ['-v', 'error', '-i', film, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { maxBuffer: 1 << 28 });
 	const { data, info } = await sharp(stdout).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 	let top = -1; let bottom = 0;
-	for (let y = 0; y < info.height; y++) { let n = 0; for (let x = 0; x < info.width; x++) { const i = (y * info.width + x) * 3; if (data[i + 1] - Math.max(data[i], data[i + 2]) < 60) n++; } if (n > info.width * 0.012) { if (top < 0) top = y; bottom = y; } }
+	// the flat colour behind her is the film's own corner: its strongest channel (green, or blue) stands 60 clear of the other two there, and not on her
+	const k = [0, 1, 2].sort((a, b) => data[b] - data[a])[0]; const [o1, o2] = [0, 1, 2].filter((c) => c !== k);
+	for (let y = 0; y < info.height; y++) { let n = 0; for (let x = 0; x < info.width; x++) { const i = (y * info.width + x) * 3; if (data[i + k] - Math.max(data[i + o1], data[i + o2]) < 60) n++; } if (n > info.width * 0.012) { if (top < 0) top = y; bottom = y; } }
 	return { px: bottom - top, share: (bottom - top) / info.height, head: top / info.height };
 };
 const sizes = {};
@@ -88,10 +94,10 @@ const acts = async (page, card, label) => {
 const title = async (page, label) => {
 	await page.goto('http://localhost:3001/?rgs_url=local&sessionID=dev'); await page.waitForSelector('.title .tap.on', { timeout: 180000 }); await page.waitForTimeout(3000);
 	sheet.push(await page.screenshot({ type: 'png' }));
-	const r = await page.evaluate(() => { const b = (q) => [...document.querySelectorAll(q)].map((e) => e.getBoundingClientRect()).filter((x) => x.width); const logo = b('.tlogo')[0]; const sign = b('.sign img')[0]; return { sign: sign && [sign.top + sign.height * 0.5, sign.bottom, sign.left, sign.right], logo: logo?.bottom, films: b('.wood').map((f) => [f.left, f.right, f.top]), tags: b('.tag').map((t) => [t.left, t.right, t.top, t.bottom]), bar: b('.title .bar')[0]?.top, barLeft: b('.title .bar')[0]?.left, w: innerWidth, h: innerHeight }; });
+	const r = await page.evaluate(() => { const b = (q) => [...document.querySelectorAll(q)].map((e) => e.getBoundingClientRect()).filter((x) => x.width); const logo = b('.tlogo')[0]; const sign = b('.sign img')[0]; return { sign: sign && [sign.top + sign.height * 0.5, sign.bottom, sign.left, sign.right], logo: logo?.bottom, films: b('.wood').map((f) => [f.left, f.right, f.top]), tags: b('.tag').map((t) => [t.left, t.right, t.top, t.bottom]), bar: b('.title .bar')[0]?.top, barLeft: b('.title .bar')[0]?.left, barRight: b('.title .bar')[0]?.right, w: innerWidth, h: innerHeight }; });
 	if (r.sign) check(`${label}: title sign clear of the logo`, r.sign[0] >= r.logo - r.h * 0.012 && r.sign[1] <= r.bar && r.sign[2] >= 0 && r.sign[3] <= r.w, `its words start at ${Math.round(r.sign[0])} px, the logo ends at ${Math.round(r.logo)}`);
-	if (r.sign && r.films.length) check(`${label}: title sign clear of the films`, r.films.every((f) => f[1] < r.sign[2] || f[2] > r.sign[1] - r.h * 0.01), 'no frame over it');
-	if (r.tags.length) check(`${label}: title labels on the screen`, r.tags.every((t) => t[0] >= 0 && t[1] <= r.w && t[3] <= r.h && (t[3] <= r.bar || t[1] < r.barLeft)), `${r.tags.length} labels`);
+	if (r.sign && r.films.length) check(`${label}: title sign clear of the films`, r.films.every((f) => f[1] < r.sign[2] || f[0] > r.sign[3] || f[2] > r.sign[1] - r.h * 0.01), 'no frame over it'); // (left of it, right of it, or below it)
+	if (r.tags.length) check(`${label}: title labels on the screen`, r.tags.every((t) => t[0] >= 0 && t[1] <= r.w && t[3] <= r.h && (t[3] <= r.bar || t[1] < r.barLeft || t[0] > r.barRight)), `${r.tags.length} labels`);
 };
 const sharpEnough = (label, clip, drawn) => { const size = sizes[clip]; if (!clip) return; check(`${label}: sharp`, Boolean(size) && (drawn * size.share) / size.px <= 1.35, size ? `drawn ${Math.round(drawn * size.share)} px tall from ${size.px} px of film, ${((drawn * size.share) / size.px).toFixed(2)} times (limit 1.35)` : `no film source/character/${clip.replace(/^hero-/, '')}-green.mp4 to measure`); };
 
