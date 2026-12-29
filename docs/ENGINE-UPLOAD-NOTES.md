@@ -63,3 +63,4 @@ stop before Publish / Start Approval for Dylan to confirm.
   Each has its own hidden file input; several files at once work, but wait for one batch to land before the next or it is dropped.
   Stills: `games/dice-yard/source/tools/make_store_art.py`. Films: `tools/film-game.mjs` (about 2 s a frame at full size).
 - Dice Yard v2 uploaded 29 Dec 2026 (Hen Stampede, teases, after the harsh review). Not submitted.
+- Dice Yard front end v3 (0.3.0) uploaded 29 Dec 2026 with maths v2: special spins stay chosen, title films show only the board. 13 files changed, 249 reused. Not submitted.
