@@ -55,10 +55,12 @@
 </script>
 
 <div class="ride" aria-hidden="true">
+	<div class="shade"></div>
 	<div class="rig" bind:this={rig} style:visibility={box ? 'visible' : 'hidden'} style:left="{box?.x ?? 0}px" style:top="{box?.y ?? 0}px" style:width="{box?.w ?? 0}px" style:height="{box?.h ?? 0}px">
 		{#if !gone}<img class="him" src={him} alt="" />{/if}
 		<img class="cart" class:gone src={cart} alt="" />
 	</div>
+	<b></b><b class="low"></b>
 	{#if gone && box}
 		{#each [0, 1, 2, 3, 4, 5, 6, 7] as i}<i style:left="{box.x + box.w * 0.5}px" style:top="{box.y + box.h * 0.95}px" style:--s="{box.w * (0.14 + (i % 3) * 0.05)}px" style:--dx="{(i - 3.5) * box.w * 0.15}px" style:--dy="{-box.w * (0.04 + ((i * 5) % 4) * 0.03)}px"></i>{/each}
 	{/if}
@@ -66,6 +68,13 @@
 
 <style>
 	.ride { position: absolute; inset: 0; overflow: hidden; z-index: 8; pointer-events: none; }
+	/* wide-screen bars and a dusk while he rides, as on Captain Squawk's rope */
+	b { position: absolute; left: 0; right: 0; top: 0; height: 9vh; background: #120a08; transform: translateY(-101%); animation: bar 2000ms 1700ms both; }
+	b.low { top: auto; bottom: 0; animation-name: low; }
+	@keyframes bar { 0%, 100% { transform: translateY(-101%); } 12%, 84% { transform: translateY(0); } }
+	@keyframes low { 0%, 100% { transform: translateY(101%); } 12%, 84% { transform: translateY(0); } }
+	.shade { position: absolute; inset: 0; background: #2a1008; opacity: 0; animation: shade 2000ms 1700ms both; }
+	@keyframes shade { 0%, 100% { opacity: 0; } 15%, 82% { opacity: 0.45; } }
 	.rig { position: absolute; transform-origin: 50% 90%; will-change: transform; }
 	img { position: absolute; max-width: none; }
 	.him { inset: 0; width: 100%; height: 100%; }

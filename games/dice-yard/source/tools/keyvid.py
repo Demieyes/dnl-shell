@@ -16,11 +16,16 @@ while True:
     n,lab,st,_=cv2.connectedComponentsWithStats((m>.15).astype(np.uint8))
     for k in range(1,n):
         if st[k][4]<60: m[lab==k]=0
+        # a loose feather or straw that touches the picture's edge would be sliced by it: left out
+        elif st[k][4]<9000 and (st[k][0]<4 or st[k][1]<4 or st[k][0]+st[k][2]>W-4): m[lab==k]=0  # (hero- clips: the cards and the max win)
     lim=np.maximum(R,B); Gn=np.where(near,np.minimum(G,lim+4),G)
     out=np.dstack([B,Gn,R]); e=near&(m>0)&(m<1)
     # un-mix the green left in half-clear pixels: they are ink
     for c in range(3): ch=out[...,c]; ch[e]=ch[e]*m[e]
-    o=np.dstack([out,m*255]).clip(0,255).astype(np.uint8); wr.stdin.write(o.tobytes())
+    o=np.dstack([out*m[...,None],m*255]).clip(0,255).astype(np.float32)
+    k_={'anticipate':.92,'dance':.92}.get(name,1)
+    if k_!=1: o=cv2.warpAffine(o,np.float32([[k_,0,W*(1-k_)/2],[0,k_,H*(1-k_)]]),(W,H),flags=cv2.INTER_AREA)
+    al=o[...,3:]/255; o=np.dstack([np.where(al>.004,o[...,:3]/np.maximum(al,.004),0),o[...,3]]).clip(0,255).astype(np.uint8); wr.stdin.write(o.tobytes())
     edge=max(edge,(m[:, :2]>.5).sum(),(m[:, -2:]>.5).sum(),(m[:2]>.5).sum())
     if i==0 and name=='idle': cv2.imwrite(A+'poster.png',o)
     if i%2==0: small.append(Image.fromarray(cv2.cvtColor(cv2.resize(o,(366,640),interpolation=cv2.INTER_AREA),cv2.COLOR_BGRA2RGBA)))

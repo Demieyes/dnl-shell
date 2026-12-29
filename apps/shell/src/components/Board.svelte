@@ -211,7 +211,7 @@
 					color={game.tease.color}
 					bonus={landed}
 				/>
-			{:else}
+			{:else if game.tease?.style !== 'hay'}
 			<!-- as in Vampire Bride: a rose glow over the one reel that is about to stop -->
 			<Rectangle
 				x={from * SYMBOL_SIZE}

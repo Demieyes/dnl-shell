@@ -14,6 +14,7 @@
 	const POWER: Record<WinTier, number> = { nice: 0, amazing: 0.22, epic: 0.45, mega: 0.65, insane: 0.88, max: 1 };
 
 	const show = winShow();
+	const flat = game.winShow?.flat;
 	let behind = $state<HTMLDivElement>();
 	let ahead = $state<HTMLDivElement>();
 	let w = $state(0);
@@ -50,7 +51,7 @@
 			lit = true;
 			return;
 		}
-		behind?.append(show.light);
+		if (!flat) behind?.append(show.light);
 		ahead?.append(show.front);
 		show.resize(w || innerWidth, h || innerHeight, window.devicePixelRatio);
 		show.begin({ power: max ? 0.1 : POWER[tier], max: false });
@@ -89,7 +90,8 @@
 	});
 </script>
 
-<div class="show" class:max class:lit bind:clientWidth={w} bind:clientHeight={h} aria-hidden="true">
+<div class="show" class:max class:lit class:flat={Boolean(flat)} bind:clientWidth={w} bind:clientHeight={h} aria-hidden="true">
+	{#if flat}<div class="burst" class:full={max && lit} style:--a={flat[0]} style:--b={flat[1]} style:--k={max ? 0.5 : 0.42 + POWER[tier] * 0.75}><i></i></div>{/if}
 	<div class="layer" bind:this={behind}></div>
 	{#if clip}
 		<div class="hero" class:raised={game.winShow?.raised}>
@@ -127,6 +129,15 @@
 	/* game.winShow.raised: the title goes under the face, not across it */
 	.hero.raised { bottom: 0; }
 	:global(.dnl[data-layout='portrait']) .hero.raised { bottom: 15vh; }
+	/* game.winShow.flat: hard-edged rays, one ink line round them, no glow and no fades */
+	.burst { position: absolute; left: 50%; top: 50%; width: 100vmin; height: 100vmin; margin: -50vmin 0 0 -50vmin; transform: scale(var(--k)); transition: transform 420ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+	.burst.full { transform: scale(3.2); }
+	.burst i { position: absolute; inset: 0; border-radius: 50%; border: 1.2vmin solid #120a08; background: repeating-conic-gradient(var(--a) 0 11.25deg, var(--b) 11.25deg 22.5deg); animation: turn 26s linear infinite; }
+	@keyframes turn { to { transform: rotate(360deg); } }
+	.show.max.flat { background: rgba(18, 10, 8, 0.92); }
+	.show.max.lit.flat { background: #120a08; }
+	.flat .hero video, .flat .hero img { -webkit-mask-image: none; mask-image: none; filter: none; }
+	@media (prefers-reduced-motion: reduce) { .burst i { animation: none; } }
 	@keyframes dark { from { background: rgba(8, 3, 1, 0); } }
 	@keyframes rise { 0% { transform: translateY(70%) scale(0.7); opacity: 0; } 35% { opacity: 1; } 100% { transform: none; } }
 	@keyframes jolt { 12% { transform: translate(-1.2vh, 1vh) scale(1.04); } 26% { transform: translate(1vh, -0.9vh) scale(1.04); } 42% { transform: translate(-0.7vh, -0.5vh) scale(1.03); } 60% { transform: translate(0.4vh, 0.3vh) scale(1.02); } }

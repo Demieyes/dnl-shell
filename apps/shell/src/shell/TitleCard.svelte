@@ -79,7 +79,7 @@
 
 <button class="start" class:cast={Boolean(game.cardScene)} class:road={Boolean(game.road)} class:storm class:broadside class:blizzard class:sauce onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
 	<Backdrop figure="start" bonus />
-	{#if look}<div class="wash" style:background={look.light} aria-hidden="true"></div>{/if}
+	{#if look && !game.cardScene?.clips}<div class="wash" style:background={look.light} aria-hidden="true"></div>{/if}
 	{#if storm}
 		<svg class="strikes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
 			{#each bolts as bolt, index}
@@ -130,7 +130,7 @@
 			<span class="tag">{look.tag}</span>
 			<div class="slam"><b class="num">{props.overlay.spins}</b><span class="spinsword">{props.overlay.spinsLabel ?? 'free spins'}</span></div>
 			{#if props.overlay.lettering && lettering && !game.bonus.boldTitles}<img class="carved" src={lettering} alt={props.overlay.name} draggable="false" />{:else}<div class="words">{#each props.overlay.name.split(' ') as word, index}<b style:animation-delay="{260 + index * 130}ms">{word}</b>{/each}</div>{/if}
-			{#if symbol && symbols}<div class="row">{#each Array(symbols) as _, index}<img src={symbol} alt="" draggable="false" style:animation-delay="{620 + index * 110}ms" />{/each}</div>{/if}
+			{#if symbol && symbols}<div class="row" style:--n={symbols}>{#each Array(symbols) as _, index}<img src={symbol} alt="" draggable="false" style:animation-delay="{620 + index * 110}ms" />{/each}</div>{/if}
 			{#if look.opens}<span class="opens">{look.opens}</span>{/if}
 		</div>
 	{:else}
@@ -181,7 +181,7 @@
 	.carved { width: calc(var(--g) * 46); height: calc(var(--g) * 18); object-fit: contain; margin-top: calc(var(--g) * -1); animation: slam 520ms 260ms cubic-bezier(0.2, 1.7, 0.4, 1) both; }
 	@media (orientation: landscape) { .carved { height: calc(var(--g) * 15); margin: calc(var(--g) * -0.6) 0; } }
 	.big .row { margin-top: calc(var(--g) * 1); }
-	.big .row img { width: calc(var(--g) * 7.4); margin: 0 calc(var(--g) * -0.3); }
+	.big .row img { width: calc(var(--g) * 7.4 * min(1, 6 / var(--n))); margin: 0 calc(var(--g) * -0.3); }
 	@keyframes slam { 0% { transform: scale(2.4) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
 	/* game.cardScene: she stands on the right (below, on a phone), so the words make room for her */

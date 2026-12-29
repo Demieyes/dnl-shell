@@ -46,6 +46,7 @@
 	import Road from './Road.svelte';
 	import Moves from './Moves.svelte';
 	import Yard from './Yard.svelte';
+	import TeaseHay from './TeaseHay.svelte';
 	import EntranceBarrow from './EntranceBarrow.svelte';
 	import PowerMeter from './PowerMeter.svelte';
 	import BonusLook from './BonusLook.svelte';
@@ -186,6 +187,7 @@
 		{#if game.bonus.looks}<BonusLook layer="back" {rect} />{/if}
 
 		<div class="canvas" bind:this={canvasBox}><Game />{#if game.bonus.looks}<BonusLook layer="front" {rect} />{/if}</div>
+		{#if game.tease?.style === 'hay' && stateShell.screen === 'game'}<TeaseHay {rect} />{/if}
 		{#if game.yard && stateShell.screen === 'game'}<Yard {rect} portrait={layoutType === 'portrait'} />{/if}
 
 		{#if stateShell.screen === 'game'}

@@ -80,6 +80,15 @@ export class WinShow {
 			const c = document.createElement('canvas');
 			c.width = c.height = 32;
 			const x = c.getContext('2d')!;
+			if (game.winShow?.flat) {
+				// a scrap of confetti: one flat colour in an ink outline
+				x.fillStyle = '#120a08';
+				x.fillRect(5, 9, 22, 14);
+				x.fillStyle = warm;
+				x.fillRect(8, 12, 16, 8);
+				this.glows.push(c);
+				continue;
+			}
 			const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
 			g.addColorStop(0, '#fff');
 			g.addColorStop(0.22, hot);
@@ -248,7 +257,8 @@ export class WinShow {
 
 		const c = this.front.getContext('2d')!;
 		c.clearRect(0, 0, w, h);
-		c.globalCompositeOperation = 'lighter';
+		const flat = Boolean(game.winShow?.flat);
+		c.globalCompositeOperation = flat ? 'source-over' : 'lighter';
 		c.lineCap = 'round';
 		for (const rocket of this.rockets) {
 			const a = (t - rocket.at) / 0.55;
@@ -265,7 +275,7 @@ export class WinShow {
 					this.sparks.push({ x: rocket.x, y, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v, g: 0.32 * s, drag: 2.1, at: t, life: rand(0.9, 1.6), r: rand(0.005, 0.009) * s, hue: i % 2 ? rocket.hue : second, tail: 0.075 });
 				}
 				c.globalAlpha = 0.9;
-				c.drawImage(this.glows[rocket.hue], rocket.x - s * 0.17, y - s * 0.17, s * 0.34, s * 0.34);
+				if (!flat) c.drawImage(this.glows[rocket.hue], rocket.x - s * 0.17, y - s * 0.17, s * 0.34, s * 0.34);
 				continue;
 			}
 			c.globalAlpha = 0.9;
@@ -286,6 +296,18 @@ export class WinShow {
 			const k = (1 - e) / p.drag;
 			const [x, y] = [p.x + p.vx * k, p.y + p.vy * k + 0.5 * p.g * a * a];
 			const left = 1 - a / p.life;
+			if (flat) {
+				// confetti: it turns as it flies and drops away, in full colour to the end
+				const scrap = p.r * 3.4 * Math.min(1, left * 5);
+				c.globalAlpha = 1;
+				c.save();
+				c.translate(x, y);
+				c.rotate(p.x + a * 5);
+				c.scale(1, Math.abs(Math.cos(p.y + a * 9)) * 0.8 + 0.2);
+				c.drawImage(this.glows[p.hue], -scrap, -scrap, scrap * 2, scrap * 2);
+				c.restore();
+				continue;
+			}
 			c.globalAlpha = Math.min(1, left * 1.8) * (left < 0.45 ? 0.55 + 0.45 * Math.sin(a * 46 + p.x) : 1);
 			c.strokeStyle = COLOURS[p.hue][1];
 			c.lineWidth = p.r * 0.75;

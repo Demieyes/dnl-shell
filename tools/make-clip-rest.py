@@ -14,7 +14,7 @@ def frames(name):
         if z != 1: f = f.crop((round((w - w / z) / 2), round(h - h / z), round((w + w / z) / 2), h))
         a = np.asarray(f.resize((W, H), Image.BILINEAR)).astype(np.float32); out.append(a[..., :3] * a[..., 3:] / 255)
     return out, (im.info.get('duration') or 83)
-names = [os.path.basename(p)[:-5] for p in sorted(glob.glob(f'{folder}/*.webp'))]; clips = {n: frames(n) for n in names}
+names = [os.path.basename(p)[:-5] for p in sorted(glob.glob(f'{folder}/*.webp')) if not os.path.basename(p).startswith('hero-')]; clips = {n: frames(n) for n in names}
 start = np.mean([clips[n][0][0] for n in names if re.fullmatch(r'M\d|win|bigwin|bonus|letdown', n)], 0)
 rest = {n: [round(float(np.abs(f - start).mean())) for f in fs] for n, (fs, _) in clips.items()}
 with open(f'{root}/games/{gid}/clip-rest.js', 'w') as f:

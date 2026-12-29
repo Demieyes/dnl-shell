@@ -46,13 +46,13 @@ export default {
 	yard: true,
 
 	// his clips: MiniMax H3 through Layer, keyed by source/tools/keyvid.py; every one starts and ends in the same pose
-	character: { side: 'right', scale: 0.84, shift: 0.1, canvas: [768, 1344], portrait: true, portraitScale: 1.5, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['smallwin', 'idle2', 'idle3'], fullWinFrom: 500 },
-	titleScreen: { caps: 'symbol:S', films: true, filmsColumn: true, heroRight: '-4vw' },
+	character: { side: 'right', scale: 0.84, shift: 0.1, canvas: [768, 1344], portrait: true, portraitScale: 1.5, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, dance: 1.087 } },
+	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, heroRight: '-4vw', heroScale: 0.88 },
 	entrance: { style: 'barrow', barrow: 'decor/barrow.webp' },
-	cardScene: { glow: '#ffb347', bright: true, uprightRight: '1vw' },
+	cardScene: { glow: '#ffb347', bright: true, clips: { start: 'hero-cardstart', end: 'hero-cardwin' }, uprightRight: '1vw' },
 	wipe: { stampede: { wall: 'decor/straw-wall.webp', hens: 'yard/hens.webp' } },
-	tease: { style: 'glow', color: 0xffb02e },
-	winShow: { toss: ['S', 'H1', 'L1', 'L2', 'L4', 'H3'], hero: ['bigwin', 'bonus'] },
+	tease: { style: 'hay' },
+	winShow: { toss: ['S', 'H1', 'L1', 'L2', 'L4', 'H3'], hero: ['hero-maxwin', 'hero-cardwin'], raised: true, flat: ['#ff8a1e', '#ffb53c'] },
 	// the painted win numbers (tools/make-digits.py)
 	digits: { width: 2470, height: 150, glyphs: { 0: [4, 26, 90, 103], 1: [98, 26, 62, 102], 2: [164, 25, 78, 103], 3: [246, 26, 78, 103], 4: [328, 27, 80, 101], 5: [412, 26, 78, 103], 6: [494, 25, 83, 104], 7: [581, 25, 74, 103], 8: [659, 26, 82, 103], 9: [745, 25, 83, 104], '.': [832, 76, 43, 49], ',': [879, 76, 43, 64], x: [926, 36, 90, 88], '+': [1020, 45, 72, 80], '$': [1096, 20, 83, 115], '€': [1183, 27, 81, 102], '£': [1268, 19, 78, 109], '¥': [1350, 26, 90, 102], A: [1444, 27, 94, 101], C: [1542, 26, 82, 103], X: [1628, 26, 93, 102], M: [1725, 26, 106, 103], R: [1835, 25, 90, 103], S: [1929, 26, 83, 103], G: [2016, 25, 85, 104], U: [2105, 26, 89, 103], D: [2198, 27, 89, 101], T: [2291, 26, 84, 102], B: [2379, 25, 87, 103] } },
 	hud: { accent: '#ffd23a', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'eggs'], tones: ['#2a120c', '#5a2a16', '#f0700c', '#ffd23a'] } },
@@ -69,6 +69,8 @@ export default {
 		musicVolume: 0.45,
 	},
 
+	// every symbol is filmed for its win (MiniMax H3 through Layer, source/live, tools/make-live-symbols.py); the egg is the star: a chick bursts out
+	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 36, ms: 1700 }, H2: { frames: 36, ms: 1450 }, H3: { frames: 36, ms: 1500 }, H4: { frames: 36, ms: 1700 }, L1: { frames: 36, ms: 1500 }, L2: { frames: 36, ms: 1450 }, L3: { frames: 36, ms: 1500 }, L4: { frames: 36, ms: 1600 }, L5: { frames: 36, ms: 1350 }, S: { frames: 36, ms: 1700 }, W: { frames: 36, ms: 1200 } } },
 	react: { H1: 'jump', H2: 'swing', H3: 'hop', H4: 'nod', L1: 'sizzle', L2: 'slap', L3: 'roll', L4: 'flip', L5: 'pop', W: 'flare', S: 'unfold' },
 	idle: { H1: 'tip', H2: 'rock', H3: 'bob', H4: 'tick', W: 'beat', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
 	ambient: {},

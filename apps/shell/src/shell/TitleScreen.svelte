@@ -145,14 +145,14 @@
 	<div class="tlogo"><LogoArt /></div>
 	{#if game.titleScreen?.maxWin !== false}
 		{#if signs}
-			<div class="sign"><img src={fileUrl(signs.max)} alt="Win up to {maxWin.toLocaleString('en-US')}x" draggable="false" /></div>
+			<div class="sign" style:margin-top="calc({-(signs.lift ?? 0)} * var(--t))"><img src={fileUrl(signs.max)} alt="Win up to {maxWin.toLocaleString('en-US')}x" draggable="false" /></div>
 		{:else}
 			<div class="max">WIN UP TO <b>{maxWin.toLocaleString('en-US')}x</b></div>
 		{/if}
 	{/if}
 
 	{#if idle || poster}
-		<div class="hero" style:right={portrait ? game.titleScreen?.heroRight : undefined} class:left={game.character?.side === 'left'} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:driving class:flip={Boolean(game.character?.flip)}>
+		<div class="hero" style:right={portrait ? game.titleScreen?.heroRight : undefined} style:scale={portrait ? game.titleScreen?.heroScale : undefined} style:transform-origin="100% 100%" class:left={game.character?.side === 'left'} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:driving class:flip={Boolean(game.character?.flip)}>
 			{#if picture}
 				<img src={picture} alt="" draggable="false" />
 			{:else if idle}

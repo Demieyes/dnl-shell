@@ -124,6 +124,8 @@ for (const [label, W, H, phone] of [['desktop', 1920, 1080, false], ['phone', 39
 	if (top && game.winShow?.hero) {
 		const page = await browser.newPage({ viewport: { width: W, height: H }, ...(phone ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
 		await start(page, top.f, top.book.id);
+		// a max win inside a bonus: through its start card, then every spin hurried, until the show begins
+		for (let i = 0; i < 260 && !(await page.locator('.show.max').count()); i++) { if (await page.locator('button.start').count()) await page.locator('button.start').click({ force: true }).catch(() => undefined); else if (await page.locator('.yard').count()) await page.mouse.click(W * 0.4, H * 0.4); await page.waitForTimeout(450); }
 		await page.waitForFunction(() => document.querySelector('.show.max.lit'), null, { timeout: 180000 });
 		await page.waitForTimeout(1500);
 		let gone = 0; let looks = 0; let off = ''; let over = 0; let tall = 0; let last;

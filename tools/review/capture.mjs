@@ -16,7 +16,7 @@ const base = process.env.DNL_URL || 'http://localhost:3001/';
 const books = JSON.parse(fs.readFileSync(path.join(here, '..', '..', 'games', id, 'dev-books', 'base.json'), 'utf8'));
 const tease = books.find((book) => book.events.find((e) => e.type === 'reveal')?.anticipation?.some((x) => x > 0) && book.events.some((e) => e.type === 'freeSpinTrigger'));
 const bigWin = books.filter((book) => !book.events.some((e) => e.type === 'freeSpinTrigger')).sort((a, b) => b.payoutMultiplier - a.payoutMultiplier)[0];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const errors = [];
 const burst = async (page, name, count, gap = 1300) => {
 	for (let i = 0; i < count; i += 1) {

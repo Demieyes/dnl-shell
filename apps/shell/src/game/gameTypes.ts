@@ -76,12 +76,12 @@ export type GameDefinition = {
 	/** the face of the title screen's lines and the buy coin (default Germania One, made for Goat of Valhalla) */
 	labelFont?: string;
 	/** the show behind a big win (WinShow.svelte): fire, fireworks and these symbols thrown about; hero: his clips for the max win */
-	winShow?: { toss: string[]; hero?: string[]; /** 'green': witch fire instead of orange */ /** the light and fire drawn sharp on a big screen */ fine?: boolean; /** she stands higher and the max win's title goes under her face */ raised?: boolean; fire?: 'green' };
+	winShow?: { toss: string[]; hero?: string[]; /** 'green': witch fire instead of orange */ /** the light and fire drawn sharp on a big screen */ fine?: boolean; /** she stands higher and the max win's title goes under her face */ raised?: boolean; fire?: 'green'; /** a flat cartoon's own show in place of the realistic fire: a turning sunburst in these two tones, and drawn confetti for the sparks */ flat?: [string, string] };
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: {
 		/** painted labels in place of outlined pills: the "win up to" sign and one for each film (tools: the game's own make_signs.py); the films wear ui/deck-frame.webp */
-		signs?: { max: string; films: string[] };
+		signs?: { max: string; films: string[]; /** how far the hanging sign is lifted behind the logo, in title units */ lift?: number };
 		/** the loading bar's ends: round shields unless 'bubble' (glossy potion bubbles) */
 		caps?: 'bubble' | `symbol:${string}`;
 		maxWin?: boolean;
@@ -91,6 +91,8 @@ export type GameDefinition = {
 		filmsColumn?: boolean;
 		/** on upright screens: how far he stands from the right edge */
 		heroRight?: string;
+		/** on upright screens: his size, 1 as usual, so the films clear his face */
+		heroScale?: number;
 		/** how the title screen gives way to the board: 'sail', a ship (decor/ship.png, bow to the right, main mast
 		 *  at mastAt of its width) crosses the screen and the board shows behind it. Without it the screen cuts. */
 		exit?: { style: 'sail'; mastAt?: number; ms?: number };
@@ -107,7 +109,7 @@ export type GameDefinition = {
 	/** style: the look of the tease. teaseAt: for a bought mode where fewer bonus symbols can never give a bonus,
 	 *  how many bonus symbols must be down before the slow spin and the lean-in start (by mode key, lower case);
 	 *  the usual start is one short of bonus.triggerCount. */
-	tease?: { /** 'blaze': a column's fire goes out as its symbols land, so it never hides them */ clears?: boolean; style?: 'glow' | 'storm' | 'frost' | 'blaze' | /** the brew boils up the waiting reels (TeaseBrew); tones: foam, light, mid, deep */ 'brew'; color?: number; /** 'blaze': bright edges, embers, outer ring, its shine */ tones?: [number, number, number, number]; /** 'blaze': realistic fire strip climbing the waiting columns */ fire?: Strip; teaseAt?: Record<string, number> };
+	tease?: { /** 'blaze': a column's fire goes out as its symbols land, so it never hides them */ clears?: boolean; style?: 'glow' | /** hay pours down the waiting reels, each in a thumping frame (shell/TeaseHay.svelte) */ 'hay' | 'storm' | 'frost' | 'blaze' | /** the brew boils up the waiting reels (TeaseBrew); tones: foam, light, mid, deep */ 'brew'; color?: number; /** 'blaze': bright edges, embers, outer ring, its shine */ tones?: [number, number, number, number]; /** 'blaze': realistic fire strip climbing the waiting columns */ fire?: Strip; teaseAt?: Record<string, number> };
 	character: {
 		/** all his clips start and end in the same pose: each is played to its end and the next follows on, all kept loaded */
 		handOver?: boolean;

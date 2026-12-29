@@ -45,7 +45,7 @@ FR=fr.resize((W,H),Image.LANCZOS); FR.save(A+'frame/reels.png')
 bk=Image.new('RGBA',(1000,800),(44,20,20,255)); d=ImageDraw.Draw(bk)
 for c in range(5):
     for r in range(4): x,y=c*200,r*200; d.rounded_rectangle((x+5,y+5,x+195,y+195),26,fill=(26,10,12,255)); d.rounded_rectangle((x+8,y+12,x+192,y+193),24,fill=(74,38,34,255) if (c+r)%2 else (64,31,29,255))
-bk.save(A+'frame/backing.png')
+bk.resize((1200,960),Image.LANCZOS).save(A+'frame/backing.png')
 nf=Image.new('RGBA',(400,400))  # the menu wears the same planks (nine-slice, 150 px corners)
 for box,at in (((0,8,150,158),(0,0)),((W-150,8,W,158),(250,0)),((0,H-158,150,H-8),(0,250)),((W-150,H-158,W,H-8),(250,250)),((400,8,500,158),(150,0)),((400,H-158,500,H-8),(150,250)),((0,500,150,600),(0,150)),((W-150,500,W,600),(250,150))): nf.paste(FR.crop(box),at)
 nf.save(A+'ui/deck-frame.webp',lossless=True)
@@ -132,4 +132,11 @@ sh.save(A+'yard/shells.webp',quality=92)
 pr=Image.new('RGBA',(1000,1050))
 for i,(l,t_) in enumerate((('+2 SPINS',CREAM),('5 EGGS',GOLD),('DOUBLE!',RED))): pr.paste(lettering([l],1000,350,[t_]),(0,i*350))
 pr.save(A+'yard/prizes.webp',quality=92); fit(P('barrow').transpose(FLIP),w=700).save(A+'decor/barrow.webp',quality=92)
+# the title screen's words on things from the yard (studio rule 15): a hanging board, and two planks under the films
+sg=P('sign'); m0=sg.resize((1100,600),Image.LANCZOS); mx=Image.new('RGBA',(1100,690)); mx.alpha_composite(m0.crop((0,4,1100,94)),(0,0)); mx.alpha_composite(m0.crop((0,4,1100,600)),(0,90)); a_=fit(tight(lettering(['WIN UP TO'],900,260,[CREAM],pad=6)),h=92); b_=fit(tight(lettering(['10,000x'],900,300,[GOLD],pad=6)),h=172); mx.alpha_composite(a_,((1100-a_.width)//2,336)); mx.alpha_composite(b_,((1100-b_.width)//2,448)); mx.save(A+'ui/sign-max.webp',quality=92)
+for i,(w_,t_) in enumerate((('EGG BONUS',CREAM),('WAGON WHEEL',GOLD)),1):
+    # the plank without its ropes: its lower half, mirrored up
+    low=sg.crop((0,round(sg.height*.6),sg.width,sg.height)); tg=Image.new('RGBA',(sg.width,low.height*2-6)); tg.paste(low.transpose(Image.FLIP_TOP_BOTTOM),(0,0)); tg.paste(low,(0,low.height-6)); tg=tg.resize((760,232),Image.LANCZOS)
+    for nx in (44,716): dd=ImageDraw.Draw(tg); dd.ellipse((nx-15,101,nx+15,131),fill=INK); dd.ellipse((nx-10,106,nx+10,126),fill=(190,192,200,255))
+    l_=tight(lettering([w_],700,220,[t_],pad=6)); l_=fit(l_,h=min(128,round(610*l_.height/l_.width))); tg.alpha_composite(l_,((760-l_.width)//2,(232-l_.height)//2)); tg.save(A+f'ui/tag-{i}.webp',quality=92)
 print('art made')
