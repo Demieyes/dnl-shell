@@ -20,6 +20,20 @@ export default {
 
 	palette: { primary: '#d81b72', secondary: '#f6b52c' },
 
+	// a garage-rock strut for the main game and a faster rock song of its own for the Cover-Up free spins (Dylan chose both by
+	// ear, Dec 29 2026; source/tools/make_music.py)
+	audio: {
+		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },
+		musicVolume: 0.45,
+		limiter: true,
+		// one win or bonus sound at a time (docs/STUDIO-RULES.md, the Captain Squawk standard): no sound is changed, they take turns
+		lane: ['sfx.win', 'sfx.bonusland', 'sfx.bonustrigger', 'sfx.transition', 'stinger.bigwin', 'stinger.maxwin'],
+		// what still rings steps aside for the next thing
+		cuts: { 'sfx.bonusland': ['sfx.bonusland'], 'sfx.bonustrigger': ['sfx.bonusland', 'sfx.win'], 'sfx.transition': ['sfx.bonustrigger', 'sfx.bonusland', 'sfx.win'], 'stinger.bigwin': ['sfx.win'], 'stinger.maxwin': ['sfx.win'] },
+		// and the song dips under each
+		duck: { 'sfx.bonusland': 0.6, 'sfx.bonustrigger': 0.2, 'sfx.transition': 0.25, 'stinger.bigwin': 0.12, 'stinger.maxwin': 0.12 },
+	},
+
 	// Dec 2026 remake in the studio's cartoon style (source/art-cartoon, cut by cut.py): the frame's window for the 5x4 board
 	frameArt: { size: [1313, 1112], window: [80, 80, 1153, 952] },
 

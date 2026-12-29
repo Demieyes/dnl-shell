@@ -1,8 +1,20 @@
-# Bad Ink: music options sent to Dylan (29 Dec 2026, he asked for free Soundza options)
+# Bad Ink: music
 
-Nothing here is wired into the game. He picks by ear; only then is a file fetched (Soundza `download_sound`, or the loop's WAV)
-and `audio` set in game.js (music, lanes, duck), followed by `tools/check-sound-overlap.mjs`. Until then check-art fails on
-sound and the game cannot be packed.
+## Decided (29 Dec 2026): two rock songs made with the studio's own sound toolkit
+
+Dylan asked to try the toolkit instead ("Maybe use ... for this one?") and approved these two by ear ("Sure that works"):
+- Main game: a garage-rock strut, E dorian, 140 bpm, 41.1 s loop (`assets/audio/music-base`).
+- Cover-Up free spins: a second rock song of its own, A minor, 150 bpm, 51.2 s loop (`assets/audio/music-bonus`).
+
+What he turned down on the way: the bonus as the main tune with more instruments ("The bonus song should just be different")
+and a swing song with saxes ("no it's bad. Go back to another rock song"). So for this game: the bonus is its own song, and it
+stays rock.
+
+The scores live with the toolkit, outside this repo (`scores/bad_ink_pack`: `compose.py`, `compose_bonus.py`). Both recordings
+passed its checks; `source/tools/make_music.py` sets the level and writes the game files. `audio` in game.js has the studio's lanes
+and ducking; `tools/check-sound-overlap.mjs` passes in the main game and in a Cover-Up bonus.
+
+## Earlier: the free Soundza options sent to him the same day (none picked)
 
 Soundza's weekly free budget ran out while making these (other sessions used it): 1 loop made, 3 refused.
 Loops (Stable, 15 a week) are back about 30 Dec 2026 3:30 PM Eastern; full songs (Lyria, 5 a week) about 1 Jan 2027 5:40 PM.
