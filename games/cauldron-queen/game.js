@@ -98,7 +98,7 @@ export default {
 	hud: { accent: '#b6f45a', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ["What's", 'brewing?'], tones: ['#170a2c', '#331654', '#8a3fd1', '#c9f07a'], frame: ['#c79bff', '#8a4fd6', '#4c2390'] } },
 	wildBadge: true,
 	cardScene: { glow: '#7de04a', clips: { start: 'hero-cardstart', end: 'hero-cardwin' } },
-	titleScreen: { caps: 'bubble', films: true, filmsColumn: true },
+	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'] }, caps: 'bubble', films: true, filmsColumn: true },
 	// she strolls in and blows herself up as the game opens
 	entrance: { style: 'move', move: 'M5' },
 	// into and out of the bonus: her brew boils over the screen with her surfing it on her broom (28 Dec 2026, source/tools/make_crossing.py)

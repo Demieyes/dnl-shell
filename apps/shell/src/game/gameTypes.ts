@@ -78,6 +78,8 @@ export type GameDefinition = {
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: {
+		/** painted labels in place of outlined pills: the "win up to" sign and one for each film (tools: the game's own make_signs.py); the films wear ui/deck-frame.webp */
+		signs?: { max: string; films: string[] };
 		/** the loading bar's ends: round shields unless 'bubble' (glossy potion bubbles) */
 		caps?: 'bubble' | `symbol:${string}`;
 		maxWin?: boolean;

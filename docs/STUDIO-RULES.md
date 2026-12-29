@@ -267,3 +267,5 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
 14. **Nothing is sent to Dylan before `node tools/check-polish.mjs <id>` passes and every picture in release/<id>/polish.jpg has been looked at.**
    Packing a build runs it and stops if it fails. When he points out something new, it goes into that check the same day, and the check is shown to
    fail on the old fault before it is trusted.
+15. **No generic labels**: words on the title screen are painted on things from the game's world (a sign, a potion label, a crate), never in an outlined
+   pill. An outlined pill reads as AI-made (Dylan, 28 Dec 2026).
