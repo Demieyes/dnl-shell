@@ -1,9 +1,9 @@
 // The pictures of the tide (Tide.svelte), drawn once while the player is on the first screens and kept: the wipe then only slides
 // ready-made pictures about, which a phone does without redrawing anything. (28 Dec 2026, Dylan: "the transition lags a little":
 // it was nine big live drawings, each redrawn on every frame.)
-import { fileUrl } from '../game/assets';
+import { assetUrl, fileUrl } from '../game/assets';
 import { game } from '../game/gameConfig';
-import { afterTitle, noAlphaVideo } from './preload';
+import { afterTitle, noAlphaVideo, ready, soften } from './preload';
 
 type Tones = { back: string; mid: string; front: string; dark: string; ink: string; foam?: string };
 const SEA: Tones = { back: '#8be4ee', mid: '#35b9d6', front: '#1583b4', dark: '#0f6a98', ink: '#0c2540' };
@@ -93,6 +93,16 @@ export const tideArt = (): TideArt => {
 	art = { key, wave, wide, top, sea: { tall: seaTall, pics: [paint(DAY, seaTall, sea), paint(DUSK, seaTall, sea)] }, near: { tall: nearTall, pics: [paint(DAY, nearTall, near), paint(DUSK, nearTall, near)] } };
 	return { ...art, ship };
 };
+
+// the cards that open and close a bonus: their backdrop and figure made ready behind the title screen
+if (typeof window !== 'undefined' && game.cardScene)
+	afterTitle.then(async () => {
+		const upright = window.innerHeight > window.innerWidth;
+		const [b, s, k] = game.cardScene!.bright ? [2, 0.92, 1.12] : [2.6, 0.62, 1.05];
+		for (const scene of ['bonus', 'base']) await soften(assetUrl(`background.${scene}${upright ? '.portrait' : ''}`), b, s, k);
+		await ready(fileUrl('decor/card-start.webp'));
+		await ready(fileUrl('decor/card-end.webp'));
+	});
 
 if (typeof window !== 'undefined' && game.wipe?.tide)
 	afterTitle.then(async () => {

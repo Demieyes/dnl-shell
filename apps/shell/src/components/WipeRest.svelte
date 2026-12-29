@@ -5,7 +5,10 @@
 	import { WIPE_MS, stateShell } from '../shell/stateShell.svelte';
 
 	const app = getContextApp();
+	// a desktop has strength to spare, and reels that stop dead under the wave look like a stutter (Dylan, 28 Dec 2026)
+	const weak = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 	$effect(() => {
+		if (!weak) return;
 		const ticker = app.stateApp.pixiApplication?.ticker;
 		if (!stateShell.wipe || !ticker) return;
 		ticker.stop();

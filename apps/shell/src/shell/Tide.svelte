@@ -41,24 +41,18 @@
 	.tide { position: absolute; inset: 0; overflow: hidden; contain: strict; }
 	/* the sea's level: it comes up to the middle, one swell goes over the top (the scene changes at 50%), and it falls away */
 	.sea { position: absolute; left: 0; right: 0; top: 0; height: 100%; animation: level var(--ms) both; will-change: transform; }
+	/* one breath: up and over, a slow roll at the top while the scene changes, and away. Never stops, never turns back on the way */
 	@keyframes level {
-		0% { transform: translate3d(0, 118vh, 0); animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
-		21% { transform: translate3d(0, 62vh, 0); animation-timing-function: ease-in-out; }
-		32% { transform: translate3d(0, 66vh, 0); animation-timing-function: cubic-bezier(0.6, 0, 0.5, 1); }
-		44%, 58% { transform: translate3d(0, -14vh, 0); animation-timing-function: cubic-bezier(0.5, 0, 0.45, 1); }
-		72% { transform: translate3d(0, 66vh, 0); animation-timing-function: ease-in-out; }
-		80% { transform: translate3d(0, 62vh, 0); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.7); }
+		0% { transform: translate3d(0, 118vh, 0); animation-timing-function: cubic-bezier(0.45, 0.05, 0.4, 0.95); }
+		45% { transform: translate3d(0, -12vh, 0); animation-timing-function: ease-in-out; }
+		55% { transform: translate3d(0, -12vh, 0); animation-timing-function: cubic-bezier(0.6, 0.05, 0.55, 0.95); }
 		100% { transform: translate3d(0, 122vh, 0); }
 	}
 	.near { position: absolute; left: 0; right: 0; top: 0; height: 100%; animation: ride var(--ms) both; will-change: transform; }
 	@keyframes ride {
-		0% { transform: translate3d(0, 118vh, 0); animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
-		21% { transform: translate3d(0, 62vh, 0); animation-timing-function: ease-in-out; }
-		32% { transform: translate3d(0, 68vh, 0); animation-timing-function: ease-in-out; }
-		48% { transform: translate3d(0, 56vh, 0); animation-timing-function: ease-in-out; }
-		66% { transform: translate3d(0, 68vh, 0); animation-timing-function: ease-in-out; }
-		80% { transform: translate3d(0, 62vh, 0); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.7); }
-		100% { transform: translate3d(0, 122vh, 0); }
+		0% { transform: translate3d(0, 122vh, 0); animation-timing-function: cubic-bezier(0.2, 0.6, 0.45, 1); }
+		50% { transform: translate3d(0, 57vh, 0); animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4); }
+		100% { transform: translate3d(0, 124vh, 0); }
 	}
 	.run { position: absolute; left: 0; animation: run var(--ms) linear both; will-change: transform; }
 	.run.other { animation-name: other; }
@@ -70,16 +64,16 @@
 	.bonus .run :global(.pic:last-child) { opacity: 1; }
 
 	.course { position: absolute; left: 0; top: 0; animation: sail var(--ms) both; will-change: transform; }
+	/* straight across at one speed, a touch slower in the middle of the screen */
 	@keyframes sail {
-		0% { transform: translate3d(-75vmin, 0, 0); animation-timing-function: cubic-bezier(0.25, 0.4, 0.5, 1); }
-		36% { transform: translate3d(calc(42vw - 36vmin), 0, 0); animation-timing-function: linear; }
-		62% { transform: translate3d(calc(56vw - 36vmin), 0, 0); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
-		92%, 100% { transform: translate3d(110vw, 0, 0); }
+		0% { transform: translate3d(-80vmin, 0, 0); animation-timing-function: cubic-bezier(0.3, 0.45, 0.65, 0.82); }
+		50% { transform: translate3d(calc(50vw - 43vmin), 0, 0); animation-timing-function: cubic-bezier(0.35, 0.18, 0.7, 0.55); }
+		100% { transform: translate3d(108vw, 0, 0); }
 	}
 	.ship { position: absolute; left: 0; bottom: -10vh; width: min(72vmin, 66vh); transform-origin: 50% 90%; animation: rock var(--ms) ease-in-out both; will-change: transform; }
 	.ship.filmed { width: min(86vmin, 74vh); bottom: -9vh; animation-name: ease; }
 	/* she does her own rocking in the film: the board only leans a little with the swell */
-	@keyframes ease { 0% { transform: rotate(-3deg); } 30% { transform: rotate(-2deg); } 42% { transform: rotate(-9deg); } 60% { transform: rotate(6deg); } 100% { transform: rotate(0); } }
+	@keyframes ease { 0% { transform: rotate(-10deg); } 50% { transform: rotate(-2deg); } 100% { transform: rotate(9deg); } }
 	.wake { position: absolute; left: min(62vmin, 53vh); top: 1vh; }
 	.wake b { position: absolute; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 14%, var(--foam, #fff) 30%, var(--drop) 78%); animation: throw 640ms cubic-bezier(0.2, 0.6, 0.6, 1) infinite; will-change: transform, opacity; }
 	@keyframes throw { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 14% { opacity: 1; } 60% { transform: translate(calc(var(--x) * 0.75), var(--y)) scale(1); opacity: 1; } 100% { transform: translate(var(--x), 3vmin) scale(0.6); opacity: 0; } }

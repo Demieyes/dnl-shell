@@ -45,6 +45,9 @@ const recipe = (file) => {
 	if (DATA.test(file)) return {};
 	if (/\.png$/.test(file)) return { main: ['png88', 'webp', still(88)] };
 	if (/\.jpe?g$/.test(file)) return { main: ['jpg84', 'webp', still(84)] };
+	// her clips for the big-win screen stand nearly as tall as the screen: a desktop gets them as they were made
+	if (/^character\/hero-.*\.webm$/.test(file)) return { main: ['copy', 'webm', async (input, out) => fs.copyFileSync(input, out)], phone: ['vp9-1280-42', 'webm', vp9(1280, 42)] };
+	if (/^character\/hero-.*\.webp$/.test(file)) return {};
 	if (/^character\/.*\.webm$/.test(file)) return { main: ['vp9-1280-49', 'webm', vp9(1280, 49)], phone: ['vp9-800-46', 'webm', vp9(800, 46)] };
 	if (/^character\/.*\.webp$/.test(file)) return { main: ['webp66', 'webp', moving(66)] };
 	if (/^cards\/.*\.mp4$/.test(file)) return { main: ['h264-768-28', 'mp4', h264(768, 28)], phone: ['h264-480-28', 'mp4', h264(480, 28)] };

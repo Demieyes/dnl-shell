@@ -32,7 +32,10 @@ void main(){
     // the glow it throws on everything above it
     C+=vec3(1.,.36,.07)*exp(-max(0.,y-.6)*2.2)*.22;
   }
-  C=mix(C,vec3(C.g*.86,C.r,C.b),uBrew); // game.winShow.fire 'green': the same flames as a witch's
+  // game.winShow.fire 'green': the same flames as a witch's, from bottle green through leaf to a pale hot heart. (Swapping red for
+  // green gave one flat neon.)
+  float m=clamp(C.r*.36+C.g*.40+C.b*.50,0.,1.2); vec3 G=mix(vec3(0.),vec3(.02,.27,.11),smoothstep(0.,.34,m)); G=mix(G,vec3(.16,.62,.10),smoothstep(.34,.62,m)); G=mix(G,vec3(.66,.92,.26),smoothstep(.60,.90,m)); G=mix(G,vec3(.97,1.,.72),smoothstep(.90,1.15,m));
+  C=mix(C,G,uBrew);
   A=clamp(max(A,max(C.r,max(C.g,C.b))*.55),0.,1.); o=vec4(min(C,vec3(1.)),A); }`;
 
 type Food = { x: number; y: number; vx: number; vy: number; r: number; rot: number; vr: number; flip: number; vf: number; pic: number; at: number };
@@ -137,7 +140,7 @@ export class WinShow {
 			canvas.width = Math.max(1, Math.round(width * k));
 			canvas.height = Math.max(1, Math.round(height * k));
 		};
-		set(this.light, Math.min(1, Math.sqrt(420_000 / area)) * this.slow); // fire is soft: scaled up it loses nothing
+		set(this.light, Math.min(1, Math.sqrt((game.winShow?.fine ? 1_100_000 : 420_000) / area)) * this.slow); // (420,000 dots looked smeared on a full desktop screen)
 		const k = Math.min(dpr, 2, Math.sqrt(1_500_000 / area)) * (this.slow < 1 ? 0.75 : 1);
 		set(this.front, k);
 		this.front.getContext('2d')!.setTransform(k, 0, 0, k, 0, 0);
@@ -181,8 +184,11 @@ export class WinShow {
 	/** `count` fireworks over the yard, one after another */
 	salute(t: number, count: number, gap = 0.16) {
 		const [w, h] = this.size;
+		// with someone standing in the middle they go off beside and above her, never over her face
+		const clear = this.look.max && game.winShow?.raised;
+		const place = (u: number) => (clear ? (u < 0.5 ? 0.04 + u * 0.4 : 0.76 + (u - 0.5) * 0.4) : 0.1 + 0.8 * u);
 		for (let i = 0; i < count; i += 1)
-			this.rockets.push({ x: w * (0.1 + 0.8 * ((i * 0.618 + Math.random() * 0.15) % 1)), y0: h, y1: h * rand(0.1, 0.36), at: t + i * gap, hue: Math.floor(rand(0, COLOURS.length)), done: false });
+			this.rockets.push({ x: w * place((i * 0.618 + Math.random() * 0.15) % 1), y0: h, y1: h * (clear && h > w ? rand(0.03, 0.13) : rand(0.1, 0.36)), at: t + i * gap, hue: Math.floor(rand(0, COLOURS.length)), done: false });
 	}
 
 	private throwFood(x: number, y: number, vx: number, vy: number, at: number) {
@@ -202,7 +208,7 @@ export class WinShow {
 		const { power, max } = this.look;
 		const [w, h] = this.size;
 		const s = Math.min(w, h);
-		this.fire += ((max ? 0.42 + 0.05 * Math.sin(t * 2.1) : 0.05 + power * 0.34) - this.fire) * Math.min(1, dt * 2.6);
+		this.fire += ((max ? (game.winShow?.raised ? 0.33 : 0.42) + 0.05 * Math.sin(t * 2.1) : 0.05 + power * 0.34) - this.fire) * Math.min(1, dt * 2.6);
 		this.flash *= Math.exp(-dt * 7);
 		const { gl } = this;
 		const tall = h > w;
@@ -215,7 +221,7 @@ export class WinShow {
 			gl.uniform1f(this.at.uSide, max ? Math.min(1, this.fire * 2) : 0);
 			gl.uniform1f(this.at.uBeam, max ? 1.15 : 0.35 + power * 0.6);
 			gl.uniform1f(this.at.uBoom, Math.max(0, t - this.boomAt));
-			gl.uniform1f(this.at.uFlash, this.flash);
+			gl.uniform1f(this.at.uFlash, this.flash * (game.winShow?.fire === 'green' ? 0.45 : 1));
 			gl.uniform2f(this.at.uAt, 0.5, 0.54);
 			gl.drawArrays(gl.TRIANGLES, 0, 3);
 		}

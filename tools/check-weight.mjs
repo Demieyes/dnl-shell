@@ -4,7 +4,7 @@
 //   DNL_GAME=<id> pnpm build && node tools/check-weight.mjs <id>          (or package-release.mjs, which builds)
 //
 // Fails when: a phone has to fetch more than 10 MB before it can tap to continue (15 MB on a desktop); the build is over
-// 60 MB; the bonus scene is the main scene's picture; a paying symbol has no win move (game.react, or its own clip);
+// 75 MB (our own limit, not Engine's; it was 60 until sharper win-screen clips, 28 Dec 2026); the bonus scene is the main scene's picture; a paying symbol has no win move (game.react, or its own clip);
 // the replay card does not fit one of Engine's sizes.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -22,7 +22,7 @@ const rows = [];
 const check = (name, ok, say) => rows.push([ok ? 'PASS' : 'FAIL', name, say]);
 
 const all = fs.readdirSync(build, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).reduce((sum, entry) => sum + fs.statSync(path.join(entry.parentPath, entry.name)).size, 0);
-check('whole build', all <= 60 * MB, `${(all / MB).toFixed(1)} MB (limit 60)`);
+check('whole build', all <= 75 * MB, `${(all / MB).toFixed(1)} MB (limit 75)`);
 
 // the two scenes, side by side: how different are they on average, colour by colour
 for (const name of ['', '.portrait']) {

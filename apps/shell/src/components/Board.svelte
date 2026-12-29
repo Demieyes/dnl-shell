@@ -31,6 +31,7 @@
 	import GrabPop from './GrabPop.svelte';
 	import TeaseStorm from './TeaseStorm.svelte';
 	import TeaseFire from './TeaseFire.svelte';
+	import TeaseBrew from './TeaseBrew.svelte';
 	import BoardFrame from './BoardFrame.svelte';
 	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 	import { afterTitle } from '../shell/preload';
@@ -110,6 +111,20 @@
 	const strip = game.tease?.style === 'blaze' && game.tease.fire && fileUrl(game.tease.fire.src);
 	if (strip) Assets.load(strip).catch(() => undefined);
 
+	// the reels still turning while the board waits for its last bonus symbol
+	const waiting = $derived.by(() => {
+		const from = context.stateGame.teaseFrom;
+		return from === null ? [] : Array.from({ length: numReels - from }, (_, i) => from + i);
+	});
+
+	/** where the bonus symbols already down lie, for the brew tease */
+	const landed = $derived(
+		context.stateGame.teaseFrom === null || game.tease?.style !== 'brew' ? [] : context.stateGame.board.slice(0, context.stateGame.teaseFrom).flatMap((reel, reelIndex) =>
+			reel.reelState.symbols.flatMap((symbol, row) => (row > 0 && row <= numRows && symbol.rawSymbol.scatter ? [{ x: (reelIndex + 0.5) * SYMBOL_SIZE, y: (row - 0.5) * SYMBOL_SIZE }] : [])),
+		),
+	);
+
+
 	context.stateGameDerived.enhancedBoard.readyToSpinEffect();
 </script>
 
@@ -124,6 +139,7 @@
 <BoardContext animate={false}>
 	<BoardContainer>
 		<Rectangle isMask x={-SYMBOL_SIZE} width={layout.width + SYMBOL_SIZE * 2} height={layout.height} />
+		{#if game.tease?.style === 'brew'}<TeaseBrew part="back" reels={waiting} height={layout.height} rows={numRows} bonus={landed} />{/if}
 		{@render symbols()}
 	</BoardContainer>
 </BoardContext>
@@ -179,15 +195,21 @@
 			{@const from = context.stateGame.teaseFrom}
 			{#if game.tease?.style === 'storm'}
 				<TeaseStorm {from} height={layout.height} color={game.tease.color} />
+			{:else if game.tease?.style === 'brew'}
+				<TeaseBrew
+					part="front"
+					reels={waiting}
+					height={layout.height}
+					rows={numRows}
+					bonus={landed}
+				/>
 			{:else if game.tease?.style === 'blaze'}
 				<TeaseFire
 					reels={Array.from({ length: numReels - from }, (_, i) => from + i)}
 					height={layout.height}
 					rows={numRows}
 					color={game.tease.color}
-					bonus={context.stateGame.board.slice(0, from).flatMap((reel, reelIndex) =>
-						reel.reelState.symbols.flatMap((symbol, row) => (row > 0 && row <= numRows && symbol.rawSymbol.scatter ? [{ x: (reelIndex + 0.5) * SYMBOL_SIZE, y: (row - 0.5) * SYMBOL_SIZE }] : [])),
-					)}
+					bonus={landed}
 				/>
 			{:else}
 			<!-- as in Vampire Bride: a rose glow over the one reel that is about to stop -->

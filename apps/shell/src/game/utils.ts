@@ -1,3 +1,6 @@
+import { noAlphaVideo } from '../shell/preload';
+import { fileUrl } from './assets';
+import { game } from './gameConfig';
 import { createPlayBookUtils } from 'utils-book';
 
 import { SYMBOL_SIZE, REEL_PADDING } from './constants';
@@ -13,6 +16,8 @@ export const playBet = async (bet: Bet) => {
 	newRound();
 	const last = [...bet.state].reverse().find((event) => event.type === 'finalWin');
 	stateShell.roundWin = last && 'amount' in last ? last.amount : 0;
+	// the max win's clips are big and rare: fetched as its round starts, so they are there when it goes off
+	if (bet.state.some((event) => event.type === 'wincap')) for (const name of game.winShow?.hero ?? []) { const url = fileUrl(`character/${name}.${noAlphaVideo ? 'webp' : 'webm'}`); if (url) void fetch(url).then((file) => file.blob()).catch(() => undefined); }
 	await playBookEvents(bet.state);
 	stateShell.canStop = false;
 	stateShell.hurry = false;

@@ -4,6 +4,7 @@
 	import { getContext } from '../game/context';
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
+	import { softPicture } from './preload';
 
 	// game.cardScene: the scene stays bright and in the game's colours, and the character stands in it, celebrating
 	// (reviewer, Dec 2026: the bonus's start and total cards were text on black, the dullest screens in the game)
@@ -14,6 +15,7 @@
 	const context = getContext();
 	const upright = $derived(['portrait', 'tablet'].includes(context.stateLayoutDerived.layoutType()));
 	const picture = $derived(assetUrl(`background.${lively && bonus ? 'bonus' : 'base'}${upright ? '.portrait' : ''}`));
+	const soft = $derived(softPicture(picture));
 	const motes = Array.from({ length: 14 }, (_, index) => ({
 		left: (index * 43 + 9) % 100,
 		top: (index * 67 + 13) % 100,
@@ -24,7 +26,7 @@
 </script>
 
 <div class="backdrop" aria-hidden="true">
-	{#if picture}<div class="picture" class:lively class:bright={lively?.bright} style:background-image="url({picture})"></div>{/if}
+	{#if picture}<div class="picture" class:lively class:bright={lively?.bright} class:soft={Boolean(soft)} style:background-image="url({soft ?? picture})"></div>{/if}
 	{#if lively}<div class="vignette" class:bright={lively.bright} style:--glow={lively.glow}></div>{/if}
 	{#if figureUrl}<img class="figure" class:upright class:truck={Boolean(game.road)} src={figureUrl} style:right={upright ? undefined : lively?.figureRight} alt="" draggable="false" />{/if}
 	{#each motes as mote}
@@ -53,6 +55,7 @@
 		filter: blur(max(1.6vmin, 10px)) brightness(0.3) saturate(0.4);
 	}
 
+	.picture.soft.soft.soft { filter: none; }
 	.picture.lively { filter: blur(max(0.7vmin, 4px)) brightness(0.62) saturate(1.05); }
 	.picture.lively.bright { filter: blur(max(0.5vmin, 3px)) brightness(0.92) saturate(1.12); }
 	.vignette.bright { opacity: 0.55; }

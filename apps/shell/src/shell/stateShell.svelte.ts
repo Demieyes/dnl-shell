@@ -158,7 +158,7 @@ const tierForMultiple = (multiple: number): WinTier | null => {
 };
 
 /** How long the wipe takes; the scene changes under it at the half-way point. */
-export const WIPE_MS = game.wipe?.tide ? 2700 : 1900;
+export const WIPE_MS = game.wipe?.rider ? 2500 : game.wipe?.tide ? 2700 : 1900;
 let wipes = 0;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const wipe = async (mid: () => void, quiet = false) => {

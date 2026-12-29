@@ -34,6 +34,15 @@
 		const timer = setTimeout(() => (act += 1), game.character?.clipLengths?.[acts[act % acts.length]] ?? 3000);
 		return () => clearTimeout(timer);
 	});
+	const films = $state<HTMLVideoElement[]>([]);
+	let shown = $state(-1);
+	$effect(() => {
+		if (pictures || !lit || !acts.length) return;
+		const film = films[act % acts.length];
+		if (!film) return;
+		film.currentTime = 0;
+		film.play().catch(() => undefined);
+	});
 	const fade = (_node: Element, { hold = false }: { hold?: boolean }) => ({ duration: 200, css: (t: number) => (hold ? 'z-index:1' : `opacity:${t};z-index:2`) });
 
 	onMount(() => {
@@ -83,15 +92,15 @@
 <div class="show" class:max class:lit bind:clientWidth={w} bind:clientHeight={h} aria-hidden="true">
 	<div class="layer" bind:this={behind}></div>
 	{#if clip}
-		<div class="hero">
-			{#if lit}
-				{#key act}
-					{#if pictures}
-						<img style:scale={zoom} src="{clip}#{act}" alt="" in:fade={{}} out:fade={{ hold: true }} />
-					{:else}
-						<video style:scale={zoom} src={clip} autoplay muted playsinline onended={() => (act += 1)} in:fade={{}} out:fade={{ hold: true }}></video>
-					{/if}
-				{/key}
+		<div class="hero" class:raised={game.winShow?.raised}>
+			{#if pictures}
+				{#if lit}{#key act}<img style:scale={zoom} src="{clip}#{act}" alt="" in:fade={{}} out:fade={{ hold: true }} />{/key}{/if}
+			{:else}
+				<!-- all her clips wait here from the start: the next one is shown once it is really running, and the last one stands
+				     on its final frame until then, so she is never gone (28 Dec 2026) -->
+				{#each acts as name, i (name)}
+					<video bind:this={films[i]} class:up={lit && shown === i} style:scale={game.character?.clipZoom?.[name] ?? 1} src={fileUrl(`character/${name}.webm`)} preload="auto" muted playsinline onplaying={() => (shown = i)} onended={() => (act += 1)}></video>
+				{/each}
 			{/if}
 		</div>
 	{/if}
@@ -110,9 +119,14 @@
 	.hero { position: absolute; left: 50%; bottom: -20vh; height: 116vh; aspect-ratio: 9 / 16; translate: -50% 0; }
 	.lit .hero { animation: rise 900ms cubic-bezier(0.2, 1.25, 0.4, 1) both; }
 	.hero video, .hero img { position: absolute; inset: auto 0 0 0; width: 100%; height: auto; transform-origin: 50% 100%; }
+	.hero video { opacity: 0; transition: opacity 0s 200ms; }
+	.hero video.up { opacity: 1; z-index: 2; transition: opacity 200ms; }
 	/* (on the clip, not on the box: his arms reach out past the box) */
 	.hero video, .hero img { -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 97%); mask-image: linear-gradient(180deg, #000 80%, transparent 97%); filter: drop-shadow(0 0 3vh rgba(255, 140, 30, 0.75)); }
 	:global(.dnl[data-layout='portrait']) .hero { height: 78vh; bottom: 4vh; }
+	/* game.winShow.raised: the title goes under the face, not across it */
+	.hero.raised { bottom: -7vh; }
+	:global(.dnl[data-layout='portrait']) .hero.raised { bottom: 15vh; }
 	@keyframes dark { from { background: rgba(8, 3, 1, 0); } }
 	@keyframes rise { 0% { transform: translateY(70%) scale(0.7); opacity: 0; } 35% { opacity: 1; } 100% { transform: none; } }
 	@keyframes jolt { 12% { transform: translate(-1.2vh, 1vh) scale(1.04); } 26% { transform: translate(1vh, -0.9vh) scale(1.04); } 42% { transform: translate(-0.7vh, -0.5vh) scale(1.03); } 60% { transform: translate(0.4vh, 0.3vh) scale(1.02); } }

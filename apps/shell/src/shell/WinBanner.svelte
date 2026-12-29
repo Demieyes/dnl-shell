@@ -202,7 +202,7 @@
 	{/if}
 
 	{#if game.road && isMax && done}<div class="blast" aria-hidden="true"></div>{/if}
-	<div class="inner" class:show={Boolean(game.winShow)} class:max={isMax} class:waiting={!hit}>
+	<div class="inner" class:show={Boolean(game.winShow)} class:max={isMax} class:under={isMax && game.winShow?.raised} class:waiting={!hit}>
 		{#key `${shownTier}${hit}`}
 			{#if lettering}
 				<span class="lettering"><img src={lettering} alt={shownTier} draggable="false" />{#if game.winShow}<i class="gleam" style:--art="url({lettering})"></i>{/if}<Bolts asset="banner.{shownTier}" /></span>
@@ -379,6 +379,9 @@
 	.inner.max { margin-top: 44vh; }
 	.max .lettering { width: calc(900 * var(--u)); }
 	:global(.dnl[data-layout='portrait']) .inner.max { margin-top: 34vh; }
+	.inner.max.under { margin-top: 45vh; }
+	.under .lettering { width: calc(720 * var(--u)); }
+	:global(.dnl[data-layout='portrait']) .inner.max.under { margin-top: 36vh; }
 	.max .amount { animation: throb 700ms ease-in-out infinite alternate; }
 	.times { opacity: 0; line-height: 1.1; }
 	.times.done { opacity: 1; animation: slam 420ms cubic-bezier(0.2, 1.5, 0.4, 1) both; }
