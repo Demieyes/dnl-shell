@@ -68,7 +68,7 @@ export type GameDefinition = {
 	/** a wild's multiplier on a bold round badge in its corner, in place of plain lettering across it */
 	wildBadge?: boolean;
 	/** the bonus's start and total cards show the bonus scene in full colour with the character in it (decor/card-start.webp, card-end.webp) */
-	cardScene?: { /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean; /** how far the character stands from the right edge, lying screens (default 3vw) */ figureRight?: string; /** the same on upright screens (default -4vw) */ uprightRight?: string };
+	cardScene?: { /** her clips on the two cards (character/<name>), so she acts there and does not stand still */ clips?: { start?: string; end?: string }; /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean; /** how far the character stands from the right edge, lying screens (default 3vw) */ figureRight?: string; /** the same on upright screens (default -4vw) */ uprightRight?: string };
 	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' | 'sauce' };
 	/** realistic effects: blast, a see-through cannon-blast clip (e.g. 'fx/cannon-blast', .webm with a .webp beside it), fire to the right,
 	 *  played in place of the drawn flash and smoke wherever a cannon fires */
@@ -80,6 +80,8 @@ export type GameDefinition = {
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: {
+		/** painted labels in place of outlined pills: the "win up to" sign and one for each film (tools: the game's own make_signs.py); the films wear ui/deck-frame.webp */
+		signs?: { max: string; films: string[] };
 		/** the loading bar's ends: round shields unless 'bubble' (glossy potion bubbles) */
 		caps?: 'bubble' | `symbol:${string}`;
 		maxWin?: boolean;

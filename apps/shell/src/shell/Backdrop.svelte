@@ -4,13 +4,25 @@
 	import { getContext } from '../game/context';
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
-	import { softPicture } from './preload';
+	import { noAlphaVideo, softPicture } from './preload';
 
 	// game.cardScene: the scene stays bright and in the game's colours, and the character stands in it, celebrating
 	// (reviewer, Dec 2026: the bonus's start and total cards were text on black, the dullest screens in the game)
 	const { figure, bonus = false }: { figure?: 'start' | 'end'; bonus?: boolean } = $props();
 	const lively = game.cardScene;
 	const figureUrl = figure && lively ? fileUrl(`decor/card-${figure}.webp`) : undefined;
+
+	// she really moves on the cards (game.cardScene.clips): a still picture that only sways was called out (Dylan, 28 Dec 2026).
+	// The still stands in only if her clip is slow to come.
+	const clip = figure ? lively?.clips?.[figure] : undefined;
+	const clipUrl = clip ? fileUrl(`character/${clip}.${noAlphaVideo ? 'webp' : 'webm'}`) : undefined;
+	let moving = $state(false);
+	let late = $state(false);
+	$effect(() => {
+		if (!clipUrl) return;
+		const timer = setTimeout(() => (late = true), 900);
+		return () => clearTimeout(timer);
+	});
 
 	const context = getContext();
 	const upright = $derived(['portrait', 'tablet'].includes(context.stateLayoutDerived.layoutType()));
@@ -28,7 +40,12 @@
 <div class="backdrop" aria-hidden="true">
 	{#if picture}<div class="picture" class:lively class:bright={lively?.bright} class:soft={Boolean(soft)} style:background-image="url({soft ?? picture})"></div>{/if}
 	{#if lively}<div class="vignette" class:bright={lively.bright} style:--glow={lively.glow}></div>{/if}
-	{#if figureUrl}<img class="figure" class:upright class:truck={Boolean(game.road)} src={figureUrl} style:right={upright ? lively?.uprightRight : lively?.figureRight} alt="" draggable="false" />{/if}
+	{#if clipUrl && noAlphaVideo}
+		<img class="figure film" class:upright src={clipUrl} alt="" draggable="false" />
+	{:else if clipUrl}
+		<video class="figure film" class:upright class:moving src={clipUrl} autoplay loop muted playsinline preload="auto" onplaying={() => (moving = true)}></video>
+	{/if}
+	{#if figureUrl && (!clipUrl || (late && !moving && !noAlphaVideo))}<img class="figure" class:upright class:truck={Boolean(game.road)} src={figureUrl} style:right={upright ? lively?.uprightRight : lively?.figureRight} alt="" draggable="false" />{/if}
 	{#each motes as mote}
 		<i
 			style:left="{mote.left}%"
@@ -74,6 +91,10 @@
 		animation: enter 560ms 160ms cubic-bezier(0.25, 1.5, 0.45, 1) both, sway 3.4s 800ms ease-in-out infinite;
 	}
 	.figure.upright { right: -4vw; bottom: -5vh; height: 42vh; }
+	/* her film: she stands in the lower half of it, feet on its bottom edge */
+	.figure.film { right: 0; bottom: -4vh; height: 118vh; aspect-ratio: 9 / 16; filter: none; animation: enter 560ms 160ms cubic-bezier(0.25, 1.5, 0.45, 1) both; }
+	.figure.film.upright { right: -4vw; bottom: 3vh; height: 52vh; }
+	video.film:not(.moving) { visibility: hidden; }
 	/* Gear Jammer: the whole truck and him, all in view: in the middle over the line that says to press, or beside the words
 	   (the picture is 1000 x 741) */
 	.figure.upright.truck { --w: min(92vw, 47vh); width: var(--w); height: auto; right: calc(50vw - var(--w) / 2); bottom: 15vh; }

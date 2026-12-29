@@ -70,6 +70,8 @@
 				return src ? [{ src, title: callout.title, poster: fileUrl(`cards/callout-${index + 1}.jpg`) }] : [];
 			})
 		: [];
+	// game.titleScreen.signs: the labels are things from the game's world, not outlined pills (Dylan, 28 Dec 2026: "generic")
+	const signs = game.titleScreen?.signs;
 	const exit = game.titleScreen?.exit;
 	const ship = exit?.style === 'sail' ? fileUrl('decor/ship.png') : undefined;
 	let root: HTMLElement | undefined = $state();
@@ -142,7 +144,11 @@
 
 	<div class="tlogo"><LogoArt /></div>
 	{#if game.titleScreen?.maxWin !== false}
-		<div class="max">WIN UP TO <b>{maxWin.toLocaleString('en-US')}x</b></div>
+		{#if signs}
+			<div class="sign"><img src={fileUrl(signs.max)} alt="Win up to {maxWin.toLocaleString('en-US')}x" draggable="false" /></div>
+		{:else}
+			<div class="max">WIN UP TO <b>{maxWin.toLocaleString('en-US')}x</b></div>
+		{/if}
 	{/if}
 
 	{#if idle || poster}
@@ -159,11 +165,14 @@
 
 	{#if films.length}
 		<div class="films" class:column={game.titleScreen?.filmsColumn}>
-			{#each films as film}
-				<figure class="film">
+			{#each films as film, i}
+				<figure class="film" class:carved={Boolean(signs)}>
+					<div class="screen">
+					{#if signs}<i class="wood" style:border-image-source="url({fileUrl('ui/deck-frame.webp')})"></i>{/if}
 					<!-- (the film is fetched once the game itself is in: until then its still stands there) -->
 					<video src={percent >= 100 ? film.src : undefined} poster={film.poster} autoplay muted loop playsinline disablepictureinpicture preload="auto"></video>
-					<figcaption>{film.title}</figcaption>
+					</div>
+					{#if signs?.films[i]}<img class="tag" class:second={i % 2 === 1} src={fileUrl(signs.films[i])} alt={film.title} draggable="false" />{:else}<figcaption>{film.title}</figcaption>{/if}
 				</figure>
 			{/each}
 		</div>
@@ -260,7 +269,7 @@
 	.startReplay.on { background: linear-gradient(90deg, #ffd21f, #ffa20a); }
 	.replayCard .note { margin: 0; font-size: calc(1.8 * var(--r)); color: #8f96ab; }
 	/* the replay panel takes the middle of the screen: the title, max-win badge and loading bar step aside */
-	.title.replaying .tlogo, .title.replaying .max, .title.replaying .bar, .title.replaying .films { display: none; }
+	.title.replaying .tlogo, .title.replaying .max, .title.replaying .sign, .title.replaying .bar, .title.replaying .films { display: none; }
 
 
 	.leaving { pointer-events: none; }
@@ -374,6 +383,22 @@
 		white-space: nowrap;
 		animation: pop 700ms 150ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 	}
+	/* a board on two ropes: it hangs from behind the logo and swings a little */
+	.sign { position: absolute; left: 50%; top: calc(3vh + 35.6 * var(--t)); width: calc(48 * var(--t)); margin-left: calc(-24 * var(--t)); animation: pop 700ms 150ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+	.sign img { display: block; width: 100%; height: auto; transform-origin: 50% -30%; animation: swing 4.6s ease-in-out infinite; filter: drop-shadow(0 calc(0.8 * var(--t)) calc(1 * var(--t)) rgba(10, 2, 14, 0.55)); }
+	.tlogo { z-index: 1; }
+	@keyframes swing { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.1deg); } }
+	/* the films in the game board's own carved frame, their names on torn potion labels tied under it */
+	.screen { position: relative; }
+	.film.carved video { border-radius: 0; box-shadow: none; }
+	.wood { position: absolute; z-index: 1; inset: calc(var(--w) * -0.62); --w: 2.7vmin; border: var(--w) solid transparent; border-image-slice: 150; border-image-width: 1.75; pointer-events: none; }
+	.film.carved { filter: drop-shadow(0 0.9vmin 1.4vmin rgba(10, 2, 14, 0.6)); }
+	.tag { position: relative; z-index: 0; display: block; width: 88%; margin: 0.2vmin auto 0; transform-origin: 50% 0; animation: swing 3.9s ease-in-out infinite; }
+	.tag.second { animation-duration: 4.4s; animation-delay: -1.7s; }
+	.films:has(.carved) { gap: 2.6vh; top: 23vh; left: 3vw; }
+	.portrait .films.column:has(.carved) { gap: 1.4vh; top: max(31vh, calc(3vh + 59 * var(--t))); }
+	.portrait .carved .wood { --w: 2.4vmin; }
+	@media (prefers-reduced-motion: reduce) { .sign img, .tag { animation: none; } }
 	.max b { font-weight: 400; color: #ffd24a; }
 
 	/* the character stands on the right, feet below the bottom edge, facing in */

@@ -8,7 +8,7 @@
 	import { BaseSprite, Circle, Container, Sprite, Text, Rectangle } from 'pixi-svelte';
 
 	import { hasAsset } from '../game/assets';
-	import { SYMBOL_SIZE } from '../game/constants';
+	import { SYMBOL_SIZE, WILD_BADGE } from '../game/constants';
 	import type { SymbolState, RawSymbol } from '../game/types';
 	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 	import { game } from '../game/gameConfig';
@@ -278,9 +278,9 @@
 	{#if props.rawSymbol.multiplier && props.rawSymbol.multiplier > 1 && game.wildBadge}
 		<!-- game.wildBadge: the number on a bold round badge in the corner, where the spots show theirs (SpotMark.svelte) -->
 		{@const m = props.rawSymbol.multiplier}
-		<Container x={SYMBOL_SIZE * 0.27} y={-SYMBOL_SIZE * 0.27} scale={1 + 0.5 * bump.current}>
-			<Circle anchor={0.5} diameter={SYMBOL_SIZE * 0.56} backgroundColor={m >= 6 ? 0xe0208c : m >= 4 ? 0xf09a10 : 0x3f9e1c} borderColor={0xffffff} borderWidth={7} />
-			<Text anchor={0.5} text={`x${m}`} style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * (m > 9 ? 0.25 : 0.32), fill: 0xffffff, stroke: { color: 0x250a33, width: 9, join: 'round' } }} />
+		<Container x={SYMBOL_SIZE * (0.5 - WILD_BADGE / 2 - 0.01)} y={-SYMBOL_SIZE * (0.5 - WILD_BADGE / 2 - 0.01)} scale={1 + 0.3 * bump.current}>
+			<Circle anchor={0.5} diameter={SYMBOL_SIZE * WILD_BADGE} backgroundColor={m >= 6 ? 0xe0208c : m >= 4 ? 0xf09a10 : 0x3f9e1c} borderColor={0xffffff} borderWidth={4.5} />
+			<Text anchor={0.5} text={`x${m}`} style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * WILD_BADGE * (m > 9 ? 0.47 : 0.58), fill: 0xffffff, stroke: { color: 0x250a33, width: 6, join: 'round' } }} />
 		</Container>
 	{:else if props.rawSymbol.multiplier && props.rawSymbol.multiplier > 1}
 		<Text

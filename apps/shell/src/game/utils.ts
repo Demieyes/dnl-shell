@@ -1,6 +1,7 @@
 import { noAlphaVideo } from '../shell/preload';
 import { fileUrl } from './assets';
-import { game } from './gameConfig';
+import { game, features, BASE_MODE } from './gameConfig';
+import { stateUrlDerived } from 'state-shared';
 import { createPlayBookUtils } from 'utils-book';
 
 import { SYMBOL_SIZE, REEL_PADDING } from './constants';
@@ -27,6 +28,9 @@ export const playBet = async (bet: Bet) => {
 		stateShell.deadSpins = 0;
 		stateShellDerived.react('letdown');
 	}
+	// one buy, one round: what was bought is let go when its round is over, or the next press of Spin would buy it again at
+	// full price (Dylan, 28 Dec 2026). An enhancer (kind 'chance') is meant to stay on and does; so does a replay's own mode.
+	if (!stateUrlDerived.replay() && features.some((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance')) stateShellDerived.arm(BASE_MODE);
 };
 
 // A round interrupted part-way (a reload during a bonus) resumes from the event

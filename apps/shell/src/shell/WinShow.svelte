@@ -125,7 +125,7 @@
 	.hero video, .hero img { -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 97%); mask-image: linear-gradient(180deg, #000 80%, transparent 97%); filter: drop-shadow(0 0 3vh rgba(255, 140, 30, 0.75)); }
 	:global(.dnl[data-layout='portrait']) .hero { height: 78vh; bottom: 4vh; }
 	/* game.winShow.raised: the title goes under the face, not across it */
-	.hero.raised { bottom: -7vh; }
+	.hero.raised { bottom: 0; }
 	:global(.dnl[data-layout='portrait']) .hero.raised { bottom: 15vh; }
 	@keyframes dark { from { background: rgba(8, 3, 1, 0); } }
 	@keyframes rise { 0% { transform: translateY(70%) scale(0.7); opacity: 0; } 35% { opacity: 1; } 100% { transform: none; } }

@@ -80,3 +80,6 @@ export const SPIN_OPTIONS_FASTEST = {
 	reelPreSpinSpeed: 7,
 	reelSpinSpeed: 7,
 };
+
+/** a wild's multiplier badge, in symbols across: in its corner, never over the word WILD (0.56 was "to big", Dylan, 28 Dec 2026; tools/check-polish.mjs) */
+export const WILD_BADGE = 0.38;

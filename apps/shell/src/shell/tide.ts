@@ -102,6 +102,10 @@ if (typeof window !== 'undefined' && game.cardScene)
 		for (const scene of ['bonus', 'base']) await soften(assetUrl(`background.${scene}${upright ? '.portrait' : ''}`), b, s, k);
 		await ready(fileUrl('decor/card-start.webp'));
 		await ready(fileUrl('decor/card-end.webp'));
+		for (const clip of Object.values(game.cardScene!.clips ?? {})) {
+			const url = fileUrl(`character/${clip}.${noAlphaVideo ? 'webp' : 'webm'}`);
+			if (url) await fetch(url).then((file) => file.blob()).catch(() => undefined);
+		}
 	});
 
 if (typeof window !== 'undefined' && game.wipe?.tide)

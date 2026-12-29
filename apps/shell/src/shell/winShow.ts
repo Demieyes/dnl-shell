@@ -193,6 +193,13 @@ export class WinShow {
 
 	private throwFood(x: number, y: number, vx: number, vy: number, at: number) {
 		if (this.foods.length > 70) return;
+		// with her in the middle they fly up on her two sides and away from her, never over her face
+		if (this.look.max && game.winShow?.raised) {
+			const w = this.size[0];
+			const side = x < w / 2 ? -1 : 1;
+			x = side < 0 ? Math.min(x, w * 0.17) : Math.max(x, w * 0.83);
+			vx = side * Math.abs(vx) * 0.45;
+		}
 		this.foods.push({ x, y, vx, vy, r: rand(0.055, 0.1) * Math.min(...this.size) * (this.look.max ? 1.15 : 1), rot: rand(0, 6), vr: rand(-5, 5), flip: rand(0, 6), vf: rand(2, 7), pic: Math.floor(rand(0, Math.max(1, this.pics.length))), at });
 	}
 
