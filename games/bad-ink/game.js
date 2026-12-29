@@ -30,8 +30,8 @@ export default {
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: 'Bat Attack', line: 'One spin with wild bats on reels 2 and 3', featureSlot: 4, video: 'cards/intro-1.mp4' },
-			{ title: 'Max Husband', line: 'A 3% chance at the 50,000x max win', featureSlot: 6, video: 'cards/intro-2.mp4' },
+			{ title: 'Cover-Up', line: 'Covered bottle colours turn into wild ink', featureSlot: 7, video: 'cards/intro-1.mp4' },
+			{ title: 'Max Ink', line: 'A 3% chance at the 50,000x max win', featureSlot: 6, video: 'cards/intro-2.mp4' },
 		],
 	},
 
@@ -67,63 +67,65 @@ export default {
 		},
 	},
 
+	// Cover-Up (Dylan, 29 Dec 2026: "what if instead it turned them into a wild"; "they feel they only need one more symbol turned
+	// into a wild for a huge win"). Every number in these lines is measured from the published maths (math/mode_stats.json).
 	features: [
-		{ slot: 1, mode: 'boost', name: 'Bonus Boost', line: 'Bat Swarm lands about five times as often.', rating: 2 },
-		{ slot: 2, mode: 'blood', name: 'Blood Moon', line: 'Every bonus that lands is Super or Royal Bat Swarm.', rating: 3 },
-		{ slot: 3, mode: 'crown', name: 'Royal Hunt', line: 'Every bonus that lands is Royal Bat Swarm.', rating: 4 },
-		{ slot: 4, mode: 'attack', name: 'Bat Attack', line: 'One spin with a wild bat on reels 2 and 3, sometimes reel 4.', rating: 4 },
-		{ slot: 5, mode: 'spins', name: 'Bat Swarm Spin', line: 'One spin with a wild bat on reels 2, 3 and 4, sometimes reel 5.', rating: 5 },
+		{ slot: 1, mode: 'boost', name: 'Walk-In Special', line: 'Cover-Up lands about five and a half times as often.', rating: 2 },
+		{ slot: 2, mode: 'blood', name: 'Regulars Only', line: 'Every bonus that lands is Super Cover-Up or Blackout.', rating: 3 },
+		{ slot: 3, mode: 'crown', name: 'VIP Chair', line: 'Every bonus that lands is Blackout.', rating: 4 },
+		{ slot: 4, mode: 'attack', name: 'Touch-Up', line: 'One spin with 3 bottle colours covered in wild ink, often a 4th.', rating: 4 },
+		{ slot: 5, mode: 'spins', name: 'Full Sleeve', line: 'One spin with all 5 bottle colours covered in wild ink.', rating: 5 },
 		{
 			slot: 6,
 			mode: 'maxh',
-			name: 'Max Husband',
-			// Dec 2026, like the Bride's Max Bride: a chance at max win; every other spin still pays (maths: 1 in 33)
-			line: 'A chance at the 50,000x max win. Every other spin still pays: high symbols with wild bats.',
+			name: 'Max Ink',
+			line: 'A chance at the 50,000x max win. Every other spin still pays: 4 bottle colours covered in wild ink, sometimes all 5.',
 			rating: 5,
-			chances: [['50,000x max win', 3.0], ['High-symbol spin with wild bats', 97.0]],
+			chances: [['50,000x max win', 3.0], ['Spin with 4 or 5 colours covered', 97.0]],
 		},
-		{ slot: 7, mode: 'swarm', name: 'Bat Swarm', line: '10 free spins. Two bats start on reel 5.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Super Bat Swarm', line: '12 free spins. Three bats start on reel 5 and more bats land.', rating: 4 },
+		{ slot: 7, mode: 'swarm', name: 'Cover-Up', line: '10 free spins. 1 bottle colour starts covered.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Super Cover-Up', line: '8 free spins. 2 bottle colours start covered.', rating: 4 },
 		{
 			slot: 9,
 			mode: 'mystery',
-			name: 'Mystery Coffin',
-			line: 'Always a bonus: Bat Swarm, Super or Royal Bat Swarm.',
+			name: 'Mystery Ink',
+			line: 'Always a bonus: Cover-Up, Super Cover-Up or Blackout.',
 			rating: 5,
 			// measured from the published maths (books_mystery weighted by lookUpTable_mystery_0), checked by tools/check-wins.py
-			chances: [['Bat Swarm', 47.5], ['Super Bat Swarm', 41.0], ['Royal Bat Swarm', 11.5]],
+			chances: [['Cover-Up', 45.3], ['Super Cover-Up', 40.6], ['Blackout', 14.1]],
 		},
 	],
 
 	strictLadder: true,
 
 	bonus: {
-		name: 'Bat Swarm',
+		name: 'Cover-Up',
 		triggerSymbol: 'S',
 		triggerCount: 3,
-		tiers: { 3: 'Bat Swarm', 4: 'Super Bat Swarm', 5: 'Royal Bat Swarm' },
-		// Royal Bat Swarm has no buy of its own, so its start card borrows Royal Hunt's picture.
+		tiers: { 3: 'Cover-Up', 4: 'Super Cover-Up', 5: 'Blackout' },
+		// Blackout has no buy of its own, so its start card borrows VIP Chair's picture.
 		tierSlots: { 3: 7, 4: 8, 5: 3 },
 		tierLines: {
-			3: '10 free spins · 2 bats to start · they step one reel left each spin',
-			4: '12 free spins · 3 bats to start · they step one reel left each spin',
-			5: '15 free spins · 4 bats to start · pays at least 1,000x',
+			3: '10 free spins · 1 bottle colour covered · every needle covers one more',
+			4: '8 free spins · 2 bottle colours covered · every needle covers one more',
+			5: '12 free spins · 3 bottle colours covered · pays at least 1,000x',
 		},
 	},
 
 	rules: [
 		'Wins pay for 3, 4 or 5 of the same symbol on reels next to each other, starting from the first reel, in any row: 1,024 ways.',
-		'The wild substitutes for every symbol except the bonus symbol. Wilds land on reels 2, 3 and 4.',
-		'A wild can carry a multiplier. Its multiplier applies to every win it is part of; multipliers on different reels multiply each other.',
-		'3 bonus symbols start Bat Swarm with 10 free spins, 4 start Super Bat Swarm with 12, and 5 start Royal Bat Swarm with 15.',
-		'Royal Bat Swarm always pays at least 1,000x the bet.',
-		'In the free spins wilds are bats. Bats start on reel 5 and more can land on reels 3, 4 and 5.',
-		'Before every free spin each bat moves one reel to the left and its multiplier goes up by 1. A bat on reel 2 flies away.',
-		'A bat that lands on another bat joins it and their multipliers are added, up to x100.',
-		'Bat Attack, Bat Swarm Spin and Max Husband are single spins with guaranteed wild bats. They do not start free spins.',
-		'Max Husband pays the 50,000x max win on about 1 in 33 rounds (3.0%). Every other round is a spin of high symbols with wild bats on reels 2, 3 and 4, sometimes reel 5.',
+		'The wild substitutes for every symbol except the bonus symbol. In the main game wilds land on reels 2, 3 and 4.',
+		'In the main game a wild can carry a multiplier of x2 or x3. It applies to every win the wild is part of; multipliers on different reels multiply each other.',
+		'3 bonus symbols start Cover-Up with 10 free spins, 4 start Super Cover-Up with 8, and 5 start Blackout with 12. Bonus symbols do not land in the free spins.',
+		'Blackout always pays at least 1,000x the bet.',
+		'In the free spins bottle colours get covered in ink. Every bottle of a covered colour pays as a wild on reels 2 to 5 and as the tiger on reel 1, for the rest of the free spins.',
+		'Colours are covered in this order: 10, J, Q, K, A. Cover-Up starts with 1 colour covered, Super Cover-Up with 2 and Blackout with 3.',
+		'The needle is a wild that lands on reel 3 in the free spins. Each needle covers the next colour before that spin pays.',
+		'Once all 5 colours are covered, each needle adds 1 to the win multiplier instead. The win multiplier multiplies every win for the rest of the free spins.',
+		'Touch-Up, Full Sleeve and Max Ink are single spins with colours already covered. They do not start free spins.',
+		'A Touch-Up or Full Sleeve spin can have a win multiplier of x2 or x3. A spin that reaches the max win can show a win multiplier of up to x100.',
+		'Max Ink pays the 50,000x max win on about 1 in 33 rounds (3.0%). Every other round is a spin with 4 colours covered, sometimes all 5.',
 		'The most a round can pay is 50,000x the bet. The round ends if that is reached.',
 	],
-
 	winTiers: { nice: 10, amazing: 50, epic: 50, mega: 100, insane: 500 },
 };

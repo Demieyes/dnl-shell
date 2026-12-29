@@ -108,7 +108,7 @@ if library:
 
 # 4. "lands about five times as often" on a chance feature must be what the maths does (Wicker Husband said five, the maths
 # gives three: found while submitting, Dec 2026). The first bonus size is the one the line names.
-WORDS = {"twice": 2, "two times": 2, "three times": 3, "four times": 4, "five times": 5, "six times": 6, "ten times": 10}
+WORDS = {"twice": 2, "two times": 2, "three times": 3, "four times": 4, "five times": 5, "five and a half times": 5.5, "six times": 6, "ten times": 10}
 if library:
     import zstandard
     def first_bonus(mode):
