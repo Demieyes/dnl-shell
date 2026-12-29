@@ -86,8 +86,8 @@
 		<div class="sign" class:portrait>
 			<img src={sign} alt="" />
 			<div class="words">
-				{#if stateYard.paying}<b>TOTAL</b><PaintedNumber text={money(stateYard.total)} height={fit(money(stateYard.total), portrait ? 0.6 : 0.36, portrait ? 2.1 : 1.3)} />
-				{:else}<b>SPINS LEFT</b>{#key stateYard.left}<span class="left"><PaintedNumber text={String(stateYard.left)} height="{size * (portrait ? 0.7 : 0.38)}px" /></span>{/key}{/if}
+				{#if stateYard.paying}<b>TOTAL</b><PaintedNumber text={money(stateYard.total)} height={fit(money(stateYard.total), portrait ? 0.5 : 0.28, portrait ? 2 : 1.25)} />
+				{:else}<b>SPINS LEFT</b>{#key stateYard.left}<span class="left"><PaintedNumber text={String(stateYard.left)} height="{size * (portrait ? 0.54 : 0.29)}px" /></span>{/key}{/if}
 			</div>
 			{#if stateYard.extra}{#key stateYard.extraKey}<span class="extra"><PaintedNumber text="+{stateYard.extra}" height="{size * 0.62}px" /></span>{/key}{/if}
 		</div>
@@ -150,7 +150,7 @@
 	.sign.portrait .words b { font-size: calc(var(--s) * 0.24); }
 	.sign > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 	@keyframes sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
-	.words { position: absolute; inset: 27% 4% 2%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+	.words { position: absolute; inset: 40% 4% 5%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 	.words b { font: 400 calc(var(--s) * 0.135) / 1 'Titan One', sans-serif; letter-spacing: 0.04em; color: #fff2e0; -webkit-text-stroke: calc(var(--s) * 0.045) #2a1005; paint-order: stroke fill; }
 	.left { display: block; animation: pop calc(320ms * var(--p)) cubic-bezier(0.3, 1.7, 0.5, 1) both; }
 	.extra { position: absolute; left: 100%; top: 26%; animation: extra 1500ms both; }

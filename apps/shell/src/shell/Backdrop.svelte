@@ -38,8 +38,8 @@
 	}));
 </script>
 
-<div class="backdrop" style:--film={lively?.filmHeight} style:--film-bottom={lively?.filmHeight ? '0' : undefined} aria-hidden="true">
-	{#if picture}<div class="picture" class:lively class:bright={lively?.bright} class:soft={Boolean(soft)} style:background-image="url({soft ?? picture})"></div>{/if}
+<div class="backdrop" style:--film={lively?.filmHeight} style:--film-up={lively?.uprightHeight} style:--film-bottom={lively?.filmHeight ? '0' : undefined} aria-hidden="true">
+	{#if picture}<div class="picture" class:lively class:bright={lively?.bright && !lively.crisp} class:crisp={lively?.crisp} class:soft={Boolean(soft) && !lively?.crisp} style:background-image="url({lively?.crisp ? picture : (soft ?? picture)})"></div>{/if}
 	{#if lively}<div class="vignette" class:bright={lively.bright} style:--glow={lively.glow}></div>{/if}
 	{#if clipUrl && noAlphaVideo}
 		<img class="figure film" style:scale={zoom} class:upright src={clipUrl} alt="" draggable="false" />
@@ -75,6 +75,7 @@
 
 	.picture.soft.soft.soft { filter: none; }
 	.picture.lively { filter: blur(max(0.7vmin, 4px)) brightness(0.62) saturate(1.05); }
+	.picture.lively.crisp { filter: brightness(0.62); }
 	.picture.lively.bright { filter: blur(max(0.5vmin, 3px)) brightness(0.92) saturate(1.12); }
 	.vignette.bright { opacity: 0.55; }
 	.vignette {
@@ -95,7 +96,7 @@
 	/* her film: she stands in the lower half of it, feet on its bottom edge */
 	.figure.film { right: 0; bottom: -4vh; height: var(--film, 118vh); aspect-ratio: 9 / 16; filter: none; animation: enter 560ms 160ms cubic-bezier(0.25, 1.5, 0.45, 1) both; }
 	.figure.film:not(.upright) { bottom: var(--film-bottom, -4vh); }
-	.figure.film.upright { right: -4vw; bottom: 3vh; height: 52vh; }
+	.figure.film.upright { right: -4vw; bottom: 3vh; height: var(--film-up, 52vh); }
 	video.film:not(.moving) { visibility: hidden; }
 	/* Gear Jammer: the whole truck and him, all in view: in the middle over the line that says to press, or beside the words
 	   (the picture is 1000 x 741) */

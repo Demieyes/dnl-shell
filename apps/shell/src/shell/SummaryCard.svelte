@@ -7,10 +7,14 @@
 	import PaintedNumber from './PaintedNumber.svelte';
 	import { audio } from './audio';
 	import { game } from '../game/gameConfig';
+	import { assetUrl, fileUrl } from '../game/assets';
 
 	type Props = { overlay: Extract<Overlay, { type: 'summary' }> };
 	const props: Props = $props();
 
+	/** game.cardScene.sign: the win hangs on a painted sign, its ropes running up out of the picture */
+	const sign = game.cardScene?.sign ? fileUrl(game.cardScene.sign) : undefined;
+	const words = assetUrl('title.totalWin') ?? fileUrl('titles/total-win.webp') ?? fileUrl('titles/total-win.png');
 	const amount = $derived(formatMoney(bookAmountToMoney(props.overlay.amount)));
 	// (a long amount in a wide face ran off a phone's sides: Captain Squawk, Dec 2026)
 
@@ -31,9 +35,10 @@
 
 <button class="card" class:cast={Boolean(game.cardScene)} class:road={Boolean(game.road)} onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
 	<Backdrop figure="end" bonus />
-	<div class="inner">
-		{#if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}
-		<strong class="amount"><PaintedNumber text={amount} height="calc({game.digits ? 23 : Math.min(34, 184 / amount.length)} * var(--c))" /></strong>
+	<div class="inner" class:signed={sign}>
+		{#if sign}<img class="sign" src={sign} alt="" />{#if words}<img class="words" src={words} alt="" />{/if}{:else}
+		{#if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}{/if}
+		<strong class="amount"><PaintedNumber text={amount} height="calc({sign ? Math.min(19, 108 / amount.length) : game.digits ? 23 : Math.min(34, 184 / amount.length)} * var(--c))" /></strong>
 	</div>
 	<span class="tap" class:ready>Press to continue</span>
 </button>
@@ -45,6 +50,11 @@
 	@media (orientation: portrait) { .cast .inner { margin-top: -26vh; } .cast .tap { left: 5vw; right: auto; width: 38vw; bottom: 7vh; line-height: 1.3; z-index: 2; } }
 	@media (orientation: landscape) { .road .inner, .road .tap { translate: -24vw 0; } .road .inner { --c: calc(min(44vw, 70vh, 640px) / 100); } }
 	@media (orientation: portrait) { .card.road .tap { left: 0; right: 0; width: auto; } }
+	.signed { width: calc(92 * var(--c)); animation: hang 700ms cubic-bezier(0.3, 1.5, 0.5, 1) both; transform-origin: 50% -60vh; }
+	.sign { position: absolute; left: 0; bottom: calc(-7 * var(--c)); width: 100%; }
+	.signed .words { position: relative; width: calc(58 * var(--c)); margin-top: calc(9 * var(--c)); }
+	.signed .amount { position: relative; margin-top: calc(-1 * var(--c)); }
+	@keyframes hang { 0% { transform: translateY(-90vh); } 55% { transform: rotate(3deg); } 78% { transform: rotate(-1.4deg); } 100% { transform: none; } }
 	.card {
 		position: absolute;
 		inset: 0;

@@ -241,6 +241,8 @@
 		box-shadow: 0 calc(var(--f) * 12) calc(var(--f) * 40) #000a;
 		animation: dnl-rise 200ms ease both;
 	}
+	/* a panel in the board's frame has quiet planks: a dark line between them ran through the prices (harsh review, 29 Dec 2026) */
+	.framed { background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--r) 56%, var(--p)) 0 calc(var(--f) * 61), color-mix(in srgb, var(--r) 46%, var(--p)) calc(var(--f) * 61) calc(var(--f) * 122)); }
 	/* ui/deck-frame.webp: the game board's own frame round the panel, a nine-slice with 150 px corners of 400 */
 	.framed { border-color: transparent; background-clip: padding-box; border-radius: calc(var(--f) * 8); }
 	.framed::before { content: ''; position: absolute; z-index: 5; inset: calc(var(--t) * -0.52); border: var(--t) solid transparent; border-image: var(--frame) 150 stretch; pointer-events: none; --t: calc(var(--f) * 46); }

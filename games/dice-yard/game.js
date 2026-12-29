@@ -46,10 +46,10 @@ export default {
 	yard: true,
 
 	// his clips: MiniMax H3 through Layer, keyed by source/tools/keyvid.py; every one starts and ends in the same pose
-	character: { side: 'right', scale: 0.84, shift: 0.1, canvas: [768, 1344], portrait: true, portraitScale: 1.5, cut: true, clipMs: 5167, clipLengths: { idle3: 3700 }, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, smallwin: 1.1875, bonus: 1.1875, dance: 1.1875, idle2: 1.1875, idle3: 1.1875, 'hero-cardstart': 1.1875, 'hero-cardwin': 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484, 'hero-maxwin': 1.484 } },
-	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, heroRight: '-4vw', heroScale: 0.88 },
+	character: { side: 'right', scale: 0.84, shift: 0.1, canvas: [768, 1344], portrait: true, portraitScale: 1.36, cut: true, clipMs: 5167, clipLengths: { 'bonus': 4875, 'idle3': 3700, 'bigwin': 4208, 'win': 4917, 'idle2': 4875, 'dance': 4958, 'letdown': 5083, 'hero-cardstart': 4833, 'hero-cardwin': 5000, 'hero-maxwin': 5083 }, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, smallwin: 1.1875, bonus: 1.1875, dance: 1.1875, idle2: 1.1875, idle3: 1.1875, 'hero-cardstart': 1.1875, 'hero-cardwin': 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484, 'hero-maxwin': 1.484 } },
+	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, filmsWide: '21vw', heroRight: '-4vw', heroScale: 0.88 },
 	entrance: { style: 'barrow', barrow: 'decor/barrow.webp' },
-	cardScene: { filmHeight: '101vh', glow: '#ffb347', bright: true, clips: { start: 'hero-cardstart', end: 'hero-cardwin' }, uprightRight: '1vw' },
+	cardScene: { filmHeight: '101vh', uprightHeight: '43vh', glow: '#ffb347', bright: true, crisp: true, sign: 'decor/win-sign.webp', clips: { start: 'hero-cardstart', end: 'hero-cardwin' }, uprightRight: '1vw' },
 	wipe: { stampede: { wall: 'decor/straw-wall.webp', hens: 'yard/hens.webp' } },
 	// 4 of the 6 eggs down with a reel to come (a reel can bring 4): about 1 spin in 31, 1 in 8 of them a bonus (tools/check-teases.py)
 	tease: { style: 'hay', long: 11, teaseAt: { base: 4, boost: 4 } },

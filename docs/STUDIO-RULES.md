@@ -289,3 +289,8 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    keeps its approved size with frameArt.bleed). Captain Squawk's frame was redrawn with whole corner plates. Still open per game: sharp
    character animation (the softness is in the AI videos, measured against the originals), an animation for every symbol, clear high and
    low symbols in Wicker Husband, Gear Jammer and Captain Squawk. All three published games have every symbol animated.
+17. **Look at every clip frame by frame, not only for arms** (Dice Yard's second harsh review, 29 Dec 2026): video models smear, double a hand or an egg, or let
+   things hang in the air for a few frames. Cut those frames out (`games/dice-yard/source/tools/recut_smears.py`); it costs nothing. All checks had passed with them in.
+18. **Look at a phone full size, twice** (tall and short): what the board leaves free is part of the scene, never an empty plain. After changing a background run
+   `tools/make-mobile.mjs`, or phones keep showing the old one.
+19. **Nothing drawn runs behind words:** plank lines, a hen, a rope. The Total Win hangs on something from the game's world (`cardScene.sign`).

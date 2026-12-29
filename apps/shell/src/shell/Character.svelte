@@ -583,6 +583,9 @@
 
 	/* game.character.cut: never two of him at once */
 	.character.cut video, .character.cut video.throwclip.handover, .character.cut video.throwclip.handover.on, .character.cut video.away.slow { transition: none; }
+	/* (the one that leaves stands a moment longer, in the same pose, until the new one is painted: on a slow device he blinked away) */
+	.character.cut video.away.slow { transition: visibility 0s 60ms; }
+	.character.cut video.throwclip.handover:not(.on) { transition: opacity 0s 60ms; }
 
 	/* turned to face the board: mirrored about his own centre (the scale property sits on top of any
 	   transform his clips or a seat use) */

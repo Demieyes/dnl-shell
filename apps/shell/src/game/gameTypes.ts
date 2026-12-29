@@ -68,7 +68,7 @@ export type GameDefinition = {
 	/** a wild's multiplier on a bold round badge in its corner, in place of plain lettering across it */
 	wildBadge?: boolean;
 	/** the bonus's start and total cards show the bonus scene in full colour with the character in it (decor/card-start.webp, card-end.webp) */
-	cardScene?: { /** how tall her film stands on a lying screen (118vh): just over 100vh for one who jumps to the top of it */ filmHeight?: string; /** her clips on the two cards (character/<name>), so she acts there and does not stand still */ clips?: { start?: string; end?: string }; /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean; /** how far the character stands from the right edge, lying screens (default 3vw) */ figureRight?: string; /** the same on upright screens (default -4vw) */ uprightRight?: string };
+	cardScene?: { /** his film's height on an upright card (52vh when unset): what he throws up stays under the words */ uprightHeight?: string; /** the Total Win hangs on this painted sign (its plank is the lowest part of the picture) */ sign?: string; /** the cards' scene is drawn sharp, only darker: a flat cartoon goes to mush in a blur */ crisp?: boolean; /** how tall her film stands on a lying screen (118vh): just over 100vh for one who jumps to the top of it */ filmHeight?: string; /** her clips on the two cards (character/<name>), so she acts there and does not stand still */ clips?: { start?: string; end?: string }; /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean; /** how far the character stands from the right edge, lying screens (default 3vw) */ figureRight?: string; /** the same on upright screens (default -4vw) */ uprightRight?: string };
 	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' | 'sauce' };
 	/** realistic effects: blast, a see-through cannon-blast clip (e.g. 'fx/cannon-blast', .webm with a .webp beside it), fire to the right,
 	 *  played in place of the drawn flash and smoke wherever a cannon fires */
@@ -88,7 +88,7 @@ export type GameDefinition = {
 		/** show the intro films (intro.callouts[].video) as two small framed cards on the title screen */
 		films?: boolean;
 		/** on a phone, stand the two films in a column at the left so they never cover the character's face */
-		filmsColumn?: boolean;
+		/** their width on a wide screen, e.g. '21vw' */ filmsWide?: string; filmsColumn?: boolean;
 		/** on upright screens: how far he stands from the right edge */
 		heroRight?: string;
 		/** on upright screens: his size, 1 as usual, so the films clear his face */
