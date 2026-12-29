@@ -6,6 +6,7 @@
 //  1 the Free Spins and Total Win cards show the character acting on film, not a still that sways
 //  2 those films, and the max win's, are filmed large enough: at 1920 x 1080 she is not drawn more than 1.35 times her size on film
 //  3 the transition never goes grey (a fade between two far-apart colours), and the waiting reels have an animated tease
+//    that really shows: 1 spin in 20 to 1 in 60, measured on the final maths by check-teases.py
 //  4 one buy, one round: after a bought bonus the next spin costs the plain bet
 //  5 a multiplier badge is at most 0.42 of a symbol
 //  7 the title screen's labels ("win up to", the names under the films) are painted things from the game's world, not outlined
@@ -29,6 +30,11 @@ fs.mkdirSync(out, { recursive: true });
 const badge = +(fs.readFileSync(path.join(root, 'apps/shell/src/game/constants.ts'), 'utf8').match(/WILD_BADGE = ([\d.]+)/)?.[1] ?? 9);
 check('multiplier badge', badge <= 0.42, `${badge} of a symbol (limit 0.42)`);
 check('tease', Boolean(game.tease?.style), game.tease?.style ? `animated, '${game.tease.style}'` : 'the waiting reels have no animated tease (game.tease.style)');
+// (a tease that exists but shows once in 145 spins is no tease: Dice Yard, 29 Dec 2026)
+const mathFile = (name) => { try { return JSON.parse(fs.readFileSync(path.join(gameDir, 'math', name), 'utf8')); } catch { return undefined; } };
+const seen = mathFile('teases.json');
+const stale = seen && (seen.from !== (game.tease?.teaseAt?.base ?? null) || seen.maths !== (mathFile('mode_stats.json')?.base?.profitChance ?? null));
+check('how often it teases', Boolean(seen?.pass) && !stale, !seen ? 'never measured: tools/check-teases.py <id> <maths library>' : stale ? 'the maths or game.tease changed since it was measured: run tools/check-teases.py again' : seen.oneIn ? `1 spin in ${seen.oneIn}, 1 in ${seen.realOneIn} of them a bonus (wanted: 1 in 20 to 1 in 60)` : 'never');
 const labels = [game.titleScreen?.signs?.max, ...(game.titleScreen?.signs?.films ?? [])].filter(Boolean);
 const named = game.titleScreen?.films ? (game.intro?.callouts ?? []).filter((c) => c.video).length : 0;
 check('title labels', (game.titleScreen?.maxWin === false || Boolean(game.titleScreen?.signs?.max)) && (game.titleScreen?.signs?.films?.length ?? 0) >= named && labels.every((f) => fs.existsSync(path.join(assetsDir, f))), labels.length ? `painted: ${labels.join(', ')}` : 'outlined pills: paint them (game.titleScreen.signs, see games/cauldron-queen/source/tools/make_signs.py)');

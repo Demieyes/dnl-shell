@@ -34,7 +34,7 @@ placeholder art. Dylan fills in `games/<id>/BRIEF.md`. Nothing else is asked.
 - Run it in the Math SDK one mode at a time (`run_all.sh`), then
   `python3 tools/check-maths.py <library dir>`. All modes must pass, and the SDK's own
   `run.py publish` must report Stake's risk checks 6 of 6.
-- `python3 tools/export-dev-books.py <library dir> games/<id>` gives the shell its rounds.
+- `python3 tools/export-dev-books.py <library dir> games/<id>` gives the shell its rounds. Then `tools/check-teases.py <id> <library dir>` (the SDK's python).
 - New events the mechanic needs are added to `apps/shell/src/game/bookEventHandlerMap.ts`.
 - Dylan decides: nothing, unless a number in the brief cannot be met.
 

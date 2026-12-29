@@ -188,6 +188,12 @@ DNL game unless he says otherwise for one game. The shell already does everythin
 - No camera push at all in a game with a big live scene (`polish.stillCamera`): the tease and the bonus trigger used to scale the whole stage by 16%, which looked like far too much and made the game stutter (Dylan, Dec 2026).
 - A character's clips all start and end in his rest pose, and each plays to its end before the next one starts (`character.handOver`). A move waits for him; an effect never lands before he does it.
 - The main game teases the bonus rarely: slowed reels on about 1 spin in 40, about 1 in 4 of them a real bonus (maths `calm_tease.py`, no change to what the game pays).
+- That rate is measured, not assumed: `tools/check-teases.py <id> <maths library>` after every maths build (1 spin in 20 to 1 in 60). check-polish, and so the
+  release, fails a game never measured or measured on older maths. Dice Yard had a tease nobody saw, 1 spin in 145, because the check only asked if one existed
+  (Dylan, 29 Dec 2026: "are you even keeping these things in the studio?").
+  Too rare: hold the reels one bonus symbol earlier when one reel can still bring the rest (`game.tease.teaseAt.base`). Too often: `calm_tease.py`. Neither changes what a game pays.
+- Every part of a game has its own build-up, not only the reels: the last bonus spin, the biggest prize, the special spin. What is teased can always really
+  happen, and he leans in (his tease clip) through each. No check sees this one: look for it.
 - No bonus symbols on the board once the bonus scene opens, or rolling past in a one-spin feature, in a game where they cannot land there.
 - He opens the game with one of his own moves (`entrance.style: 'move'`), never with another game's smoke, spray or cannon.
 - The wild landing sound is quiet (`audio.volumes['sfx.wildland']` about 0.18).
