@@ -7,7 +7,7 @@ import type { WinTier } from '../game/gameTypes';
 import { audio } from './audio';
 
 export type Overlay =
-	| { type: 'title'; name: string; spins: number; retrigger: boolean; featureSlot?: number; line?: string; symbols?: number; lettering?: string; /** what the count counts: 'Brewing spins' (default 'free spins') */ spinsLabel?: string }
+	| { type: 'title'; name: string; spins: number; retrigger: boolean; featureSlot?: number; line?: string; symbols?: number; /** how many bonus symbols landed, where that is not the tier */ count?: number; lettering?: string; /** what the count counts: 'Brewing spins' (default 'free spins') */ spinsLabel?: string }
 	| { type: 'banner'; tier: WinTier; amount: number; quick?: boolean; /** what one spin cost, in bets: the tiers count from it */ per?: number }
 	| { type: 'summary'; amount: number };
 
@@ -158,7 +158,7 @@ const tierForMultiple = (multiple: number): WinTier | null => {
 };
 
 /** How long the wipe takes; the scene changes under it at the half-way point. */
-export const WIPE_MS = game.wipe?.rider ? 2500 : game.wipe?.tide ? 2700 : 1900;
+export const WIPE_MS = game.wipe?.stampede ? 2300 : game.wipe?.rider ? 2500 : game.wipe?.tide ? 2700 : 1900;
 let wipes = 0;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const wipe = async (mid: () => void, quiet = false) => {

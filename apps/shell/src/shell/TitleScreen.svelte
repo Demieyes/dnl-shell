@@ -146,7 +146,7 @@
 	{/if}
 
 	{#if idle || poster}
-		<div class="hero" class:left={game.character?.side === 'left'} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:driving class:flip={Boolean(game.character?.flip)}>
+		<div class="hero" style:right={portrait ? game.titleScreen?.heroRight : undefined} class:left={game.character?.side === 'left'} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:driving class:flip={Boolean(game.character?.flip)}>
 			{#if picture}
 				<img src={picture} alt="" draggable="false" />
 			{:else if idle}

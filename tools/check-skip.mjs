@@ -38,7 +38,7 @@ const deadIn = (book) => book.events.filter((e) => e.type === 'updateFreeSpin').
 const book = books.reduce((a, b) => (deadIn(b) - deadIn(a) || b.events.length - a.events.length) > 0 ? b : a);
 const paying = payingIn(book);
 
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 await page.goto(`${base}?rgs_url=local&sessionID=dev&book=${book.id}`);
 await page.waitForSelector('.intro', { timeout: 90000 });

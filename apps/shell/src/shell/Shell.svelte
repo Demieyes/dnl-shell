@@ -45,6 +45,8 @@
 	import Throws from './Throws.svelte';
 	import Road from './Road.svelte';
 	import Moves from './Moves.svelte';
+	import Yard from './Yard.svelte';
+	import EntranceBarrow from './EntranceBarrow.svelte';
 	import PowerMeter from './PowerMeter.svelte';
 	import BonusLook from './BonusLook.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
@@ -165,7 +167,7 @@
 	data-layout={layoutType}
 	class:entering={stateShell.entering}
 	data-entrance={game.entrance?.style}
-	data-hero={game.entrance?.hero ? 'swing' : undefined}
+	data-hero={game.entrance?.hero || game.entrance?.barrow ? 'swing' : undefined}
 	style:--u="{rect.unit}px"
 	style:--label={game.labelFont ? `'${game.labelFont}'` : undefined}
 	style:--primary={game.palette.primary}
@@ -184,6 +186,7 @@
 		{#if game.bonus.looks}<BonusLook layer="back" {rect} />{/if}
 
 		<div class="canvas" bind:this={canvasBox}><Game />{#if game.bonus.looks}<BonusLook layer="front" {rect} />{/if}</div>
+		{#if game.yard && stateShell.screen === 'game'}<Yard {rect} portrait={layoutType === 'portrait'} />{/if}
 
 		{#if stateShell.screen === 'game'}
 			{#if game.road}<!-- the truck is his place (Road.svelte) -->
@@ -199,7 +202,7 @@
 			<Ambient />
 			<Life layer="front" />
 			{#if stateShell.entering}
-				{#if game.entrance?.style === 'move'}<EntranceMove />{:else if game.entrance?.style === 'rise'}<EntranceRise portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'snowball'}<EntranceSnow portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'blaze'}<EntranceFire portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'sauce'}<EntranceSauce portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'bats'}<EntranceBats portrait={layoutType === 'portrait'} />{:else}<Entrance portrait={layoutType === 'portrait'} />{/if}
+				{#if game.entrance?.style === 'barrow'}<EntranceBarrow />{:else if game.entrance?.style === 'move'}<EntranceMove />{:else if game.entrance?.style === 'rise'}<EntranceRise portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'snowball'}<EntranceSnow portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'blaze'}<EntranceFire portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'sauce'}<EntranceSauce portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'bats'}<EntranceBats portrait={layoutType === 'portrait'} />{:else}<Entrance portrait={layoutType === 'portrait'} />{/if}
 			{/if}
 		{/if}
 	</div>

@@ -68,7 +68,7 @@ export type GameDefinition = {
 	/** a wild's multiplier on a bold round badge in its corner, in place of plain lettering across it */
 	wildBadge?: boolean;
 	/** the bonus's start and total cards show the bonus scene in full colour with the character in it (decor/card-start.webp, card-end.webp) */
-	cardScene?: { /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean; /** how far the character stands from the right edge, lying screens (default 3vw) */ figureRight?: string };
+	cardScene?: { /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean; /** how far the character stands from the right edge, lying screens (default 3vw) */ figureRight?: string; /** the same on upright screens (default -4vw) */ uprightRight?: string };
 	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' | 'sauce' };
 	/** realistic effects: blast, a see-through cannon-blast clip (e.g. 'fx/cannon-blast', .webm with a .webp beside it), fire to the right,
 	 *  played in place of the drawn flash and smoke wherever a cannon fires */
@@ -87,6 +87,8 @@ export type GameDefinition = {
 		films?: boolean;
 		/** on a phone, stand the two films in a column at the left so they never cover the character's face */
 		filmsColumn?: boolean;
+		/** on upright screens: how far he stands from the right edge */
+		heroRight?: string;
 		/** how the title screen gives way to the board: 'sail', a ship (decor/ship.png, bow to the right, main mast
 		 *  at mastAt of its width) crosses the screen and the board shows behind it. Without it the screen cuts. */
 		exit?: { style: 'sail'; mastAt?: number; ms?: number };
@@ -95,7 +97,7 @@ export type GameDefinition = {
 	 *  the character in with lightning and raises the controls; 'rise' (a sea game) brings the board up out of the
 	 *  water with spray, fires a cannon, swings the logo down on its ropes and slides the character in; 'snowball' (a snow game) throws snowballs that
 	 *  splat on the screen, drops the board in and pops the character up out of a burst of snow; 'sauce' (a hot sauce game) floods the screen with sauce that drains away */
-	entrance?: { /** he swings in on a rope (shell/HeroSwing.svelte): his picture in his clips' canvas, where his fist is in it, the clip he goes into as he lands */ hero?: { art: string; grip: [number, number]; flourish?: 'dance' | 'win' | 'bigwin' | 'max' }; style?: 'storm' | 'rise' | 'snowball' | 'blaze' | 'bats' | 'move' | 'sauce'; /** 'move': the board rises, he strolls in and plays this named move of his with its effect and sound (Wicker Husband burps) */ move?: string; /** 'bats': a flapping bat strip (frames in one row) for the swarm and the burst */ bat?: Strip; /** 'blaze': realistic fire strip for the flare-ups */ fire?: Strip; /** 'blaze': fireball strip played once where the character appears */ burst?: Strip & { ms?: number } }; /* 'blaze' (a fire game): flare-ups and embers, the character pops out of a fireball */
+	entrance?: { /** he swings in on a rope (shell/HeroSwing.svelte): his picture in his clips' canvas, where his fist is in it, the clip he goes into as he lands */ hero?: { art: string; grip: [number, number]; flourish?: 'dance' | 'win' | 'bigwin' | 'max' }; /** style 'barrow': the picture of the wheelbarrow he rides in on */ barrow?: string; style?: 'barrow' | 'storm' | 'rise' | 'snowball' | 'blaze' | 'bats' | 'move' | 'sauce'; /** 'move': the board rises, he strolls in and plays this named move of his with its effect and sound (Wicker Husband burps) */ move?: string; /** 'bats': a flapping bat strip (frames in one row) for the swarm and the burst */ bat?: Strip; /** 'blaze': realistic fire strip for the flare-ups */ fire?: Strip; /** 'blaze': fireball strip played once where the character appears */ burst?: Strip & { ms?: number } }; /* 'blaze' (a fire game): flare-ups and embers, the character pops out of a fireball */
 	/** every symbol drawn at this share of its cell (1 = the whole cell); below 1 leaves room for frame corners */
 	symbolScale?: number;
 	/** draw the frame art over the spinning symbols (for frames whose bars reach into the window) */
@@ -260,7 +262,7 @@ export type GameDefinition = {
 	// extra sound (files without extension; .webm and .mp3 of each): effects with variants, music in levels, ambience
 	audio?: { /** win and bonus sounds that take turns: a new one fades out the last (names of slots or fx) */ lane?: string[]; fx?: Record<string, string | string[]>; levels?: { base?: string[]; bonus?: string[] }; ambience?: string; ambienceVolume?: number; musicVolume?: number; volumes?: Record<string, number>; silence?: string[]; /** the tease sound ends as the last column lands: it starts as far from its own end as the tease is long */ teaseEnds?: boolean; /** holds the whole mix under full level */ limiter?: boolean; /** a sound that, as it starts, fades out what still rings of others (e.g. the trigger cuts the bonus landing) */ cuts?: Record<string, string[]>; /** the lowest music level each piece plays at (0 = muffled) */ levelFloor?: { base?: number; bonus?: number }; /** effects that dip the music and ambience while they play: effect name -> share of full level kept (e.g. 0.3) */ duck?: Record<string, number> };
 	// the bonus wipe as a fire wave: a 6-frame flame strip and the symbols tossed up in it
-	wipe?: { flame?: string; debris?: string[]; /** false: no swarm of decor/flyer.png in the wipe (the fade alone) */ flyers?: boolean; /** a picture of a ship: the sea rises with it over the screen (shell/Tide.svelte) */ tide?: string; /** the tide's rider filmed: a see-through clip that goes round, and the same as moving WebP for Safari */ rider?: { clip: string; still: string }; /** painted waves (shaded, no outline) for a game in painted art */ painted?: boolean; /** the liquid's colours, main scene and bonus */ tones?: { back: string; mid: string; front: string; dark: string; ink: string; foam?: string }[] };
+	wipe?: { /** hens run across the screen pushing a wall of straw (shell/Stampede.svelte) */ stampede?: { wall: string; hens: string }; flame?: string; debris?: string[]; /** false: no swarm of decor/flyer.png in the wipe (the fade alone) */ flyers?: boolean; /** a picture of a ship: the sea rises with it over the screen (shell/Tide.svelte) */ tide?: string; /** the tide's rider filmed: a see-through clip that goes round, and the same as moving WebP for Safari */ rider?: { clip: string; still: string }; /** painted waves (shaded, no outline) for a game in painted art */ painted?: boolean; /** the liquid's colours, main scene and bonus */ tones?: { back: string; mid: string; front: string; dark: string; ink: string; foam?: string }[] };
 	life?: {
 		/** a horizontal strip of six fire frames, played as a flipbook */
 		flame?: string;
@@ -307,6 +309,8 @@ export type GameDefinition = {
 	 *  free spins lift the grab one level; startLevel is the level each bonus size starts on, by the
 	 *  number of bonus symbols that started it. */
 	grab?: { levels: number[]; perLevel: number; startLevel: Record<number, number> };
+	/** Dice Yard's egg bonus: hold and win on a board of nests in place of free spins on the reels (game/yard.svelte.ts, shell/Yard.svelte) */
+	yard?: boolean;
 	bonus: { name: string; triggerSymbol: string; triggerCount: number; tiers?: Record<number, string>;
 		/** For each tier: the ladder slot whose card art and title lettering its start card shows. */
 		tierSlots?: Record<number, number>;
@@ -316,6 +320,8 @@ export type GameDefinition = {
 		retrigger?: string;
 		/** A bonus in parts (Cauldron Queen): the first part's spins per tier, and what its start card calls them */
 		tierSpins?: Record<number, number>;
+		/** Where several counts of bonus symbols start the same bonus: which tier each count is (6 and 7 eggs: tier 4) */
+		tierOf?: Record<number, number>;
 		spinsLabel?: string;
 		/** Each bonus's own look, by number of bonus symbols: `light` is laid over the scene (any CSS background), `color`
 		 *  dyes the frame, `air` drifts about, and its start card is a big slammed-in title with `tag` over it and `opens` under it */

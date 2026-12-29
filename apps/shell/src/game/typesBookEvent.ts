@@ -140,9 +140,18 @@ type TowHook = { index: number; type: 'towHook'; positions: (Position & { value:
 type AirHorn = { index: number; type: 'airHorn'; symbols: string[]; positions: Position[] };
 type Rigs = { index: number; type: 'rigs'; rigs: { id: number; cells: Position[]; value: number }[] };
 type Hitch = { index: number; type: 'hitch'; loads: (Position & { value: number; rig: number })[]; rigs: { id: number; start: number; total: number; cells: Position[] }[]; nitro: boolean };
+// Dice Yard's bonus: eggs double the nests they land on, a wheel helps, then coins pay times their nest (game/yard.svelte.ts). Amounts are book units.
+type YardStart = { index: number; type: 'yardStart'; tier: 'bonus' | 'super'; spins: number; tiles: (Position & { mult: number })[] };
+type YardSpin = { index: number; type: 'yardSpin'; eggs: (Position & { mult: number })[]; addedSpins: number; spinsLeft: number };
+type YardWheel = { index: number; type: 'yardWheel'; prize: 'spins' | 'eggs' | 'double'; tiles: (Position & { mult: number })[]; spinsLeft: number };
+type YardCoins = { index: number; type: 'yardCoins'; coins: (Position & { mult: number; coin: number; win: number })[] };
 type CreateBonusSnapshot = { index: number; type: 'createBonusSnapshot'; bookEvents: BookEvent[] };
 
 export type BookEvent =
+	| YardStart
+	| YardSpin
+	| YardWheel
+	| YardCoins
 	| RoadSpecial
 	| Rigs
 	| FullLoad

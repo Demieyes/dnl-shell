@@ -17,7 +17,6 @@ day,night=op(R+'scene.png').convert('RGB'),op(R+'night.png').convert('RGB')
 day.save(A+'backgrounds/base.jpg',quality=93); night.save(A+'backgrounds/bonus.jpg',quality=93)
 s=day.resize((2048,1152),Image.LANCZOS).crop((300,0,1740,1152)); a=np.array(s); top=np.median(a[:3],axis=(0,1)).astype(int); bot=np.median(a[-3:],axis=(0,1)).astype(int); Y0=640
 tall=Image.new('RGB',(1440,2560)); tall.paste(tuple(int(v) for v in top),(0,0,1440,Y0+4)); tall.paste(tuple(int(v) for v in bot),(0,Y0+1100,1440,2560)); tall.paste(s,(0,Y0)); tall=tall.convert('RGBA')
-for x,y,w in ((250,2130,330),(1210,2270,380)): put(tall,fit(P('nest'),w=w),x,y); put(tall,fit(P('egg'),h=int(w*.42)),x-w*.12,y-w*.1,8); put(tall,fit(P('egg'),h=int(w*.42)),x+w*.14,y-w*.08,-10)
 tall.convert('RGB').save(A+'backgrounds/base.portrait.jpg',quality=92)
 n=np.array(night.resize((4551,2560),Image.LANCZOS).crop((1500,0,2940,2560))).astype(np.float32); b=cv2.GaussianBlur(n,(0,0),3); Image.fromarray((n+.7*(n-b)).clip(0,255).astype(np.uint8)).save(A+'backgrounds/bonus.portrait.jpg',quality=92)
 
@@ -79,7 +78,7 @@ banner('nice','NICE WIN',CREAM,[(e,190,120,300,14)]); banner('amazing','AMAZING'
 banner('mega','MEGA WIN',RED,[(c,240,120,260,14),(g,170,215,390,-12)]); banner('insane','INSANE',PLUM,[(P('hen1'),330,140,260,6)]); banner('max','MAX WIN',GOLD,[(co,310,145,250,8),(c,170,250,400,-10)])
 lettering(['TOTAL WIN'],1000,300,[GOLD]).save(A+'titles/total-win.png')
 for n_,l,t in ((1,'EXTRA EGGS',CREAM),(7,'EGG BONUS',CREAM),(8,'SUPER EGGS',GOLD)): lettering([l],1000,300,[t]).save(A+f'titles/feature-{n_}.png')
-lettering(['EGG','BONUS'],1000,460,[CREAM,GOLD]).save(A+'titles/tier-6.png'); lettering(['SUPER EGG','BONUS'],1000,460,[RED,GOLD]).save(A+'titles/tier-7.png')
+lettering(['EGG','BONUS'],1000,460,[CREAM,GOLD]).save(A+'titles/tier-4.png'); lettering(['SUPER EGG','BONUS'],1000,460,[RED,GOLD]).save(A+'titles/tier-5.png')
 
 # ---- the bonus board
 for n_ in ('egg','golden','chick','broken','nest'): fit(P(n_),h=300).save(A+f'yard/{n_}.webp',quality=92)
@@ -101,4 +100,36 @@ for i in range(196):
     x,y=rnd.uniform(270,2250),rnd.uniform(0,1300); l,t=rnd.uniform(60,160),rnd.uniform(-.7,.7); col,wd=((224,146,8,255),11) if i%4<2 else ((255,222,96,255),11) if i%4==2 else (INK,8); q.line((x,y,x+l*math.cos(t),y+l*math.sin(t)),fill=col,width=wd)
 sw.resize((1600,800),Image.LANCZOS).save(A+'decor/straw-wall.webp',quality=88)
 dad=fit(tight(op(R+'dad_cut.png')),h=1000); dad.save(A+'decor/card-start.webp',quality=92); dad.save(A+'decor/card-end.webp',quality=92)
+# the nests: 0 empty, then x2 to x128, each step its own colour (Yard.svelte reads them left to right)
+STEP=[((236,214,186),(208,180,148)),((255,214,70),(232,174,30)),((255,150,46),(224,108,18)),((238,72,52),(190,38,36)),((190,96,232),(138,54,186)),((70,160,246),(34,106,200)),((255,206,24),(214,140,8))]
+T=240; ti=Image.new('RGBA',(T*8,T)); d=ImageDraw.Draw(ti)
+for i in range(8):
+    x=i*T; d.rounded_rectangle((x+5,5,x+T-6,T-6),34,fill=INK)
+    if i==0:
+        d.rounded_rectangle((x+13,13,x+T-14,T-14),28,fill=(74,38,34,255)); put(ti,fit(P('nest'),w=172),x+T/2,T/2+10); q=Image.new('RGBA',(T,T),(74,38,34,150)); m=Image.new('L',(T,T)); ImageDraw.Draw(m).rounded_rectangle((13,13,T-14,T-14),28,fill=150); ti.paste(Image.composite(Image.new('RGBA',(T,T),(74,38,34,255)),ti.crop((x,0,x+T,T)),m),(x,0)); continue
+    a,b=STEP[i-1]; d.rounded_rectangle((x+13,13,x+T-14,T-14),28,fill=b+(255,)); d.rounded_rectangle((x+13,13,x+T-14,T-32),28,fill=a+(255,)); lay=Image.new('RGBA',(T,T)); r=ImageDraw.Draw(lay)
+    if i>=4:
+        for k in range(12): t0=k*math.tau/12+.13; t1=t0+math.tau/24; r.polygon([(T/2,T/2-6),(T/2+300*math.cos(t0),T/2-6+300*math.sin(t0)),(T/2+300*math.cos(t1),T/2-6+300*math.sin(t1))],fill=tuple(min(255,v+26) for v in a)+(255,))
+        m=Image.new('L',(T,T)); ImageDraw.Draw(m).rounded_rectangle((13,13,T-14,T-32),28,fill=255); ti.paste(Image.composite(lay,ti.crop((x,0,x+T,T)),Image.fromarray(np.minimum(np.array(m),np.array(lay.getchannel('A'))))),(x,0))
+    ti.alpha_composite(lettering([f'x{2**i}'],T-18,T-60,[dict(face=(255,250,240),low=(240,222,206),side=(40,16,12))],pad=12),(x+9,24))
+# the second row: the same nests once paid, the number small over a dark plate for the amount
+t2=Image.new('RGBA',(T*8,T*2)); t2.paste(ti,(0,0))
+for i in range(1,8):
+    x=i*T; c=ti.crop((x,0,x+T,T)); d=ImageDraw.Draw(c); a,b=STEP[i-1]; d.rounded_rectangle((13,13,T-14,T-14),28,fill=a+(255,)); d.rounded_rectangle((13,112,T-14,T-14),28,fill=(42,16,8,255)); d.rectangle((13,112,T-14,150),fill=(42,16,8,255)); d.rectangle((13,106,T-14,112),fill=INK)
+    c.alpha_composite(lettering([f'x{2**i}'],T-40,104,[dict(face=(255,250,240),low=(240,222,206),side=(40,16,12))],pad=8),(20,8)); t2.paste(c,(x,T))
+t2.save(A+'yard/tiles.webp',quality=94)
+# what rolls past before the eggs land: five strips of ten cells
+SW,SH=190,1900; st=Image.new('RGBA',(SW*5,SH)); r=random.Random(4)
+for c_ in range(5):
+    for k in range(10):
+        z=r.choice(['egg','nest','egg','chick','nest','egg']); put(st,fit(P(z),h=130 if z!='nest' else 100),c_*SW+SW/2,k*190+95,r.uniform(-24,24))
+st.resize((SW*5*2//3,SH*2//3),Image.LANCZOS).save(A+'yard/strip.webp',quality=86)
+sh=Image.new('RGBA',(640,320))
+for row,(f1,f2) in enumerate((((255,240,226),(226,198,168)),((255,206,24),(226,146,8)))):
+    for k in range(4):
+        r=random.Random(k+3); n_=6; pts=[(80+rad*math.cos(t),80+rad*math.sin(t)) for t,rad in ((j*math.tau/n_+r.uniform(-.25,.25),r.uniform(34,66)) for j in range(n_))]; l=Image.new('RGBA',(160,160)); q=ImageDraw.Draw(l); q.polygon(pts,fill=f1+(255,)); q.polygon([pts[0],pts[1],pts[2],(80,80)],fill=f2+(255,)); q.line(pts+[pts[0],pts[1]],fill=INK,width=11,joint='curve'); sh.paste(l,(k*160,row*160))
+sh.save(A+'yard/shells.webp',quality=92)
+pr=Image.new('RGBA',(1000,1050))
+for i,(l,t_) in enumerate((('+2 SPINS',CREAM),('5 EGGS',GOLD),('DOUBLE!',RED))): pr.paste(lettering([l],1000,350,[t_]),(0,i*350))
+pr.save(A+'yard/prizes.webp',quality=92); fit(P('barrow').transpose(FLIP),w=700).save(A+'decor/barrow.webp',quality=92)
 print('art made')

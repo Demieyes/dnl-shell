@@ -1,0 +1,126 @@
+<script lang="ts">
+	// Dice Yard's bonus board (game.yard; the running order is game/yard.svelte.ts): twenty nests over the reels, the sign with the
+	// spins left, the wagon wheel. Only pictures that are moved, turned and scaled, so it runs smoothly on a phone.
+	import { fileUrl } from '../game/assets';
+	import { stateYard, type YardPrize } from '../game/yard.svelte';
+	import { stateShell, stateShellDerived } from './stateShell.svelte';
+	import { bookAmountToMoney, formatMoney } from './format';
+	import PaintedNumber from './PaintedNumber.svelte';
+
+	const { rect, portrait }: { portrait: boolean; rect: { left: number; top: number; width: number; height: number } } = $props();
+	const art = (name: string) => fileUrl(`yard/${name}.webp`);
+	const [tiles, egg, golden, coin, wheel, sign, shells, strip, prizes] = ['tiles', 'egg', 'golden', 'coin', 'wheel', 'sign', 'shells', 'strip', 'prizes'].map(art);
+	const size = $derived(rect.width / 5);
+	const money = (amount: number) => formatMoney(bookAmountToMoney(amount));
+	// a long amount is written smaller, so it stays inside its nest
+	const fit = (text: string, most: number, wide: number) => `${Math.min(most, wide / (text.length * 0.6)) * size}px`;
+	// the wheel's eight fields, clockwise from the top (source/tools/make_art.py FIELDS)
+	const FIELDS: YardPrize[] = ['spins', 'eggs', 'spins', 'double', 'eggs', 'spins', 'eggs', 'double'];
+	const turn = $derived.by(() => {
+		if (!stateYard.wheel) return 0;
+		const fields = FIELDS.flatMap((prize, i) => (prize === stateYard.wheel!.prize ? [i] : []));
+		return 1800 - (fields[stateYard.wheel.key % fields.length] * 45 + 22.5) + (Math.random() - 0.5) * 24;
+	});
+	const slow = $derived(Math.max(0.5, stateShellDerived.pace()));
+	const SHARDS = [[-0.52, -0.5, -200], [0.5, -0.58, 160], [-0.3, -0.75, 90], [0.36, -0.3, -120]];
+
+	// a press (or Skip Bonus) finishes whatever is moving here at once
+	let root = $state<HTMLElement>();
+	$effect(() => {
+		if (!stateShell.hurry && !stateShell.skipping) return;
+		for (const each of root?.getAnimations({ subtree: true }) ?? []) if (each.effect?.getComputedTiming().iterations !== Infinity) each.finish();
+	});
+</script>
+
+{#if stateYard.on}
+	<div class="yard" bind:this={root} style:left="{rect.left}px" style:top="{rect.top}px" style:width="{rect.width}px" style:height="{rect.height}px" style:--s="{size}px" style:--slow={slow} style:--p={stateShellDerived.pace()} aria-hidden="true">
+		<div class="bed">
+			{#each stateYard.cells as nest (`${nest.reel}:${nest.row}`)}
+				{@const level = nest.mult ? Math.log2(nest.mult) : 0}
+				<div class="nest" style:left="{nest.reel * 20}%" style:top="{nest.row * 25}%" class:paid={nest.coin === 3}>
+					{#key nest.hits}<i class="tile" class:pop={nest.hits > 0} style:background-image="url({tiles})" style:background-position="{(level / 7) * 100}% {nest.coin === 3 ? 100 : 0}%"></i>{/key}
+				</div>
+			{/each}
+			{#if stateYard.roll}
+				{#key stateYard.roll}
+					{#each [0, 1, 2, 3, 4] as reel}<i class="strip" style:left="{reel * 20}%" style:background-image="url({strip})" style:background-position="{reel * 25}% 0" style:--d="{reel * 70}ms"></i>{/each}
+				{/key}
+			{/if}
+			{#each stateYard.cells as nest (`${nest.reel}:${nest.row}`)}
+				<div class="nest top" style:left="{nest.reel * 20}%" style:top="{nest.row * 25}%">
+					{#if nest.egg === 1}<img class="egg" src={nest.golden ? golden : egg} alt="" />{/if}
+					{#if nest.egg === 2}{#each SHARDS as [x, y, r], i}<i class="shard" style:background-image="url({shells})" style:background-position="{i * 33.333}% {nest.golden ? 100 : 0}%" style:--x="{x * size}px" style:--y="{y * size}px" style:--r="{r}deg"></i>{/each}{/if}
+					{#if nest.coin === 1 || nest.coin === 2}
+						<img class="coin" class:rolling={nest.coin === 1} src={coin} alt="" style:--d="{((nest.reel * 7 + nest.row * 3) % 5) * -90}ms" />
+					{/if}
+					{#if nest.coin === 2}<span class="worth"><PaintedNumber text={money(nest.worth)} height={fit(money(nest.worth), 0.3, 0.86)} /></span>{/if}
+					{#if nest.coin === 3}<span class="win"><PaintedNumber text={money(nest.win)} height={fit(money(nest.win), 0.4, 0.96)} /></span>{/if}
+				</div>
+			{/each}
+		</div>
+
+		<div class="sign" class:portrait>
+			<img src={sign} alt="" />
+			<div class="words">
+				{#if stateYard.paying}<b>TOTAL</b><PaintedNumber text={money(stateYard.total)} height={fit(money(stateYard.total), portrait ? 0.6 : 0.36, portrait ? 2.1 : 1.3)} />
+				{:else}<b>SPINS LEFT</b>{#key stateYard.left}<span class="left"><PaintedNumber text={String(stateYard.left)} height="{size * (portrait ? 0.7 : 0.38)}px" /></span>{/key}{/if}
+			</div>
+			{#if stateYard.extra}{#key stateYard.extraKey}<span class="extra"><PaintedNumber text="+{stateYard.extra}" height="{size * 0.62}px" /></span>{/key}{/if}
+		</div>
+
+		{#if stateYard.wheel}
+			<div class="shade"></div>
+			<div class="wheelbox" class:shown={stateYard.wheel.shown}>
+				<img class="wheel" src={wheel} alt="" style:--turn="{turn}deg" />
+				<svg class="peg" viewBox="0 0 40 44"><path d="M4 4 H36 L20 40 Z" /></svg>
+			</div>
+			{#if stateYard.wheel.shown}<i class="prize" style:background-image="url({prizes})" style:background-position="0 {['spins', 'eggs', 'double'].indexOf(stateYard.wheel.prize) * 50}%"></i>{/if}
+		{/if}
+	</div>
+{/if}
+
+<style>
+	.yard { position: absolute; pointer-events: none; }
+	.bed { position: absolute; inset: 0; overflow: hidden; background: #2a1312; border-radius: calc(var(--s) * 0.06); }
+	.nest { position: absolute; width: 20%; height: 25%; }
+	i, img { display: block; }
+	.tile { position: absolute; inset: 1.5%; background-size: 800% 200%; }
+	.pop { animation: pop calc(520ms * var(--p)) cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+	@keyframes pop { 0% { transform: scale(0.55); } 100% { transform: scale(1); } }
+	.strip { position: absolute; top: 0; width: 20%; height: 250%; background-size: 500% 100%; transform: translateY(-100%); animation: roll calc(720ms * var(--p)) calc(var(--d) * var(--p)) linear both; }
+	@keyframes roll { from { transform: translateY(-100%); } to { transform: translateY(42%); } }
+	.egg { position: absolute; left: 14%; top: 12%; width: 72%; height: 76%; object-fit: contain; transform-origin: 50% 100%; animation: drop calc(360ms * var(--p)) both; }
+	@keyframes drop { 0% { transform: translateY(-330%); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); } 62% { transform: translateY(0) scale(1.18, 0.78); } 80% { transform: translateY(-9%) scale(0.95, 1.06); } 100% { transform: none; } }
+	.shard { position: absolute; left: 30%; top: 30%; width: 40%; aspect-ratio: 1; background-size: 400% 200%; animation: fly calc(620ms * var(--p)) cubic-bezier(0.2, 0.6, 0.5, 1) both; }
+	@keyframes fly { 0% { transform: none; opacity: 1; } 55% { transform: translate(var(--x), var(--y)) rotate(calc(var(--r) * 0.6)); opacity: 1; } 100% { transform: translate(calc(var(--x) * 1.35), calc(var(--s) * 0.35)) rotate(var(--r)); opacity: 0; } }
+	.coin { position: absolute; left: 9%; top: 9%; width: 82%; height: 82%; object-fit: contain; }
+	.coin.rolling { animation: coinin calc(420ms * var(--p)) both, spin 460ms 0ms var(--d) linear infinite; }
+	.coin:not(.rolling) { animation: stop calc(300ms * var(--p)) cubic-bezier(0.3, 1.8, 0.5, 1) both; }
+	@keyframes coinin { from { translate: 0 -300%; } to { translate: 0 0; } }
+	@keyframes spin { 0%, 100% { transform: scaleX(1); } 25% { transform: scaleX(0.12); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(-0.12); } }
+	@keyframes stop { from { transform: scale(1.25); } to { transform: none; } }
+	.worth, .win { position: absolute; left: -10%; right: -10%; top: 50%; transform: translateY(-50%); display: grid; place-items: center; }
+	.worth { left: 6%; right: 6%; top: 81%; height: 32%; background: #2a1005; border: calc(var(--s) * 0.025) solid #120a08; border-radius: calc(var(--s) * 0.1); }
+	.win { top: 71%; animation: winpop calc(380ms * var(--p)) cubic-bezier(0.3, 1.9, 0.5, 1) both; }
+	@keyframes winpop { from { transform: translateY(-50%) scale(0.4); } to { transform: translateY(-50%); } }
+	.sign { position: absolute; left: 50%; top: calc(var(--s) * -0.56); width: calc(var(--s) * 1.5); height: calc(var(--s) * 0.74); margin-left: calc(var(--s) * -0.75); transform-origin: 50% -30%; animation: sway 3.4s ease-in-out infinite alternate; }
+	/* upright, the logo stands over the board: the sign hangs under it, on the side away from him */
+	.sign.portrait { left: 2%; top: calc(100% + var(--s) * 0.2); width: calc(var(--s) * 2.5); height: calc(var(--s) * 1.35); margin-left: 0; }
+	.sign.portrait .words b { font-size: calc(var(--s) * 0.24); }
+	.sign > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+	@keyframes sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
+	.words { position: absolute; inset: 27% 4% 2%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+	.words b { font: 400 calc(var(--s) * 0.135) / 1 'Titan One', sans-serif; letter-spacing: 0.04em; color: #fff2e0; -webkit-text-stroke: calc(var(--s) * 0.045) #2a1005; paint-order: stroke fill; }
+	.left { display: block; animation: pop calc(320ms * var(--p)) cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+	.extra { position: absolute; left: 100%; top: 26%; animation: extra 1500ms both; }
+	@keyframes extra { 0% { transform: scale(0.2); opacity: 0; } 16% { transform: scale(1.2); opacity: 1; } 26%, 70% { transform: none; opacity: 1; } 100% { transform: translate(-60%, -10%) scale(0.3); opacity: 0; } }
+	.shade { position: absolute; inset: 0; background: #1a0808; opacity: 0.72; border-radius: calc(var(--s) * 0.06); }
+	.wheelbox { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 3.7); height: calc(var(--s) * 3.7); margin: calc(var(--s) * -1.85) 0 0 calc(var(--s) * -1.85); animation: wheelin 420ms cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+	@keyframes wheelin { from { transform: translateX(-220%) rotate(-200deg); } to { transform: none; } }
+	.wheel { width: 100%; height: 100%; animation: wheel calc(2750ms * var(--slow)) calc(420ms * var(--slow)) cubic-bezier(0.2, 0.55, 0.12, 1) both; }
+	@keyframes wheel { from { transform: rotate(0); } to { transform: rotate(var(--turn)); } }
+	.peg { position: absolute; left: 44%; top: -4%; width: 12%; fill: #ffce18; stroke: #120a08; stroke-width: 5; stroke-linejoin: round; }
+	.prize { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 4.2); height: calc(var(--s) * 1.47); margin: calc(var(--s) * -0.735) 0 0 calc(var(--s) * -2.1); background-size: 100% 300%; animation: prize 420ms cubic-bezier(0.3, 1.8, 0.5, 1) both; }
+	@keyframes prize { from { transform: scale(0.2) rotate(-14deg); } to { transform: rotate(-3deg); } }
+	@media (prefers-reduced-motion: reduce) { .sign { animation: none; } }
+</style>

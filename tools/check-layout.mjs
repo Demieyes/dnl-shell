@@ -28,7 +28,7 @@ try {
 	for (let y = 0; y < info.height; y += 2) for (let x = 0; x < info.width; x += 2) if (data[(y * info.width + x) * 4 + 3] > 128) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
 	if (r > l) face = { l: l / info.width, r: r / info.width, t: t / info.height, b: (t + (b - t) * 0.2) / info.height };
 } catch {}
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const rows = [];
 let fails = 0;
 // 6. the studio intro and logo: byte for byte the current brand files (games/snowball-brawl/assets/titles)

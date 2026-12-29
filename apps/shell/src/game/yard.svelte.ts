@@ -1,0 +1,221 @@
+// Dice Yard's bonus (game.yard): hold and win with eggs. Each spin rolls the 20 nests; every egg that lands doubles the number on its
+// nest (x2 up to x128). A wagon wheel may turn up with more spins, five golden eggs, or a doubling of every marked nest. When the spins
+// are gone a coin rolls on every marked nest and is paid times its number, smallest first. What the maths sends: yardStart, yardSpin,
+// yardWheel, yardCoins (maths/dice-yard/README.md). Drawn by shell/Yard.svelte; this file holds the state and the running order.
+import { waitForTimeout } from 'utils-shared/wait';
+import { recordBookEvent } from 'utils-book';
+
+import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
+import { audio } from '../shell/audio';
+import { bookAmountToMultiple } from '../shell/format';
+import type { BookEvent, BookEventOfType } from './typesBookEvent';
+
+export type YardCell = {
+	reel: number;
+	/** counted from 0, without the padding row the maths counts */
+	row: number;
+	mult: number;
+	/** 1 an egg has landed, 2 it has cracked */
+	egg: 0 | 1 | 2;
+	golden: boolean;
+	/** goes up each time the number changes, so its pop plays again */
+	hits: number;
+	/** 0 no coin, 1 rolling, 2 showing its worth, 3 multiplied and paid */
+	coin: 0 | 1 | 2 | 3;
+	worth: number;
+	win: number;
+};
+export type YardPrize = 'spins' | 'eggs' | 'double';
+
+const REELS = 5;
+const ROWS = 4;
+const nests = (): YardCell[] => Array.from({ length: REELS * ROWS }, (_, i) => ({ reel: Math.floor(i / ROWS), row: i % ROWS, mult: 0, egg: 0, golden: false, hits: 0, coin: 0, worth: 0, win: 0 }));
+
+export const stateYard = $state({
+	on: false,
+	cells: nests(),
+	/** counts the spins: each one rolls the nests again */
+	roll: 0,
+	left: 0,
+	/** the "+1 spin" flash on the sign */
+	extra: 0,
+	extraKey: 0,
+	wheel: null as null | { prize: YardPrize; key: number; shown: boolean },
+	/** the coins are rolling: the sign shows the total */
+	paying: false,
+	total: 0,
+});
+
+const cell = (at: { reel: number; row: number }) => stateYard.cells[at.reel * ROWS + at.row - 1];
+/** a wait that a press or Skip Bonus cuts short */
+const beat = async (ms: number) => {
+	// (by the clock, not by counting steps: on a slow phone each step takes longer than it asks for)
+	const until = performance.now() + ms;
+	while (performance.now() < until && !stateShell.hurry && !stateShell.skipping) await waitForTimeout(16);
+};
+const setLeft = (left: number) => {
+	stateYard.left = left;
+	if (stateShell.freeSpins) stateShell.freeSpins.total = Math.max(stateShell.freeSpins.total, stateShell.freeSpins.current + left);
+};
+const mark = (at: { reel: number; row: number; mult: number }) => {
+	const nest = cell(at);
+	if (nest.mult === at.mult) return;
+	nest.mult = at.mult;
+	nest.hits += 1;
+};
+
+/** The board of nests, with the eggs that started the bonus already on it (called as the scene changes). */
+export const yardOpen = (start: BookEventOfType<'yardStart'>) => {
+	Object.assign(stateYard, { on: true, cells: nests(), roll: 0, extra: 0, wheel: null, paying: false, total: 0 });
+	for (const tile of start.tiles) mark(tile);
+	stateYard.left = start.spins;
+};
+export const yardClose = () => {
+	stateYard.on = false;
+};
+
+/** Eggs drop on their nests one after another, crack, and each doubles its nest. */
+const hatch = async (eggs: { reel: number; row: number; mult: number }[], golden: boolean) => {
+	const pace = stateShellDerived.pace();
+	for (const egg of eggs) {
+		Object.assign(cell(egg), { egg: 1, golden });
+		audio.fx('eggland');
+		await beat(110 * pace);
+	}
+	await beat(330 * pace);
+	for (const egg of eggs) {
+		cell(egg).egg = 2;
+		mark(egg);
+		audio.fx('crack');
+		await beat(130 * pace);
+	}
+	const best = Math.max(0, ...eggs.map((egg) => egg.mult));
+	if (eggs.length >= 3 || best >= 32) stateShellDerived.react(eggs.length >= 4 || best >= 64 ? 'win' : 'smallwin');
+	await beat(620 * pace);
+	for (const egg of eggs) cell(egg).egg = 0;
+};
+
+export const yardHandlers = {
+	yardStart: async (event: BookEventOfType<'yardStart'>) => {
+		if (!stateYard.on) yardOpen(event);
+		if (stateShell.skipping) return;
+		stateShell.hurry = false;
+		await beat(700);
+	},
+	yardSpin: async (event: BookEventOfType<'yardSpin'>) => {
+		// the RGS is told which spin the player has reached, so a reload carries on from it
+		recordBookEvent({ bookEvent: event });
+		if (stateShell.freeSpins) stateShell.freeSpins.current += 1;
+		if (stateShell.skipping) {
+			event.eggs.forEach(mark);
+			setLeft(event.spinsLeft);
+			return;
+		}
+		// a press hurries only the spin it was made in
+		stateShell.hurry = false;
+		setLeft(event.spinsLeft - event.addedSpins);
+		stateYard.roll += 1;
+		audio.fx('roll');
+		await beat(880 * stateShellDerived.pace());
+		if (event.eggs.length) await hatch(event.eggs, false);
+		if (event.addedSpins) {
+			stateYard.extra = event.addedSpins;
+			stateYard.extraKey += 1;
+			setLeft(event.spinsLeft);
+			audio.fx('extra');
+			await beat(700 * stateShellDerived.pace());
+		}
+		await beat(140 * stateShellDerived.pace());
+	},
+	yardWheel: async (event: BookEventOfType<'yardWheel'>) => {
+		recordBookEvent({ bookEvent: event });
+		if (stateShell.skipping) {
+			event.tiles.forEach(mark);
+			setLeft(event.spinsLeft);
+			return;
+		}
+		stateShell.hurry = false;
+		stateYard.wheel = { prize: event.prize, key: (stateYard.wheel?.key ?? 0) + 1, shown: false };
+		stateShellDerived.react('tease');
+		audio.fx('wheel');
+		await beat(3300 * Math.max(0.5, stateShellDerived.pace()));
+		stateShellDerived.endTeaseClip();
+		if (stateYard.wheel) stateYard.wheel.shown = true;
+		audio.fx('extra');
+		stateShellDerived.react('win');
+		// the prize is always read, even when the wheel was hurried
+		stateShell.hurry = false;
+		await beat(1250);
+		stateYard.wheel = null;
+		await beat(260);
+		if (event.prize === 'spins') {
+			stateYard.extra = event.spinsLeft - stateYard.left;
+			stateYard.extraKey += 1;
+			await beat(500);
+		} else if (event.prize === 'eggs') await hatch(event.tiles, true);
+		else {
+			event.tiles.forEach(mark);
+			audio.fx('crack');
+			await beat(850 * stateShellDerived.pace());
+		}
+		setLeft(event.spinsLeft);
+	},
+	yardCoins: async (event: BookEventOfType<'yardCoins'>) => {
+		recordBookEvent({ bookEvent: event });
+		const settle = () => {
+			for (const coin of event.coins) Object.assign(cell(coin), { coin: 3, worth: coin.coin, win: coin.win });
+			stateYard.total = event.coins.reduce((sum, coin) => sum + coin.win, 0);
+			stateShell.spinWin = stateYard.total;
+		};
+		stateYard.paying = true;
+		if (stateShell.skipping) return settle();
+		stateShell.hurry = false;
+		for (const coin of event.coins) Object.assign(cell(coin), { coin: 1, worth: coin.coin });
+		audio.fx('coins');
+		await beat(1300 * stateShellDerived.pace());
+		const count = event.coins.length;
+		for (const [index, coin] of event.coins.entries()) {
+			// the last three are the biggest: the roll slows down for them
+			const last = count - index;
+			const time = (last <= 3 ? [1150, 900, 720][last - 1] : Math.max(300, Math.min(560, 4200 / count))) * stateShellDerived.pace();
+			const nest = cell(coin);
+			nest.coin = 2;
+			audio.fx('coinstop');
+			await beat(time * 0.55);
+			nest.coin = 3;
+			nest.win = coin.win;
+			nest.hits += 1;
+			stateYard.total += coin.win;
+			stateShell.spinWin = stateYard.total;
+			audio.fx('coinpay');
+			if (last <= 1 && bookAmountToMultiple(coin.win) >= 10) stateShellDerived.react('win');
+			await beat(time * 0.45);
+			if (stateShell.skipping) break;
+			// one press pays out everything still rolling
+			if (stateShell.hurry) break;
+		}
+		settle();
+		await beat(stateShell.hurry ? 0 : 700);
+		stateShell.hurry = false;
+		if (!stateShell.skipping) await beat(350);
+	},
+};
+
+/** A round picked up part-way through its bonus: the nests, the spins used and the spins left, from what was already played. */
+export const yardResume = (played: BookEvent[]) => {
+	const start = played.find((event): event is BookEventOfType<'yardStart'> => event.type === 'yardStart');
+	if (!start) return;
+	yardOpen(start);
+	let used = 0;
+	for (const event of played) {
+		if (event.type === 'yardSpin') {
+			used += 1;
+			event.eggs.forEach(mark);
+			stateYard.left = event.spinsLeft;
+		} else if (event.type === 'yardWheel') {
+			event.tiles.forEach(mark);
+			stateYard.left = event.spinsLeft;
+		}
+	}
+	stateShell.freeSpins = { current: used, total: used + stateYard.left, label: 'EGG SPINS' };
+};

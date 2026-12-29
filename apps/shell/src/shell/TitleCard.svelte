@@ -31,7 +31,7 @@
 	const look = $derived(props.overlay.retrigger ? undefined : game.bonus.looks?.[Math.min(props.overlay.symbols ?? 0, 5)]);
 	const useLogo = $derived(props.overlay.name.trim().toLowerCase() === game.title.trim().toLowerCase() && Boolean(assetUrl('title.logo')));
 	const symbol = assetUrl(`symbol.${game.bonus.triggerSymbol}`);
-	const symbols = $derived(props.overlay.retrigger ? 0 : Math.min(props.overlay.symbols ?? 3, sauce ? 6 : 5));
+	const symbols = $derived(props.overlay.retrigger ? 0 : game.bonus.tierOf ? (props.overlay.count ?? 0) : Math.min(props.overlay.symbols ?? 3, sauce ? 6 : 5));
 
 	// A short guard so the press that landed the bonus cannot also dismiss the card.
 	let ready = $state(false);

@@ -28,7 +28,7 @@
 <div class="backdrop" aria-hidden="true">
 	{#if picture}<div class="picture" class:lively class:bright={lively?.bright} class:soft={Boolean(soft)} style:background-image="url({soft ?? picture})"></div>{/if}
 	{#if lively}<div class="vignette" class:bright={lively.bright} style:--glow={lively.glow}></div>{/if}
-	{#if figureUrl}<img class="figure" class:upright class:truck={Boolean(game.road)} src={figureUrl} style:right={upright ? undefined : lively?.figureRight} alt="" draggable="false" />{/if}
+	{#if figureUrl}<img class="figure" class:upright class:truck={Boolean(game.road)} src={figureUrl} style:right={upright ? lively?.uprightRight : lively?.figureRight} alt="" draggable="false" />{/if}
 	{#each motes as mote}
 		<i
 			style:left="{mote.left}%"

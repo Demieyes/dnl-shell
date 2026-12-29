@@ -33,6 +33,7 @@ import { stateShell, stateShellDerived, moveClock, type MoveClip } from '../shel
 import { bookAmountToMultiple } from '../shell/format';
 import { audio } from '../shell/audio';
 import { stateRoad } from './road.svelte';
+import { yardClose, yardHandlers, yardOpen, yardResume } from './yard.svelte';
 import { potionFx, fxPalette } from './snowFx';
 import { getSymbolX } from './utils';
 import { SYMBOL_SIZE } from './constants';
@@ -161,7 +162,11 @@ let pourPotions: { reel: number; row: number; multiplier: number }[] = [];
 const holdPotions = (potions: { reel: number; row: number; multiplier: number }[]) =>
 	(stateGame.heldPotions = potions.map((potion) => ({ id: `potion:${potion.reel}:${potion.row}`, ...potion })));
 
+/** which bonus a number of bonus symbols starts (game.bonus.tierOf, else the number itself) */
+const tierKey = (count: number) => game.bonus.tierOf?.[count] ?? count;
+
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
+	...yardHandlers,
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
 		// In a bonus the RGS is told which spin the player has reached, so a reload resumes there.
 		if (checkIsMultipleRevealEvents({ bookEvents })) recordBookEvent({ bookEvent });
@@ -402,7 +407,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShellDerived.react(game.character.extras?.includes('max') ? 'max' : 'bigwin');
 		await stateShellDerived.present({ type: 'banner', tier: 'max', amount: bookEvent.amount, per: 1 });
 	},
-	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>) => {
+	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>, { bookEvents }: BookEventContext) => {
+		const tier = tierKey(bookEvent.positions.length);
 		stateGame.spots = [];
 		lastBats = [];
 		if (game.grab) {
@@ -425,15 +431,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShell.zoom = false;
 		await stateShellDerived.present({
 			type: 'title',
-			name: game.bonus.tiers?.[bookEvent.positions.length] ?? game.bonus.name,
-			spins: game.bonus.tierSpins?.[bookEvent.positions.length] ?? bookEvent.totalFs,
+			name: game.bonus.tiers?.[tier] ?? game.bonus.name,
+			spins: game.bonus.tierSpins?.[tier] ?? bookEvent.totalFs,
 			spinsLabel: game.bonus.spinsLabel,
 			retrigger: false,
 			// The card shows the bonus that was won, which for a mystery buy is the reveal.
-			featureSlot: game.bonus.tierSlots?.[bookEvent.positions.length] ?? armedFeatureSlot(),
-			line: game.bonus.tierLines?.[bookEvent.positions.length],
-			symbols: bookEvent.positions.length,
-			lettering: `title.tier.${bookEvent.positions.length}`,
+			featureSlot: game.bonus.tierSlots?.[tier] ?? armedFeatureSlot(),
+			line: game.bonus.tierLines?.[tier],
+			symbols: tier,
+			count: bookEvent.positions.length,
+			lettering: `title.tier.${tier}`,
 		});
 		stateShell.hurry = false;
 		await stateShellDerived.wipe(() => {
@@ -441,10 +448,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			// the free spins start their own multiplier: what the trigger spin built up is not carried in
 			if (tumbling) tumbleBoard.setMult(bombs ? 0 : 1, true);
 			if (bombs) stateTumble.plaque = true;
-			stateShell.bonusTier = Math.min(bookEvent.positions.length, 5);
+			stateShell.bonusTier = Math.min(tier, 5);
 			stateShellDerived.setScene('bonus');
 			clearBonusSymbols();
-			stateShell.freeSpins = { current: 0, total: bookEvent.totalFs };
+			stateShell.freeSpins = { current: 0, total: bookEvent.totalFs, label: game.yard ? 'EGG SPINS' : undefined };
+			const yard = game.yard && bookEvents.find((event): event is BookEventOfType<'yardStart'> => event.type === 'yardStart');
+			if (yard) yardOpen(yard);
 			showGrab();
 		});
 		await waitForTimeout(300);
@@ -484,6 +493,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await stateShellDerived.present({ type: 'summary', amount: paid });
 		await stateShellDerived.wipe(() => {
 			stateGame.gameType = 'basegame';
+			yardClose();
 			stateShell.freeSpins = null;
 			// back in the main game the WIN box holds what the whole bonus paid, not its last spin (26 Dec 2026)
 			stateShell.spinWin = paid;
@@ -880,10 +890,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 		if (trigger) {
 			stateGame.gameType = 'freegame';
-			stateShell.bonusTier = Math.min(trigger.positions.length, 5);
+			stateShell.bonusTier = Math.min(tierKey(trigger.positions.length), 5);
 			stateShellDerived.setScene('bonus');
 			clearBonusSymbols();
 			stateShell.freeSpins = { current: 0, total: trigger.totalFs };
+			if (game.yard) yardResume(bookEvents);
 		}
 		// Cauldron Queen: left during Pouring, so the kept potions and the POURING counter come back
 		// Wicker Husband: the sticky wilds already on the board when the player left are held there again

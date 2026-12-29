@@ -19,7 +19,7 @@ const base = books('base');
 const zeroBook = base.find((b) => b.payoutMultiplier === 0)?.id;
 const winBook = base.find((b) => b.payoutMultiplier >= 100 && b.payoutMultiplier < 500 && !b.events.some((e) => e.type === 'freeSpinTrigger'))?.id;
 
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const results = [];
 // ONLY=<pattern> runs just the checks whose names match, e.g. ONLY="sound|rules|replay"
 const only = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;

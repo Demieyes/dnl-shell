@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { studioName } from 'virtual:dnl-assets';
 	// The DNL Studios bet bar, as on Vampire Bride and Voodoo Doll.
 	//
 	// The layout is the one worked out for Vampire Husband, which was measured
@@ -263,7 +264,7 @@
 	style:--mark={mark ? `url("${mark}")` : 'none'}
 >
 	<div class="corner"><time>{clock}</time><b>&nbsp;&nbsp;{game.title.toUpperCase()}</b></div>
-	<div class="studioTag">DNL STUDIOS</div>
+	<div class="studioTag">{studioName.toUpperCase()}</div>
 
 	{#if pop}
 		<button type="button" class="scrim-clear" aria-label="Close menu" onclick={() => (pop = null)}></button>
