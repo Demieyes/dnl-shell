@@ -307,3 +307,5 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
 21. **Every symbol has an idle act and a landing** (Dylan, the same day: "None of the dice have idle animations and all of the spin landing animations are dull or non
    existent"): a small sway of 1 to 4% is not seen by anybody. An act is a second clip of its own (`<ID>2`, `game.liveIdle`; free, from its picture:
    `games/dice-yard/source/tools/idle_moves.py`), a landing is weight plus something only that symbol would do (`game.landing`, game/land.ts).
+22. **A multiplier and a paid amount never share a cell** (DiceDad, 29 Dec 2026, on "x64" over "$32.00": "wait, is that 32 times 64?"). The cell keeps the sum, the multiplier
+   and what it multiplies ("x64" and "$0.50"); what that pays is shown apart, on its way to the total.

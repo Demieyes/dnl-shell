@@ -27,3 +27,4 @@ None of it changes what a round pays.
 spin's price, "like Duck Hunters mixed with Razor Returns". Built as Bumper Crop, 500x. He also wrote "like duck hunters 128x": we kept the 64 he asked for first.
 **DiceDad, 29 Dec 2026:** coins are bronze, silver or gold by what they are worth, in every coin roll (source/tools/make_coins.py; shell/Yard.svelte metal()).
 **Dylan, 29 Dec 2026, evening:** clips recut with their in-betweens back and lined up (tools/check-joins.py), he straightens up out of a tease, an idle act and a landing for every dice (0.5.0).
+**DiceDad, voice note, 29 Dec 2026:** "x64" over "$32.00" read as 32 times 64. A paid nest shows its number and what its coin was worth; the pay jumps out as "+$32.00" (0.6.0).

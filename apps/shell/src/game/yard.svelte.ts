@@ -26,6 +26,8 @@ export type YardCell = {
 	coin: 0 | 1 | 2 | 3;
 	worth: number;
 	win: number;
+	/** what it pays jumps out of it (not for nests settled all at once) */
+	pop: boolean;
 };
 export type YardPrize = 'spins' | 'eggs' | 'double';
 
@@ -35,7 +37,7 @@ export const HEN_RUN = { from: 0.35, to: 1.55, lag: [0.04, 0.16, 0, 0.11] };
 const EGGS_FOR_MORE = 3;
 const REELS = 5;
 const ROWS = 4;
-const nests = (): YardCell[] => Array.from({ length: REELS * ROWS }, (_, i) => ({ reel: Math.floor(i / ROWS), row: i % ROWS, mult: 0, egg: 0, golden: false, hits: 0, coin: 0, worth: 0, win: 0 }));
+const nests = (): YardCell[] => Array.from({ length: REELS * ROWS }, (_, i) => ({ reel: Math.floor(i / ROWS), row: i % ROWS, mult: 0, egg: 0, golden: false, hits: 0, coin: 0, worth: 0, win: 0, pop: false }));
 
 export const stateYard = $state({
 	on: false,
@@ -327,6 +329,7 @@ export const yardHandlers = {
 			audio.fx('coinstop');
 			await beat(time * 0.55);
 			nest.coin = 3;
+			nest.pop = true;
 			nest.win = coin.win;
 			nest.hits += 1;
 			stateYard.total = Math.min(game.questionnaire.maxWin * 100, stateYard.total + coin.win);

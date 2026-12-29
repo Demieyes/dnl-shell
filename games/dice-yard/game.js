@@ -12,7 +12,7 @@ export default {
 	id: 'dice-yard',
 	studio: 'dice-studios',
 	title: 'Dice Yard',
-	version: '0.5.0',
+	version: '0.6.0',
 
 	questionnaire: {
 		character: 'Farm Dad: a dad with a big white dice for a head, an orange jacket, a cream vest and a grumpy brown hen under his arm',
@@ -124,7 +124,7 @@ export default {
 		'When the egg spins are over, a coin worth 0.5x to 100x the bet rolls on every marked nest. Each coin is paid times the number on its nest. Bronze coins are worth up to 1x, silver 2x or 4x, gold 10x or more.',
 		'Extra Eggs costs 3x the bet a spin and the bonuses land about five times as often.',
 		'Hen Stampede costs 50x the bet a spin and every spin wins. It stays on until you turn it off. When the reels stop, hens run over them and turn 3 to 12 symbols on reels 2, 3 and 4 into wilds, at least one on each of these reels. Then a golden hen may follow and multiply the whole win by x2, x3, x5 or x10. No bonus eggs land in this spin.',
-		'Bumper Crop costs 500x the bet a spin. It stays on until you turn it off. All 20 nests start at x64 and a coin worth 0.1x to 100x the bet rolls on every one. Each coin is paid times 64: bronze is worth 0.1x or 0.2x, silver 0.5x to 2x, gold 5x or more. The dice do not pay and no bonus eggs land in this spin.',
+		'Bumper Crop costs 500x the bet a spin. It stays on until you turn it off. All 20 nests start at x64 and a coin worth 0.1x to 100x the bet rolls on every one. Each coin is paid times 64, so a 0.5x coin pays 32x: bronze is worth 0.1x or 0.2x, silver 0.5x to 2x, gold 5x or more. The dice do not pay and no bonus eggs land in this spin.',
 		'The most a round can pay is 10,000x the bet. The round ends if that is reached.',
 	],
 

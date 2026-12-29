@@ -2,7 +2,7 @@
 	// Dice Yard's bonus board (game.yard; the running order is game/yard.svelte.ts): twenty nests over the reels, the sign with the
 	// spins left, the wagon wheel. Only pictures that are moved, turned and scaled, so it runs smoothly on a phone.
 	import { fileUrl } from '../game/assets';
-	import { stateYard, yardClose, HEN_RUN, type YardPrize } from '../game/yard.svelte';
+	import { stateYard, yardClose, HEN_RUN, type YardCell, type YardPrize } from '../game/yard.svelte';
 	import { stateShell, stateShellDerived } from './stateShell.svelte';
 	import { bookAmountToMoney, formatMoney } from './format';
 	import PaintedNumber from './PaintedNumber.svelte';
@@ -46,6 +46,13 @@
 	});
 </script>
 
+<!-- A paid nest keeps its sum on show: the number of the nest and, under it, what its coin was worth. What it paid never stands there: "x64" over
+     "$32.00" read as 32 times 64 (DiceDad, 29 Dec 2026). That jumps out of the nest as an amount of its own, on its way to the total. -->
+{#snippet paid(nest: YardCell)}
+	<i class="rim" style:border-color={METALS[metal(nest.worth)]}></i>
+	<span class="value"><PaintedNumber text={money(nest.worth)} height={fit(money(nest.worth), 0.33, 0.98)} /></span>
+{/snippet}
+
 {#if stateYard.on || stateYard.run || stateYard.mult || stateYard.peek}
 	<div class="yard" bind:this={root} style:left="{rect.left}px" style:top="{rect.top}px" style:width="{rect.width}px" style:height="{rect.height}px" style:--s="{size}px" style:--slow={slow} style:--p={stateShellDerived.pace()} aria-hidden="true">
 		{#if stateYard.run}
@@ -82,12 +89,17 @@
 						<i class="coin" class:rolling={nest.coin === 1} style:background-image="url({coin})" style:background-position="{metal(nest.worth) * 50}% 0" style:--d="{((nest.reel * 7 + nest.row * 3) % 6) * -230}ms"></i>
 					{/if}
 					{#if nest.coin === 2}<span class="worth"><PaintedNumber text={money(nest.worth)} height={fit(money(nest.worth), 0.3, 0.86)} /></span>{/if}
-					{#if nest.coin === 3}<i class="rim" style:border-color={METALS[metal(nest.worth)]}></i><span class="win"><PaintedNumber text={money(nest.win)} height={fit(money(nest.win), 0.4, 0.96)} /></span>{/if}
+					{#if nest.coin === 3}{@render paid(nest)}{/if}
 				</div>
 			{/each}
 		</div>
 
 		{#if stateYard.cart}<div class="cart" style:--ms="{stateYard.cart}ms"><img src={cart} alt="" /></div>{/if}
+		<!-- (over all the nests, so no neighbour covers one) -->
+		{#each stateYard.cells as nest (`${nest.reel}:${nest.row}`)}
+			{#if nest.coin === 3 && nest.pop}{@const text = `+${money(nest.win)}`}<span class="pays" class:big={stateYard.focus?.reel === nest.reel && stateYard.focus?.row === nest.row} style:left="{nest.reel * 20 + 10}%" style:top="{nest.row * 25 + 12.5}%"><PaintedNumber {text} height={fit(text, 0.4, 1.68)} /></span>{/if}
+		{/each}
+
 		<div class="sign" class:portrait>
 			<img src={sign} alt="" />
 			<div class="words">
@@ -108,7 +120,7 @@
 				<i class="tile" style:background-image="url({tiles})" style:background-position="{(Math.log2(nest.mult || 1) / 7) * 100}% {nest.coin === 3 ? 100 : 0}%"></i>
 				{#if nest.coin < 3}<i class="coin" class:rolling={nest.coin === 1} style:background-image="url({coin})" style:background-position="{metal(nest.worth) * 50}% 0"></i>{/if}
 				{#if nest.coin === 2}<span class="worth"><PaintedNumber text={money(nest.worth)} height={fit(money(nest.worth), 0.3, 0.86)} /></span>{/if}
-				{#if nest.coin === 3}<i class="rim" style:border-color={METALS[metal(nest.worth)]}></i><span class="win"><PaintedNumber text={money(nest.win)} height={fit(money(nest.win), 0.4, 0.96)} /></span>{/if}
+				{#if nest.coin === 3}{@render paid(nest)}{/if}
 				<i class="thump"></i>
 			</div>
 		{/if}
@@ -154,11 +166,13 @@
 	@keyframes spin { 0%, 100% { transform: scaleX(1); } 25% { transform: scaleX(0.12); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(-0.12); } }
 	@keyframes stop { from { transform: scale(1.25); } to { transform: none; } }
 	/* what kind of coin it was stays on its nest */
-	.rim { position: absolute; inset: 5%; box-sizing: border-box; border: calc(var(--s) * 0.035) solid; border-radius: calc(var(--s) * 0.09); }
-	.worth, .win { position: absolute; left: -10%; right: -10%; top: 50%; transform: translateY(-50%); display: grid; place-items: center; }
+	.rim { position: absolute; inset: 5%; box-sizing: border-box; border: calc(var(--s) * 0.05) solid; border-radius: calc(var(--s) * 0.09); }
+	.worth { position: absolute; left: -10%; right: -10%; top: 50%; transform: translateY(-50%); display: grid; place-items: center; }
 	.worth { left: 6%; right: 6%; top: 81%; height: 32%; background: #2a1005; border: calc(var(--s) * 0.025) solid #120a08; border-radius: calc(var(--s) * 0.1); }
-	.win { top: 71%; animation: winpop calc(380ms * var(--p)) cubic-bezier(0.3, 1.9, 0.5, 1) both; }
-	@keyframes winpop { from { transform: translateY(-50%) scale(0.4); } to { transform: translateY(-50%); } }
+	.value { position: absolute; left: 3%; right: 3%; top: 70%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; gap: calc(var(--s) * 0.02); }
+	.pays { position: absolute; z-index: 3; translate: -50% -50%; padding: calc(var(--s) * 0.05) calc(var(--s) * 0.08); background: #2a1005; border: calc(var(--s) * 0.035) solid #ffce18; outline: calc(var(--s) * 0.02) solid #120a08; border-radius: calc(var(--s) * 0.14); white-space: nowrap; animation: pays 1050ms both; }
+	.pays.big { animation-duration: 1500ms; }
+	@keyframes pays { 0% { transform: scale(0.3); opacity: 0; } 14% { transform: scale(1.25); opacity: 1; } 24%, 66% { transform: scale(1); opacity: 1; } 100% { transform: translateY(calc(var(--s) * -0.4)) scale(0.6); opacity: 0; } }
 	.sign { position: absolute; left: 50%; top: calc(var(--s) * -0.71); width: calc(var(--s) * 1.5); height: calc(var(--s) * 0.74); margin-left: calc(var(--s) * -0.75); transform-origin: 50% -30%; animation: sway 3.4s ease-in-out infinite alternate; }
 	/* upright, the logo stands over the board: the sign hangs under it, on the side away from him */
 	.sign.portrait { left: 2%; top: calc(100% + var(--s) * 0.2); width: calc(var(--s) * 2.5); height: calc(var(--s) * 1.35); margin-left: 0; }
