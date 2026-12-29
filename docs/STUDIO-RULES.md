@@ -269,3 +269,12 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    fail on the old fault before it is trusted.
 15. **No generic labels**: words on the title screen are painted on things from the game's world (a sign, a potion label, a crate), never in an outlined
    pill. An outlined pill reads as AI-made (Dylan, 28 Dec 2026).
+16. **Crisp and alive (Engine's Discord on Captain Squawk, 29 Dec 2026; `python3 tools/check-crisp.py <id>`, run by packing).**
+   bush: "the character's animation looks pretty blurry, and the transitions aren't very smooth"; "the symbols on the reels also feel a bit
+   static... try using sprite sheets"; a frame corner badge cut flat; "on the bonus screen, an extra frame appears outside the reels. The top
+   section should change too". REKT: "music/sound is a straight mute", "reel animation is cheap", "no real hierarchy for the symbols", "idle
+   animation is pretty basic", "board is cut off", "the parrot symbol animation is cut off and janky", "win animation is pretty basic".
+   The check measures: character clips keep at least 88% of the still's fine detail; no frame ornament cut by the picture edge; every symbol has
+   its own animation sheet; no sheet frame cut at its edge; no dyed band round the board in the bonus. First run: Squawk fails 4 of 5, Cauldron
+   Queen 3, Gear Jammer 3, Wicker Husband 2, Hot Mess 1 (clips 79%, 75%, 45%, 99%, 98%). Not measurable, so looked at by a person every time:
+   reel and win animation (shared by every game), sound, which symbols read as high or low, and the board at odd screen sizes.
