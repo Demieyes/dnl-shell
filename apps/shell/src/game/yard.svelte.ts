@@ -4,6 +4,7 @@
 // yardWheel, yardCoins (maths/dice-yard/README.md). Drawn by shell/Yard.svelte; this file holds the state and the running order.
 import { waitForTimeout } from 'utils-shared/wait';
 import { recordBookEvent } from 'utils-book';
+import { eventEmitter } from './eventEmitter';
 
 import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 import { audio } from '../shell/audio';
@@ -41,6 +42,8 @@ export const stateYard = $state({
 	extra: 0,
 	extraKey: 0,
 	wheel: null as null | { prize: YardPrize; key: number; shown: boolean },
+	/** Max or Nothing: its own wheel, over the reels in the main game */
+	max: null as null | { field: number; offset: number; win: boolean; shown: boolean },
 	/** the coins are rolling: the sign shows the total */
 	paying: false,
 	total: 0,
@@ -62,6 +65,15 @@ const mark = (at: { reel: number; row: number; mult: number }) => {
 	if (nest.mult === at.mult) return;
 	nest.mult = at.mult;
 	nest.hits += 1;
+};
+
+/** He leans in while a wheel turns. (Asked again until he is free: a clip still playing would leave him standing there through all of it.) */
+const sweat = () => {
+	const lean = () => stateShell.characterClip !== 'tease' && stateShellDerived.react('tease');
+	lean();
+	if (stateShell.characterClip !== 'tease') stateShell.clipRush = performance.now() + 500;
+	const leaning = setInterval(lean, 250);
+	return () => clearInterval(leaning);
 };
 
 /** The board of nests, with the eggs that started the bonus already on it (called as the scene changes). */
@@ -90,7 +102,8 @@ const hatch = async (eggs: { reel: number; row: number; mult: number }[], golden
 		await beat(130 * pace);
 	}
 	const best = Math.max(0, ...eggs.map((egg) => egg.mult));
-	if (eggs.length >= 3 || best >= 32) stateShellDerived.react(eggs.length >= 4 || best >= 64 ? 'win' : 'smallwin');
+	stateShellDerived.cheer(Math.min(1, 0.1 * eggs.length + (best >= 64 ? 0.8 : best >= 16 ? 0.5 : best >= 8 ? 0.3 : 0)));
+	if (eggs.length) stateShellDerived.react(eggs.length >= 4 || best >= 64 ? 'win' : 'smallwin');
 	await beat(620 * pace);
 	for (const egg of eggs) cell(egg).egg = 0;
 };
@@ -116,6 +129,7 @@ export const yardHandlers = {
 		setLeft(event.spinsLeft - event.addedSpins);
 		stateYard.roll += 1;
 		audio.fx('roll');
+		stateShellDerived.cheer(0.08);
 		await beat(880 * stateShellDerived.pace());
 		if (event.eggs.length) await hatch(event.eggs, false);
 		if (event.addedSpins) {
@@ -136,12 +150,14 @@ export const yardHandlers = {
 		}
 		stateShell.hurry = false;
 		stateYard.wheel = { prize: event.prize, key: (stateYard.wheel?.key ?? 0) + 1, shown: false };
-		stateShellDerived.react('tease');
+		const settle = sweat();
 		audio.fx('wheel');
 		await beat(3300 * Math.max(0.5, stateShellDerived.pace()));
+		settle();
 		stateShellDerived.endTeaseClip();
 		if (stateYard.wheel) stateYard.wheel.shown = true;
 		audio.fx('extra');
+		stateShellDerived.cheer(0.7);
 		stateShellDerived.react('win');
 		// the prize is always read, even when the wheel was hurried
 		stateShell.hurry = false;
@@ -159,6 +175,38 @@ export const yardHandlers = {
 			await beat(850 * stateShellDerived.pace());
 		}
 		setLeft(event.spinsLeft);
+	},
+	yardMax: async (event: BookEventOfType<'yardMax'>) => {
+		if (stateShell.skipping) return;
+		const wait = Math.max(0.6, stateShellDerived.pace());
+		// a press before the wheel is up belongs to the reels
+		stateShell.hurry = false;
+		await beat(420 * wait);
+		stateShell.hurry = false;
+		stateYard.max = { field: event.field, offset: event.offset, win: event.win, shown: false };
+		const settle = sweat();
+		audio.fx('wheel', 0.62);
+		await beat(5900 * wait);
+		settle();
+		stateShellDerived.endTeaseClip();
+		if (stateYard.max) stateYard.max.shown = true;
+		// how it came out is always read, even when the wheel was hurried
+		stateShell.hurry = false;
+		if (event.win) {
+			audio.play('sfx.bonustrigger');
+			stateShellDerived.cheer(1);
+			stateShellDerived.react('bigwin');
+			await beat(1300);
+			stateYard.max = null;
+			// every egg on the board hatches, and the max win banner follows (wincap)
+			await eventEmitter.broadcastAsync({ type: 'boardWithAnimateSymbols', symbolPositions: stateYard.cells.map((nest) => ({ reel: nest.reel, row: nest.row + 1 })) });
+		} else {
+			audio.fx('crack');
+			stateShellDerived.react('letdown');
+			await beat(1700);
+			stateYard.max = null;
+		}
+		stateShell.hurry = false;
 	},
 	yardCoins: async (event: BookEventOfType<'yardCoins'>) => {
 		recordBookEvent({ bookEvent: event });
@@ -188,7 +236,9 @@ export const yardHandlers = {
 			stateYard.total += coin.win;
 			stateShell.spinWin = stateYard.total;
 			audio.fx('coinpay');
-			if (last <= 1 && bookAmountToMultiple(coin.win) >= 10) stateShellDerived.react('win');
+			const worth = bookAmountToMultiple(coin.win);
+			if (worth >= 4 || last <= 1) stateShellDerived.cheer(stateShellDerived.loudness(worth / 3));
+			if (worth >= 10) stateShellDerived.react(worth >= 100 ? 'bigwin' : 'win');
 			await beat(time * 0.45);
 			if (stateShell.skipping) break;
 			// one press pays out everything still rolling

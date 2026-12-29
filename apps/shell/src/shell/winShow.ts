@@ -46,7 +46,7 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 // gold, red, white, sky, green, orange: the colours of a backyard firework night
 const COLOURS: [string, string][] = [['#fff3c0', '#ffb52e'], ['#ffd9cf', '#ff4a30'], ['#ffffff', '#ffe9c4'], ['#d5f1ff', '#3fb4ff'], ['#e9ffc9', '#7fe04a'], ['#ffe6bd', '#ff8a1e']];
 
-export type ShowLook = { /** 0 a small win, 1 the max win */ power: number; max: boolean };
+export type ShowLook = { /** 0 a small win, 1 the max win */ power: number; max: boolean; /** someone stands in the middle: nothing flies over the face */ clear?: boolean };
 
 export class WinShow {
 	readonly light = document.createElement('canvas');
@@ -194,7 +194,7 @@ export class WinShow {
 	salute(t: number, count: number, gap = 0.16) {
 		const [w, h] = this.size;
 		// with someone standing in the middle they go off beside and above her, never over her face
-		const clear = this.look.max && game.winShow?.raised;
+		const clear = (this.look.max || this.look.clear) && game.winShow?.raised;
 		const place = (u: number) => (clear ? (u < 0.5 ? 0.04 + u * 0.4 : 0.76 + (u - 0.5) * 0.4) : 0.1 + 0.8 * u);
 		for (let i = 0; i < count; i += 1)
 			this.rockets.push({ x: w * place((i * 0.618 + Math.random() * 0.15) % 1), y0: h, y1: h * (clear && h > w ? rand(0.03, 0.13) : rand(0.1, 0.36)), at: t + i * gap, hue: Math.floor(rand(0, COLOURS.length)), done: false });
@@ -203,7 +203,7 @@ export class WinShow {
 	private throwFood(x: number, y: number, vx: number, vy: number, at: number) {
 		if (this.foods.length > 70) return;
 		// with her in the middle they fly up on her two sides and away from her, never over her face
-		if (this.look.max && game.winShow?.raised) {
+		if ((this.look.max || this.look.clear) && game.winShow?.raised) {
 			const w = this.size[0];
 			const side = x < w / 2 ? -1 : 1;
 			x = side < 0 ? Math.min(x, w * 0.17) : Math.max(x, w * 0.83);
@@ -245,7 +245,7 @@ export class WinShow {
 		if (t >= this.nextFood) {
 			this.nextFood = t + (max ? 0.11 : 0.34 - power * 0.24);
 			// in the max win it flies up on both sides of him, never across his face
-			const x = (max ? (Math.random() < 0.5 ? rand(0, 0.24) : rand(0.76, 1)) : rand(0.02, 0.98)) * w;
+			const x = (max || this.look.clear ? (Math.random() < 0.5 ? rand(0, 0.24) : rand(0.76, 1)) : rand(0.02, 0.98)) * w;
 			this.throwFood(x, h * 1.08, (w / 2 - x) * (max ? rand(-0.25, 0.12) : rand(-0.05, 0.35)), -Math.sqrt(2 * 1.5 * s * h * rand(0.5, 1.02)), t);
 		}
 		if (power >= 0.4 && t >= this.nextRocket) {

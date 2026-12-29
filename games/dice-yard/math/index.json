@@ -14,15 +14,21 @@
         },
         {
             "name": "bonus",
-            "cost": 50.0,
+            "cost": 100.0,
             "events": "books_bonus.jsonl.zst",
             "weights": "lookUpTable_bonus_0.csv"
         },
         {
             "name": "super",
-            "cost": 150.0,
+            "cost": 300.0,
             "events": "books_super.jsonl.zst",
             "weights": "lookUpTable_super_0.csv"
+        },
+        {
+            "name": "max",
+            "cost": 2070.0,
+            "events": "books_max.jsonl.zst",
+            "weights": "lookUpTable_max_0.csv"
         }
     ]
 }

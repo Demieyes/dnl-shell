@@ -127,6 +127,27 @@
 		if (!stateShell.clipSquash || !figure) return;
 		untrack(() => figure)?.animate([{ transform: 'scale(1.07, 0.9)' }, { transform: 'scale(0.965, 1.045)', offset: 0.45 }, { transform: 'scale(1.012, 0.988)', offset: 0.75 }, { transform: 'scale(1, 1)' }], { duration: 300, easing: 'ease-out', composite: 'add' });
 	});
+	// game.polish.bigWins: he bounces as each spin goes off and jumps with every win, on top of whatever clip he is playing
+	const bounce = (up: number, wide: number, ms: number) =>
+		untrack(() => figure)?.animate(
+			[
+				{ transform: 'translateY(0) scale(1, 1)' },
+				{ transform: `translateY(0) scale(${1 + wide}, ${1 - wide})`, offset: 0.16, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+				{ transform: `translateY(${-up}%) scale(${1 - wide * 0.55}, ${1 + wide * 0.7})`, offset: 0.46, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+				{ transform: `translateY(0) scale(${1 + wide * 0.9}, ${1 - wide * 0.8})`, offset: 0.74 },
+				{ transform: `translateY(0) scale(${1 - wide * 0.25}, ${1 + wide * 0.25})`, offset: 0.88 },
+				{ transform: 'translateY(0) scale(1, 1)' },
+			],
+			{ duration: ms, composite: 'add' },
+		);
+	const lively = Boolean(game.polish?.bigWins) && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+	$effect(() => {
+		if (lively && stateShell.spins) bounce(2.5, 0.05, 380);
+	});
+	$effect(() => {
+		const { key, power } = stateShell.cheer;
+		if (lively && key) bounce(3 + power * 11, 0.05 + power * 0.09, 420 + power * 260);
+	});
 	// where the clip on screen is, for the hand-over (stateShell gapAt); a picture's own clock is the time it has shown
 	let shownAt = performance.now();
 	$effect(() => {
@@ -444,7 +465,7 @@
 		const timer = setInterval(() => {
 			if (stateShell.overlay || stateShell.panel || stateShell.canStop || !context.stateXstateDerived.isIdle()) return;
 			stateShellDerived.react(nextPastime());
-		}, pastimes.length > 3 ? 3200 + Math.random() * 2600 : 6500 + Math.random() * 5000);
+		}, game.polish?.restless ? 1300 + Math.random() * 1500 : pastimes.length > 3 ? 3200 + Math.random() * 2600 : 6500 + Math.random() * 5000);
 		return () => clearInterval(timer);
 	});
 

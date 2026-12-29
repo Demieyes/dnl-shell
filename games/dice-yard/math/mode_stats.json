@@ -1,26 +1,32 @@
 {
  "base": {
-  "profitChance": 0.1263140254867842,
-  "anyBonusOneIn": 115.4,
-  "maxWinOneIn": 3333334.0,
+  "profitChance": 0.12198069215228309,
+  "anyBonusOneIn": 230.8,
+  "maxWinOneIn": 3333333.5,
   "rounds": 100000
  },
  "boost": {
-  "profitChance": 0.09285804285014775,
-  "anyBonusOneIn": 23.3,
-  "maxWinOneIn": 1111111.1,
+  "profitChance": 0.07142947142074214,
+  "anyBonusOneIn": 46.7,
+  "maxWinOneIn": 1111111.2,
   "rounds": 100000
  },
  "bonus": {
-  "profitChance": 0.32574904311023134,
+  "profitChance": 0.3205023434377718,
   "anyBonusOneIn": 1.0,
-  "maxWinOneIn": 50000.0,
+  "maxWinOneIn": 25000.0,
   "rounds": 50000
  },
  "super": {
-  "profitChance": 0.3180529192106938,
+  "profitChance": 0.3164970017515214,
   "anyBonusOneIn": 1.0,
-  "maxWinOneIn": 16666.7,
+  "maxWinOneIn": 8333.3,
+  "rounds": 50000
+ },
+ "max": {
+  "profitChance": 0.20016900200169002,
+  "anyBonusOneIn": null,
+  "maxWinOneIn": 5.0,
   "rounds": 50000
  }
 }

@@ -1,7 +1,7 @@
 import random
 from game_calculations import GameCalculations
-from game_config import TIERS, WHEEL, TOP_STEP, MAX_SPINS
-from game_events import yard_start, yard_spin, yard_wheel, yard_coins
+from game_config import TIERS, WHEEL, TOP_STEP, MAX_SPINS, MAX_FIELDS
+from game_events import yard_start, yard_spin, yard_wheel, yard_coins, yard_max
 from src.calculations.statistics import get_random_outcome
 from src.calculations.ways import Ways
 from src.events.events import reveal_event, set_win_event, set_total_event
@@ -22,7 +22,7 @@ class GameExecutables(GameCalculations):
         seen, slow = 0, 0
         self.anticipation = [0] * self.config.num_reels
         for r in range(self.config.num_reels):
-            if seen >= self.config.anticipation_triggers[self.config.basegame_type]:
+            if count < 20 and seen >= self.config.anticipation_triggers[self.config.basegame_type]:
                 slow += 1
                 self.anticipation[r] = slow
             seen += sum(s.name == "S" for s in self.board[r])
@@ -79,3 +79,13 @@ class GameExecutables(GameCalculations):
         set_total_event(self)
         self.win_manager.update_gametype_wins(self.gametype)
         self.end_freespin()
+
+    def run_max(self, win):
+        """Max or Nothing: one turn of the wheel."""
+        field = random.choice([f for f in range(10) if (f in MAX_FIELDS) == win])
+        yard_max(self, field, random.randrange(100), win)
+        if win:
+            self.win_manager.update_spinwin(self.config.wincap)
+            self.evaluate_wincap()
+            set_total_event(self)
+            self.win_manager.update_gametype_wins(self.gametype)

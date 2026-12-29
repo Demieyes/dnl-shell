@@ -45,6 +45,7 @@
 	import Throws from './Throws.svelte';
 	import Road from './Road.svelte';
 	import Moves from './Moves.svelte';
+	import WinPunch from './WinPunch.svelte';
 	import Yard from './Yard.svelte';
 	import TeaseHay from './TeaseHay.svelte';
 	import EntranceBarrow from './EntranceBarrow.svelte';
@@ -138,6 +139,14 @@
 	// game.polish.spinZoom: as each spin's symbols arrive the board pushes in a little and eases back, so every spin
 	// has a beat of its own (Engine reviewer, Dec 2026). Only the board moves; the scene behind it stays put.
 	let canvasBox = $state<HTMLDivElement>();
+	let stageBox = $state<HTMLDivElement>();
+	// game.polish.bigWins: a good win knocks the whole yard, once and briefly
+	$effect(() => {
+		const { key, power } = stateShell.cheer;
+		if (!key || power < 0.45 || !stageBox || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const d = 3 + power * 9;
+		stageBox.animate([[0, 0], [-d, d * 0.7], [d * 0.8, -d * 0.6], [-d * 0.5, -d * 0.3], [d * 0.25, d * 0.2], [0, 0]].map(([x, y]) => ({ transform: `translate(${x}px, ${y}px)` })), { duration: 300 + power * 160, easing: 'ease-out' });
+	});
 	let lastPulse = 0;
 	$effect(() => {
 		const pulse = stateShell.spinPulse;
@@ -179,7 +188,7 @@
 	style:--board-height="{rect.height}px"
 >
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="stage" class:zoom={stateShell.zoom && !game.polish?.stillCamera} onclick={hurry}>
+	<div class="stage" bind:this={stageBox} class:zoom={stateShell.zoom && !game.polish?.stillCamera} onclick={hurry}>
 		<Scene />
 		{#if game.road && stateShell.screen === 'game'}<Road {rect} />{/if}
 		{#if stateShell.screen === 'game' && (game.ambient?.clouds || game.ambient?.glints)}<Ambient back avoid={rect} />{/if}
@@ -189,6 +198,7 @@
 		<div class="canvas" bind:this={canvasBox}><Game />{#if game.bonus.looks}<BonusLook layer="front" {rect} />{/if}</div>
 		{#if game.tease?.style === 'hay' && stateShell.screen === 'game'}<TeaseHay {rect} />{/if}
 		{#if game.yard && stateShell.screen === 'game'}<Yard {rect} portrait={layoutType === 'portrait'} />{/if}
+		{#if game.polish?.bigWins && stateShell.screen === 'game'}<WinPunch {rect} />{/if}
 
 		{#if stateShell.screen === 'game'}
 			{#if game.road}<!-- the truck is his place (Road.svelte) -->

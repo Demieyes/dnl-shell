@@ -14,6 +14,10 @@ Learned building Vampire Husband. `tools/check-maths.py` tests the ones marked (
 - A mode pays 5,000x or more on at most 5% of rounds, 10,000x or more on at most 1%, 25,000x or more on at most 0.5%, 50,000x on at most 0.1%. This bites on the 1,000x and 2,000x feature spins. (checked for 5,000x and 10,000x)
 - Standard deviation at most 60; at most 90% of a mode's RTP from wins of 40x its cost or more.
 
+- A max-or-nothing spin always fails two of the six (tail liability, big win frequency). That is allowed, but it lowers the top bet: two
+  failed checks cap a round's price at $250,000, so at 2,070x the bet can be at most about $120. Engine also wants a paying round at
+  least 1 in 50 (its math-verification page, 29 Dec 2026). Dice Yard's is 1 in 5 for 2,070x.
+
 ## DNL's own
 
 - The nine ladder features and prices in `manifest/ladder.js`, plus the main game. 50,000x max win, reachable in every mode. (checked)

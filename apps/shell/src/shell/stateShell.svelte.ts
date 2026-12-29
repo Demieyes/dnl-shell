@@ -28,6 +28,8 @@ export const stateShell = $state({
 	screen: 'loading' as 'loading' | 'intro' | 'game',
 	/** A replay link's round, kept as fetched so the Replay button can play it again. */
 	replayBet: null as unknown,
+	/** a win being shown, 0 (a scrap) to 1 (huge): coins fly, the board jolts, he hops (game.polish.bigWins) */
+	cheer: { key: 0, power: 0 },
 	/** Counts the spins pressed: scene life that reacts to a spin starting watches it. */
 	spins: 0,
 	/** counts each spin's symbols arriving (game.polish.spinZoom pushes the board in on each one) */
@@ -307,7 +309,16 @@ const endTeaseClip = () => {
 	if (stateShell.characterClip === 'tease') stateShell.characterClip = 'idle';
 };
 
+/** how loud a win of so many bets is: 0 to 1 */
+const loudness = (multiple: number) => Math.min(1, 0.12 + 0.44 * Math.log10(1 + Math.max(0, multiple) * 2));
+const cheer = (power: number) => {
+	if (!game.polish?.bigWins || stateShell.skipping || power <= 0) return;
+	stateShell.cheer = { key: stateShell.cheer.key + 1, power: Math.min(1, power) };
+};
+
 export const stateShellDerived = {
+	loudness,
+	cheer,
 	present,
 	dismissOverlay,
 	jurisdiction,

@@ -32,10 +32,14 @@ for mode in index["modes"]:
     problems = []
     if any(round(p * 100) % 10 for _, p in rows): problems.append("payouts not in steps of 0.1x (Stake rejects the upload)")
     if abs(rtp - target) > 0.0005: problems.append("RTP off target")
-    if share(lambda p: p >= 5000) > 0.05 or share(lambda p: p >= 10000) > 0.01: problems.append("pays 5,000x+ on over 5% or 10,000x+ on over 1% of rounds (Stake risk check)")
+    # a max-or-nothing spin (two outcomes, at most 1 in 50 rare, Engine's limit) trips two of the six risk checks by its nature: Engine then
+    # allows a smaller top bet, it does not refuse the game (docs/MATHS-RULES.md)
+    flip = len({p for _, p in rows}) == 2 and zero > 0 and top == profit and top >= 0.02
+    if flip: print(f"          {name}: max or nothing, 1 in {1 / top:.2f}")
+    if not flip and (share(lambda p: p >= 5000) > 0.05 or share(lambda p: p >= 10000) > 0.01): problems.append("pays 5,000x+ on over 5% or 10,000x+ on over 1% of rounds (Stake risk check)")
     if not top: problems.append("cannot reach max win")
     if not big: problems.append("cannot reach 1,000x")
-    if cost >= 50 and zero >= 0.5: problems.append("buy pays nothing half the time")
+    if cost >= 50 and zero >= 0.5 and not flip: problems.append("buy pays nothing half the time")
     ok = ok and not problems
     print(f"{name:9}{cost:>6g}{rtp * 100:>9.3f}{zero * 100:>8.1f}{profit * 100:>10.1f}{1 / (1 - zero):>10.2f}{one_in(big):>12}{one_in(top):>14}{max(p for _, p in rows):>8g}{len(rows):>8}  {'; '.join(problems)}")
 print("PASS" if ok else "FAIL")

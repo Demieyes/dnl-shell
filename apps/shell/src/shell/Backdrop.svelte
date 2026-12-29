@@ -15,6 +15,7 @@
 	// she really moves on the cards (game.cardScene.clips): a still picture that only sways was called out (Dylan, 28 Dec 2026).
 	// The still stands in only if her clip is slow to come.
 	const clip = figure ? lively?.clips?.[figure] : undefined;
+	const zoom = clip ? game.character?.clipZoom?.[clip] : undefined;
 	const clipUrl = clip ? fileUrl(`character/${clip}.${noAlphaVideo ? 'webp' : 'webm'}`) : undefined;
 	let moving = $state(false);
 	let late = $state(false);
@@ -37,13 +38,13 @@
 	}));
 </script>
 
-<div class="backdrop" aria-hidden="true">
+<div class="backdrop" style:--film={lively?.filmHeight} style:--film-bottom={lively?.filmHeight ? '0' : undefined} aria-hidden="true">
 	{#if picture}<div class="picture" class:lively class:bright={lively?.bright} class:soft={Boolean(soft)} style:background-image="url({soft ?? picture})"></div>{/if}
 	{#if lively}<div class="vignette" class:bright={lively.bright} style:--glow={lively.glow}></div>{/if}
 	{#if clipUrl && noAlphaVideo}
-		<img class="figure film" class:upright src={clipUrl} alt="" draggable="false" />
+		<img class="figure film" style:scale={zoom} class:upright src={clipUrl} alt="" draggable="false" />
 	{:else if clipUrl}
-		<video class="figure film" class:upright class:moving src={clipUrl} autoplay loop muted playsinline preload="auto" onplaying={() => (moving = true)}></video>
+		<video class="figure film" style:scale={zoom} class:upright class:moving src={clipUrl} autoplay loop muted playsinline preload="auto" onplaying={() => (moving = true)}></video>
 	{/if}
 	{#if figureUrl && (!clipUrl || (late && !moving && !noAlphaVideo))}<img class="figure" class:upright class:truck={Boolean(game.road)} src={figureUrl} style:right={upright ? lively?.uprightRight : lively?.figureRight} alt="" draggable="false" />{/if}
 	{#each motes as mote}
@@ -92,7 +93,8 @@
 	}
 	.figure.upright { right: -4vw; bottom: -5vh; height: 42vh; }
 	/* her film: she stands in the lower half of it, feet on its bottom edge */
-	.figure.film { right: 0; bottom: -4vh; height: 118vh; aspect-ratio: 9 / 16; filter: none; animation: enter 560ms 160ms cubic-bezier(0.25, 1.5, 0.45, 1) both; }
+	.figure.film { right: 0; bottom: -4vh; height: var(--film, 118vh); aspect-ratio: 9 / 16; filter: none; animation: enter 560ms 160ms cubic-bezier(0.25, 1.5, 0.45, 1) both; }
+	.figure.film:not(.upright) { bottom: var(--film-bottom, -4vh); }
 	.figure.film.upright { right: -4vw; bottom: 3vh; height: 52vh; }
 	video.film:not(.moving) { visibility: hidden; }
 	/* Gear Jammer: the whole truck and him, all in view: in the middle over the line that says to press, or beside the words

@@ -27,3 +27,8 @@ def yard_wheel(gamestate, prize, cells):
 def yard_coins(gamestate, coins):
     """The coins, in the order they flip (smallest pay first). coin and win are x bet x 100."""
     _add(gamestate, "yardCoins", coins=coins)
+
+
+def yard_max(gamestate, field, offset, win):
+    """Max or Nothing: the field (0-9, clockwise from the top; 0 and 5 are golden) the wheel stops on, and where in it (0-99)."""
+    _add(gamestate, "yardMax", field=field, offset=offset, win=win)

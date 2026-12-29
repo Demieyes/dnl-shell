@@ -33,7 +33,7 @@ const loadBooks = async (mode: string) => {
 // (authenticate hands back an unfinished round to resume; dev_resume_event=<n> resumes it from event n).
 const devParam = (key: string) => new URLSearchParams(location.search).get(key);
 const currency = () => (devParam('dev_currency') || 'USD').toUpperCase();
-let balance = devParam('dev_balance') !== null ? Number(devParam('dev_balance')) * API : 5000 * API;
+let balance = devParam('dev_balance') !== null ? Number(devParam('dev_balance')) * API : (import.meta.env.VITE_DNL_DEMO === '1' ? 20000 : 5000) * API;
 let round: null | { payout: number } = null;
 let betId = 0;
 let realFetch: typeof fetch | undefined;

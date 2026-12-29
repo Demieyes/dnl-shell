@@ -9,7 +9,7 @@
 
 	const { rect, portrait }: { portrait: boolean; rect: { left: number; top: number; width: number; height: number } } = $props();
 	const art = (name: string) => fileUrl(`yard/${name}.webp`);
-	const [tiles, egg, golden, coin, wheel, sign, shells, strip, prizes] = ['tiles', 'egg', 'golden', 'coin', 'wheel', 'sign', 'shells', 'strip', 'prizes'].map(art);
+	const [tiles, egg, golden, coin, wheel, sign, shells, strip, prizes, maxwheel, maxresult] = ['tiles', 'egg', 'golden', 'coin', 'wheel', 'sign', 'shells', 'strip', 'prizes', 'maxwheel', 'maxresult'].map(art);
 	const size = $derived(rect.width / 5);
 	const money = (amount: number) => formatMoney(bookAmountToMoney(amount));
 	// a long amount is written smaller, so it stays inside its nest
@@ -21,6 +21,8 @@
 		const fields = FIELDS.flatMap((prize, i) => (prize === stateYard.wheel!.prize ? [i] : []));
 		return 1800 - (fields[stateYard.wheel.key % fields.length] * 45 + 22.5) + (Math.random() - 0.5) * 24;
 	});
+	// Max or Nothing: ten fields of 36 degrees, stopping where the maths says inside its field, never on a spoke
+	const maxTurn = $derived(stateYard.max ? 360 * 8 - (stateYard.max.field * 36 + 4 + stateYard.max.offset * 0.28) : 0);
 	const slow = $derived(Math.max(0.5, stateShellDerived.pace()));
 	const SHARDS = [[-0.52, -0.5, -200], [0.5, -0.58, 160], [-0.3, -0.75, 90], [0.36, -0.3, -120]];
 
@@ -32,8 +34,18 @@
 	});
 </script>
 
-{#if stateYard.on}
+{#if stateYard.on || stateYard.max}
 	<div class="yard" bind:this={root} style:left="{rect.left}px" style:top="{rect.top}px" style:width="{rect.width}px" style:height="{rect.height}px" style:--s="{size}px" style:--slow={slow} style:--p={stateShellDerived.pace()} aria-hidden="true">
+		{#if stateYard.max}
+			{@const { win, shown } = stateYard.max}
+			<div class="shade"></div>
+			<div class="wheelbox maxbox" class:shown class:portrait class:won={shown && win} class:lost={shown && !win}>
+				<img class="wheel max" src={maxwheel} alt="" style:--turn="{maxTurn}deg" />
+				<svg class="peg" class:tick={!shown} viewBox="0 0 40 44"><path d="M4 4 H36 L20 40 Z" /></svg>
+			</div>
+			{#if shown}<i class="prize max" style:background-image="url({maxresult})" style:background-position="0 {win ? 0 : 100}%"></i>{/if}
+		{/if}
+		{#if stateYard.on}
 		<div class="bed">
 			{#each stateYard.cells as nest (`${nest.reel}:${nest.row}`)}
 				{@const level = nest.mult ? Math.log2(nest.mult) : 0}
@@ -75,6 +87,7 @@
 				<svg class="peg" viewBox="0 0 40 44"><path d="M4 4 H36 L20 40 Z" /></svg>
 			</div>
 			{#if stateYard.wheel.shown}<i class="prize" style:background-image="url({prizes})" style:background-position="0 {['spins', 'eggs', 'double'].indexOf(stateYard.wheel.prize) * 50}%"></i>{/if}
+		{/if}
 		{/if}
 	</div>
 {/if}
@@ -122,5 +135,16 @@
 	.peg { position: absolute; left: 44%; top: -4%; width: 12%; fill: #ffce18; stroke: #120a08; stroke-width: 5; stroke-linejoin: round; }
 	.prize { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 4.2); height: calc(var(--s) * 1.47); margin: calc(var(--s) * -0.735) 0 0 calc(var(--s) * -2.1); background-size: 100% 300%; animation: prize 420ms cubic-bezier(0.3, 1.8, 0.5, 1) both; }
 	@keyframes prize { from { transform: scale(0.2) rotate(-14deg); } to { transform: rotate(-3deg); } }
+	/* Max or Nothing */
+	.maxbox { width: calc(var(--s) * 4.7); height: calc(var(--s) * 4.7); margin: calc(var(--s) * -2.35) 0 0 calc(var(--s) * -2.35); }
+	.maxbox.portrait { width: calc(var(--s) * 5); height: calc(var(--s) * 5); margin: calc(var(--s) * -2.5) 0 0 calc(var(--s) * -2.5); }
+	.wheel.max { animation: wheel calc(5100ms * var(--slow)) calc(420ms * var(--slow)) cubic-bezier(0.16, 0.62, 0.06, 1) both; }
+	.peg.tick { transform-origin: 50% 10%; animation: tick 130ms ease-in-out infinite alternate; }
+	@keyframes tick { from { transform: rotate(-13deg); } to { transform: rotate(9deg); } }
+	.maxbox.won { animation: wonbox 520ms ease-in-out infinite alternate; }
+	@keyframes wonbox { from { transform: scale(1); } to { transform: scale(1.09); } }
+	.maxbox.lost { animation: lostbox 520ms cubic-bezier(0.4, 0, 0.6, 1) both; }
+	@keyframes lostbox { 20% { transform: rotate(-4deg); } 45% { transform: rotate(3deg); } 70% { transform: rotate(-2deg) scale(0.95); } 100% { transform: scale(0.94); } }
+	.prize.max { width: calc(var(--s) * 4.8); height: calc(var(--s) * 1.68); margin: calc(var(--s) * -0.84) 0 0 calc(var(--s) * -2.4); background-size: 100% 200%; }
 	@media (prefers-reduced-motion: reduce) { .sign { animation: none; } }
 </style>

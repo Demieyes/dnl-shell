@@ -12,7 +12,9 @@ class GameState(GameStateOverride):
             self.evaluate_ways_board()
             self.win_manager.update_gametype_wins(self.gametype)
             conditions = self.get_current_distribution_conditions()
-            if conditions["force_freegame"]:
+            if conditions.get("tier") == "max":
+                self.run_max(conditions["force_wincap"])
+            elif conditions["force_freegame"]:
                 kind = "8" if conditions["tier"] != "freegame" else "6"
                 self.record({"kind": kind, "symbol": "scatter", "gametype": self.gametype})
                 self.tot_fs = 6
@@ -20,7 +22,7 @@ class GameState(GameStateOverride):
                 self.run_yard()
             self.evaluate_finalwin()
             self.check_repeat()
-        if not conditions["force_freegame"] and self.final_win > self.get_current_betmode().get_cost():
+        if not conditions["force_freegame"] and conditions.get("tier") != "max" and self.final_win > self.get_current_betmode().get_cost():
             self.record({"profit": "1", "gametype": self.gametype})
         self.imprint_wins()
 

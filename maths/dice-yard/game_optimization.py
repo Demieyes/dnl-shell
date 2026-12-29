@@ -1,7 +1,7 @@
 """Optimiser targets for Dice Yard. Every mode is set to 96.70%.
 
 Each group is (raw average win, one in this many rounds); its share of the return follows. The last group takes the rest.
-Raw averages (28 December 2026, quick.py): egg bonus 48.3x, super 146.6x, plain spins that profit 3.5x (main game) and
+Raw averages (29 December 2026, quick.py): egg bonus 97.9x, super 291x, plain spins that profit 3.5x (main game) and
 6.9x (extra eggs bet), other plain wins 0.42x and 0.76x. Re-measure after any change to reels, pays, coins or eggs.
 """
 
@@ -14,7 +14,7 @@ from optimization_program.optimization_config import (
 
 WINCAP = 10000
 RTP = 0.967
-BONUS, SUPER = 48.3, 146.6
+BONUS, SUPER = 97.9, 291.0
 
 
 def tier(n):
@@ -25,13 +25,13 @@ PROFIT = {"profit": "1"}
 
 # mode: cost, wincap share, [(group, raw average, one in N rounds or None for the remainder, search)]
 PLAN = {
-    "base": (1, 0.003, [("super", SUPER, 1500, tier(8)), ("freegame", BONUS, 125, tier(6)),
+    "base": (1, 0.003, [("super", SUPER, 3000, tier(8)), ("freegame", BONUS, 250, tier(6)),
                         ("profit", 3.0, 8.5, PROFIT), ("basegame", 0.42, None, None)]),
-    "boost": (3, 0.003, [("super", SUPER, 350, tier(8)), ("freegame", BONUS, 25, tier(6)),
+    "boost": (3, 0.003, [("super", SUPER, 700, tier(8)), ("freegame", BONUS, 50, tier(6)),
                          ("profit", 6.9, 20, PROFIT), ("basegame", 0.76, None, None)]),
-    "bonus": (50, 0.004, [("freegame", None, "x", None)]),
-    "super": (150, 0.005, [("super", None, "x", None)]),
-}
+    "bonus": (100, 0.004, [("freegame", None, "x", None)]),
+    "super": (300, 0.005, [("super", None, "x", None)]),
+}  # (Max or Nothing has two outcomes: its weights are set in steady.py)
 
 M2M = {"bonus": (1.05, 1.7), "super": (1.05, 1.7)}
 
@@ -80,4 +80,7 @@ class OptimizationSetup:
                 ).return_dict(),
             }
         self.game_config.opt_params = params
+        modes = self.game_config.bet_modes
+        self.game_config.bet_modes = [m for m in modes if m.get_name() in params]
         verify_optimization_input(self.game_config, params)
+        self.game_config.bet_modes = modes

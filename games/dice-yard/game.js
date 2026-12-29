@@ -46,17 +46,17 @@ export default {
 	yard: true,
 
 	// his clips: MiniMax H3 through Layer, keyed by source/tools/keyvid.py; every one starts and ends in the same pose
-	character: { side: 'right', scale: 0.84, shift: 0.1, canvas: [768, 1344], portrait: true, portraitScale: 1.5, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, dance: 1.087 } },
+	character: { side: 'right', scale: 0.84, shift: 0.1, canvas: [768, 1344], portrait: true, portraitScale: 1.5, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, smallwin: 1.1875, bonus: 1.1875, dance: 1.1875, idle2: 1.1875, idle3: 1.1875, 'hero-cardstart': 1.1875, 'hero-cardwin': 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484, 'hero-maxwin': 1.484 } },
 	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, heroRight: '-4vw', heroScale: 0.88 },
 	entrance: { style: 'barrow', barrow: 'decor/barrow.webp' },
-	cardScene: { glow: '#ffb347', bright: true, clips: { start: 'hero-cardstart', end: 'hero-cardwin' }, uprightRight: '1vw' },
+	cardScene: { filmHeight: '101vh', glow: '#ffb347', bright: true, clips: { start: 'hero-cardstart', end: 'hero-cardwin' }, uprightRight: '1vw' },
 	wipe: { stampede: { wall: 'decor/straw-wall.webp', hens: 'yard/hens.webp' } },
 	tease: { style: 'hay' },
-	winShow: { toss: ['S', 'H1', 'L1', 'L2', 'L4', 'H3'], hero: ['hero-maxwin', 'hero-cardwin'], raised: true, flat: ['#ff8a1e', '#ffb53c'] },
+	winShow: { size: 0.7, lift: '12vh', sizeUp: 0.86, toss: ['S', 'H1', 'L1', 'L2', 'L4', 'H3'], hero: ['hero-maxwin', 'hero-cardwin'], step: { from: 'epic', clips: ['bigwin', 'dance'] }, raised: true, flat: ['#ff8a1e', '#ffb53c'] },
 	// the painted win numbers (tools/make-digits.py)
 	digits: { width: 2470, height: 150, glyphs: { 0: [4, 26, 90, 103], 1: [98, 26, 62, 102], 2: [164, 25, 78, 103], 3: [246, 26, 78, 103], 4: [328, 27, 80, 101], 5: [412, 26, 78, 103], 6: [494, 25, 83, 104], 7: [581, 25, 74, 103], 8: [659, 26, 82, 103], 9: [745, 25, 83, 104], '.': [832, 76, 43, 49], ',': [879, 76, 43, 64], x: [926, 36, 90, 88], '+': [1020, 45, 72, 80], '$': [1096, 20, 83, 115], '€': [1183, 27, 81, 102], '£': [1268, 19, 78, 109], '¥': [1350, 26, 90, 102], A: [1444, 27, 94, 101], C: [1542, 26, 82, 103], X: [1628, 26, 93, 102], M: [1725, 26, 106, 103], R: [1835, 25, 90, 103], S: [1929, 26, 83, 103], G: [2016, 25, 85, 104], U: [2105, 26, 89, 103], D: [2198, 27, 89, 101], T: [2291, 26, 84, 102], B: [2379, 25, 87, 103] } },
 	hud: { accent: '#ffd23a', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'eggs'], tones: ['#2a120c', '#5a2a16', '#f0700c', '#ffd23a'] } },
-	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true },
+	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, litCharacter: true, bigWins: true, restless: true },
 	labelFont: 'Titan One',
 
 	// Soundza AI takes (source/tools/import_sounds.py, source/SOUNDS.md) and a few made here (source/tools/make_sounds.py). Main song: Dylan's pick (29 Dec 2026)
@@ -85,10 +85,11 @@ export default {
 
 	features: [
 		{ slot: 1, mode: 'boost', name: 'Extra Eggs', tag: 'More bonuses', line: 'The bonuses land about five times as often.', rating: 2 },
+		{ slot: 6, mode: 'max', name: 'Max or Nothing', tag: '1 in 5', line: 'One turn of the wheel. 2 of its 10 fields pay the 10,000x max win, the other 8 pay nothing.', rating: 5 },
 		{ slot: 7, mode: 'bonus', name: 'Egg Bonus', tag: 'Bonus', line: '6 egg spins. Every egg doubles its nest, then coins pay times the nest.', rating: 3 },
 		{ slot: 8, mode: 'super', name: 'Super Egg Bonus', tag: 'Super bonus', line: '6 egg spins. The first eggs start their nests at x4.', rating: 4 },
 	],
-	strictLadder: false, // three options at their own prices: a simple, lower-volatility game (DiceDad)
+	strictLadder: false, // four options at their own prices (Dylan, 29 Dec 2026: 100x and 300x bonuses, and Max or Nothing)
 
 	bonus: {
 		name: 'Egg Bonus',
@@ -114,8 +115,9 @@ export default {
 		'Every egg that lands on an empty nest marks it x2. Every egg that lands on a marked nest doubles it, up to x128. Nests keep their number until the bonus ends.',
 		'3 or more eggs on one egg spin give 1 extra spin. A bonus has at most 15 egg spins.',
 		'The wagon wheel can turn up between egg spins. It gives 2 more spins (40%), 5 golden eggs (35%) or doubles every marked nest (25%).',
-		'When the egg spins are over, a coin worth 0.2x to 50x the bet rolls on every marked nest. Each coin is paid times the number on its nest.',
+		'When the egg spins are over, a coin worth 0.5x to 100x the bet rolls on every marked nest. Each coin is paid times the number on its nest.',
 		'Extra Eggs costs 3x the bet a spin and the bonuses land about five times as often.',
+		'Max or Nothing costs 2,070x the bet. 20 eggs land, then a wheel with 10 equal fields turns once: 2 golden fields pay the max win of 10,000x the bet and 8 fields pay nothing. The eggs do not start a bonus in this spin and nothing else pays.',
 		'The most a round can pay is 10,000x the bet. The round ends if that is reached.',
 	],
 

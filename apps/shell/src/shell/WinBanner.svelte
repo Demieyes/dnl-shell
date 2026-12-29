@@ -53,6 +53,9 @@
 	for (const name of TIERS) ready(assetUrl(`banner.${name}`));
 	let lettering = $state<string | undefined>(undefined);
 	let shownTier = $state<WinTier>('nice');
+	/** game.winShow.step: from that tier up he steps into the middle, and the title goes under his face */
+	const ORDER: WinTier[] = ['nice', 'amazing', 'epic', 'mega', 'insane', 'max'];
+	const stepped = $derived(!isMax && Boolean(game.winShow?.step) && !props.overlay.quick && ORDER.indexOf(shownTier) >= ORDER.indexOf(game.winShow!.step!.from));
 	$effect(() => {
 		const want = tier;
 		const url = assetUrl(`banner.${want}`);
@@ -157,7 +160,7 @@
 
 <button class="scrim banner" class:lit={game.polish?.litCharacter && game.character.side === 'right'} class:road={Boolean(game.road)} data-tier={tier} onclick={press} aria-label="Win {formatMoney(bookAmountToMoney(target))}">
 	{#if game.winShow}
-		<WinShow tier={shownTier} max={isMax} {done} hit={HIT_MS} />
+		<WinShow tier={shownTier} max={isMax} {done} {stepped} hit={HIT_MS} />
 	{:else}
 	<div class="confetti" aria-hidden="true">
 		{#each pieces as piece}
@@ -202,7 +205,7 @@
 	{/if}
 
 	{#if game.road && isMax && done}<div class="blast" aria-hidden="true"></div>{/if}
-	<div class="inner" class:show={Boolean(game.winShow)} class:max={isMax} class:under={isMax && game.winShow?.raised} class:waiting={!hit}>
+	<div class="inner" class:show={Boolean(game.winShow)} class:loud={game.polish?.bigWins} class:max={isMax || stepped} class:under={(isMax || stepped) && game.winShow?.raised} class:waiting={!hit}>
 		{#key `${shownTier}${hit}`}
 			{#if lettering}
 				<span class="lettering"><img src={lettering} alt={shownTier} draggable="false" />{#if game.winShow}<i class="gleam" style:--art="url({lettering})"></i>{/if}<Bolts asset="banner.{shownTier}" /></span>
@@ -210,8 +213,8 @@
 				<h2 class="display">{shownTier === 'max' ? 'Max win' : shownTier}</h2>
 			{/if}
 		{/key}
-		<strong class="amount" class:done><PaintedNumber text={formatMoney(bookAmountToMoney(counted))} height="calc(96 * var(--u))" /></strong>
-		{#if (game.winShow || game.road) && isMax}<strong class="times" class:done><PaintedNumber text="{multiple.toLocaleString('en-US')}x" height="calc(70 * var(--u))" /></strong>{/if}
+		<strong class="amount" class:done><PaintedNumber text={formatMoney(bookAmountToMoney(counted))} height="calc({game.polish?.bigWins ? (isMax || stepped ? 96 : 150) : 96} * var(--u))" /></strong>
+		{#if (game.winShow || game.road) && isMax}<strong class="times" class:done><PaintedNumber text="{multiple.toLocaleString('en-US')}x" height="calc({game.polish?.bigWins ? 56 : 70} * var(--u))" /></strong>{/if}
 	</div>
 </button>
 
@@ -375,6 +378,13 @@
 	@keyframes gleam { 0% { background-position: 130% 0; } 60%, 100% { background-position: -40% 0; } }
 	@keyframes rock { 0%, 100% { transform: rotate(-1.4deg) scale(1); } 50% { transform: rotate(1.4deg) scale(1.035); } }
 	.waiting { visibility: hidden; }
+	/* game.polish.bigWins */
+	:global(.dnl:not([data-layout='portrait'])) .loud.max.under { margin-top: 48vh; }
+	.loud.max.under .lettering { width: calc(660 * var(--u)); }
+	.loud:not(.max) .lettering { width: calc(1060 * var(--u)); }
+	.loud .lettering { animation: slam-loud 620ms cubic-bezier(0.2, 1.2, 0.4, 1) both, rock 1.5s 620ms ease-in-out infinite; }
+	.loud:not(.max) .amount { animation: throb 460ms ease-in-out infinite alternate; }
+	@keyframes slam-loud { 0% { opacity: 0; transform: scale(3.4) rotate(-9deg); } 45% { opacity: 1; transform: scale(0.84) rotate(3deg); } 68% { transform: scale(1.13) rotate(-2deg); } 100% { transform: none; } }
 	/* the max win: the title across his belt, the amount under it */
 	.inner.max { margin-top: 44vh; }
 	.max .lettering { width: calc(900 * var(--u)); }

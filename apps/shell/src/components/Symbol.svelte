@@ -126,7 +126,7 @@
 
 	// Wilds and bonus symbols announce themselves with a short bump when they land.
 	const bump = new Tween(0);
-	const swell = $derived((star ? 1.16 : 1) * (1 + (star ? 0.42 * pop.current : frame || reacts ? 0 : 0.14 * pop.current) + 0.16 * bump.current));
+	const swell = $derived((star ? 1.16 : 1) * (1 + (star ? 0.42 * pop.current : frame ? (game.polish?.bigWins ? 0.26 * pop.current : 0) : reacts ? 0 : 0.14 * pop.current) + 0.16 * bump.current));
 	const playLand = async () => {
 		// a symbol in game.liveOnLand plays its clip as it lands (Captain Squawk arriving on the reel)
 		if (game.liveOnLand?.includes(props.rawSymbol.name)) shine(props.rawSymbol.scatter);

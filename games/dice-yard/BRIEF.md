@@ -14,7 +14,7 @@
 - Farmyard at sunrise; the inside of the hen house at night in the bonus. Orange and cream.
 - Nine dice, each with its own face and attitude, not nine recolours (Engine calls recolours and plain sets "low quality assets").
   Highs: golden, chrome, wooden, hay. Lows: red, blue, green, purple, brown. Wild: a dice with WILD on it. Bonus: a cracked egg with BONUS on it.
-- Max win 10,000x. Options: Extra Eggs 3x, Egg Bonus 50x, Super Egg Bonus 150x.
+- Max win 10,000x. Options (Dylan, 29 Dec 2026): Extra Eggs 3x, Egg Bonus 100x, Super Egg Bonus 300x, Max or Nothing 2,070x (1 in 5).
 - Star symbol: the egg. Entrance: he skids in on a wheelbarrow. Into the bonus: a stampede of hens crosses the screen.
 
 **Maths:** built and passing, see `maths/dice-yard/README.md`.

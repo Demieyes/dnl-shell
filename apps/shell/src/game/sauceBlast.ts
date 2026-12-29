@@ -196,12 +196,12 @@ const add = (texture: Texture, x: number, y: number, piece: Partial<Piece> & Pic
 };
 
 /** A winner that stays on its reel (board.winBurst): the flash, the splat or powder smoke under it, and its bits. */
-export const burstBits = (bit: Bit, color: number, x: number, y: number, cell: number, pace: number, ground: 'sauce' | 'smoke' | 'none' = 'sauce', n = 7) => {
+export const burstBits = (bit: Bit, color: number, x: number, y: number, cell: number, pace: number, ground: 'sauce' | 'smoke' | 'none' = 'sauce', n = 7, loud = 0) => {
 	if (!sheet || !over || !under) return;
 	const ms = Math.max(0.45, pace);
 	if (ground !== 'none') add(ground === 'smoke' ? sheet.smoke : sheet.splats[Math.random() < 0.5 ? 0 : 1], x, y, { kind: 'splat', life: (ground === 'smoke' ? 620 : 900) * ms, from: cell * 0.7, to: cell * (ground === 'smoke' ? 1.6 : 1.72) }, under, color);
-	add(sheet.flash, x, y, { kind: 'flash', life: 260 * ms, from: cell * 0.8, to: cell * 1.75 }, under);
-	throwBits(bit, color, x, y, cell, ms, n, 1.25);
+	add(sheet.flash, x, y, { kind: 'flash', life: 260 * ms, from: cell * 0.8, to: cell * (1.75 + 0.7 * loud) }, under);
+	throwBits(bit, color, x, y, cell, ms, n, 1.25 + 0.35 * loud);
 };
 const throwBits = (bit: Bit, color: number, x: number, y: number, cell: number, ms: number, n: number, big = 1) => {
 	const floats = FLOATS.includes(bit);

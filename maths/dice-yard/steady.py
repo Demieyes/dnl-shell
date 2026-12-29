@@ -1,5 +1,5 @@
 """Weights of the two bought bonuses, set here instead of by the SDK's optimiser (it made them swingier than the reels give:
-the 150x buy had a middle win of 62x). Keeps 96.70% exactly: most of the weight sits on wins near the price, `RAW` of it on
+the super buy's middle win came out far below its price). Keeps 96.70% exactly: most of the weight sits on wins near the price, `RAW` of it on
 the rounds as they fall, so the big wins stay. Run after the optimiser, before `run.py publish nosims noopt`.
     python games/dice_yard/steady.py"""
 import csv, math, os
@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RTP, CAP, WINCAP = 0.967, 0.004, 1_000_000
 WIDTH, RAW, TOTAL = 1.0, 0.25, 10 ** 12
 
-for mode, cost in (("bonus", 50), ("super", 150)):
+for mode, cost in (("bonus", 100), ("super", 300)):
     path = os.path.join(HERE, "library", "publish_files", f"lookUpTable_{mode}_0.csv")
     rows = [(int(a), int(c)) for a, _, c in csv.reader(open(path))]
     cap = [i for i, p in rows if p >= WINCAP]
@@ -30,3 +30,12 @@ for mode, cost in (("bonus", 50), ("super", 150)):
     with open(path, "w", newline="") as f:
         csv.writer(f, lineterminator="\n").writerows((i, out[i], p) for i, p in rows)
     print(mode, f"rtp {sum(out[i] * p for i, p in rows) / sum(out.values()) / cost:.5f}")
+
+# Max or Nothing: the max win or nothing, 1 in 5 (2,070x at 96.70%)
+path = os.path.join(HERE, "library", "publish_files", "lookUpTable_max_0.csv")
+rows = [(int(a), int(c)) for a, _, c in csv.reader(open(path))]
+wins = sum(p > 0 for _, p in rows)
+share = RTP * 2070 * 100 / WINCAP
+with open(path, "w", newline="") as f:
+    csv.writer(f, lineterminator="\n").writerows((i, round(TOTAL * (share / wins if p else (1 - share) / (len(rows) - wins))), p) for i, p in rows)
+print("max", f"1 in {1 / share:.3f}")

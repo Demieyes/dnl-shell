@@ -41,6 +41,9 @@
 	// the win numbers: the game's own face in polished gold, a dark bronze edge and a soft drop
 	/** the amount punches in */
 	const pop = new Tween(1);
+	/** game.polish.bigWins: the amount runs up to its total, and is written bigger the more it is */
+	const tally = new Tween(1);
+	const loud = $derived(game.polish?.bigWins && context.stateGame.winAmount ? stateShellDerived.loudness(context.stateGame.winAmount / 100) : 0);
 	const WIN_FONT = game.winFont ?? 'Titan One';
 	const winGold = new FillGradient({
 		type: 'linear',
@@ -67,7 +70,7 @@
 		for (const { reel, row } of at) {
 			const name = context.stateGame.board[reel]?.reelState.symbols[row]?.rawSymbol.name;
 			const [bit, color] = burst.symbols[name] ?? [];
-			if (bit) setTimeout(() => !stateShell.skipping && burstBits(bit, color!, getSymbolX(reel), (row - 0.5) * SYMBOL_SIZE, SYMBOL_SIZE, pace, burst.ground, at.length > 10 ? 4 : 7), (90 + reel * 85) * pace);
+			if (bit) setTimeout(() => !stateShell.skipping && burstBits(bit, color!, getSymbolX(reel), (row - 0.5) * SYMBOL_SIZE, SYMBOL_SIZE, pace, burst.ground, at.length > 10 ? 4 : Math.round(7 + 5 * loud), loud), (90 + reel * 85) * pace);
 		}
 	};
 
@@ -79,6 +82,11 @@
 			context.stateGame.showingWin = true;
 			pop.set(0, { duration: 0 });
 			pop.set(1, { duration: 520, easing: backOut });
+			if (amount && game.polish?.bigWins) {
+				stateShellDerived.cheer(stateShellDerived.loudness(amount / 100));
+				tally.set(amount >= 200 ? 0.15 : 1, { duration: 0 });
+				tally.set(1, { duration: 620 * stateShellDerived.pace() });
+			}
 			burstAll(symbolPositions);
 			if (game.board?.winFx === 'straw') for (const { reel, row } of symbolPositions) potionFx.win(getSymbolX(reel), (row - 0.5) * SYMBOL_SIZE, SYMBOL_SIZE, reel * 70);
 			await Promise.all(
@@ -136,6 +144,39 @@
 	{/each}
 {/snippet}
 
+{#snippet amount()}
+		{#if context.stateGame.showingWin && context.stateGame.winAmount}
+			{@const whole = formatMoney(bookAmountToMoney(context.stateGame.winAmount))}
+			{@const money = tally.current < 1 ? formatMoney(bookAmountToMoney(Math.round(context.stateGame.winAmount * tally.current))) : whole}
+			{#if canPaint(money)}
+				{@const tall = SYMBOL_SIZE * (0.92 + 0.75 * loud)}
+				<PaintedAmount
+					text={money}
+					x={layout.width / 2}
+					y={layout.height / 2}
+					height={tall}
+					scale={(game.board?.winFx === 'straw' || game.polish?.bigWins ? 0.35 + 0.65 * pop.current : 1) * Math.min(1, (layout.width * 0.96) / (paintedWidth(whole) * tall))}
+				/>
+			{:else}
+			<Text
+				anchor={0.5}
+				x={layout.width / 2}
+				y={layout.height / 2}
+				scale={game.board?.winFx === 'straw' ? 0.35 + 0.65 * pop.current : 1}
+				text={money}
+				style={{
+					fontFamily: WIN_FONT,
+					fontSize: SYMBOL_SIZE * 0.68,
+					fill: winGold,
+					stroke: { color: 0x4a1604, width: 14, join: 'round' },
+					dropShadow: { color: 0x000000, alpha: 0.7, blur: 10, distance: 6, angle: Math.PI / 2 },
+					letterSpacing: 2,
+				}}
+			/>
+			{/if}
+		{/if}
+{/snippet}
+
 <BoardContext animate={false}>
 	<BoardContainer>
 		<Rectangle isMask x={-SYMBOL_SIZE} width={layout.width + SYMBOL_SIZE * 2} height={layout.height} />
@@ -162,35 +203,7 @@
 		<Rectangle alpha={context.stateGame.showingWin ? 1 : 0} width={layout.width} height={layout.height} backgroundColor={0x05030c} backgroundAlpha={0.72} />
 		{#if burst}<SauceBlast splats />{/if}
 		{@render symbols()}
-		{#if context.stateGame.showingWin && context.stateGame.winAmount}
-			{@const money = formatMoney(bookAmountToMoney(context.stateGame.winAmount))}
-			{#if canPaint(money)}
-				{@const tall = SYMBOL_SIZE * 0.92}
-				<PaintedAmount
-					text={money}
-					x={layout.width / 2}
-					y={layout.height / 2}
-					height={tall}
-					scale={(game.board?.winFx === 'straw' ? 0.35 + 0.65 * pop.current : 1) * Math.min(1, (layout.width * 0.96) / (paintedWidth(money) * tall))}
-				/>
-			{:else}
-			<Text
-				anchor={0.5}
-				x={layout.width / 2}
-				y={layout.height / 2}
-				scale={game.board?.winFx === 'straw' ? 0.35 + 0.65 * pop.current : 1}
-				text={money}
-				style={{
-					fontFamily: WIN_FONT,
-					fontSize: SYMBOL_SIZE * 0.68,
-					fill: winGold,
-					stroke: { color: 0x4a1604, width: 14, join: 'round' },
-					dropShadow: { color: 0x000000, alpha: 0.7, blur: 10, distance: 6, angle: Math.PI / 2 },
-					letterSpacing: 2,
-				}}
-			/>
-			{/if}
-		{/if}
+		{#if !game.polish?.bigWins}{@render amount()}{/if}
 		{#if context.stateGame.teaseFrom !== null}
 			{@const from = context.stateGame.teaseFrom}
 			{#if game.tease?.style === 'storm'}
@@ -325,3 +338,5 @@
 	</BoardContainer>
 </BoardContext>
 {#if burst}<BoardContainer><SauceBlast /></BoardContainer>{/if}
+<!-- (its own layer, last: nothing that flies about covers the amount) -->
+{#if game.polish?.bigWins}<BoardContainer>{@render amount()}</BoardContainer>{/if}

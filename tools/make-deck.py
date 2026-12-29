@@ -2,7 +2,7 @@
 flat two-colour sun rays with print dots, every piece cut out with a white line like a sticker (Dec 27 2026, from Hot Mess).
 The recipe is games/<id>/source/deck.json:  { "<slot>": { "rays": ["#a", "#b", "#dots"], "art": [[name, height, x, y, turn], ...] } }
 name is a symbol id, or "hero" (the character's poster; "hero:0.6" keeps the top 60 %). The canvas is 720 x 760; the
-lettering covers the bottom quarter.   python3 tools/make-deck.py <id>"""
+lettering covers the bottom quarter.   python3 tools/make-deck.py <id> [slot ...]"""
 import json, math, sys
 from PIL import Image, ImageColor, ImageDraw, ImageFilter
 G = f'games/{sys.argv[1]}/'; A = G + 'assets/'; W, H, Q = 720, 760, 2
@@ -20,7 +20,8 @@ def ground(a, b, dot):
 
 def art(name, h):
     n, _, keep = name.partition(':')
-    s = Image.open(A + ('character/poster.png' if n == 'hero' else f'symbols/{n}.png')).convert('RGBA')
+    # ("source/art/x.png": any picture of the game's own folder)
+    s = Image.open(G + n if '/' in n else A + ('character/poster.png' if n == 'hero' else f'symbols/{n}.png')).convert('RGBA')
     s = s.crop(s.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
     if keep: s = s.crop((0, 0, s.width, round(s.height * float(keep)))); s = s.crop(s.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
     return s.resize((round(s.width * h * Q / s.height), h * Q), Image.LANCZOS)
@@ -55,8 +56,9 @@ def words(lines, top, foot, ink):
     low = ImageChops.subtract(face, ImageChops.offset(face, 0, -8)); im.paste(ink + (255,), (0, 0), low.point(lambda v: round(v * .28)))
     return im.resize((TW, TH), Image.LANCZOS)
 
-recipe = json.load(open(G + 'source/deck.json')); look = recipe.pop('letters', None); recipe.pop('pattern', None)
+recipe = json.load(open(G + 'source/deck.json')); only = sys.argv[2:]; look = recipe.pop('letters', None); recipe.pop('pattern', None)
 for slot, r in recipe.items():
+    if only and slot not in only: continue
     if look and r.get('name'): words(r['name'], *[ImageColor.getrgb(c) for c in look]).save(f'{A}titles/deck-{slot}.png')
     im = ground(*[ImageColor.getrgb(c) for c in r['rays']])
     for name, h, x, y, *turn in r['art']: put(im, art(name, h), x, y, turn[0] if turn else 0)
