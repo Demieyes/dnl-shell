@@ -59,12 +59,13 @@ export default {
 	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true },
 	labelFont: 'Titan One',
 
-	// stand-in effects made here (source/tools/make_sounds.py); the songs are picked by ear (source/SOUNDS.md)
+	// Soundza AI takes (source/tools/import_sounds.py, source/SOUNDS.md) and a few made here (source/tools/make_sounds.py). Main song: Dylan's pick (29 Dec 2026)
 	audio: {
 		fx: { eggland: 'audio/eggland', crack: 'audio/crack', roll: 'audio/roll', extra: 'audio/extra', wheel: 'audio/wheel', coins: 'audio/coins', coinstop: 'audio/coinstop', coinpay: 'audio/coinpay', barrow: 'audio/barrow', tease: 'audio/tease' },
 		lane: ['sfx.win', 'sfx.bonusland', 'sfx.bonustrigger', 'sfx.transition', 'wheel', 'extra', 'stinger.bigwin', 'stinger.maxwin'],
 		duck: { 'sfx.bonustrigger': 0.2, 'sfx.transition': 0.25, 'stinger.bigwin': 0.12, 'stinger.maxwin': 0.12, wheel: 0.5 },
 		limiter: true,
+		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },
 		musicVolume: 0.45,
 	},
 
