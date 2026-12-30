@@ -236,6 +236,8 @@ export type GameDefinition = {
 	/** at rest every symbol plays its second clip (liveSymbols.clips '<id>2') now and then, and its small movement is bigger */
 	liveIdle?: boolean;
 	idle?: Record<string, import('./idle.svelte').IdleKind>;
+	/** 0 to 1: how much of the drawn-in-code idle is kept on top of the symbols' own films */
+	idleGain?: number;
 	/** every so often a hop runs across the resting board from left to right, one symbol after the other */
 	idleWave?: boolean;
 	/** the farmyard behind the board moves (shell/FarmLife.svelte) */

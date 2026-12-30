@@ -79,6 +79,7 @@ export default {
 	react: { H1: 'jump', H2: 'swing', H3: 'hop', H4: 'nod', L1: 'sizzle', L2: 'slap', L3: 'roll', L4: 'flip', L5: 'pop', W: 'flare', S: 'unfold' },
 	idle: { H1: 'strut', H2: 'boil', H3: 'munch', H4: 'sprout', W: 'laugh', S: 'hatch', L1: 'rage', L2: 'sob', L3: 'woozy', L4: 'swagger', L5: 'startle' },
 	idleWave: true,
+	idleGain: 0.3,
 	farm: true, // scarecrow, clouds, hens, lantern (source/tools/make_farm.py)
 	ambient: {},
 

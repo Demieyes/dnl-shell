@@ -312,3 +312,14 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
 23. **Idle movement is seen at a glance, and the scene behind the board moves too** (Dylan, 29 Dec 2026, Dice Yard, second time of asking: "the dice still have little to no idle
    animation … Have some background movement too"): at least 10% squash or 9 degrees of lean at rest, in the symbol's own manner; look at two screenshots half a second
    apart and every symbol must differ. The scene has at least three moving things. The mascot's hands and props stay on the screen; he may overlap the board's frame, never a symbol.
+
+
+## Free art that matches (Dice Yard, 30 Dec 2026, after "Low quality assets", with no Layer credits)
+
+- **Symbols as real figures**: build them in Blender's Python module (`pip install bpy`), render only the plain passes (colour, light, normal) and colour them
+  with three hard tones, one highlight and a black shell for ink (`games/dice-yard/source/tools/dice3d`: rig.py and play.py write dice_anim.py; toon.py; install.py).
+  Every part turns on its joint, so each symbol gets its own idle and win in 36 frames. About 90 s a sheet, nothing to pay. Glossy 3D measured 70 tones; this 34.
+- **Flat scenery and a filmed character get the same tones** with `cel.py` (every inked area is lit as if it were round, in hard steps; sky and hills in bands).
+- **Look at every clip for smears and green specks** at full size: `cel_dad.py` re-inks soft frames and holds a clean pose where one is mush. Never jump a pose: check-joins.
+- **Never smear a film's border** (ffmpeg fillborders): falling things turn into streaks. Never change the game's files while tools/film-game.mjs is filming.
+- A resting symbol moves its whole body, 25 % of its shape or more; when the films do that, `game.idleGain` keeps the coded hops from adding up and leaving the frame.

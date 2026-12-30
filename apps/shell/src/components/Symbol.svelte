@@ -12,7 +12,7 @@
 	import type { SymbolState, RawSymbol } from '../game/types';
 	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 	import { game } from '../game/gameConfig';
-	import { idleClock, idlePose, waveHop } from '../game/idle.svelte';
+	import { idleClock, idlePose, softer, waveHop } from '../game/idle.svelte';
 	import { reactBits, reactPose } from '../game/react';
 	import { landBits, landPose, LAND_MS } from '../game/land';
 	import { liveFrames, liveMs, liveScale } from '../game/liveSymbols';
@@ -43,8 +43,8 @@
 	// At rest the symbol makes its own small movement, out of step with its neighbours.
 	const offset = Math.random() * 20;
 	const resting = $derived(props.state === 'static' || props.state === 'postWinStatic');
-	const calm = $derived(idlePose(resting ? game.idle?.[props.rawSymbol.name] : undefined, idleClock.now + offset));
-	const wave = $derived(game.idleWave && resting && props.place !== undefined ? waveHop(idleClock.now, props.place) : undefined);
+	const calm = $derived(softer(idlePose(resting ? game.idle?.[props.rawSymbol.name] : undefined, idleClock.now + offset), game.idleGain));
+	const wave = $derived(game.idleWave && resting && props.place !== undefined ? softer(waveHop(idleClock.now, props.place), game.idleGain) : undefined);
 	const pose = $derived({ rotation: calm.rotation, x: calm.x ?? 0, scaleX: calm.scaleX * (wave?.scaleX ?? 1), scaleY: calm.scaleY * (wave?.scaleY ?? 1), y: calm.y + (wave?.y ?? 0) });
 
 	// A living symbol plays its own hand-drawn clip on a win in place of the swell.

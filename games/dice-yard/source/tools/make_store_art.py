@@ -36,3 +36,9 @@ for k,(name,art) in ART.items():
     t=tight(op(A+f'titles/deck-{k}.png')); on(c,t,1500,480,w=700); c.convert('RGB').save(M+f'Store-Buy-{name}.webp',quality=92)
 for n,name in (('W','Wild'),('S','Bonus-Egg'),('H1','Rooster'),('H2','Milk-Can'),('H3','Hay-Bale'),('H4','Crate'),('L1','Bull'),('L2','Cow'),('L3','Pig'),('L4','Goat'),('L5','Sheep')):
     c=Image.new('RGBA',(1080,1080)); s=sym(n); s=fit(s,w=1000) if s.width>1000 else s; on(c,s,540,540,w=s.width); c.save(M+f'Store-Symbol-{name}.png')
+# the opening and closing pictures of the store films
+import sys
+if '--film-cards' in sys.argv:
+    O=sys.argv[sys.argv.index('--film-cards')+1]+'/'
+    c=day.resize((1920,1080),Image.LANCZOS); on(c,logo,675,500,w=960); on(c,dad,1450,607,w=720); c.convert('RGB').save(O+'card.png')
+    c=op(A+'backgrounds/base.portrait.jpg').crop((0,0,1440,2560)).resize((1080,1920),Image.LANCZOS); on(c,logo,540,430,w=900); on(c,dad,560,1290,w=800); c.convert('RGB').save(O+'cardv.png')

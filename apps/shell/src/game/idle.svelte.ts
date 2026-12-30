@@ -47,6 +47,9 @@ const phase = (t: number, every: number, length: number) => {
 export const WAVE_EVERY = 6.5;
 export const waveHop = (now: number, place: number) => hop(phase(now - place * 0.085, WAVE_EVERY, 0.55), 0.15);
 
+/** game.idleGain: how much of the code's own idle a game keeps when its symbols already move on film, so two hops never add up and leave the frame */
+export const softer = (pose: IdlePose, gain = 1): IdlePose => (gain === 1 ? pose : { rotation: pose.rotation * gain, scaleX: 1 + (pose.scaleX - 1) * gain, scaleY: 1 + (pose.scaleY - 1) * gain, y: pose.y * gain });
+
 /** `t` is the shared clock plus the symbol's own offset, so neighbours are out of step. */
 export const idlePose = (kind: IdleKind | undefined, t: number): IdlePose => {
 	switch (kind) {
