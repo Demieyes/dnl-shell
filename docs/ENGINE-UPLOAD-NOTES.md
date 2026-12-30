@@ -100,3 +100,29 @@ stop before Publish / Start Approval for Dylan to confirm.
 - The lesson for this file: "resubmit whenever you say" was offered on the strength of checks that measured how much moved, and of
   stills. Do not offer a submit again until the last rejection's reason is answered by a measure or a film made after the change.
 - Wicker Husband must not be resubmitted as it is. Its faked clips have to go first (rule 18).
+
+## 29 Dec 2026, evening: Bad Ink created on Engine and put up as test version 1 (math v1, front v1), not submitted
+
+- Dylan's yes covered: create the game under the name Bad Ink, upload it as an unsubmitted test version.
+- Create new game (Games page): one field, the name; the page says titles must be unique and must not imply another
+  publisher or series. No terms to accept. The slug came out `bad-ink`. Start Approval was never opened.
+- One bat (`Start-DNL-BadInk-r1.bat`) joined the parts and started three helpers: maths (`BadInk-math-v1`, 21 files, 359 MB,
+  16 parts), front end (`BadInk-frontend-r1`, 220 files), tile pictures (`BadInk-media-v1`, which needs the stub index.html
+  to be lent). File Explorer's grant had lapsed and was asked for again (click only, background).
+- Files page: the uploader text run twice, `__dnlKind = 'math'` then `'front'`, each with `__dnlFolder`. The maths took about
+  two minutes to go up. Publish: tick Math and Front end both the first time. Front v1 was there at once, math v1 about half
+  a minute later (`/api/teams/dnl-studios/games/bad-ink/versions`), though the page's own panel still said "Publishing".
+- Media Editor (`/media/tile?ratio=3:4` and `16:9`): two file inputs, background then foreground; a File made from the
+  helper's bytes is set on each with a change event. Title lines are typed (BAD / INK, 2 lines, widest font fits); the
+  gradient colour is a colour input (set to the game's pink). Save on 3:4 also sets the game cover.
+  On the wide tile the character is enlarged by dragging a corner handle: it scales about the middle, not the far corner.
+- Engine's editor says of tile pictures: "Do not use images with wording or multipliers". The shop is full of signs, so the
+  tiles use a wordless copy (games/bad-ink/source/tools/plain_shop.py); the game itself keeps its signs.
+- A file written into a helper's folder after it started is served (the helper reads bytes when asked; only its list is fixed),
+  so the retouched tile pictures went into the same folder without a new helper.
+- Checked on Engine: Play game launched `?launch=true&...&math=1&front=1`, the title screen loaded, one spin took $1.00 from
+  $1,000.00 and a board landed.
+- Maths: every mode 96.70%; the SDK's risk checks 5 of 6. Max Ink is a 1 in 33 chance at the max win, as Max Husband is, and
+  fails the big-win frequency check, which lowers that mode's bet template (docs/MATHS-RULES.md).
+- Still to do before any submit: the pre-submission checks (check-guidelines, check-bonus-play, check-wins), Dylan's own look,
+  and his yes.
