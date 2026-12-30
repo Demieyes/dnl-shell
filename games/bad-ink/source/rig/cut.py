@@ -9,14 +9,18 @@ from scipy import ndimage
 
 src, out = sys.argv[1], sys.argv[2]
 SC = float(sys.argv[3]) if len(sys.argv) > 3 else 0.6
-FILL = 30    # how far (source px) a part is painted on under the part in front of it
-im = np.asarray(Image.open(src).convert('RGBA')).copy()
+# how far (layer px) a part is painted on under the parts in front of it. The body most: LLM2D's bend test opened a 45 px gap
+# at his neck, behind the hair, when the chest leaned 6 degrees with only 18 px of it painted on.
+FILL = {'body': 60, 'arm_l': 60, 'arm_r': 60}   # the arms too: the body bends less than the arm at the shoulder, so a gap opened between them
+# scaled first, then cut: every layer sits on the same pixels as the picture, so the parts put back together ARE the picture
+_src = Image.open(src).convert('RGBA')
+im = np.asarray(_src.resize((round(_src.width * SC), round(_src.height * SC)), Image.LANCZOS)).copy()
 H, W = im.shape[:2]
 A = im[..., 3] > 40
 lab, n = ndimage.label(A)
 sizes = ndimage.sum(A, lab, range(1, n + 1))
 main = lab == (1 + int(np.argmax(sizes)))
-P = lambda pts: [(int(x * 1.6), int(y * 1.6)) for x, y in pts]          # points read off the 0.625 grid picture
+P = lambda pts: [(int(x * 1.6 * SC), int(y * 1.6 * SC)) for x, y in pts]          # points read off the 0.625 grid picture
 SEEDS = {
     'head':  P([(480, 130), (560, 250), (610, 330), (540, 420), (500, 470), (330, 250), (350, 420), (350, 330), (650, 400), (610, 315), (420, 330), (560, 470), (300, 400), (700, 380), (520, 300), (640, 230), (312, 425), (344, 462), (300, 440), (330, 480)]),
     'body':  P([(430, 700), (450, 850), (480, 760), (450, 600), (470, 545), (470, 905), (380, 620), (520, 620), (560, 820), (400, 560), (500, 570), (375, 919), (475, 900), (588, 862), (360, 880), (600, 840), (300, 700), (345, 800), (570, 700), (585, 780)]),
@@ -27,10 +31,10 @@ SEEDS = {
 ORDER = ['arm_l', 'arm_r', 'body', 'legs', 'head']                     # back to front
 ID = {k: i + 2 for i, k in enumerate(ORDER)}
 mk = np.zeros((H, W), np.int32)
-mk[~ndimage.binary_dilation(main, iterations=4)] = 1
+mk[~ndimage.binary_dilation(main, iterations=3)] = 1
 for k, pts in SEEDS.items():
     for x, y in pts:
-        if main[y, x]: cv2.circle(mk, (x, y), 7, ID[k], -1)
+        if main[y, x]: cv2.circle(mk, (x, y), 4, ID[k], -1)
         else: print('seed off the figure', k, (x, y))
 rgb = im[..., :3].copy(); rgb[~A] = (128, 128, 128)
 lum0 = im[..., :3].astype(np.float32) @ np.array([.299, .587, .114], np.float32)
@@ -58,7 +62,7 @@ lum = im[..., :3].astype(np.float32) @ np.array([.299, .587, .114], np.float32)
 ink = (lum < 85) & A
 # the ink between two parts goes to the one in front
 for k in reversed(ORDER):
-    grow = ndimage.binary_dilation(part == ID[k], iterations=9) & ink & main
+    grow = ndimage.binary_dilation(part == ID[k], iterations=5) & ink & main
     lower = np.isin(part, [ID[j] for j in ORDER[:ORDER.index(k)]])
     part[grow & lower] = ID[k]
 vis = np.zeros((H, W, 3), np.uint8)
@@ -73,26 +77,25 @@ layers = []
 for n_, k in enumerate(ORDER):
     own = part == ID[k]
     front = np.isin(part, [ID[j] for j in ORDER[ORDER.index(k) + 1:]])
-    near = ndimage.binary_dilation(own, iterations=FILL) & front
+    near = ndimage.binary_dilation(own, iterations=FILL.get(k, 20)) & front
     rgba = im.copy(); rgba[~own] = 0
     if near.any():
         # flat art, flat fill: every hidden pixel takes the colour of the nearest inside pixel of this part that is
         # not ink and not on the cut edge, then the fill is smoothed (no dark smears from an outline)
-        edge = own & ndimage.binary_dilation(front, iterations=3)
+        edge = own & ndimage.binary_dilation(front, iterations=2)
         known = own & ~edge & ~ink
         hole = near | edge
         idx = ndimage.distance_transform_edt(~known, return_distances=False, return_indices=True)
         fill = im[..., :3][idx[0], idx[1]].astype(np.float32)
-        fill = cv2.GaussianBlur(fill, (0, 0), 5)
+        fill = cv2.GaussianBlur(fill, (0, 0), 3)
         rgba[hole, :3] = fill[hole].astype(np.uint8); rgba[hole, 3] = 255
     ys, xs = np.nonzero(rgba[..., 3])
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     crop = Image.fromarray(rgba[y0:y1, x0:x1])
-    crop = crop.resize((max(1, round(crop.width * SC)), max(1, round(crop.height * SC))), Image.LANCZOS)
     f = f'{n_ + 1:02d}_{ {"legs": "stand"}.get(k, k) }.png'; crop.save(os.path.join(out, f))
-    layers.append({'file': f, 'name': {'legs': 'stand'}.get(k, k), 'x': round(x0 * SC), 'y': round(y0 * SC), 'hidden': False})
+    layers.append({'file': f, 'name': {'legs': 'stand'}.get(k, k), 'x': int(x0), 'y': int(y0), 'hidden': False})
     print(k, crop.size, 'at', layers[-1]['x'], layers[-1]['y'], 'filled px', int(near.sum()))
-json.dump({'width': round(W * SC), 'height': round(H * SC), 'layers': layers}, open(os.path.join(out, 'layers.json'), 'w'), indent=1)
+json.dump({'width': W, 'height': H, 'layers': layers}, open(os.path.join(out, 'layers.json'), 'w'), indent=1)
 
 tiles = [Image.open(os.path.join(out, l['file'])) for l in layers]
 Wt = sum(i.width for i in tiles) + 20 * (len(tiles) + 1); Ht = max(i.height for i in tiles) + 40

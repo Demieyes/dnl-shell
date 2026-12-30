@@ -357,3 +357,45 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    - A hand, a prop or a head never passes behind a part it was drawn in front of, or the other way.
    - This is on top of rule 18: a rig's moves start and end on the rest pose by themselves, but they must still be looked at.
 
+20. **A rig is built the manual's way, and its checks are reported as they came out** (Dylan, Dec 30 2026: "Is there rigging
+   tutorial or anything you could watch or study to become better with the rigging tool?" The honest answer was that the first
+   two rig tests were made from the tool's quick start after reading a small part of its manual. This is what reading the rest
+   changed.)
+   - **Read first, every time a new character is rigged:** the tool's `CLAUDE.md`, `docs/FIRST_CHARACTER.md`,
+     `docs/CAPABILITIES.md` part 4, `docs/COOKBOOK.md` 2.5 (hosts) and the known failures in part 6 (F1 bend test, F2 rest pose,
+     F5 seams, F9 dark outline pixels, F13 fill patches, F24 an idle nobody can see, F28 a gesture that reads wrong, F29 a feeling
+     needs a face).
+   - **Never the template's stock clips on a new drawing** (F28). They were written for the tool's own example character
+     (rule 19 is what happened when they were used).
+   - **Check the direction of every joint on the pictures, the trunk and the head too, not only the arms.** In test 2 of Bad
+     Ink's artist the chest and the head were keyed backwards: "leans in to watch" leaned away from the reels, "head thrown
+     back" ducked his nose toward the machine in his fist, and "sags" tipped him back. Lint cannot see this. Name the
+     direction in the code (`IN` in `games/bad-ink/source/rig/clips.ts`) and look at each clip's furthest pose beside the rest
+     pose, on a grid, before anything else.
+   - **Scale the picture to the rig's size first, then cut it**, so the rest pose rebuilds the picture exactly (the tool's
+     `neutral` must be under 4 of 765; the artist's is 0.01). Give `rigcheck` and `charcheck` the build's own origin
+     (`template.json`): with the wrong one the rest pose reads as a failure it is not.
+   - **A flat picture means small moves.** The manual says so: what a part hides was never drawn. Bigger moves need the hidden
+     parts drawn (the body behind an arm), and a feeling needs face drawings as hidden layers (eyes closed for a blink, a happy
+     face, a sad face). Without them a rig has one face, and a big win on a rig is weaker than a drawn pose: keep the drawn
+     pose for the big win until there are face drawings.
+   - **The checks, in this order, before a film goes to Dylan:**
+     1. the build: every joint inside its written limit (rule 19);
+     2. the tool's `charcheck`: bend test, rest pose against the picture, lint of every clip against its brief. The build must
+        write `clips.json` beside the rig, or `charcheck` lints nothing and still prints no complaint;
+     3. our `holecheck.ts`, when the bend test flags a lean. The bend test counts any see-through hole that lies where art was
+        at rest. A drawing with see-through gaps of its own (between hanging hair, neck and shoulder) trips it whenever the
+        whole trunk leans, because the gap travels. `holecheck.ts` pairs every gap of every pose with a gap at rest and names
+        only unpaired holes over art as torn;
+     4. our `overlap.ts`: no move carries an arm behind a part it was drawn clear of (rule 19's last line, measured on every
+        frame);
+     5. the large filmstrip of every clip, with rule 19's question, and the trails picture of the idle: can it be seen at all.
+   - **The describe-back is part of the tool's loop**: a fresh reader describes each clip from its pictures without knowing what
+     it was meant to be. It needs a fresh assistant or Dylan. Until it is done, say that it was not done.
+   - **A check that exits 1 is reported as failing**, with what was measured about why. It is never called passed, never
+     skipped, and the tool's checks are never edited to suit one character.
+   Where Bad Ink's artist stood (test 3, Dec 30): build inside every limit; `charcheck` exits 1 on the bend test's two chest
+   poses (43 and 45 px against 30); `holecheck.ts` finds no hole opening in the art in any of the 16 poses (the counted pixels are
+   the drawing's own gap beside his neck); rest pose 0.01 of 765; lint 0 blocking and 0 warnings on all five clips; `overlap.ts`
+   at most 30 px more hidden than at rest against an allowance of 40; all five filmstrips looked at large; describe-back not done;
+   not in the game.

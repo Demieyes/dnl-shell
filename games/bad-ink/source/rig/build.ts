@@ -30,6 +30,8 @@ mkdirSync(out, { recursive: true });
 composite(all).write(join(out, 'source.png'));
 const { summary } = biped.rig.write(out, clips);
 writeFileSync(join(out, 'template.json'), JSON.stringify({ template: 'character', source: join(HERE, 'layers'), origin: biped.rig.origin, roles: biped.roles }, null, 1));
+// each clip's brief, where LLM2D's character check (tools/charcheck.ts) looks for it to lint the clips
+writeFileSync(join(out, 'clips.json'), JSON.stringify(authored.map((a) => ({ name: a.name, brief: a.brief, beats: a.beats, snaps: [...a.snaps], folds: [...a.folds] })), null, 1));
 console.log(summary);
 for (const r of biped.roles) console.log(`  ${r.role.padEnd(6)} ${r.layer} -> ${r.bone}`);
 console.log('how far each joint goes from the drawn pose (degrees), against what a person can do:');

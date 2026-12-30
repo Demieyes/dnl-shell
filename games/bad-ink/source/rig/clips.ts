@@ -10,8 +10,9 @@
 //   idle       4 s loop  breathing, a slow sway of the chest, the head tipping, the machine hand buzzing a moment,
 //                        the coffee bobbing with his breath
 //   win_small  1.5 s     a pleased little pump of the machine fist and a small "cheers" with the mug
-//   win_big    2.4 s     the same, twice and bigger, head back: still two fist pumps, nothing flung
-//   near_miss  2.2 s     he sags: chest and head drop, a slow shake of the head, the fist sinks, then he gathers himself
+//   win_big    2.4 s     the same, twice and bigger, straightening up with his head back: two fist pumps, nothing flung
+//   near_miss  2.2 s     he sags toward the reels: chest and head drop, the head bobs twice like a heavy sigh, the fist
+//                        sinks, then he gathers himself (a flat rig cannot shake a head from side to side)
 //   tease      1.6 s loop leaning in to watch, the fist trembling
 import { type Authored, clip, type ClipScript } from '../../src/author/dsl.ts';
 import { ease } from '../../src/author/clip.ts';
@@ -19,6 +20,8 @@ import { type BipedRig, up } from '../../templates/character_biped.ts';
 
 /** Degrees from the drawn pose, [furthest "down / closing", furthest "up / opening"], in each side's own "up" sense. */
 export const LIMIT: Record<string, [number, number]> = {
+	// He leans by bending at the chest (the body's mesh blends hips to chest, so the belly bends softly); the hips stay
+	// over the planted legs.
 	head: [-9, 9], chest: [-4, 4], hip: [-2, 2],
 	shoulder_l: [-6, 12], shoulder_r: [-8, 14],
 	elbow_l: [-16, 6],   // closing lifts the mug toward him; opening swings it out behind him: almost none
@@ -26,6 +29,13 @@ export const LIMIT: Record<string, [number, number]> = {
 	hand_l: [-8, 8], hand_r: [-10, 10],
 };
 export const used: Record<string, [number, number]> = {};
+/**
+ * He faces the reels on his right. For the chest and the head, a turn with IN is toward the reels (leaning in, the
+ * head dropping forward) and a negative number is away from them (straightening up, the head tipping back).
+ * Checked on the pictures, 30 Dec 2026: the first set had this backwards, so "leans in to watch" leaned away and
+ * "head thrown back" ducked his nose into the machine. Check the sign of every joint on a new rig, not only the arms.
+ */
+const IN = -1;
 
 type Key = [frame: number, degrees: number, e?: (t: number) => number];
 function turn(c: ClipScript, bone: string, sign: number, keys: Key[]) {
@@ -86,18 +96,17 @@ export function artistClips(b: BipedRig): Authored[] {
 	const winSmall = clip('win_small', { frames: 45, category: 'win', kind: 'character' }, (c) => {
 		c.intent('A small win: he dips, pumps the fist holding the tattoo machine once, lifts his coffee a little like a toast, head tipping back, and settles.');
 		breathe(c, [[0, 0], [5, -0.5], [13, 1.2], [22, 0.5], [34, 0], [45, 0]]);
-		turn(c, 'chest', 1, [[0, 0], [5, 1.2, ease.in], [13, -2.2, ease.out], [24, -0.8], [36, 0], [45, 0]]);
-		turn(c, 'head', 1, [[0, 0], [5, 3, ease.in], [14, -6, ease.out], [22, -3], [32, 1], [40, 0], [45, 0]]);
+		turn(c, 'chest', IN, [[0, 0], [5, 1.2, ease.in], [13, -2.2, ease.out], [24, -0.8], [38, 0.3], [45, 0]]); // dips in, then straightens up with the pump
+		turn(c, 'head', IN, [[0, 0], [5, 3, ease.in], [14, -6, ease.out], [22, -3], [32, 1], [40, 0], [45, 0]]);
 		pump(c, 2, 1);
 		cheers(c, 4, 0.8);
-		turn(c, 'hip', 1, [[0, 0], [20, 0.4], [44, 0.15], [45, 0]]); // still settling on the last frames, not frozen
 	});
 
 	const winBig = clip('win_big', { frames: 72, category: 'win', kind: 'character' }, (c) => {
 		c.intent('A big win: he pumps the fist with the tattoo machine twice, bigger the second time, toasts with his coffee, head thrown back a little, chest bouncing, then settles.');
 		breathe(c, [[0, 0], [5, -0.6], [13, 1.3], [24, 0.3], [30, -0.4], [38, 1.5], [50, 0.6], [62, 0], [72, 0]]);
-		turn(c, 'chest', 1, [[0, 0], [5, 1.5, ease.in], [13, -2.6, ease.out], [26, 0.8], [30, 1.6, ease.in], [38, -3.4, ease.out], [50, -1.2], [62, 0], [72, 0]]);
-		turn(c, 'head', 1, [[0, 0], [5, 1.5, ease.in], [14, -3, ease.out], [27, -1.5], [39, -8, ease.out], [52, -3], [66, 0], [72, 0]]); // back a little, then further on the second pump
+		turn(c, 'chest', IN, [[0, 0], [5, 1.5, ease.in], [13, -2.6, ease.out], [26, 0.8], [30, 1.6, ease.in], [38, -3.4, ease.out], [50, -1.2], [62, 0], [72, 0]]);
+		turn(c, 'head', IN, [[0, 0], [5, 1.5, ease.in], [14, -3, ease.out], [27, -1.5], [39, -8, ease.out], [52, -3], [66, 0], [72, 0]]); // back a little, then further on the second pump
 		pump(c, 2, 0.85);
 		pump(c, 27, 1.1);
 		cheers(c, 28, 1.25);
@@ -105,10 +114,10 @@ export function artistClips(b: BipedRig): Authored[] {
 	});
 
 	const nearMiss = clip('near_miss', { frames: 66, category: 'near_miss', kind: 'character' }, (c) => {
-		c.intent('So close: he sags, chest and head dropping, the fist sinking, shakes his head slowly twice, then gathers himself.');
+		c.intent('So close: he sags toward the reels, chest and head dropping, the fist sinking; his head bobs twice like a heavy sigh, then he gathers himself.');
 		breathe(c, [[0, 0], [10, -0.9], [44, -0.7], [58, 0.3], [66, 0]]);
-		turn(c, 'chest', 1, [[0, 0], [12, 2.6, ease.out], [44, 2.2], [58, -0.5], [66, 0]]);
-		turn(c, 'head', 1, [[0, 0], [12, 7, ease.out], [20, 4], [28, 8.5], [36, 4.5], [44, 8], [56, -1.5], [66, 0]]);
+		turn(c, 'chest', IN, [[0, 0], [12, 2.6, ease.out], [44, 2.2], [58, -0.5], [66, 0]]);
+		turn(c, 'head', IN, [[0, 0], [12, 7, ease.out], [20, 4], [28, 8.5], [36, 4.5], [44, 8], [56, -1.5], [66, 0]]);
 		turn(c, 'shoulder_r', uR, [[0, 0], [14, -7, ease.out], [44, -6], [58, 1], [66, 0]]);
 		turn(c, 'elbow_r', uR, [[0, 0], [16, -14, ease.out], [44, -12], [59, 1.5], [66, 0]]);
 		turn(c, 'hand_r', uR, [[0, 0], [18, -7, ease.out], [44, -6], [60, 1], [66, 0]]);
@@ -119,8 +128,8 @@ export function artistClips(b: BipedRig): Authored[] {
 	const tease = clip('tease', { frames: 48, category: 'anticipation', kind: 'character', loop: true }, (c) => {
 		c.intent('He leans in toward the reels to watch, holding his breath, the fist with the tattoo machine trembling.');
 		breathe(c, [[0, 0], [12, 0.8], [36, 0.9], [48, 0]]);
-		turn(c, 'chest', 1, [[0, 0], [12, 2.4, ease.out], [36, 2.8], [48, 0]]);
-		turn(c, 'head', 1, [[0, 0], [12, 4, ease.out], [24, 5.5], [36, 4.5], [48, 0]]);
+		turn(c, 'chest', IN, [[0, 0], [12, 2.4, ease.out], [36, 2.8], [48, 0]]);
+		turn(c, 'head', IN, [[0, 0], [12, 2, ease.out], [24, 3], [36, 2.5], [48, 0]]); // peering in a little: more would put his nose in the machine
 		turn(c, 'shoulder_r', uR, [[0, 0], [12, 4, ease.out], [36, 5], [48, 0]]);
 		turn(c, 'elbow_l', uL, [[0, 0], [12, -5, ease.out], [36, -6], [48, 0]]);
 		buzz(c, 10, 9, 2.6);
