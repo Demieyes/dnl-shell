@@ -341,13 +341,16 @@ export class WinShow {
 				// it flies past behind him, never over his face
 				const upright = this.size[1] > this.size[0];
 				if (game.winShow?.bits && ((x - this.size[0] / 2) / (upright ? this.size[0] * 0.36 : this.size[1] * 0.25)) ** 2 + ((y - this.size[1] * 0.52) / (this.size[1] * (upright ? 0.27 : 0.38))) ** 2 < 1) continue;
-				const scrap = p.r * (game.winShow?.bits ? 6.2 : 3.4) * Math.min(1, left * 5);
+				// farm things: mixed, each at its own turn and size, a third as many as the paper scraps
+				const own = game.winShow?.bits ? Math.abs(Math.sin(p.vx * 12.9898 + p.vy * 78.233) * 43758.5453) % 1 : 0;
+				if (own > 0.36) continue;
+				const scrap = p.r * (game.winShow?.bits ? 6 + own * 16 : 3.4) * Math.min(1, left * 5);
 				c.globalAlpha = 1;
 				c.save();
 				c.translate(x, y);
-				c.rotate(p.x + a * 5);
-				c.scale(1, Math.abs(Math.cos(p.y + a * 9)) * 0.8 + 0.2);
-				c.drawImage(this.glows[p.hue], -scrap, -scrap, scrap * 2, scrap * 2);
+				c.rotate(p.x + own * 97 + a * (own ? 2 + own * 9 : 5));
+				c.scale(1, own ? 1 : Math.abs(Math.cos(p.y + a * 9)) * 0.8 + 0.2);
+				c.drawImage(this.glows[own ? Math.floor(own * 997) % this.glows.length : p.hue], -scrap, -scrap, scrap * 2, scrap * 2);
 				c.restore();
 				continue;
 			}
