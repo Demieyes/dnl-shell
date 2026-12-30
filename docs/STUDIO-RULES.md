@@ -341,3 +341,19 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    studio can see for itself yet.
    Where the games stood that day: Vampire Husband, Trash Alley, Snowball Brawl and Goat pass 8 and 9; Bad Ink passes; Wicker Husband
    fails both; Hot Mess fails 9 (saybig ends 23% off); Cauldron Queen fails both; Captain Squawk and Gear Jammer fail 9.
+
+19. **A rigged character only makes moves a person could make** (Dylan, Dec 30 2026, on the first rig test of Bad Ink's
+   tattoo artist, where the rigger's stock big win flung one arm out flat and folded the other behind his head: "his arms flair
+   back in the video and that looks awful and impossible", "review the rigging as if a human can make that motion and it looks
+   normal", "Simple actions will be enough").
+   - **Simple actions.** A breath, a sway, a tip of the head, a small pump of a fist, a lift of what he holds, a sag. Nothing
+     flung, nothing spun, no stock "arms up" move from a template: a template knows nothing of how this character was drawn.
+   - **Every joint has a limit, written down before the moves are.** How far it may turn from the drawn pose and still look
+     like a body, one-sided where the drawing is: an elbow drawn bent must not open out flat, a fist drawn beside the head
+     must not fold in behind it, crossed and planted legs do not slide. The build refuses a move past a limit and prints how
+     far each joint went (the pattern: `games/bad-ink/source/rig/clips.ts`, `LIMIT` and `turn()`).
+   - **The review question, asked of a large filmstrip of every clip before Dylan sees it:** could a person standing like this
+     do that, and would it look normal? If the answer needs explaining, the move is wrong.
+   - A hand, a prop or a head never passes behind a part it was drawn in front of, or the other way.
+   - This is on top of rule 18: a rig's moves start and end on the rest pose by themselves, but they must still be looked at.
+
