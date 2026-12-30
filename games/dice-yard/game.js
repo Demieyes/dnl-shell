@@ -32,7 +32,7 @@ export default {
 		portrait: { x: 450, y: 722, scale: 1.045 },
 	},
 	glass: { color: '#2a1312', alpha: 0.94 },
-	symbolScale: 0.9,
+	symbolScale: 0.87,
 	board: { kind: 'reels', winBurst: { ground: 'none', symbols: { H1: ['coin', 0xffd23a], H2: ['star', 0xdfe8f2], H3: ['straw', 0xffc62e], H4: ['splinter', 0xe0a060], L1: ['star', 0xff5a3c], L2: ['drop', 0x58b8ff], L3: ['drop', 0x7ddc3a], L4: ['star', 0xc07aff], L5: ['star', 0xff8ac0], W: ['straw', 0xffc62e], S: ['straw', 0xffd23a] } } },
 	plates: {
 		symbols: ['H1', 'H2', 'H3', 'H4'],
@@ -79,7 +79,7 @@ export default {
 	react: { H1: 'jump', H2: 'swing', H3: 'hop', H4: 'nod', L1: 'sizzle', L2: 'slap', L3: 'roll', L4: 'flip', L5: 'pop', W: 'flare', S: 'unfold' },
 	idle: { H1: 'strut', H2: 'boil', H3: 'munch', H4: 'sprout', W: 'laugh', S: 'hatch', L1: 'rage', L2: 'sob', L3: 'woozy', L4: 'swagger', L5: 'startle' },
 	idleWave: true,
-	idleGain: 0.3,
+	idleGain: 0.15,
 	farm: true, // scarecrow, clouds, hens, lantern (source/tools/make_farm.py)
 	ambient: {},
 

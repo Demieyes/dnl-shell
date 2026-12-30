@@ -411,12 +411,12 @@ def pose(clip,t):
     n=name; S=math.sin; tau=2*math.pi
     if clip=='idle':
         # every one moves its whole body, each in its own way: (sway, hop, roll, hops a loop)
-        sw,ho,ro,nh=dict(rooster=(.10,.20,5,2),milk=(.12,.12,8,2),hay=(.20,.10,5,1),crate=(.17,.12,7,1),bull=(.06,.10,6,1),cow=(.12,.15,8,2),pig=(.10,.11,4,2),goat=(.12,.20,8,2),sheep=(.10,.24,8,3),wild=(.10,.18,8,2),bonus=(.20,.05,8,1))[n]
+        sw,ho,ro,nh=dict(rooster=(.14,.11,6,2),milk=(.22,.0,5,2),hay=(.20,.10,5,1),crate=(.20,.04,8,1),bull=(.18,.02,6,1),cow=(.12,.15,8,2),pig=(.17,.0,3,2),goat=(.16,.12,8,2),sheep=(.14,.13,8,3),wild=(.18,.03,9,1),bonus=(.24,.02,7,1))[n]
         bb=abs(S(math.pi*t*nh)); land=max(0,1-bb*4)*(1 if ho>.12 else .5); P('root',loc=(sw*S(tau*t),0,ho*bb),rot=(0,ro*S(tau*t),0),sc_=(1+.05*land-.0*1,1+.05*land,1-.08*land)); rest=1/ (1-.08*(1 if ho>.12 else .5)); P('root',sc_=(1/(1+.05*(1 if ho>.12 else .5)),1/(1+.05*(1 if ho>.12 else .5)),rest))
         if n=='rooster':
             y=-13*up(t,.06,.12,.32,.38)+22*up(t,.44,.50,.74,.82); P('root',rot=(0,-y*.22,y)); P('comb',rot=(0,osc(t,.06,.5,3)*13+osc(t,.44,.98,4)*13,0)); P('tail',rot=(0,osc(t,0,1,3)*7,0)); P('beakL',rot=(26*(up(t,.54,.58,.60,.64)+up(t,.65,.69,.71,.75)),0,0)); P('wattle',rot=(0,osc(t,.05,.98,4)*16,0)); P('wing',rot=(0,18*up(t,.5,.56,.66,.76),0)); blink(.22,.30); blink(.84,.92)
         if n=='milk':
-            look(24*up(t,.08,.14,.30,.36)-26*up(t,.38,.44,.60,.66)); P('brow',loc=(0,0,.09*up(t,.08,.14,.2,.26)+.09*up(t,.26,.30,.34,.40)),rot=(0,7*up(t,.38,.44,.60,.66),0)); a=up(t,.58,.66,.74,.86); P('lid',loc=(0,0,.17*a),rot=(0,osc(t,.58,.9,3)*15,0)); P('root',rot=(0,osc(t,.55,.95,3)*4,0)); blink(.68,.76)
+            look(24*up(t,.08,.14,.30,.36)-26*up(t,.38,.44,.60,.66)); P('brow',loc=(0,0,.09*up(t,.08,.14,.2,.26)+.09*up(t,.26,.30,.34,.40)),rot=(0,7*up(t,.38,.44,.60,.66),0)); a=up(t,.58,.66,.74,.86); P('lid',loc=(0,0,.08*a),rot=(0,osc(t,.58,.9,3)*9,0)); P('root',rot=(0,osc(t,.55,.95,3)*4,0)); blink(.68,.76)
         if n=='hay':
             P('root',rot=(0,6.5*S(tau*t),5*S(tau*t))); P('stem',rot=(0,16*S(tau*t*2),12*S(tau*t))); P('eyes',sc_=(1,1,1-.55*up(t,.42,.48,.52,.60)))
         if n=='crate':
@@ -431,7 +431,7 @@ def pose(clip,t):
             for sd in (-1,1): P(f'ear{sd}',rot=(0,sd*(13*S(tau*t)+0),0))
             P('brow',loc=(0,0,.06*up(t,.1,.25,.6,.8))); look(0,-10*up(t,.15,.3,.6,.8)); blink(.68,.80); P('tuft',rot=(0,8*S(tau*t),0))
         if n=='pig':
-            P('root',rot=(0,7*S(tau*t),5*S(tau*t))); look(20*S(tau*t),6); P('therm',rot=(0,10*S(tau*t*2),0)); P('snout',sc_=(1+.07*S(tau*t*2),1,1-.07*S(tau*t*2))); u=t; P('sweat',loc=(0,0,-.5*smooth((u-.35)/.4)),sc_=1-up(t,.62,.75,.80,.97)*.99); blink(.42,.62,.8)
+            P('root',rot=(0,4*S(tau*t),9*S(tau*t))); look(20*S(tau*t),6); P('therm',rot=(0,10*S(tau*t*2),0)); P('snout',sc_=(1+.07*S(tau*t*2),1,1-.07*S(tau*t*2))); u=t; P('sweat',loc=(0,0,-.5*smooth((u-.35)/.4)),sc_=1-up(t,.62,.75,.80,.97)*.99); blink(.42,.62,.8)
             for sd in (-1,1): P(f'ear{sd}',rot=(6*S(tau*t+1)-6*S(1),sd*9*S(tau*t),0))
             fx('bub0',.55,.98,.25,.65,0,.5); fx('bub1',.66,.99,-.2,.5,0,.35)
         if n=='goat':
@@ -441,9 +441,9 @@ def pose(clip,t):
             for sd in (-1,1): P(f'ear{sd}',rot=(0,-sd*24*a,0)); P(f'eye{sd}',sc_=1+.10*a); P(f'gaze{sd}',sc_=1+.10*a)
             P('mouth',sc_=(1-.15*a,1,1+.22*a)); P('wool',sc_=(1+.03*S(tau*t),1+.03*S(tau*t),1+.07*S(tau*t))); P('brow',loc=(0,0,.10*a))
         if n=='wild':
-            b=abs(S(tau*t*2))*up(t,.02,.12,.8,.98); P('root',loc=(0,0,.09*b),rot=(-5*b,3*S(tau*t),0)); P('mouth',sc_=(1,1,1+.12*b)); P('hat',loc=(0,0,.13*b),rot=(0,5*S(tau*t*2),0)); P('eyes',loc=(0,0,.03*b)); P('sign',rot=(0,4*S(tau*t),0))
+            b=abs(S(tau*t*2))*up(t,.02,.12,.8,.98); P('root',loc=(0,0,.05*b),rot=(-5*b,3*S(tau*t),0)); P('mouth',sc_=(1,1,1+.12*b)); P('hat',loc=(0,0,.06*b),rot=(0,5*S(tau*t*2),0)); P('eyes',loc=(0,0,.03*b)); P('sign',rot=(0,4*S(tau*t),0))
         if n=='bonus':
-            k=osc(t,.08,.52,3); P('egg',rot=(0,8*k,0)); P('top',rot=(0,8*k,0),loc=(lambda q,x,z: (x*math.cos(q)+z*S(q)-x,0,-x*S(q)+z*math.cos(q)-z))(R_(8*k),.6,2.0)); a=up(t,.58,.66,.80,.90); P('top',loc=(.10*a,0,.06*a),rot=(0,26*a,0)); D.pop('chick',None); P('chick',loc=(0,0,.04+.32*a),sc_=.86 if a>.02 else 0); P('sign',sc_=1+.05*S(tau*t)*up(t,0,.1,.9,1))
+            k=osc(t,.08,.52,3); P('egg',rot=(0,8*k,0)); P('top',rot=(0,8*k,0),loc=(lambda q,x,z: (x*math.cos(q)+z*S(q)-x,0,-x*S(q)+z*math.cos(q)-z))(R_(8*k),.6,2.0)); a=up(t,.58,.66,.80,.90); P('top',loc=(.12*a,0,.0*a),rot=(0,20*a,0)); D.pop('chick',None); P('chick',loc=(0,0,.04+.32*a),sc_=.86 if a>.02 else 0); P('sign',sc_=1+.05*S(tau*t)*up(t,0,.1,.9,1))
     else:
         h=0
         def hop(H,a=.14,b=.52,sq=.16):
