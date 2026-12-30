@@ -1,0 +1,21 @@
+{
+ "width": 512,
+ "height": 512,
+ "from": "games/hot-mess/assets/symbols/H2.png",
+ "fit": {
+  "mean": 0.0,
+  "worst": 6.1
+ },
+ "layers": [
+  {
+   "file": "01_body.png",
+   "name": "body",
+   "hidden": false
+  },
+  {
+   "file": "02_bone.png",
+   "name": "bone",
+   "hidden": false
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "width": 512,
+ "height": 512,
+ "from": "games/hot-mess/assets/symbols/H1.png",
+ "fit": {
+  "mean": 0.0,
+  "worst": 0.9
+ },
+ "layers": [
+  {
+   "file": "01_body.png",
+   "name": "body",
+   "hidden": false
+  },
+  {
+   "file": "02_crown.png",
+   "name": "crown",
+   "hidden": false
+  },
+  {
+   "file": "03_flame.png",
+   "name": "flame",
+   "hidden": false,
+   "rebuilt": 15429
+  }
+ ]
+}

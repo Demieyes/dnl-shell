@@ -60,7 +60,7 @@ export default {
 		extras: ['smallwin', 'anticipate', 'boom', 'dance', 'max', 'idle2', 'idle3', 'idle4', 'idle5', 'idle6',
 			// his lines (source/tools/make_voice.py)
 			'idle7', 'sayhi', 'sayone', 'sayshucks', 'saybonus', 'saybig', 'saymore', 'saymax'],
-		clipLengths: { win: 3625, bigwin: 4708, bonus: 4125, tease: 4542, letdown: 4125, smallwin: 1917, anticipate: 4292, boom: 4333, dance: 4958, max: 4833, idle2: 4167, idle3: 4500, idle4: 4208, idle5: 4667, idle6: 4375, idle7: 4417, sayhi: 4708, sayone: 4542, sayshucks: 3958, saybonus: 4542, saybig: 1792, saymore: 4792, saymax: 5000 } },
+		clipLengths: { win: 3625, bigwin: 4708, bonus: 4125, tease: 4542, letdown: 4125, smallwin: 1917, anticipate: 4292, boom: 4333, dance: 4958, max: 4833, idle2: 4167, idle3: 4500, idle4: 4208, idle5: 4667, idle6: 4375, idle7: 4417, sayhi: 4708, sayone: 4542, sayshucks: 3958, saybonus: 4542, saybig: 2417, saymore: 4792, saymax: 5000 } },
 	// a nearly solid backing, so the scene behind never competes with the symbols
 	glass: { color: '#1b1030', alpha: 0.92 },
 	// signs: the three labels are planks from the sauce shack, painted in code (source/tools/make_signs.py), not outlined pills

@@ -1,0 +1,31 @@
+{
+ "width": 512,
+ "height": 512,
+ "from": "games/hot-mess/assets/symbols/H4.png",
+ "fit": {
+  "mean": 0.0,
+  "worst": 3.2
+ },
+ "layers": [
+  {
+   "file": "01_body.png",
+   "name": "body",
+   "hidden": false
+  },
+  {
+   "file": "02_leaf_l.png",
+   "name": "leaf_l",
+   "hidden": false
+  },
+  {
+   "file": "03_leaf_r.png",
+   "name": "leaf_r",
+   "hidden": false
+  },
+  {
+   "file": "04_butter.png",
+   "name": "butter",
+   "hidden": false
+  }
+ ]
+}

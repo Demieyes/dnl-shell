@@ -399,3 +399,39 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    the drawing's own gap beside his neck); rest pose 0.01 of 765; lint 0 blocking and 0 warnings on all five clips; `overlap.ts`
    at most 30 px more hidden than at rest against an allowance of 40; all five filmstrips looked at large; describe-back not done;
    not in the game.
+
+21. **Symbols are layers, not one picture** (Dylan, Dec 30 2026, on Exoframe Labs' thread about their Yokai Lantern scatter:
+   "Apply it to ours but without me editing anything", "Apply it to the whole studio if its better looking than our current
+   style").
+   What the thread shows (Spinner of Exoframe Labs on X, 24 Nov 2026, a post and eight short films; their games are live on
+   Engine): pick the picture that can be animated; before cutting anything, list what has to move on its own (body, front hair,
+   back hair, eyes, mouth, brows); take the subject off its frame and lettering; ask for one layer at a time with the hidden
+   areas rebuilt; put the pieces back over the reference until they fit, with hand touch-ups (his words: the biggest lever for
+   making it not feel AI generated); export every layer on the same canvas, untrimmed, clearly named; brief the animation
+   exactly (what stays still: frame, torso, hair roots; what moves: bangs, loose ends, face; how far each part may go; beats
+   such as breathe, blink, settle; a calm loop of about 4 s that ends on the pose it began with); then tune one thing at a
+   time. Three states: idle, land, win.
+   This is the route Trash Alley took (Layer's Layerize at 0.73 credits a layer, then the rig; `games/dumpster-fire/source/layers`),
+   and Trash Alley passed review. Later games dropped it for cost and moved one flat picture about instead (rule 16's free way).
+   The rule, for every game from here on:
+   - A symbol with a face or loose parts is split into layers before it is animated. Flat cartoon art is split in code, at no
+     cost and with nobody editing by hand: `python3 tools/layerize.py <game>` reads `games/<id>/source/layers.py` (each part
+     named by a point inside it; `--map` draws the areas to pick from) and writes `games/<id>/source/layers/<SYMBOL>/`. A part
+     that sits on something (an eye, a label print) takes its whole outline and the surface under it is rebuilt in the surface's
+     flat colour; a part that sticks out (a claw, a stem, a flame) shares its joint line with its neighbour so no gap opens. Every
+     eye gets a closed-eye layer in the symbol's own line, for the blink.
+   - The fit check is part of the tool: the stack at rest is laid over the original picture and must give it back (exit 1 if
+     not). Nobody fits pieces by eye.
+   - The rig is written in `games/<id>/source/rig/build.ts`: every part has its joint and its widest turn in degrees, written
+     down. The body holds still; loose ends turn on their joints, out of step with each other; flames flicker unevenly (an even
+     flicker is refused by the rigging tool's lint as code-made, rightly); faces blink at rest, squeeze shut on a landing and go
+     wide on a win.
+   - Checks, in this order, none skipped: the fit check; the rigging tool's lint with no blocking finding (fix the clip, never
+     the check; a blink is declared as a snap because it is one); every clip's frames looked at, largest turns enlarged, for
+     gaps; the blind describe-back by a fresh reader. The tool refuses to export a set into a game until the describe-backs are
+     in, and that refusal is not worked round by rendering the rig some other way. Say plainly when they have not been done.
+   - Painted symbols (Cauldron Queen, Wicker Husband) cannot be split by this tool: their hidden areas need an image model
+     (Layerize, credits). Ask Dylan with the amount before spending.
+   Where it stands (30 Dec 2026): Hot Mess, ten symbols split (stack equal to the original, 0.00/255 on average), rigged, every
+   clip lint clean and looked at; 40 describe-backs waiting, so the set is not in the game yet. The pepper bomb keeps its filmed
+   blast. Not started: every other game.
