@@ -2,8 +2,8 @@
  "letters": ["#fff0c0", "#f08a12", "#2a1005"],
  "pattern": "gold",
  "1": {"name": ["EXTRA", "EGGS"], "rays": ["#4fae3a", "#74cc52", "#3a8c2a"], "art": [["S", 200, 126, 170, 12], ["S", 200, 596, 170, -12], ["L3", 170, 112, 470, -8], ["L2", 170, 612, 470, 8], ["S", 400, 362, 345, 3]]},
- "4": {"name": ["HEN", "STAMPEDE"], "rays": ["#1f86c8", "#3aa8e6", "#15649a"], "art": [["W", 190, 118, 130, -10], ["W", 200, 604, 128, 10], ["source/art/prop/hen2.png", 250, 150, 420, -6], ["source/art/prop/hen4.png", 250, 590, 420, 6], ["source/art/prop/goldhen.png", 440, 365, 345, 0]]},
- "5": {"name": ["BUMPER", "CROP"], "rays": ["#3a9a34", "#5cbf48", "#2a7a26"], "art": [["source/art/prop/x64.png", 190, 112, 122, -10], ["source/art/prop/x64.png", 190, 608, 122, 10], ["source/art/prop/coin.png", 150, 92, 400, -14], ["source/art/prop/coin.png", 150, 636, 420, 14], ["source/art/prop/cart.png", 440, 368, 345, -4]]},
+ "4": {"name": ["HEN", "STAMPEDE"], "rays": ["#1f86c8", "#3aa8e6", "#15649a"], "art": [["W", 190, 118, 130, -10], ["W", 200, 604, 128, 10], ["source/art/prop_cel/hen2.png", 250, 150, 420, -6], ["source/art/prop_cel/hen4.png", 250, 590, 420, 6], ["source/art/prop_cel/goldhen.png", 440, 365, 345, 0]]},
+ "5": {"name": ["BUMPER", "CROP"], "rays": ["#3a9a34", "#5cbf48", "#2a7a26"], "art": [["source/art/prop_cel/x64.png", 190, 112, 122, -10], ["source/art/prop_cel/x64.png", 190, 608, 122, 10], ["source/art/prop_cel/coin.png", 150, 92, 400, -14], ["source/art/prop_cel/coin.png", 150, 636, 420, 14], ["source/art/prop_cel/cart.png", 440, 368, 345, -4]]},
  "7": {"name": ["EGG", "BONUS"], "rays": ["#ff8a1e", "#ffae3e", "#e06c0c"], "art": [["H3", 210, 116, 190, 12], ["L1", 200, 606, 190, -12], ["L4", 180, 108, 480, 8], ["H4", 190, 612, 480, -8], ["hero:0.62", 560, 362, 440]]},
  "8": {"name": ["SUPER", "EGG BONUS"], "rays": ["#c8242e", "#ea4a3c", "#96161f"], "art": [["S", 200, 112, 170, 14], ["S", 200, 612, 170, -14], ["H2", 200, 106, 470, -8], ["W", 200, 616, 470, 8], ["H1", 430, 362, 360, 3]]}
 }

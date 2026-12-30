@@ -2,7 +2,7 @@
 import os, random
 src=open('games/dice-yard/source/tools/make_art.py').read(); exec(src[:src.index('# ---- scenes')])
 M='release/dice-yard/media/'; rnd=random.Random(3)
-day=op(R+'scene.png'); night=op(R+'night.png'); dad=tight(op(R+'dad_cut.png')); logo=tight(op(R+'logo.png')); sym=lambda n: fit(Y(n) if os.path.exists(R+f'sym/{n}.png') else tight(op(A+f'symbols/{n}.png')),h=1000)
+day=op(R+'scene_cel.png'); night=op(R+'night_cel.png'); dad=tight(op(R+'dad_cel.png')); logo=tight(op(R+'logo.png')); sym=lambda n: fit(Y(n) if os.path.exists(R+f'sym/{n}.png') else tight(op(A+f'symbols/{n}.png')),h=1000)
 def save(im,n,q=94): im.convert('RGB').save(M+n+'.jpg',quality=q) if n.endswith(('BG','Tile','Banner')) else im.save(M+n+'.png')
 def on(c,im,x,y,w=None,h=None,turn=0): put(c,fit(im,w=w,h=h),x,y,turn)
 day.resize((1920,1080),Image.LANCZOS).convert('RGB').save(M+'Store-Background.jpg',quality=94)
@@ -24,7 +24,7 @@ def rays(cols):
     for y in range(1100,1920,44):
         for x in range(0,3840,44): r=3+10*(y-1100)/820; d.ellipse((x+(y//44%2)*22-r,y-r,x+(y//44%2)*22+r,y+r),fill=cols[2])
     return c.resize((1920,960),Image.LANCZOS)
-PRP=lambda n: tight(op(R+f'prop/{n}.png'))
+PRP=lambda n: tight(op(R+f'prop_cel/{n}.png'))
 ART={'1':('Extra-Eggs',[(sym('S'),260,300,300,-12),(sym('S'),980,300,300,12),(sym('S'),620,520,640,0)]),
      '4':('Hen-Stampede',[(PRP('hen2'),210,650,400,-6),(PRP('hen4'),930,670,390,6),(PRP('goldhen'),570,470,740,0)]),
      '5':('Bumper-Crop',[(PRP('x64'),240,240,300,-10),(PRP('x64'),1000,240,300,10),(PRP('coin'),180,740,270,-14),(PRP('coin'),1060,740,270,14),(PRP('cart'),620,520,740,-4)]),
@@ -34,5 +34,5 @@ for k,(name,art) in ART.items():
     c=rays(deck[k]['rays'])
     for im,x,y,w,t in art: on(c,im,x,y,w=w,turn=t)
     t=tight(op(A+f'titles/deck-{k}.png')); on(c,t,1500,480,w=700); c.convert('RGB').save(M+f'Store-Buy-{name}.webp',quality=92)
-for n,name in (('W','Wild'),('S','Bonus-Egg'),('H1','Golden-Rooster'),('H2','Milk-Can'),('H3','Hay-Bale'),('H4','Wood'),('L1','Red'),('L2','Blue'),('L3','Green'),('L4','Purple'),('L5','Pink')):
+for n,name in (('W','Wild'),('S','Bonus-Egg'),('H1','Rooster'),('H2','Milk-Can'),('H3','Hay-Bale'),('H4','Crate'),('L1','Bull'),('L2','Cow'),('L3','Pig'),('L4','Goat'),('L5','Sheep')):
     c=Image.new('RGBA',(1080,1080)); s=sym(n); s=fit(s,w=1000) if s.width>1000 else s; on(c,s,540,540,w=s.width); c.save(M+f'Store-Symbol-{name}.png')

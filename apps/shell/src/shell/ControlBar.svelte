@@ -231,6 +231,8 @@
 	// dark ribbon across its lower part and the game's skin draws the outer rim
 	const coinFace = game.hud?.buyFace ? fileUrl(game.hud.buyFace) : undefined;
 	// game.hud.wheel: a realistic ship's wheel picture round the spin button (Captain Squawk, Dec 2026)
+	// game.hud.plank: the bar is a painted board of the game's own world (ui/<name>.webp, and ui/<name>-up.webp for upright screens)
+	const plank = game.hud?.plank ? [fileUrl(`ui/${game.hud.plank}.webp`), fileUrl(`ui/${game.hud.plank}-up.webp`)] : undefined;
 	const wheelArt = game.hud?.wheel ? fileUrl(game.hud.wheel) : undefined;
 </script>
 
@@ -270,7 +272,7 @@
 		<button type="button" class="scrim-clear" aria-label="Close menu" onclick={() => (pop = null)}></button>
 	{/if}
 
-	<footer class="bar" class:wheelart={Boolean(wheelArt)} style:--wheel-art={wheelArt ? `url("${wheelArt}")` : undefined} style:--tone1={game.hud?.tone?.[0]} style:--tone2={game.hud?.tone?.[1]} style:--tone3={game.hud?.tone?.[2]} style:--tone4={game.hud?.tone?.[3]} class:viking={game.hud?.skin === 'viking'} class:pirate={game.hud?.skin === 'pirate'} class:snow={game.hud?.skin === 'snow'} class:witch={game.hud?.skin === 'witch'} class:clean={game.hud?.skin === 'clean'} class:away={stateShell.panel === 'features'}>
+	<footer class="bar" class:plank={Boolean(plank)} style:--plank={plank ? `url("${plank[0]}")` : undefined} style:--plank-up={plank ? `url("${plank[1]}")` : undefined} class:wheelart={Boolean(wheelArt)} style:--wheel-art={wheelArt ? `url("${wheelArt}")` : undefined} style:--tone1={game.hud?.tone?.[0]} style:--tone2={game.hud?.tone?.[1]} style:--tone3={game.hud?.tone?.[2]} style:--tone4={game.hud?.tone?.[3]} class:viking={game.hud?.skin === 'viking'} class:pirate={game.hud?.skin === 'pirate'} class:snow={game.hud?.skin === 'snow'} class:witch={game.hud?.skin === 'witch'} class:clean={game.hud?.skin === 'clean'} class:away={stateShell.panel === 'features'}>
 		<div class="rowbg r1"></div>
 		<div class="rowbg r2"></div>
 		<div class="spinbar"></div>
@@ -633,6 +635,8 @@
 	.land .spin { left: calc(var(--k) * 826); top: calc(var(--k) * -14.5); width: var(--spinD); height: var(--spinD); }
 	.land .pmin, .land .pplus { display: none; }
 
+	.land .bar.plank::before { background: var(--plank) center / 100% 100% no-repeat; border-radius: 0; }
+
 	/* ---------- upright screens ---------- */
 	.port .bar {
 		left: 50%;
@@ -659,6 +663,8 @@
 	.port .turbo { left: calc(var(--pu) * 9); top: calc(var(--pu) * 44); }
 	.port .auto { left: calc(var(--pu) * 47); top: calc(var(--pu) * 25); }
 	.port .spinbar { left: calc(var(--pu) * 103); top: calc(var(--pu) * 23); width: calc(var(--pu) * 169); height: calc(var(--pu) * 36); border-radius: calc(var(--pu) * 5.3); background: var(--soft); }
+	.port .bar.plank .spinbar { background: var(--plank-up) center / 100% 100% no-repeat; border-radius: 0; top: calc(var(--pu) * 20); height: calc(var(--pu) * 42); }
+	.port .bar.plank .ibtn { background: #2a120c; box-shadow: inset 0 0 0 max(1.5px, calc(var(--pu) * 1.6)) #c8742c; }
 	.port .betm, .port .betp {
 		top: calc(var(--pu) * 27.5);
 		width: calc(var(--pu) * 32);

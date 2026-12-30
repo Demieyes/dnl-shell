@@ -2,8 +2,8 @@
 // changes per game) in a farmyard where every pay symbol is a dice with a face of its own. The bonus is hold and win with eggs.
 // Decisions: BRIEF.md. Maths: maths/dice-yard. Art: source/art and source/tools/make_art.py.
 //
-// Symbols: H1 golden rooster, H2 chrome milk can, H3 hay bale, H4 sprouting wood, L1 furious red, L2 weeping blue, L3 queasy green,
-// L4 winking purple, L5 shocked pink, W the white dice (wild), S the cracked egg (bonus).
+// Symbols (3D figures drawn in ink and three tones, source/tools/dice3d): H1 orange rooster, H2 milk can, H3 hay bale, H4 sprouting crate, L1 furious bull, L2 weeping cow, L3 queasy pig,
+// L4 winking goat, L5 shocked sheep, W the laughing white dice in a straw hat (wild), S the golden egg in its nest (bonus).
 
 import clipRest from './clip-rest.js';
 
@@ -53,10 +53,10 @@ export default {
 	wipe: { stampede: { wall: 'decor/straw-wall.webp', hens: 'yard/hens.webp' } },
 	// 4 of the 6 eggs down with a reel to come (a reel can bring 4): about 1 spin in 31, 1 in 8 of them a bonus (tools/check-teases.py)
 	tease: { style: 'hay', long: 11, teaseAt: { base: 4, boost: 4 } },
-	winShow: { size: 0.7, lift: '12vh', sizeUp: 0.86, toss: ['S', 'H1', 'L1', 'L2', 'L4', 'H3'], hero: ['hero-maxwin', 'hero-cardwin'], step: { from: 'epic', clips: ['bigwin', 'dance'] }, raised: true, flat: ['#ff8a1e', '#ffb53c'] },
+	winShow: { size: 0.7, lift: '12vh', sizeUp: 0.86, toss: ['S', 'H1', 'L1', 'L2', 'L4', 'H3'], hero: ['hero-maxwin', 'hero-cardwin'], step: { from: 'epic', clips: ['bigwin', 'dance'] }, raised: true, flat: ['#ff8a1e', '#ffb53c'], bits: 'straw' },
 	// the painted win numbers (tools/make-digits.py)
 	digits: { width: 2470, height: 150, glyphs: { 0: [4, 26, 90, 103], 1: [98, 26, 62, 102], 2: [164, 25, 78, 103], 3: [246, 26, 78, 103], 4: [328, 27, 80, 101], 5: [412, 26, 78, 103], 6: [494, 25, 83, 104], 7: [581, 25, 74, 103], 8: [659, 26, 82, 103], 9: [745, 25, 83, 104], '.': [832, 76, 43, 49], ',': [879, 76, 43, 64], x: [926, 36, 90, 88], '+': [1020, 45, 72, 80], '$': [1096, 20, 83, 115], '€': [1183, 27, 81, 102], '£': [1268, 19, 78, 109], '¥': [1350, 26, 90, 102], A: [1444, 27, 94, 101], C: [1542, 26, 82, 103], X: [1628, 26, 93, 102], M: [1725, 26, 106, 103], R: [1835, 25, 90, 103], S: [1929, 26, 83, 103], G: [2016, 25, 85, 104], U: [2105, 26, 89, 103], D: [2198, 27, 89, 101], T: [2291, 26, 84, 102], B: [2379, 25, 87, 103] } },
-	hud: { accent: '#ffd23a', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'eggs'], tones: ['#2a120c', '#5a2a16', '#f0700c', '#ffd23a'] } },
+	hud: { plank: 'bar', accent: '#ffd23a', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'eggs'], tones: ['#2a120c', '#5a2a16', '#f0700c', '#ffd23a'] } },
 	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, litCharacter: true, bigWins: true, keepSpins: true, restless: true },
 	labelFont: 'Titan One',
 
@@ -70,10 +70,10 @@ export default {
 		musicVolume: 0.45,
 	},
 
-	// every symbol is filmed for its win (MiniMax H3 through Layer, source/live, tools/make-live-symbols.py); the egg is the star: a chick bursts out
-	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 36, ms: 1700 }, H2: { frames: 36, ms: 1450 }, H3: { frames: 36, ms: 1500 }, H4: { frames: 36, ms: 1700 }, L1: { frames: 36, ms: 1500 }, L2: { frames: 36, ms: 1450 }, L3: { frames: 36, ms: 1500 }, L4: { frames: 36, ms: 1600 }, L5: { frames: 36, ms: 1350 }, S: { frames: 36, ms: 1700 }, W: { frames: 36, ms: 1200 },
-		// what each does while it waits (source/tools/idle_moves.py, free)
-		H12: { frames: 24, ms: 1900, frame: 208, scale: 640 / 560 }, H22: { frames: 24, ms: 1700, frame: 208, scale: 640 / 560 }, H32: { frames: 24, ms: 2000, frame: 208, scale: 640 / 560 }, H42: { frames: 24, ms: 1900, frame: 208, scale: 640 / 560 }, W2: { frames: 24, ms: 1600, frame: 208, scale: 640 / 560 }, S2: { frames: 24, ms: 1700, frame: 208, scale: 640 / 560 }, L12: { frames: 24, ms: 1500, frame: 208, scale: 640 / 560 }, L22: { frames: 24, ms: 2000, frame: 208, scale: 640 / 560 }, L32: { frames: 24, ms: 2100, frame: 208, scale: 640 / 560 }, L42: { frames: 24, ms: 1800, frame: 208, scale: 640 / 560 }, L52: { frames: 24, ms: 1700, frame: 208, scale: 640 / 560 } } },
+	// every dice is a 3D figure drawn in ink and three hard tones (source/tools/dice3d, free): its own win move, and what it does while it waits
+	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: {
+		H1: { frames: 36, ms: 1700, anchorY: 0.57 }, H2: { frames: 36, ms: 1550, anchorY: 0.57 }, H3: { frames: 36, ms: 1500, anchorY: 0.57 }, H4: { frames: 36, ms: 1700, anchorY: 0.57 }, L1: { frames: 36, ms: 1600, anchorY: 0.57 }, L2: { frames: 36, ms: 1800, anchorY: 0.57 }, L3: { frames: 36, ms: 1700, anchorY: 0.57 }, L4: { frames: 36, ms: 1500, anchorY: 0.57 }, L5: { frames: 36, ms: 1500, anchorY: 0.57 }, S: { frames: 36, ms: 1900, anchorY: 0.57 }, W: { frames: 36, ms: 1600, anchorY: 0.57 },
+		H12: { frames: 36, ms: 2600, frame: 208, scale: 640 / 560 }, H22: { frames: 36, ms: 2400, frame: 208, scale: 640 / 560 }, H32: { frames: 36, ms: 2600, frame: 208, scale: 640 / 560 }, H42: { frames: 36, ms: 2800, frame: 208, scale: 640 / 560 }, L12: { frames: 36, ms: 2300, frame: 208, scale: 640 / 560 }, L22: { frames: 36, ms: 2400, frame: 208, scale: 640 / 560 }, L32: { frames: 36, ms: 2800, frame: 208, scale: 640 / 560 }, L42: { frames: 36, ms: 2500, frame: 208, scale: 640 / 560 }, L52: { frames: 36, ms: 2300, frame: 208, scale: 640 / 560 }, S2: { frames: 36, ms: 2500, frame: 208, scale: 640 / 560 }, W2: { frames: 36, ms: 2000, frame: 208, scale: 640 / 560 } } },
 	liveIdle: true,
 	landing: { H1: 'strut', H2: 'clank', H3: 'flop', H4: 'rattle', W: 'party', S: 'wobble', L1: 'stomp', L2: 'blub', L3: 'reel', L4: 'swagger', L5: 'gasp' },
 	react: { H1: 'jump', H2: 'swing', H3: 'hop', H4: 'nod', L1: 'sizzle', L2: 'slap', L3: 'roll', L4: 'flip', L5: 'pop', W: 'flare', S: 'unfold' },

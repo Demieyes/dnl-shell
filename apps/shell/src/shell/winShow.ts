@@ -48,6 +48,42 @@ const COLOURS: [string, string][] = [['#fff3c0', '#ffb52e'], ['#ffd9cf', '#ff4a3
 
 export type ShowLook = { /** 0 a small win, 1 the max win */ power: number; max: boolean; /** someone stands in the middle: nothing flies over the face */ clear?: boolean };
 
+/** farm things for the flat show, drawn once: a straw, a feather, a small dice, a shell */
+const strawBit = (n: number) => {
+	const c = document.createElement('canvas');
+	c.width = c.height = 64;
+	const x = c.getContext('2d')!;
+	const INK = '#120a08';
+	x.lineJoin = x.lineCap = 'round';
+	const shape = (path: () => void, fill: string) => {
+		x.beginPath();
+		path();
+		x.lineWidth = 9;
+		x.strokeStyle = INK;
+		x.stroke();
+		x.fillStyle = fill;
+		x.fill();
+	};
+	if (n % 4 === 0) {
+		shape(() => { x.moveTo(8, 38); x.lineTo(54, 20); x.lineTo(56, 27); x.lineTo(11, 45); x.closePath(); }, '#ffc62e');
+		x.fillStyle = '#e09212';
+		x.beginPath(); x.moveTo(10, 42); x.lineTo(56, 24); x.lineTo(56, 27); x.lineTo(11, 45); x.fill();
+	} else if (n % 4 === 1) {
+		shape(() => { x.moveTo(8, 50); x.quadraticCurveTo(16, 14, 56, 10); x.quadraticCurveTo(52, 44, 14, 52); x.closePath(); }, '#fff6e6');
+		x.beginPath(); x.moveTo(14, 52); x.quadraticCurveTo(48, 44, 56, 10); x.quadraticCurveTo(38, 34, 10, 50); x.fillStyle = '#d9c4ae'; x.fill();
+		x.beginPath(); x.moveTo(8, 54); x.quadraticCurveTo(28, 32, 48, 18); x.lineWidth = 3; x.strokeStyle = INK; x.stroke();
+	} else if (n % 4 === 2) {
+		shape(() => { x.roundRect(14, 14, 36, 36, 8); }, '#ffffff');
+		x.fillStyle = '#cfcbe0'; x.fillRect(42, 18, 7, 29); x.fillRect(18, 43, 30, 6);
+		x.fillStyle = INK;
+		for (const [a, b] of [[23, 23], [38, 38], [23, 38], [38, 23], [30.5, 30.5]]) { x.beginPath(); x.arc(a, b, 3.1, 0, 7); x.fill(); }
+	} else {
+		shape(() => { x.moveTo(12, 40); x.lineTo(20, 16); x.lineTo(32, 26); x.lineTo(42, 12); x.lineTo(54, 34); x.lineTo(36, 52); x.closePath(); }, '#ffd23a');
+		x.beginPath(); x.moveTo(36, 52); x.lineTo(54, 34); x.lineTo(42, 12); x.lineTo(38, 36); x.closePath(); x.fillStyle = '#e09212'; x.fill();
+	}
+	return c;
+};
+
 export class WinShow {
 	readonly light = document.createElement('canvas');
 	readonly front = document.createElement('canvas');
@@ -82,6 +118,10 @@ export class WinShow {
 			const x = c.getContext('2d')!;
 			if (game.winShow?.flat) {
 				// a scrap of confetti: one flat colour in an ink outline
+				if (game.winShow.bits === 'straw') {
+					this.glows.push(strawBit(this.glows.length));
+					continue;
+				}
 				x.fillStyle = '#120a08';
 				x.fillRect(5, 9, 22, 14);
 				x.fillStyle = warm;
@@ -298,7 +338,10 @@ export class WinShow {
 			const left = 1 - a / p.life;
 			if (flat) {
 				// confetti: it turns as it flies and drops away, in full colour to the end
-				const scrap = p.r * 3.4 * Math.min(1, left * 5);
+				// it flies past behind him, never over his face
+				const upright = this.size[1] > this.size[0];
+				if (game.winShow?.bits && ((x - this.size[0] / 2) / (upright ? this.size[0] * 0.36 : this.size[1] * 0.25)) ** 2 + ((y - this.size[1] * 0.52) / (this.size[1] * (upright ? 0.27 : 0.38))) ** 2 < 1) continue;
+				const scrap = p.r * (game.winShow?.bits ? 6.2 : 3.4) * Math.min(1, left * 5);
 				c.globalAlpha = 1;
 				c.save();
 				c.translate(x, y);
