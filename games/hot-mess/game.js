@@ -45,7 +45,8 @@ export default {
 	// a tumbling, pay-anywhere board. Bombs (M) show their value and multiply the win; the sign over the board holds the
 	// total in the two bonuses that keep it.
 	frameArt: { size: [1400, 1217], window: [150, 161, 1099, 916] }, // source/tools/make_frame_logo.py
-	board: { kind: 'tumble', bombs: { label: 'TOTAL MULTI' }, signLines: ['WIN UP TO 25,000x', 'BOMBS UP TO x2,500', '4 POTS = FREE SPINS'], signShift: -1.15, flyColor: 0xffb01e, winHold: 1600,
+	// symbols at rest, landing and in a small win are the layered rigs (docs/STUDIO-RULES.md rule 21); big wins keep their drawn sheets
+	board: { kind: 'tumble', l2d: 'hot_mess', l2dRest: true, bombs: { label: 'TOTAL MULTI' }, signLines: ['WIN UP TO 25,000x', 'BOMBS UP TO x2,500', '4 POTS = FREE SPINS'], signShift: -1.15, flyColor: 0xffb01e, winHold: 1600,
 		// depth, as on Goat's board (source/tools/make_board.py): brass plates under the high symbols, a shadow under every one
 		tiles: { H1: 'ui/plate-high.png', H2: 'ui/plate-high.png', H3: 'ui/plate-high.png', H4: 'ui/plate-high.png' }, tileSize: 0.97, shadows: true,
 		// wins under 3x the bet (97 in 100) stay calm: a snappy jump, flash and shine (game/popFx.ts), then a pop; the rest
@@ -95,7 +96,7 @@ export default {
 
 	// each symbol's own move when it wins (apps/shell/src/game/react.ts), until its animated clip is in
 	react: { H1: 'swing', H2: 'nod', H3: 'hop', H4: 'pop', S: 'jump', M: 'flare', L1: 'swing', L2: 'nod', L3: 'pop', L4: 'nod', L5: 'pop' },
-	idle: { H1: 'tip', H2: 'bob', H3: 'rock', H4: 'beat', S: 'rock', M: 'beat', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
+	idle: { M: 'beat' }, // the rest breathe in their own rigs
 	ambient: {},
 
 	features: [

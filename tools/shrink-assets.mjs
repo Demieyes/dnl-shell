@@ -56,7 +56,9 @@ const recipe = (file) => {
 };
 
 const names = { renamed: {}, phone: {} };
-const files = fs.readdirSync(from, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => path.relative(from, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
+const files = fs.readdirSync(from, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => path.relative(from, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
+	// a rigged set (l2d/) comes with every atlas page twice; the player loads the WebP, so its PNG twin is not shipped
+	.filter((file, _, all) => !(/^l2d\/.*\.png$/.test(file) && all.includes(file.replace(/\.png$/, '.webp'))));
 const size = (file) => fs.statSync(file).size;
 let before = 0;
 let after = 0;

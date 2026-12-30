@@ -4,7 +4,7 @@
  "from": "games/hot-mess/assets/symbols/H2.png",
  "fit": {
   "mean": 0.0,
-  "worst": 6.1
+  "worst": 0.0
  },
  "layers": [
   {
@@ -13,9 +13,10 @@
    "hidden": false
   },
   {
-   "file": "02_bone.png",
-   "name": "bone",
-   "hidden": false
+   "file": "02_drip.png",
+   "name": "drip",
+   "hidden": false,
+   "rebuilt": 6493
   }
  ]
 }

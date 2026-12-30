@@ -1,6 +1,6 @@
 {
 	"name": "hot_mess",
-	"about": "Hot Mess (DNL Studios): ten symbols split into layers in code (tools/layerize.py), rigged by the symbol template with their own acting: loose parts on their joints, flames that flicker, eyes that blink",
+	"about": "Hot Mess (DNL Studios): ten symbols split into layers in code (tools/layerize.py), rigged by the symbol template with their own acting at rest, on landing and in a small win: loose parts on their joints, flames that flicker, eyes that blink. Big wins are the game's drawn sheets.",
 	"tiers": [
 		1,
 		0.5
@@ -17,7 +17,6 @@
 			"clips": [
 				"static",
 				"land",
-				"win",
 				"idle",
 				"calm"
 			]
@@ -33,7 +32,6 @@
 			"clips": [
 				"static",
 				"land",
-				"win",
 				"idle",
 				"calm"
 			]
@@ -49,7 +47,6 @@
 			"clips": [
 				"static",
 				"land",
-				"win",
 				"idle",
 				"calm"
 			]
@@ -65,7 +62,6 @@
 			"clips": [
 				"static",
 				"land",
-				"win",
 				"idle",
 				"calm"
 			]
@@ -81,7 +77,6 @@
 			"clips": [
 				"static",
 				"land",
-				"win",
 				"idle",
 				"calm"
 			]
@@ -97,7 +92,6 @@
 			"clips": [
 				"static",
 				"land",
-				"win",
 				"idle",
 				"calm"
 			]
@@ -113,7 +107,6 @@
 			"clips": [
 				"static",
 				"land",
-				"win",
 				"idle",
 				"calm"
 			]
@@ -129,7 +122,6 @@
 			"clips": [
 				"static",
 				"land",
-				"win",
 				"idle",
 				"calm"
 			]
@@ -145,7 +137,6 @@
 			"clips": [
 				"static",
 				"land",
-				"win",
 				"idle",
 				"calm"
 			]
@@ -161,7 +152,6 @@
 			"clips": [
 				"static",
 				"land",
-				"win",
 				"idle",
 				"calm"
 			]

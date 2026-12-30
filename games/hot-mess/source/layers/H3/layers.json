@@ -4,54 +4,52 @@
  "from": "games/hot-mess/assets/symbols/H3.png",
  "fit": {
   "mean": 0.001,
-  "worst": 10.3
+  "worst": 95.9
  },
  "layers": [
   {
-   "file": "01_feeler_l.png",
-   "name": "feeler_l",
-   "hidden": false
-  },
-  {
-   "file": "02_feeler_r.png",
-   "name": "feeler_r",
-   "hidden": false
-  },
-  {
-   "file": "03_body.png",
+   "file": "01_body.png",
    "name": "body",
    "hidden": false
   },
   {
-   "file": "04_claw_l.png",
-   "name": "claw_l",
-   "hidden": false
+   "file": "02_feelers.png",
+   "name": "feelers",
+   "hidden": false,
+   "rebuilt": 8340
   },
   {
-   "file": "05_claw_r.png",
-   "name": "claw_r",
-   "hidden": false
-  },
-  {
-   "file": "06_eye_l.png",
+   "file": "03_eye_l.png",
    "name": "eye_l",
    "hidden": false,
    "rebuilt": 4034
   },
   {
-   "file": "07_lid_l.png",
+   "file": "04_half_l.png",
+   "name": "half_l",
+   "hidden": false,
+   "rest": "not drawn"
+  },
+  {
+   "file": "05_lid_l.png",
    "name": "lid_l",
    "hidden": false,
    "rest": "not drawn"
   },
   {
-   "file": "08_eye_r.png",
+   "file": "06_eye_r.png",
    "name": "eye_r",
    "hidden": false,
    "rebuilt": 4138
   },
   {
-   "file": "09_lid_r.png",
+   "file": "07_half_r.png",
+   "name": "half_r",
+   "hidden": false,
+   "rest": "not drawn"
+  },
+  {
+   "file": "08_lid_r.png",
    "name": "lid_r",
    "hidden": false,
    "rest": "not drawn"

@@ -432,6 +432,15 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
      in, and that refusal is not worked round by rendering the rig some other way. Say plainly when they have not been done.
    - Painted symbols (Cauldron Queen, Wicker Husband) cannot be split by this tool: their hidden areas need an image model
      (Layerize, credits). Ask Dylan with the amount before spending.
-   Where it stands (30 Dec 2026): Hot Mess, ten symbols split (stack equal to the original, 0.00/255 on average), rigged, every
-   clip lint clean and looked at; 40 describe-backs waiting, so the set is not in the game yet. The pepper bomb keeps its filmed
-   blast. Not started: every other game.
+   What seven rounds of blind readers taught (30 Dec 2026), on flat art split in code:
+   - What holds up: a loose end standing clear of the body (stalk, crown, flames, feelers) cut THROUGH its own material along a
+     row and leaning or stretching from exactly that row; a run of sauce or butter stretching from its neck; a blink through a
+     drawn half-closed eye with a lash line; the body breathing from its foot. A loose end sways on its own time, wider than
+     feels needed: in step with the breath it was not seen at all.
+   - What does not, so it stays still: anything lying against the body or turning on a joint inside it (claws beside a head, husk
+     leaves, a bone in meat, a tongue in a mouth), and an eye glancing aside. They showed slivers or a second outline.
+   - A flame beside a face may only rise; the lines of what a part lies on (kernels) stay on the body, never on the part.
+   Where it stands: Hot Mess, ten symbols, stack equal to the original, no blocking lint, thirty clips read blind and passed,
+   exported (`board.l2d`, `board.l2dRest`: the rig is the symbol at rest, landing and in a small win; the drawn sheets keep big
+   wins). The pepper bomb keeps its filmed blast. Known and left: movements are small, the body leans as one sheet, the shut
+   eye's lash line sits close to the outline. Not started: every other game.

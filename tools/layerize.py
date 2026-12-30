@@ -15,7 +15,11 @@ art (flat fills inside dark outlines), where it can be exact:
 - a part that sits ON something (kind "decal": an eye on a face, a label on a bottle) takes its whole outline with it, and
   the surface under it is rebuilt in the surface's own flat colour;
 - a part that sticks OUT of something (kind "limb": a claw, a stem, a flame) takes the outline on its own side; the line
-  it shares with its neighbour stays on both, so no gap opens when it turns on its joint;
+  it shares with its neighbour stays on both, so no gap opens when it turns on its joint. Best of all is to cut a loose end
+  THROUGH its own material and pin it there (clip=box: a stalk above its cap, a leaf's tip, flames above the pot): nothing
+  rebuilt is ever shown. A part drawn behind the body (z=-1) can go on under its neighbour in its own colour (tuck=0.05:
+  a crown behind a cap, a bone in the meat); one lying over its neighbour can have the neighbour continued under it
+  (under=0.03: what lies beside it carried on under it, colour and alpha), so keep such turns small;
 - every layer is written whole-canvas, never trimmed, bottom to top, with layers.json (the format the rigging tool and
   Trash Alley's layers use);
 - the fit check is automatic: the stack at rest is laid over the original and the difference is measured. A split that
@@ -78,7 +82,11 @@ def regions_of(part, labels, size, img=None, paint=None):
         edge = inside & ~ndimage.binary_erosion(inside, iterations=3) & paint
         surface = np.median(img[edge][:, :3], axis=0)
         out |= inside & paint & (np.abs(img[..., :3] - surface).max(axis=2) > part.get('tintBy', 0.16))
-        out = ndimage.binary_opening(out, iterations=1)
+        out = ndimage.binary_propagation(ndimage.binary_opening(out, iterations=1), mask=out)  # specks go, thin tips stay
+        lab, k = ndimage.label(out)
+        if k > 1:  # the one piece meant, not a speck of another colour beside it
+            out = lab == (1 + np.argmax(ndimage.sum(out, lab, range(1, k + 1))))
+        out = ndimage.binary_dilation(out, iterations=part.get('tintGrow', 3)) & inside & paint  # and its soft rim, so none of it stays behind on the surface
     for u, v in part.get('seeds', []):
         x, y = int(round(u * (size - 1))), int(round(v * (size - 1)))
         k = labels[y, x]
@@ -129,18 +137,61 @@ def cut(current, part, size):
         mask = ndimage.binary_dilation(ndimage.binary_fill_holes(mine | extra | (ink & (d_mine <= reach))), iterations=2) & seen
         shared = np.zeros(mask.shape, bool)
     else:
-        mask = mine | extra | (seen & ~paint & (d_mine <= d_other)) | (ink & (d_mine <= reach))
+        if part.get('own'):
+            # a part lying ON the picture (a run of butter over the kernels): of the lines round it only its own outline,
+            # the band within reach of its fill; the lines of what it lies on (the kernels' grid) stay where they are
+            mask = mine | extra | (seen & ~paint & ~ink & (d_mine <= d_other)) | (ink & (d_mine <= reach))
+        else:
+            mask = mine | extra | (seen & ~paint & (d_mine <= d_other)) | (ink & (d_mine <= reach))
+        # skip=[(x, y, r)]: a bit of somebody else's line that lies on the part's side of the gap (the tip of a brow poking
+        # out beside a flame) stays where it is; left in the part it rides along as a speck in mid-air
+        for u, v, r in part.get('skip', []):
+            mask &= ~((xx - u * (size - 1)) ** 2 + (yy - v * (size - 1)) ** 2 <= (r * size) ** 2)
         if part.get('clip'):
             x0, y0, x1, y1 = [int(round(c * (size - 1))) for c in part['clip']]
             keep = np.zeros(mask.shape, bool)
-            keep[max(0, y0 - int(reach)):y1 + int(reach) + 1, max(0, x0 - int(reach)):x1 + int(reach) + 1] = True
+            # exactly the box: its edge IS the cut, and the rig pins the part on that very row (a cut eleven pixels past
+            # the joint moved against the part and showed as a tick at a stalk's foot)
+            keep[max(0, y0):y1 + 1, max(0, x0):x1 + 1] = True
             mask &= keep
+        # only what hangs together with the part's own fill: a crumb of a neighbour's outline that fell on its side of the
+        # gap would ride along with it as a speck floating in mid-air
+        lab, k = ndimage.label(mask)
+        if k > 1:
+            mask &= np.isin(lab, np.unique(lab[mine & mask]))
         shared = ink & (d_other <= reach) & mask  # the line between the part and its neighbour stays on both
+        if part.get('own'):  # its line is its own alone (a run of butter lying on the cob): left on both, a stretch doubled it
+            shared = np.zeros(mask.shape, bool)
+    tucked = None
+    if not decal and part.get('tuck') and others.any():
+        # the part is drawn BEHIND its neighbour (z: -1) and goes on under it this far in its own colour, with no line of
+        # its own there: when it turns or lifts, more of it comes out from behind, never a gap or a doubled line
+        own = ndimage.binary_erosion(mine, iterations=3)
+        _, (iy, ix) = ndimage.distance_transform_edt(~(own if own.any() else mine), return_indices=True)
+        # under the neighbour's fill and the line between them, but never out to the symbol's own edge: a tucked pixel there
+        # would swing out past the silhouette as a whisker
+        inner = ndimage.binary_erosion(current[..., 3] > 0.98, iterations=part.get('tuckIn', 12))
+        zone = inner & (others | (ink & (d_other <= part['tuck'] * size))) & (d_mine <= part['tuck'] * size)
+        if part.get('tuckAt'):  # only round its joint (x, y, radius): elsewhere what was tucked would slide out beside the body
+            u, v, r = part['tuckAt']
+            zone &= (xx - u * (size - 1)) ** 2 + (yy - v * (size - 1)) ** 2 <= (r * size) ** 2
+        if part.get('_avoid') is not None:  # never over another part that is also drawn behind the body (two feelers side by side)
+            zone &= ~ndimage.binary_dilation(part['_avoid'], iterations=int(reach) + 2)
+        zone = zone | (ndimage.binary_dilation(zone, iterations=3) & mine)  # and the soft rim of its own old outline there
+        tucked = (zone, current[iy, ix])
+        mask = mask | zone
     # the layer: the picture under the mask; where the picture is solid its edge fades over the two pixels outside it
     soft = np.clip(cv2.GaussianBlur(ndimage.binary_dilation(mask, iterations=1).astype(np.float32), (0, 0), 0.9) * 1.25, 0, 1)
     w = np.where(mask, 1.0, np.where(current[..., 3] > 0.95, soft, 0.0)).astype(np.float32)
     layer = current.copy()
     layer[..., 3] = current[..., 3] * w
+    if tucked is not None:
+        zone, colour = tucked
+        wgt = (zone | mine).astype(np.float32)[..., None]
+        melt = cv2.GaussianBlur(np.where(zone[..., None], colour, current) * wgt, (0, 0), 1.5) / np.maximum(cv2.GaussianBlur(wgt, (0, 0), 1.5)[..., None], 1e-4)
+        layer = np.where(zone[..., None], melt, layer)
+        layer[..., 3] = np.where(zone, 1.0, layer[..., 3])
+        shared = shared | zone  # the neighbour keeps every pixel of its own there: it is on top
     gone = mask & ~shared
     rest = current.copy()
     rebuilt = 0
@@ -157,23 +208,67 @@ def cut(current, part, size):
             raise SystemExit(f"{part['name']}: a decal must sit on something")
         flat[3] = 1.0
         rest = np.where(gone[..., None], flat, current)
+        if part.get('fill') == 'near':
+            # it lies over more than one surface (a tongue: half in the dark of the mouth, half over the chin): each pixel
+            # under it takes the colour of the nearest pixel beside it, so a wag shows mouth by the mouth and skin by the skin
+            _, (iy, ix) = ndimage.distance_transform_edt(mask, return_indices=True)
+            rest = np.where(gone[..., None], current[iy, ix], current)
         melt = cv2.GaussianBlur(rest, (0, 0), 1.6)  # its edge melts into the surface round it
         rest = np.where(gone[..., None], melt, rest)
         # solid under the part; where the part ran out over the symbol's soft edge there is nothing under it
         rest[..., 3] = np.where(gone, (current[..., 3] > 0.98).astype(np.float32), current[..., 3])
         rebuilt = int(gone.sum())
         if part.get('lid'):
-            # a closed eye in the symbol's own line: the eye's shape in the skin's colour, a shade darker, inside its own outline.
+            # a closed eye in the symbol's own line: the eye's shape in the skin's own colour inside its own outline (a darker
+            # lid read as a patch or a mask to blind readers).
             # It is drawn over the open eye for the few frames of a blink (hidden at rest).
             pts = np.argwhere(mine)[:, ::-1].astype(np.int32)  # the white of the eye: its pupil lies inside this shape
             hull = np.zeros(mask.shape, np.uint8)
             cv2.fillConvexPoly(hull, cv2.convexHull(pts), 1)
             inside = cv2.GaussianBlur(((hull > 0) & mask).astype(np.float32), (0, 0), 0.8)[..., None]
             lid = layer.copy()
-            lid[..., :3] = lid[..., :3] * (1 - inside) + flat[:3] * part.get('lidShade', 0.84) * inside
+            lid[..., :3] = lid[..., :3] * (1 - inside) + flat[:3] * part.get('lidShade', 1.0) * inside
+            # the frame between open and shut: the lid half way down, its edge a line in the outline's own colour,
+            # following the eye's own shape (an eye squashed flat read as smeared art to blind readers)
+            area = (hull > 0) & mask
+            cols = np.nonzero(area.any(axis=0))[0]
+            top = np.array([np.argmax(area[:, x]) for x in cols], np.float32)
+            bot = np.array([size - 1 - np.argmax(area[::-1, x]) for x in cols], np.float32)
+            mid = top + 0.5 * (bot - top)
+            if len(mid) > 9:
+                mid = np.convolve(np.pad(mid, 4, mode='edge'), np.ones(9) / 9, mode='valid')
+            edge = np.full(size, -1e9, np.float32)
+            edge[cols] = mid
+            down = (yy < edge[None, :]) & area
+            line = (np.abs(yy - edge[None, :]) <= 1.6) & area
+            dark = np.median(current[ink & mask], axis=0) if (ink & mask).any() else np.array([0.15, 0.05, 0.05, 1], np.float32)
+            # the shut eye has its lash line, low in the eye and following its shape: without it five blind readers in a row
+            # read the shut eyes as "empty holes", "goggles", "switched off"
+            low = top + 0.74 * (bot - top)
+            if len(low) > 9:
+                low = np.convolve(np.pad(low, 4, mode='edge'), np.ones(9) / 9, mode='valid')
+            lash = np.full(size, -1e9, np.float32)
+            lash[cols] = low
+            k = np.clip(cv2.GaussianBlur(((np.abs(yy - lash[None, :]) <= 1.5) & area).astype(np.float32), (0, 0), 0.6)[..., None] * 1.6, 0, 1)
+            lid[..., :3] = lid[..., :3] * (1 - k) + dark[:3] * k
             part['_lid'] = lid
+            half = layer.copy()
+            k = cv2.GaussianBlur(down.astype(np.float32), (0, 0), 0.7)[..., None]
+            half[..., :3] = half[..., :3] * (1 - k) + flat[:3] * k
+            k = cv2.GaussianBlur(line.astype(np.float32), (0, 0), 0.6)[..., None] * 1.6
+            half[..., :3] = half[..., :3] * (1 - np.clip(k, 0, 1)) + dark[:3] * np.clip(k, 0, 1)
+            part['_half'] = half
     else:
         rest[..., 3] = np.where(gone, 0.0, current[..., 3])
+        if part.get('under'):
+            # what lies beside the part goes on under it, this deep: each pixel under it takes the colour AND the alpha of
+            # the nearest pixel that is not the part. Above a straight cut through the part's own material that is the row
+            # under the cut carried straight up (its outline stays an outline); at its free sides it is the empty
+            # background. So a lean shows more of what was beside it: never a hole, never the fill's colour inside a line.
+            depth, (iy, ix) = ndimage.distance_transform_edt(mask, return_indices=True)
+            grow = gone & (depth <= part['under'] * size)
+            rest = np.where(grow[..., None], current[iy, ix], rest)
+            rebuilt = int(grow.sum())
     return layer, rest, rebuilt
 
 
@@ -183,10 +278,17 @@ def layerize(game, symbol, parts, size=512, ink=None):
     original = load(src, size)
     current = original.copy()
     layers = []
+    # the parts drawn behind the body, as they lie in the picture: one's tuck never covers another
+    _, _, labels0, _ = read(original)
+    low = {p['name']: regions_of(p, labels0, size, original, read(original)[1]) for p in parts if p.get('z', 1) < 0}
+    for p in parts:
+        others_low = [m for n, m in low.items() if n != p['name']]
+        p['_avoid'] = np.any(others_low, axis=0) if others_low else None
     for part in reversed(parts):  # the top-most part comes off first
         layer, current, rebuilt = cut(current, part, size)
         if part.get('_lid') is not None:
             layers.append((part['name'].replace('eye', 'lid'), part.pop('_lid'), 0))
+            layers.append((part['name'].replace('eye', 'half'), part.pop('_half'), 0))
         layers.append((part['name'], layer, rebuilt))
     layers.append((PARTS_BASE.get(symbol, 'body'), current, 0))
     layers.reverse()  # bottom to top
@@ -194,7 +296,7 @@ def layerize(game, symbol, parts, size=512, ink=None):
     under = {p['name'] for p in parts if p.get('z', 1) < 0}
     order = [l for l in layers if l[0] in under] + [l for l in layers if l[0] not in under]
     stack = np.zeros_like(original)
-    hidden = lambda name: name.startswith('lid')  # a closed eye shows only during a blink
+    hidden = lambda name: name.startswith('lid') or name.startswith('half')  # a closed or half-closed eye shows only during a blink
     for name, layer, _ in order:
         if not hidden(name):
             stack = over(stack, layer)

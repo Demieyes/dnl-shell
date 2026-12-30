@@ -4,7 +4,7 @@
  "from": "games/hot-mess/assets/symbols/L4.png",
  "fit": {
   "mean": 0.0,
-  "worst": 3.5
+  "worst": 51.8
  },
  "layers": [
   {
@@ -15,19 +15,20 @@
   {
    "file": "02_stem.png",
    "name": "stem",
-   "hidden": false
-  },
-  {
-   "file": "03_tongue.png",
-   "name": "tongue",
    "hidden": false,
-   "rebuilt": 9546
+   "rebuilt": 3824
   },
   {
-   "file": "04_eye_l.png",
+   "file": "03_eye_l.png",
    "name": "eye_l",
    "hidden": false,
    "rebuilt": 3355
+  },
+  {
+   "file": "04_half_l.png",
+   "name": "half_l",
+   "hidden": false,
+   "rest": "not drawn"
   },
   {
    "file": "05_lid_l.png",
@@ -42,7 +43,13 @@
    "rebuilt": 4597
   },
   {
-   "file": "07_lid_r.png",
+   "file": "07_half_r.png",
+   "name": "half_r",
+   "hidden": false,
+   "rest": "not drawn"
+  },
+  {
+   "file": "08_lid_r.png",
    "name": "lid_r",
    "hidden": false,
    "rest": "not drawn"

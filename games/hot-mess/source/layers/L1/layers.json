@@ -3,24 +3,26 @@
  "height": 512,
  "from": "games/hot-mess/assets/symbols/L1.png",
  "fit": {
-  "mean": 0.001,
-  "worst": 63.6
+  "mean": 0.004,
+  "worst": 241.1
  },
  "layers": [
   {
-   "file": "01_flame.png",
-   "name": "flame",
-   "hidden": false
-  },
-  {
-   "file": "02_body.png",
+   "file": "01_body.png",
    "name": "body",
    "hidden": false
   },
   {
+   "file": "02_flame.png",
+   "name": "flame",
+   "hidden": false,
+   "rebuilt": 9997
+  },
+  {
    "file": "03_stem.png",
    "name": "stem",
-   "hidden": false
+   "hidden": false,
+   "rebuilt": 4149
   },
   {
    "file": "04_eye_l.png",
@@ -29,19 +31,31 @@
    "rebuilt": 3550
   },
   {
-   "file": "05_lid_l.png",
+   "file": "05_half_l.png",
+   "name": "half_l",
+   "hidden": false,
+   "rest": "not drawn"
+  },
+  {
+   "file": "06_lid_l.png",
    "name": "lid_l",
    "hidden": false,
    "rest": "not drawn"
   },
   {
-   "file": "06_eye_r.png",
+   "file": "07_eye_r.png",
    "name": "eye_r",
    "hidden": false,
    "rebuilt": 5560
   },
   {
-   "file": "07_lid_r.png",
+   "file": "08_half_r.png",
+   "name": "half_r",
+   "hidden": false,
+   "rest": "not drawn"
+  },
+  {
+   "file": "09_lid_r.png",
    "name": "lid_r",
    "hidden": false,
    "rest": "not drawn"

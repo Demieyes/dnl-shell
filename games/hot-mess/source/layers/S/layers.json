@@ -4,18 +4,19 @@
  "from": "games/hot-mess/assets/symbols/S.png",
  "fit": {
   "mean": 0.003,
-  "worst": 63.0
+  "worst": 63.6
  },
  "layers": [
   {
-   "file": "01_fire.png",
-   "name": "fire",
+   "file": "01_body.png",
+   "name": "body",
    "hidden": false
   },
   {
-   "file": "02_body.png",
-   "name": "body",
-   "hidden": false
+   "file": "02_fire.png",
+   "name": "fire",
+   "hidden": false,
+   "rebuilt": 13421
   },
   {
    "file": "03_letter_f.png",
