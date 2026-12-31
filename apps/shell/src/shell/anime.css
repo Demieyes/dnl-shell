@@ -79,3 +79,6 @@
 .dnl[data-skin='anime'] .start.storm .strikes .glow { stroke: #ff3ca6; }
 .dnl[data-skin='anime'] .start.storm .strikes .core { stroke: #ffe9a8; }
 .dnl[data-skin='anime'] .start.storm .box { border-radius: 0; --cut: calc(6 * var(--c)); clip-path: var(--slash); background: linear-gradient(168deg, #5a2150f2 0 50%, #2a0c26f2 50.4%); box-shadow: inset 0 0 0 calc(1 * var(--c)) #ffb51f; }
+/* four to six bonus symbols side by side stay inside the card */
+.dnl[data-skin='anime'] .start.storm .box .row { width: 88%; margin-inline: auto; justify-content: center; }
+.dnl[data-skin='anime'] .start.storm .box .row img { width: calc(100% / var(--n)); flex: 0 1 auto; min-width: 0; height: auto; margin-inline: 0; }
