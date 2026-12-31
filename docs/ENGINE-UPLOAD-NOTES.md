@@ -126,3 +126,7 @@ stop before Publish / Start Approval for Dylan to confirm.
   fails the big-win frequency check, which lowers that mode's bet template (docs/MATHS-RULES.md).
 - Still to do before any submit: the pre-submission checks (check-guidelines, check-bonus-play, check-wins), Dylan's own look,
   and his yes.
+
+## 30 Dec 2026: Hot Mess front v8 (test version, not submitted)
+- 58 files up, 275 unchanged, 3 removed; Publish with Front end only; one spin took the bet and paid. Helper closed after.
+- The launch link needs every parameter: `?launch=true&team=&game=&currency=USD&language=en&deviceType=desktop&balance=1000000000&social=false&math=1&front=8&checklist=false&replay=false&amount=1000000`. The public `/share/...` link stays off unless Dylan turns it on.

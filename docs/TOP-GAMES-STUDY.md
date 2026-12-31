@@ -93,3 +93,14 @@ Only games actually played are a valid reference: Ganja Snail, Waylanders Forge,
 - Every game on stake.com opens with Stake's own animated "Only on Stake" sting (~3 s: layered blue curves sweep in from a corner, then the wordmark).
 - After it: Valkyrie shows a clean studio card (gold emblem + wordmark on black, still, a few seconds). Paperclip (Alice, Xmas Xpand), Terminal (XXXL) and Donut (Hot Tub Kuck) show no studio intro and go straight to their loading/title screen.
 - Lesson: the studio part is short or absent; the motion players see first is Stake's sting, so a studio intro should be about 2 s, in the same smooth motion-graphics style, or left out.
+
+## Witch Please (Emet Gaming), big wins, watched 30 Dec 2026 on its test link (Dylan's ask)
+Seen: seven Mystery buys (one Super Bonus, 85x) and one Boil Over (215.6x). A play style to learn from, never a look to copy.
+- Each win tier is its own full-screen scene with its own pose of the mascot, always moving forward: Big (she sledges on a
+  broom down a slime slide through a forest), Huge (stirring a full cauldron in her cottage), Epic (riding the cauldron
+  down a river through a village). Total Win after the bonus: she stands on a geyser rising up the cave shaft.
+- One transition for all of them: a wave of liquid in the tier's own colour (green, blue, purple; pink for the bonus) floods up
+  over the scene, covers the change, and drains to the next. The amount stays in the same spot and keeps counting throughout.
+- The old title's letters tumble away in the wave; the new ones drop in one at a time, filled with the same bubbling liquid.
+- The wave to Huge came at about 36x, to Epic at about 94x (the bet was 0.20). A higher tier was not seen.
+- The scenes look built from layers at different depths (trees, mushrooms, houses sliding past), not from one film.
