@@ -7,6 +7,7 @@
 	import { WIPE_MS, stateShell } from './stateShell.svelte';
 	import { stateRoad } from '../game/road.svelte';
 	import Tide from './Tide.svelte';
+	import FoamFlood from './FoamFlood.svelte';
 
 	// A game can give a fire wave instead (game.wipe.flame): a curtain of flame sweeps up the screen with the
 	// game's own symbols tossed up in it, the scene changes behind the dark middle, and the curtain leaves at the top.
@@ -70,6 +71,8 @@
 		<div class="rush">{#each rays as ray}<i class="ray" style:--turn="{ray.turn}deg" style:--long="{ray.long}vmax" style:--wide="{ray.wide}vmin" style:animation-delay="{ray.lag}ms"></i>{/each}</div>
 		<img class="truck" src={truck} alt="" style:--x="{from.x}px" style:--y="{from.y}px" style:--from={from.scale} />
 		<div class="glare"></div>
+	{:else if game.foam}
+		<FoamFlood ms={WIPE_MS} />
 	{:else if game.wipe?.tide}
 		<Tide />
 	{:else}

@@ -299,7 +299,7 @@
 			// on short phones a bigger mascot shrinks to the room there is rather than hiding behind the buttons
 			if (grow > 1) portH = Math.max(Math.min(portH, (barTop - frameBottom) * 2.5), 160);
 			// a bigger mascot may rise into the board's bottom edge by his headroom, so more of him clears the bar (Dylan Dec 2026)
-			portTop = grow > 1 ? Math.max(barTop - portH * 0.92, frameBottom - portH * 0.3) : Math.max(barTop - portH * 0.97, frameBottom - 4);
+			portTop = grow > 1 ? Math.max(barTop - portH * 0.92, frameBottom - portH * (game.character.portraitRise ?? 0.3)) : Math.max(barTop - portH * 0.97, frameBottom - 4);
 		};
 		const frame = requestAnimationFrame(fit);
 		const later = setTimeout(fit, 400);

@@ -6,8 +6,8 @@ Done means checked, with the check named. Update this at the end of every sessio
 
 - [x] 1 Audit: shell, studio rules, earlier internal prototype
 - [x] 2a Art direction and picture list (ART-SHEET.md, made from source/prompts.json)
-- [ ] 2b Pictures 1 to 9 from Dylan. 1 is in (31 Dec 2026, source/art/1-mechanic.png, clean cut-out); its lance covers a symbol, so 1b is the resting pose
-- [ ] 3 One production-quality playable scene: character acting, symbols moving, frame, sunset, wash, wins
+- [x] 2b All pictures made in ChatGPT (Dylan's Plus account, through his Chrome) on 31 Dec 2026 and in source/art; the first sports car looked like a real make, so it was redrawn as an invented hot rod
+- [ ] 3 Playable scene: art, her 11 clips (breathing, blinks, glances, spray, laugh, cheer, tease, let-down), 11 moving symbols, foam sweep, menu cards and buy coin are in and filmed. Left: painted win numbers, title films, board and her size on a phone
 - [ ] 4 Compare side by side with the reference games
 - [x] 5 Maths: check-maths PASS, check-wins PASS, check-teases PASS (1 spin in 21)
 - [ ] 6 Bonus: mechanic and gauge play on stand-in art (filmed on phone and computer); scene, transition and end card not made
@@ -17,10 +17,9 @@ Done means checked, with the check named. Update this at the end of every sessio
 - [ ] 9 The 52-point list and the harsh review, 90 or more
 - [ ] 10 Packages; Engine test version (never submit without his yes)
 
-## Not possible here without him
+## How pictures are made
 
-Painting pictures. There is no free picture generator in the workspace, and his Layer balance is 0.16 units. He makes the 17 pictures
-from the prompts; everything after that (cutting, moving, faces, effects) is done here.
+In ChatGPT through Dylan's Chrome, at his request, one prompt at a time in the chat "Character Image Request"; saved to D:\Slot\Downloads as fs-N.png.
 
 ## Lessons taken from the earlier prototype
 
@@ -29,6 +28,7 @@ from the prompts; everything after that (cutting, moving, faces, effects) is don
 
 ## Log
 
+- 31 Dec 2026, later: real art in. make_assets.py, heads.py, make_clips.py, sprite_moves.py, make_cards.py; shell gained game.foam (FoamFlood.svelte), character.portraitRise, wash.nozzle, the 'spray' clip.
 - 31 Dec 2026: maths built and weighed; `pressureWash` event, wash effect (`game/washFx.ts`), gauge (`shell/GaugeMeter.svelte`); game
   runs on stand-in art. Fixed while filming: small wilds showed over the washed reel in a win; on a phone the water came from off the
   screen and went thin pointing up. The win checker now adds up the washes itself.

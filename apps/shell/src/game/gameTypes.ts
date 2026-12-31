@@ -114,7 +114,7 @@ export type GameDefinition = {
 		/** short clips (named in extras) he plays as a spin starts, one each spin in turn, so he is never just standing while the
 		 *  reels turn. Each should be about a spin long (1.4 to 1.8 s); a win or a move hurries him out of one. */
 		spinBeats?: string[];
-		extras?: ('grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'smallwin' | 'anticipate' | /* his lines, each with its voice in audio.fx under the same name */ 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax')[];
+		extras?: ('grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'smallwin' | 'anticipate' | /* Full Service: she fires the pressure washer */ 'spray' | /* his lines, each with its voice in audio.fx under the same name */ 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax')[];
 		/** a clip's own length in ms when it is not clipMs long (the moves' clips too) (the iPhone pictures are sent back to idle after it) */
 		/** how far each frame of each clip is from their common pose (tools/make-clip-rest.py), for the hand-over */ clipRest?: Record<string, number[]>; clipLengths?: Record<string, number>;
 		/** a clip filmed with him smaller in the picture (room for wide arms): how much to grow it, about his feet, to his usual size */
@@ -127,6 +127,8 @@ export type GameDefinition = {
 		portrait?: boolean;
 		/** on a phone held upright: grow him by this much (1.5 = half as big again); the extra goes down behind the bar */
 		portraitScale?: number;
+		/** how much of that bigger picture may rise over the board's bottom edge (default 0.3): his empty headroom, no more */
+		portraitRise?: number;
 		/** the empty share of his picture on each side (clips shrunk inside it): that much may pass the screen edge */
 		inset?: number;
 		/** moves a mascot on the right further from the board, by this share of her clip's width (a clip with empty room at its sides) */
@@ -305,9 +307,11 @@ export type GameDefinition = {
 	/** Bad Ink's Cover-Up: the bottle colours in the order they are covered, for the meter under the board (shell/CoverMeter.svelte);
 	 *  clip: what he plays as he covers one (default 'win'); label: the meter's word */
 	coverUp?: { order: string[]; clip?: 'win' | 'bonus' | 'bigwin'; label?: string };
+	/** painted car wash foam (decor/foam-1..3.png) covers the screen in the entrance and in every change of scene (shell/FoamFlood.svelte) */
+	foam?: boolean;
 	/** Full Service's Pressure Wash (game/washFx.ts, shell/GaugeMeter.svelte): the gauge's multipliers, how many washes lift it a step,
 	 *  and what she plays as she hoses (default 'win') */
-	wash?: { gauge: number[]; perStep: number; clip?: 'win' | 'bonus' | 'bigwin' };
+	wash?: { gauge: number[]; perStep: number; /** where the nozzle is in that clip, as fractions of its picture */ nozzle?: [number, number]; clip?: 'win' | 'bonus' | 'bigwin' | 'spray' };
 	/** symbols that play their living clip as they land */
 	liveOnLand?: string[];
 	/** symbols that play their living clip at each grab (stateGame.coinShine), with the coins: the parrot */

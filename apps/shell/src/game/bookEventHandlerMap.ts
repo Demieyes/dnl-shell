@@ -156,6 +156,25 @@ const armedPurchase = () =>
 	features.find((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance');
 const armedFeatureSlot = () => armedPurchase()?.slot;
 
+/** Full Service: where the water leaves her washer, in board units, read off her picture as it stands on this screen */
+const nozzleAt = (): [number, number] => {
+	const cols = stateGame.board.length;
+	const beside: [number, number] = [(game.character?.side === 'left' ? -0.7 : cols + 0.7) * SYMBOL_SIZE, 2.1 * SYMBOL_SIZE];
+	const root = document.querySelector<HTMLElement>('.dnl');
+	const box = document.querySelector('.character')?.getBoundingClientRect();
+	const [at, canvas] = [game.wash?.nozzle, game.character?.canvas];
+	if (!root || !box?.width || !at || !canvas) return beside;
+	const css = getComputedStyle(root);
+	const px = (name: string) => parseFloat(css.getPropertyValue(`--board-${name}`));
+	const origin = root.getBoundingClientRect();
+	const scale = Math.min(box.width / canvas[0], box.height / canvas[1]);
+	const x = box.left + box.width / 2 + (at[0] - 0.5) * canvas[0] * scale - origin.left;
+	const y = box.bottom - (1 - at[1]) * canvas[1] * scale - origin.top;
+	const unit = (cols * SYMBOL_SIZE) / px('width');
+	const spot: [number, number] = [(x - px('left')) * unit, (y - px('top')) * unit];
+	return spot.every(Number.isFinite) ? spot : beside;
+};
+
 /** Cauldron Queen: true while a Brewing spin is revealed */
 let brewing = false;
 /** Cauldron Queen: the potions kept for the Pouring spins */
@@ -693,10 +712,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			return;
 		}
 		stateShellDerived.react(game.wash?.clip ?? 'win');
-		// the water comes from her: beside the board, or on a phone held upright from under it, where she stands
-		const upright = typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
-		const left = game.character?.side === 'left';
-		const nozzle: [number, number] = upright ? [(left ? 1.35 : stateGame.board.length - 1.35) * SYMBOL_SIZE, (numRowsShown + 0.75) * SYMBOL_SIZE] : [(left ? -0.7 : stateGame.board.length + 0.7) * SYMBOL_SIZE, 2.1 * SYMBOL_SIZE];
+		const nozzle = nozzleAt();
 		for (const [n, wash] of bookEvent.washes.entries()) {
 			audio.play('sfx.wildland', 0.8);
 			const pace = stateShellDerived.pace();
