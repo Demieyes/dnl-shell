@@ -144,3 +144,8 @@ stop before Publish / Start Approval for Dylan to confirm.
 
 ## 31 Dec 2026, later: Full Service test version 2 (maths and front), not submitted
 - Same way as version 1; the four old books came out identical (same seeds), so only nine maths files went up.
+
+## 31 Dec 2026, evening: Full Service test version 3 (front only, maths v2), not submitted
+- 32 files up, 213 unchanged. One Double Wash on Engine: she sprayed, it paid $160 and stayed picked at $250.
+- Her canvas player on Dylan's PC (RX 580), measured on Engine's own page: 1.4 ms a picture, 63 of 63 film frames shown, none dropped.
+- A minimised File Explorer cannot be reached in the background: full control was asked for, once, to bring it back.
