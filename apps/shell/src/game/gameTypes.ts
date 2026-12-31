@@ -74,7 +74,7 @@ export type GameDefinition = {
 	/** the face of the title screen's lines and the buy coin (default Germania One, made for Goat of Valhalla) */
 	labelFont?: string;
 	/** the show behind a big win (WinShow.svelte): fire, fireworks and these symbols thrown about; hero: his clips for the max win */
-	winShow?: { toss: string[]; hero?: string[]; /** 'green': witch fire instead of orange */ /** the light and fire drawn sharp on a big screen */ fine?: boolean; /** she stands higher and the max win's title goes under her face */ raised?: boolean; fire?: 'green' };
+	winShow?: { toss: string[]; hero?: string[]; /** 'green': witch fire instead of orange */ /** the light and fire drawn sharp on a big screen */ fine?: boolean; /** she stands higher and the max win's title goes under her face */ raised?: boolean; /** a character drawn small in his clips (room for his wings) stands this much larger there */ grow?: number; fire?: 'green' };
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: {
@@ -202,6 +202,8 @@ export type GameDefinition = {
 		 *  (default 'TOTAL MULTI'). `superSymbol`: the super bonus symbol (pays a prize when a bonus starts). */
 		bombs?: { label?: string; superSymbol?: string };
 		/** upright screens: how far the multiplier sign moves sideways, in cells, to stay clear of the character */ signShift?: number;
+		/** wide screens: how far the sign stands above the board, in cells (0.5), and its size (1), for a slimmer frame */ signUp?: number; signSize?: number;
+		/** falling symbols run this far past their place as they land, in cells, and spring back */ landBounce?: number;
 		/** the colour of the numbers that fly to the multiplier sign (pink) */ flyColor?: number;
 		/** 'snow': a win throws a frost ring off each winner and the winners hop; as they clear they burst into lumps of
 		 *  snow (Snowball Brawl: reviewers marked plain win animations down) */
@@ -296,6 +298,10 @@ export type GameDefinition = {
 	/** symbols that play their living clip on their own now and then while they rest (every 4 to 9 s, each
 	 *  on its own timer), as well as on a win: Captain Squawk's gold coins */
 	liveAtRest?: string[];
+	/** how long such a symbol rests between two of its clips, in ms: at least, at most (3500, 14000) */
+	liveRest?: [number, number];
+	/** how large the resting movements (`idle`) are: 1 is barely seen, 2 reads as alive */
+	idleLevel?: number;
 	/** Bad Ink's Cover-Up: the bottle colours in the order they are covered, for the meter under the board (shell/CoverMeter.svelte);
 	 *  clip: what he plays as he covers one (default 'win'); label: the meter's word */
 	coverUp?: { order: string[]; clip?: 'win' | 'bonus' | 'bigwin'; label?: string };

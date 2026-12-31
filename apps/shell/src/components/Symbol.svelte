@@ -42,7 +42,7 @@
 	// At rest the symbol makes its own small movement, out of step with its neighbours.
 	const offset = Math.random() * 20;
 	const resting = $derived(props.state === 'static' || props.state === 'postWinStatic');
-	const pose = $derived(idlePose(resting ? game.idle?.[props.rawSymbol.name] : undefined, idleClock.now + offset));
+	const pose = $derived(idlePose(resting ? game.idle?.[props.rawSymbol.name] : undefined, idleClock.now + offset, game.idleLevel));
 
 	// A living symbol plays its own hand-drawn clip on a win in place of the swell.
 	const frames = $derived(liveFrames(props.rawSymbol.name));
@@ -111,7 +111,7 @@
 			timer = setTimeout(() => {
 				shine(Math.random() < 0.6);
 				next();
-			}, props.rawSymbol.prize || game.grabbers?.includes(props.rawSymbol.name) ? 4000 + Math.random() * 5000 : 3500 + Math.random() * 10500);
+			}, props.rawSymbol.prize || game.grabbers?.includes(props.rawSymbol.name) ? 4000 + Math.random() * 5000 : (game.liveRest?.[0] ?? 3500) + Math.random() * ((game.liveRest?.[1] ?? 14000) - (game.liveRest?.[0] ?? 3500)));
 		};
 		next();
 		return () => clearTimeout(timer);

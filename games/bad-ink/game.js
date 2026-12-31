@@ -78,9 +78,11 @@ export default {
 	// every symbol's own animation, made in code from its picture (source/tools/sprite_moves.py, tools/spritekit.py): it plays when the
 	// symbol wins, as a quiet spin comes to rest, and now and then while it rests (liveAtRest)
 	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 24, ms: 1400 }, H2: { frames: 24, ms: 1400 }, H3: { frames: 24, ms: 1400 }, H4: { frames: 24, ms: 1400 }, L1: { frames: 24, ms: 1400 }, L2: { frames: 24, ms: 1400 }, L3: { frames: 24, ms: 1400 }, L4: { frames: 24, ms: 1400 }, L5: { frames: 24, ms: 1400 }, S: { frames: 24, ms: 1400 }, W: { frames: 24, ms: 1400 } } },
+	liveRest: [2600, 7500],
 	liveAtRest: ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5', 'S', 'W'],
 	react: { H1: 'nod', H2: 'pop', H3: 'hop', H4: 'swing', L1: 'hop', L2: 'swing', L3: 'pop', L4: 'hop', L5: 'swing', W: 'flare', S: 'jump' },
-	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
+	idle: { H1: 'tick', H2: 'tip', H3: 'bob', H4: 'beat', W: 'flap', S: 'rock', L1: 'jiggle', L2: 'jiggle', L3: 'jiggle', L4: 'jiggle', L5: 'jiggle' },
+	idleLevel: 1.9,
 	ambient: {},
 
 	// Cuts of assets/ui/digits.png, the painted numbers used for win amounts.

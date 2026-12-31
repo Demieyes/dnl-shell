@@ -572,7 +572,7 @@
 			/>
 		{/if}
 	{:else if plaqueArt}
-		{@const signW = SYMBOL_SIZE * 2.25}
+		{@const signW = SYMBOL_SIZE * 2.25 * (upright ? 1 : (game.board?.signSize ?? 1))}
 		{@const signH = signW / 2}
 		{@const numberY = signH * 0.12}
 		<Container x={multAt.x} y={multAt.y} scale={phoneUp * (1 + 0.22 * stateTumble.multPulse)}>

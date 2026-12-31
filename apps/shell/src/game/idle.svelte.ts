@@ -1,7 +1,7 @@
 // Each symbol's own small movement while it rests on the reels. One shared clock drives
 // every symbol, so twenty of them cost one timer; a game names the movement per symbol
 // in game.js (`idle`). Each returns a small offset from rest.
-export type IdleKind = 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe';
+export type IdleKind = 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe' | 'jiggle';
 export type IdlePose = { rotation: number; scaleX: number; scaleY: number; y: number };
 
 export const idleClock = $state({ now: 0 });
@@ -27,8 +27,7 @@ const burst = (t: number, every: number, length: number) => {
 	return at < length ? Math.sin((at / length) * Math.PI) : 0;
 };
 
-/** `t` is the shared clock plus the symbol's own offset, so neighbours are out of step. */
-export const idlePose = (kind: IdleKind | undefined, t: number): IdlePose => {
+const poseOf = (kind: IdleKind | undefined, t: number): IdlePose => {
 	switch (kind) {
 		case 'tick': // a pocket watch swinging on its chain
 			return { ...REST, rotation: wave(t, 2.4) * 0.045 };
@@ -48,7 +47,20 @@ export const idlePose = (kind: IdleKind | undefined, t: number): IdlePose => {
 			return { ...REST, rotation: wave(t, 3.6) * 0.035 };
 		case 'breathe': // a slow swell
 			return { ...REST, scaleX: 1 + wave(t, 4) * 0.012, scaleY: 1 + wave(t, 4) * 0.012 };
+		case 'jiggle': { // something full on its feet: it leans from side to side, and now and then gives a little hop
+			const hop = burst(t, 4.6, 0.42);
+			const land = burst(t - 0.42, 4.6, 0.26);
+			return { rotation: wave(t, 2.6) * 0.035, scaleX: 1 - hop * 0.03 + land * 0.05 + wave(t, 1.3) * 0.008, scaleY: 1 + hop * 0.04 - land * 0.06 - wave(t, 1.3) * 0.008, y: -hop * 0.05 + land * 0.02 };
+		}
 		default:
 			return REST;
 	}
+};
+
+/** `t` is the shared clock plus the symbol's own offset, so neighbours are out of step. `level` (game.idleLevel) makes every
+ *  movement larger: at 1 a slow swell is about a pixel, which nobody sees (30 Dec 2026: 14 of Bad Ink's 20 symbols read as still). */
+export const idlePose = (kind: IdleKind | undefined, t: number, level = 1): IdlePose => {
+	const pose = poseOf(kind, t);
+	if (level === 1 || pose === REST) return pose;
+	return { rotation: pose.rotation * level, scaleX: 1 + (pose.scaleX - 1) * level, scaleY: 1 + (pose.scaleY - 1) * level, y: pose.y * level };
 };

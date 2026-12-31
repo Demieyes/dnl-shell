@@ -5,7 +5,8 @@ P.png the symbol, live/P.webp the win, live/P2.webp the smaller move for landing
 import sys, cv2, numpy as np
 from PIL import Image
 CH, OUT = 'games/captain-squawk/source/character/', 'games/captain-squawk/assets/symbols/'
-N = 768; U = N / 702.0              # the clip's frame is 1.371 cells; U: pixels of ours per 1/512 of a cell
+# the clip's frame is V/512 cells across (it was 702: his wings and hat were cut in 28 of the 36 frames; game.js scale: V / 512)
+V = 860; N = 940; U = N / V         # U: pixels of ours per 1/512 of a cell
 C = N // 2; CY = C + int(14 * U); R, RI = 214 * U, 158 * U
 ARM = 104; INK = (38, 12, 10); el = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * n + 1,) * 2)
 yy, xx = np.mgrid[:N * 2, :N * 2] / 2.0
@@ -53,11 +54,18 @@ def over(a, b):
 MIDX, MIDY = 455, 905               # the middle of his bust in the 1080 x 1920 film
 def place(f, grow=1.0, lift=0.0, turn=0.0):
     k = .56 * U * grow; M = cv2.getRotationMatrix2D((MIDX, MIDY + 260), turn, k); M[0, 2] += C - MIDX; M[1, 2] += CY + (146 - lift) * U - (MIDY + 260)
-    p = key(f).astype(np.float32); p[..., 3] *= np.clip(np.minimum(np.arange(1080), 1079 - np.arange(1080)) / 30.0, 0, 1)[None, :]; p[..., :3] *= p[..., 3:] / 255; p = cv2.warpAffine(p, M, (N, N), flags=cv2.INTER_AREA); p[..., :3] /= np.maximum(p[..., 3:] / 255, 1e-3); return np.clip(p, 0, 255).astype(np.uint8)
+    p = key(f).astype(np.float32)
+    # a coin cut by the film's sides goes altogether
+    n, lab, st, _ = cv2.connectedComponentsWithStats((p[..., 3] > 60).astype(np.uint8))
+    for j in range(1, n):
+        if st[j][4] < 30000 and (st[j][0] < 4 or st[j][0] + st[j][2] > 1076): p[..., 3][cv2.dilate((lab == j).astype(np.uint8), el(3)) > 0] = 0
+    # the film cuts his widest wings off at its sides: there they end in a row of rounded feather tips instead of a straight line
+    fy, fx = np.mgrid[:f.shape[0], :1080].astype(np.float32); tip = 8 + 62 * (1 - np.sqrt(np.clip(1 - ((fy % 92) / 46 - 1) ** 2, 0, 1)))
+    p[..., 3] *= np.clip((np.minimum(fx, 1079 - fx) - tip) / 2 + .5, 0, 1); p[..., :3] *= p[..., 3:] / 255; p = cv2.warpAffine(p, M, (N, N), flags=cv2.INTER_AREA); p[..., :3] /= np.maximum(p[..., 3:] / 255, 1e-3); return np.clip(p, 0, 255).astype(np.uint8)
 y1, x1 = np.mgrid[:N, :N]; r1 = np.hypot(x1 - C, y1 - CY)
 def compose(p, turn=0.0, shine=None, low=30, wings=True):
     """he is over the rim from his chest up, and his arms and wings are over its sides; lower down the rim is in front of him"""
-    dx = (x1 - C) / U; low_l, low_r = [np.clip((CY + v * U - y1) / 3 + .5, 0, 1) for v in (238, 222)]
+    dx = (x1 - C) / U; scal = 20 * (1 - np.sqrt(np.clip(1 - ((dx % 34) / 17 - 1) ** 2, 0, 1))); low_l, low_r = [np.clip((CY + (v - scal) * U - y1) / 3 + .5, 0, 1) for v in (238, 226)]
     side = np.clip((-dx - ARM - .10 * np.maximum(0, (y1 - CY) / U - 60)) / 3 + .5, 0, 1) * low_l
     if wings: side = np.maximum(side, np.clip((dx - 146) / 3 + .5, 0, 1) * low_r)
     keep = np.maximum(np.maximum(np.clip((CY + low * U - y1) / 3 + .5, 0, 1), side), np.clip((RI + 2 * U - r1) / 2 + .5, 0, 1))
@@ -66,23 +74,25 @@ def compose(p, turn=0.0, shine=None, low=30, wings=True):
     # inside the glass the line under him stays within the rim
     body = np.dstack([np.full_like(a, c) for c in INK] + [cv2.GaussianBlur(fat, (0, 0), 1.0)])
     sh = np.roll(fat, (int(13 * U), int(9 * U)), (0, 1)); shade = np.dstack([np.full_like(a, c) for c in (30, 10, 20)] + [(sh * .42 * (r1 < R + 6 * U)).astype(np.uint8)])
-    return over(over(over(over(back(turn), ring(shine)), shade), body), p)
+    q = over(over(over(over(back(turn), ring(shine)), shade), body), p).astype(np.float32)
+    q[..., 3] *= np.clip(np.minimum.reduce([x1, y1, N - 1 - x1, N - 1 - y1]) / 26.0, 0, 1)    # a coin that flies out of the picture fades, it is not cut
+    return q.astype(np.uint8)
 def still(f, **k): return compose(place(f, **{a: k.pop(a) for a in ('grow', 'lift', 'turn') if a in k}), **k)
 def ease(points, i):
     k = np.clip(np.searchsorted([q[0] for q in points], i) - 1, 0, len(points) - 2); (t0, v0), (t1, v1) = points[k], points[k + 1]
     t = np.clip((i - t0) / (t1 - t0), 0, 1); return v0 + (v1 - v0) * t * t * (3 - 2 * t)
-F, COLS = 320, 6
+F, COLS = 384, 6
 def sheet(name, frames):
     W = Image.new('RGBA', (COLS * F, -(-len(frames) // COLS) * F))
     for i, f in enumerate(frames): W.paste(Image.fromarray(f).resize((F, F), Image.LANCZOS), (i % COLS * F, i // COLS * F))
     W.save(f'{OUT}live/{name}.webp', quality=82, method=6)
 if __name__ == '__main__':
     m, s = film('max'), film('smallwin'); rest = m[-1]
-    r = Image.fromarray(still(rest, wings=False)); e = round(N * (1 - 512 / 702) / 2); r.crop((e, e, N - e, N - e)).resize((512, 512), Image.LANCZOS).save(OUT + 'P.png')
+    r = Image.fromarray(still(rest, wings=False)); e = round(N * (1 - 512 / V) / 2); r.crop((e, e, N - e, N - e)).resize((512, 512), Image.LANCZOS).save(OUT + 'P.png')
     # the win: he ducks, bursts out with his hat in the air, laughs and beats his wings, catches his coin
     pick = [123, 123, 123] + [round(48 + i * 1.6) for i in range(9)] + [81 + i for i in range(19)] + [104, 108, 113, 118, 123]
-    size = [(0, 1), (2, .9), (5, 1.13), (9, 1.05), (14, 1.1), (20, 1.05), (29, 1.08), (34, 1), (36, 1)]
-    sheet('P', [still(m[f], grow=ease(size, i), wings=f < 100, turn=i / 36 * 2 * np.pi, shine=-2.6 + i / 36 * 4 * np.pi if 3 < i < 33 else None) for i, f in enumerate(pick)])
+    size = [(0, 1), (2, .9), (5, .98), (9, 1.02), (14, 1.08), (20, 1.05), (29, 1.08), (34, 1), (36, 1)]
+    sheet('P', [still(m[f], grow=ease(size, i), lift=ease([(0, 0), (3, -34), (6, -30), (9, 0), (36, 0)], i), wings=f < 100, turn=i / 36 * 2 * np.pi, shine=-2.6 + i / 36 * 4 * np.pi if 3 < i < 33 else None) for i, f in enumerate(pick)])
     # landing and resting: a laugh and a coin toss
     pick2 = [42, 45] + [round(48 + i * 2) for i in range(29)] + [138, 143, 148, 153, 157]
-    sheet('P2', [still(s[f], grow=ease([(0, 1), (6, 1.05), (28, 1.03), (35, 1)], i), wings=False, turn=i / 36 * 2 * np.pi / 3, shine=-2.6 + i / 36 * 2 * np.pi) for i, f in enumerate(pick2)])
+    sheet('P2', [still(s[f], grow=ease([(0, 1), (3, .94), (7, 1.12), (13, 1.05), (20, 1.11), (28, 1.04), (35, 1)], i), lift=ease([(0, 0), (3, -8), (7, 16), (13, 0), (20, 14), (28, 0), (35, 0)], i), wings=False, turn=i / 36 * 2 * np.pi / 3, shine=-2.6 + i / 36 * 2 * np.pi) for i, f in enumerate(pick2)])

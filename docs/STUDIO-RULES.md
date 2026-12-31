@@ -444,3 +444,16 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    exported (`board.l2d`, `board.l2dRest`: the rig is the symbol at rest, landing and in a small win; the drawn sheets keep big
    wins). The pepper bomb keeps its filmed blast. Known and left: movements are small, the body leans as one sheet, the shut
    eye's lash line sits close to the outline. Not started: every other game.
+
+## Rule 22: what 57 reviews of another studio's games showed, measured in ours (30 Dec 2026)
+REDAGE (redage.dev, their own reviews, one studio, small samples; not Engine's rules) found: animation is the commonest reason for a fail,
+then art; symbols of about 100 px on a 1280 x 720 screen; reels that run past their stop and spring back; every symbol moving between
+spins; characters who act with their face. They also found that their own measurements did not tell passes from fails, so this is a floor.
+- **Symbols about 100 px tall at 1280 x 720.** A board too small for that gets slimmer beams first (hot-mess make_frame_slim.py), then a bigger placement.
+- **A landing runs past its place and comes back.** Reels do (reelBounceSizeMulti); a falling board needs `board.landBounce` (0.2).
+- **No symbol stands still between spins.** `idleLevel` 1.8 or more (at 1 a swell is about a pixel, which nobody sees) and `liveRest`.
+- **The character's face acts at rest:** blinks, looks, a mouth that moves. For a drawn pose, bad-ink face.py does it without touching an arm.
+- **A clip is scaled and coded once, from its film.** Captain Squawk's had been through it three times and kept 79% of the still's detail; from the film, 98%.
+- **A clip that ends somewhere else gets a real move back** (a duck and a hop: captain-squawk key_soft.py), never a fade.
+- **The intro films are filmed again** when the board or its symbols change.
+- An older game goes through the whole of package-release before it is shown: Captain Squawk's max-win title lay across his face.

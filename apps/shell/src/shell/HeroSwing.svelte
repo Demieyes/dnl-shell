@@ -53,12 +53,13 @@
 				rig.style.visibility = 'visible';
 				him.animate(body, { duration: FLY, fill: 'forwards' });
 				rig.animate(swing, { duration: FLY, fill: 'forwards' }).onfinish = () => {
-					him!.style.visibility = 'hidden';
+					if (!him || !rig) return; // the entrance was left before he landed
+					him.style.visibility = 'hidden';
 					feet = { x: box.left - stage.left + box.width * 0.5, y: box.top - stage.top + box.height * 0.93, size: box.width };
 					reveal();
 					audio.play('sfx.wildland');
 					// the rope swings away without him
-					rig!.animate([{ transform: `rotate(${-end}rad)`, opacity: 1 }, { transform: `rotate(${-end - side * 0.5}rad)`, opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'forwards' });
+					rig.animate([{ transform: `rotate(${-end}rad)`, opacity: 1 }, { transform: `rotate(${-end - side * 0.5}rad)`, opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'forwards' });
 					timers.push(setTimeout(() => hero.flourish && stateShellDerived.react(hero.flourish), 420));
 				};
 			}, start),

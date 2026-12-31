@@ -47,9 +47,10 @@ export default {
 		cols: 6,
 		scale: 768 / 560,
 		clips: {
-			// only Squawk himself is filmed; the redrawn flat symbols (Dec 27 2026) move by themselves: `react` below
+			// every symbol's own animation, made in code from its picture (source/tools/sprite_moves.py, tools/spritekit.py); Squawk is filmed
 			// 28 Dec 2026: he leans out of a brass porthole (source/tools/make_parrot_symbol.py)
-			P: { frames: 36, ms: 2000, frame: 320 }, P2: { frames: 36, ms: 2300, frame: 320 },
+			P: { frames: 36, ms: 2000, frame: 384, scale: 860 / 512 }, P2: { frames: 36, ms: 2300, frame: 384, scale: 860 / 512 },
+			H1: { frames: 24, ms: 1400 }, H2: { frames: 24, ms: 1400 }, H3: { frames: 24, ms: 1400 }, H4: { frames: 24, ms: 1400 }, L1: { frames: 24, ms: 1400 }, L2: { frames: 24, ms: 1400 }, L3: { frames: 24, ms: 1400 }, L4: { frames: 24, ms: 1400 }, L5: { frames: 24, ms: 1400 }, W: { frames: 24, ms: 1400 }, S: { frames: 24, ms: 1400 }, C: { frames: 24, ms: 1400 },
 		},
 	},
 	// the sign sways on its ropes and gold glints catch the coins and letters (the shell also breathes and shines it)
@@ -70,7 +71,8 @@ export default {
 	// winners stay on the reels: each goes off like a small cannon shot, powder smoke and its own bits flying
 	board: { kind: 'reels', winBurst: { ground: 'smoke', symbols: { H1: ['coin', 0xffd98a], H2: ['coin', 0xffc46a], H3: ['splinter', 0xe0a060], H4: ['skull', 0xdfe8f2], L1: ['gem', 0xff4a4a], L2: ['gem', 0x4a8cff], L3: ['gem', 0x46e07a], L4: ['gem', 0xc05aff], L5: ['gem', 0xffc23a], W: ['skull', 0x9a92b8], S: ['coin', 0xffd23a], C: ['coin', 0xffd23a], P: ['coin', 0xff7a4a] } } },
 	// the bonus's start and total cards: the treasure cave in full colour with him in it
-	cardScene: { glow: '#ffc94a', bright: true },
+	// (he acts on them: his own bonus and dance clips, not a still)
+	cardScene: { glow: '#ffc94a', bright: true, clips: { start: 'bonus', end: 'dance' } },
 	// scene life (Goat has snow and lanterns): sunbeams on the deck, the ship's lanterns flicker, gulls cross the sky
 	ambient: {
 		rays: 3,
@@ -98,17 +100,20 @@ export default {
 	// the win numbers in the logo's chunky face
 	winFont: 'Rye',
 	// the gold coins glint on their own now and then (and at every grab), on the reels and held in the bonus
-	liveAtRest: ['P'],
+	liveAtRest: ['P', 'H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5', 'W', 'S', 'C'],
+	liveRest: [3000, 9000],
+	idleLevel: 1.8,
 	// Squawk plays his clip as he lands and again as he grabs the coins
 	liveOnLand: ['P'],
 	grabbers: ['P'],
 	// big wins: coins and gems thrown about, fireworks; he dances in the middle of the max win
-	winShow: { toss: ['C', 'L1', 'L2', 'L3', 'L4', 'L5', 'H1'], hero: ['max', 'bigwin', 'bonus'] },
+	winShow: { toss: ['C', 'L1', 'L2', 'L3', 'L4', 'L5', 'H1'], hero: ['max', 'bigwin', 'bonus'], raised: true, grow: 1.24 },
 	// the bonus opens with a broadside: three cannons fire across the screen, then the card lands in oak and gold
 	bonusStart: { style: 'broadside' },
 	// the Goat intro, pirate style: one full-scene title screen (logo, Squawk, loading bar, tap to continue), then the
 	// board rises out of the sea, a cannon fires, the logo swings down on its ropes and Squawk slides in
-	titleScreen: { caps: 'symbol:C', films: true, filmsColumn: true, exit: { style: 'sail', mastAt: 0.52 } },
+	titleScreen: { caps: 'symbol:C', films: true, filmsColumn: true, signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'] }, // source/tools/make_signs.py
+	 exit: { style: 'sail', mastAt: 0.52 } },
 	// 28 Dec 2026: he swings in on a rope and lands into a jig (source/tools/make_swing.py)
 	entrance: { style: 'rise', hero: { art: 'character/swing.webp', grip: [0.372, 0.428], flourish: 'dance' } },
 
