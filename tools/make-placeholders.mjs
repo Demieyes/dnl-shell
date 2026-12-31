@@ -2,6 +2,8 @@
 // shell can be run and laid out before any art exists.
 //
 //   node tools/make-placeholders.mjs [game-id] [--force]
+//   node tools/make-placeholders.mjs [game-id] --check     draws nothing; fails if a placeholder is still in the game, phone copies too
+//                                                          (Bad Ink's nine menu cards went to Engine as placeholders, Dec 2026)
 //
 // Placeholders are drawn from the game's two palette colours. They are
 // stand-ins, not art: each one carries its slot name. Existing files are left
@@ -136,6 +138,31 @@ const draw = (slot) => {
 	if (group === 'banner') return lettering(w, h, a === 'max' ? 'Max win' : a, a === 'amazing' ? 200 : 230);
 	return null;
 };
+
+if (process.argv.includes('--check')) {
+	// the same drawing whatever its colours (the palette may have changed since): small, grey, and compared by shape
+	const shape = async (source) => {
+		const grey = [...(await sharp(source).resize(48, 48, { fit: 'fill' }).flatten({ background: '#808080' }).greyscale().raw().toBuffer())];
+		const mean = grey.reduce((a, b) => a + b, 0) / grey.length;
+		const spread = Math.sqrt(grey.reduce((a, b) => a + (b - mean) ** 2, 0)) || 1;
+		return grey.map((v) => (v - mean) / spread);
+	};
+	const found = [];
+	for (const slot of manifest) {
+		if (slot.kind !== 'image') continue;
+		const source = draw(slot);
+		if (!source) continue;
+		const files = [slot.path, `mobile/${slot.path}`].filter((file) => fs.existsSync(path.join(assetsDir, file)));
+		if (!files.length) continue;
+		const drawn = await shape(Buffer.from(source));
+		for (const file of files) {
+			const have = await shape(path.join(assetsDir, file));
+			if (drawn.reduce((sum, v, k) => sum + v * have[k], 0) > 0.9) found.push(file);
+		}
+	}
+	console.log(found.length ? `${gameId}: STILL PLACEHOLDERS\n  ${found.join('\n  ')}` : `${gameId}: no placeholders left`);
+	process.exit(found.length ? 1 : 0);
+}
 
 let written = 0;
 for (const slot of manifest) {

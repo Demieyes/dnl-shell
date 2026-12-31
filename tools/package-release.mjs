@@ -28,6 +28,7 @@ const zip = (folder, file, extra = []) => {
 };
 
 // Engine's "low quality assets" (generic or AI art, standard fonts, emoji, gradient fills): first, because it is quick and nothing with failing art is worth building
+if (!process.argv.includes('--unchecked')) run('node', [path.join(root, 'tools', 'make-placeholders.mjs'), id, '--check']);
 if (!process.argv.includes('--unchecked')) run('python3', [path.join(root, 'tools', 'check-art.py'), id]);
 // everything Dylan has had to point out himself: cards that stand still, soft films, grey transitions, a bonus bought twice, badges too big
 if (!process.argv.includes('--unchecked')) run('node', [path.join(root, 'tools', 'check-polish.mjs'), id]);

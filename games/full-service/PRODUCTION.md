@@ -28,6 +28,10 @@ In ChatGPT through Dylan's Chrome, at his request, one prompt at a time in the c
 
 ## Log
 
+- 31 Dec 2026, after Dylan's first look ("fix the water from the hose its off by a lot", "animations are very fast and look fake"):
+  the jet was measured from the wrong box; it now leaves the nozzle's tip each frame (`game.nozzle`, written by make_clips.py) and arcs
+  under gravity. Her reactions use painted in-between figures (source/art 20-24) held 3 to 8 frames each, no shake; a wash lasts 1.9 s
+  (was 1.15), symbol moves 2.0 s (was 1.4). Looked at in films at 1280x720 and 390x844; Dylan has not yet judged this version.
 - 31 Dec 2026, later: real art in. make_assets.py, heads.py, make_clips.py, sprite_moves.py, make_cards.py; shell gained game.foam (FoamFlood.svelte), character.portraitRise, wash.nozzle, the 'spray' clip.
 - 31 Dec 2026: maths built and weighed; `pressureWash` event, wash effect (`game/washFx.ts`), gauge (`shell/GaugeMeter.svelte`); game
   runs on stand-in art. Fixed while filming: small wilds showed over the washed reel in a win; on a phone the water came from off the

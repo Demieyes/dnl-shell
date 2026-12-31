@@ -60,7 +60,7 @@ export default {
 	// no plates: the symbols are stickers on a dark board (top-30 study: no box round every symbol)
 	symbolScale: 0.96,
 	// the DNL crest as the Buy Bonus coin, the studio's title screen
-	hud: { accent: '#ffd23f', buyCoin: true, skipCoin: true },
+	hud: { accent: '#ffd23f', buyCoin: true, skipCoin: true, deck: { title: ['Pick your', 'mistake'], tones: ['#1a0a18', '#4a1236', '#d81b72', '#ffd23f'] } },
 	// the title screen's labels are painted shop signs (source/tools/make_signs.py), its two films are the game itself being played
 	// (source/tools/make_films.sh)
 	titleScreen: { films: true, filmsColumn: true, signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'] } },
@@ -100,25 +100,25 @@ export default {
 	// Cover-Up (Dylan, 29 Dec 2026: "what if instead it turned them into a wild"; "they feel they only need one more symbol turned
 	// into a wild for a huge win"). Every number in these lines is measured from the published maths (math/mode_stats.json).
 	features: [
-		{ slot: 1, mode: 'boost', name: 'Walk-In Special', line: 'Cover-Up lands about five and a half times as often.', rating: 2 },
-		{ slot: 2, mode: 'blood', name: 'Regulars Only', line: 'Every bonus that lands is Super Cover-Up or Blackout.', rating: 3 },
-		{ slot: 3, mode: 'crown', name: 'VIP Chair', line: 'Every bonus that lands is Blackout.', rating: 4 },
-		{ slot: 4, mode: 'attack', name: 'Touch-Up', line: 'One spin with 3 bottle colours covered in wild ink, often a 4th.', rating: 4 },
-		{ slot: 5, mode: 'spins', name: 'Full Sleeve', line: 'One spin with all 5 bottle colours covered in wild ink.', rating: 5 },
+		{ slot: 1, mode: 'boost', name: 'Walk-In Special', tag: 'More bonuses', line: 'Cover-Up lands about five and a half times as often.', rating: 2 },
+		{ slot: 2, mode: 'blood', name: 'Regulars Only', tag: 'Bigger bonuses', line: 'Every bonus that lands is Super Cover-Up or Blackout.', rating: 3 },
+		{ slot: 3, mode: 'crown', name: 'VIP Chair', tag: 'Top bonus only', line: 'Every bonus that lands is Blackout.', rating: 4 },
+		{ slot: 4, mode: 'attack', name: 'Touch-Up', tag: '3 colours covered', line: 'One spin with 3 bottle colours covered in wild ink, often a 4th.', rating: 4 },
+		{ slot: 5, mode: 'spins', name: 'Full Sleeve', tag: 'All 5 covered', line: 'One spin with all 5 bottle colours covered in wild ink.', rating: 5 },
 		{
 			slot: 6,
 			mode: 'maxh',
-			name: 'Max Ink',
+			name: 'Max Ink', tag: 'Max win chance',
 			line: 'A chance at the 50,000x max win. Every other spin still pays: 4 bottle colours covered in wild ink, sometimes all 5.',
 			rating: 5,
 			chances: [['50,000x max win', 3.0], ['Spin with 4 or 5 colours covered', 97.0]],
 		},
-		{ slot: 7, mode: 'swarm', name: 'Cover-Up', line: '10 free spins. 1 bottle colour starts covered.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Super Cover-Up', line: '8 free spins. 2 bottle colours start covered.', rating: 4 },
+		{ slot: 7, mode: 'swarm', name: 'Cover-Up', tag: '10 free spins', line: '10 free spins. 1 bottle colour starts covered.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Super Cover-Up', tag: '8 free spins', line: '8 free spins. 2 bottle colours start covered.', rating: 4 },
 		{
 			slot: 9,
 			mode: 'mystery',
-			name: 'Mystery Ink',
+			name: 'Mystery Ink', tag: 'Random bonus',
 			line: 'Always a bonus: Cover-Up, Super Cover-Up or Blackout.',
 			rating: 5,
 			// measured from the published maths (books_mystery weighted by lookUpTable_mystery_0), checked by tools/check-wins.py

@@ -18,7 +18,9 @@ const clamp = (t: number) => Math.min(1, Math.max(0, t));
 const heat = (mult: number) => (mult >= 50 ? 0xff4fa3 : mult >= 20 ? 0xff5a36 : mult >= 10 ? 0xffa51f : 0xffd94a);
 
 type Clump = { sprite: Sprite; x: number; y: number; size: number; at: number; fall: number; drift: number; spin: number };
-type Column = { reel: number; root: Container; panel: Container; label: Container; art: Sprite; foam: Clump[]; jet: Graphics; t: number; ms: number; from: [number, number]; pulse: number; done: () => void; landed: boolean; /** ms left of its way off the board as the next spin starts, or null */ leaving: number | null };
+/** where the water leaves the washer, in board units, and the way it points */
+export type Jet = { x: number; y: number; dx: number; dy: number };
+type Column = { reel: number; root: Container; panel: Container; label: Container; art: Sprite; foam: Clump[]; jet: Graphics; t: number; ms: number; from: () => Jet; pulse: number; done: () => void; landed: boolean; /** ms left of its way off the board as the next spin starts, or null */ leaving: number | null };
 
 let layer: Container | null = null;
 let columns: Column[] = [];
@@ -87,30 +89,51 @@ const update = (ticker: Ticker) => {
 		const sweep = clamp(k / 0.46);
 		c.jet.clear();
 		if (k < 0.5 && !calm) {
+			// The water leaves the way the washer points and gravity bends it over, so it always comes out of the tip and falls onto the
+			// reel from above, as a real hose does. The tip is read off her picture on every frame.
 			const y = H * (0.04 + 0.92 * sweep);
-			const [x0, y0] = c.from;
-			const x1 = S * 0.5;
-			const wob = Math.sin(clock / 28) * S * 0.03;
-			const fade = 1 - clamp((k - 0.44) / 0.06);
-			const reach = clamp(k / 0.05);
-			const [tx, ty] = [x0 + (x1 - x0) * reach, y0 + (y + wob - y0) * reach];
-			// a tapered jet that arcs: wide where it hits, with two bright strands inside
-			// (its width is measured across the jet, so it is as thick pointing up as pointing along)
-			const long = Math.hypot(tx - x0, ty - y0) || 1;
-			const [nx, ny] = [-(ty - y0) / long, (tx - x0) / long];
-			const arc = Math.abs(tx - x0) / long;
-			const strand = (w0: number, w1: number, color: number, alpha: number, bend: number) => {
-				const w = (w0 + w1) / 2;
-				const [mx, my] = [(x0 + tx) / 2, (y0 + ty) / 2 - S * bend * arc];
-				c.jet.moveTo(x0 - nx * w0, y0 - ny * w0).quadraticCurveTo(mx - nx * w, my - ny * w, tx - nx * w1, ty - ny * w1).lineTo(tx + nx * w1, ty + ny * w1).quadraticCurveTo(mx + nx * w, my + ny * w, x0 + nx * w0, y0 + ny * w0).fill({ color, alpha: alpha * fade });
+			const nozzle = c.from();
+			const [x0, y0] = [nozzle.x - c.reel * S, nozzle.y];
+			const x1 = S * 0.5 + Math.sin(clock / 210) * S * 0.05;
+			const fade = 1 - clamp((k - 0.45) / 0.05);
+			const far = Math.hypot(x1 - x0, y - y0);
+			// how far it flies straight before it bends: enough to clear the way, never off the top of the board
+			const straight = Math.min(far * 0.55, nozzle.dy < -0.05 ? Math.max(S * 0.3, (y0 + S * 0.75) / -nozzle.dy) : far);
+			const [cx, cy] = [x0 + nozzle.dx * straight, y0 + nozzle.dy * straight];
+			const point = (t: number): [number, number] => [(1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y];
+			// it shoots out over the first moments, and its tail runs dry from the washer at the end
+			const reach = clamp(k / 0.07);
+			const tail = clamp((k - 0.44) / 0.06);
+			const strand = (w0: number, w1: number, color: number, alpha: number) => {
+				const [up, down]: [number, number][][] = [[], []];
+				for (let i = 0; i <= 18; i += 1) {
+					const t = tail + (reach - tail) * (i / 18);
+					const [px, py] = point(t);
+					const [qx, qy] = point(Math.min(1, t + 0.02));
+					const [rx, ry] = point(Math.max(0, t - 0.02));
+					const long = Math.hypot(qx - rx, qy - ry) || 1;
+					const wide = (w0 + (w1 - w0) * t ** 1.4) * (1 + 0.1 * Math.sin(clock / 46 - t * 17));
+					const [nx, ny] = [(-(qy - ry) / long) * wide, ((qx - rx) / long) * wide];
+					up.push([px + nx, py + ny]);
+					down.push([px - nx, py - ny]);
+				}
+				c.jet.poly([...up, ...down.reverse()].flat()).fill({ color, alpha: alpha * fade });
 			};
-			strand(S * 0.05, S * 0.2, 0x1fb3cf, 0.55, 0.34);
-			strand(S * 0.035, S * 0.13, 0xa8f0fb, 0.8, 0.34);
-			strand(S * 0.015, S * 0.05, 0xffffff, 0.95, 0.36);
+			strand(S * 0.035, S * 0.17, 0x1fb3cf, 0.5);
+			strand(S * 0.026, S * 0.11, 0xa8f0fb, 0.8);
+			strand(S * 0.012, S * 0.045, 0xffffff, 0.95);
+			// drops shaken off along the way, and the splash where it hits
+			for (let i = 0; i < 7; i += 1) {
+				const t = (clock / 620 + noise(i)) % 1;
+				if (t > reach) continue;
+				const [px, py] = point(t);
+				c.jet.circle(px + (noise(i * 3) - 0.5) * S * 0.12, py + S * (0.05 + 0.24 * t * noise(i * 5)), S * (0.012 + 0.02 * noise(i * 7))).fill({ color: 0xd9f8ff, alpha: 0.85 * fade });
+			}
+			const [tx, ty] = point(reach);
 			for (let i = 0; i < 9; i += 1) {
-				const a = noise(i + Math.floor(clock / 45)) * Math.PI * 2;
-				const r = S * (0.2 + 0.34 * noise(i * 5 + Math.floor(clock / 45)));
-				c.jet.circle(tx + Math.cos(a) * r, ty + Math.sin(a) * r, S * 0.022 + S * 0.03 * noise(i * 9)).fill({ color: 0xe8fdff, alpha: 0.9 * fade });
+				const a = (noise(i) + clock / 900) * Math.PI * 2;
+				const r = S * (0.14 + 0.3 * ((noise(i * 5) + clock / 380) % 1));
+				c.jet.circle(tx + Math.cos(a) * r, ty + Math.sin(a) * r * 0.7, S * 0.022 + S * 0.03 * noise(i * 9)).fill({ color: 0xe8fdff, alpha: 0.9 * fade });
 			}
 		}
 		const off = clamp((k - 0.62) / 0.38);
@@ -145,8 +168,8 @@ const update = (ticker: Ticker) => {
 };
 
 export const washFx = {
-	/** Hoses one reel. Resolves as its number has landed. `from`: where the water comes from, in board units. */
-	wash: (reel: number, mult: number, ms: number, from: [number, number]) =>
+	/** Hoses one reel. Resolves as its number has landed. `from`: where the water comes from, asked on every frame. */
+	wash: (reel: number, mult: number, ms: number, from: () => Jet) =>
 		new Promise<void>((resolve) => {
 			if (!layer || !panelTexture) return resolve();
 			const root = new Container();
@@ -177,7 +200,7 @@ export const washFx = {
 			}
 			root.addChild(jet);
 			layer.addChild(root);
-			columns.push({ reel, root, panel, label, art, foam, jet, t: calm ? ms * 0.5 : 0, ms, from: [from[0] - reel * S, from[1]], pulse: 0, done: resolve, landed: false, leaving: null });
+			columns.push({ reel, root, panel, label, art, foam, jet, t: calm ? ms * 0.5 : 0, ms, from, pulse: 0, done: resolve, landed: false, leaving: null });
 		}),
 	/** a win runs through these reels: the washed ones swell with it */
 	win: (reels: number[]) => {

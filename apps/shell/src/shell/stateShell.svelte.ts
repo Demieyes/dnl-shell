@@ -17,6 +17,8 @@ export type CharacterClip = 'idle' | 'win' | 'smallwin' | 'anticipate' | 'bonus'
 /** Clips only some games have (game.character.extras): his own grab, his max-win dance, and what he does to pass the time. */
 export type ExtraClip = 'spray' | 'grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax';
 export const moveClock: { /** true once the clip for this move can play through (undefined: no such video) */ ready?: (id: string) => boolean | undefined; /** ms into the move clip he is playing, or undefined where pictures stand in for video */ now?: () => number | undefined; /** which move that clock belongs to: the last one's clip may still be fading out */ id?: string } = {};
+/** Full Service: seconds into her spraying clip, for the water that comes out of it (Character.svelte) */
+export const sprayClock: { now?: () => number } = {};
 /** his own clip for a named move (game.moves with `windMs`) */
 export type MoveClip = 'M1' | 'M2' | 'M3' | 'M4' | 'M5';
 
@@ -65,6 +67,8 @@ export const stateShell = $state({
 	/** the move the character is playing (game.moves): 'name' the card is up, 'wind' the camera is on him, 'hit' it strikes */
 	/** Cauldron Queen's bonus: how strong her next spell is, 1 to 5 */
 	power: null as null | { now: number; was: number; key: number },
+	/** Full Service: there is water on: her spraying clip goes round its middle until it is off, then she steps back */
+	spraying: false,
 	/** Full Service's pressure gauge (shell/GaugeMeter.svelte): the least multiplier a wash gives, and its step */
 	gauge: null as null | { least: number; level: number },
 	/** Bad Ink's Cover-Up (shell/CoverMeter.svelte): the colours covered so far, the ones just added, the win multiplier */

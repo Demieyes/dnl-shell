@@ -307,11 +307,14 @@ export type GameDefinition = {
 	/** Bad Ink's Cover-Up: the bottle colours in the order they are covered, for the meter under the board (shell/CoverMeter.svelte);
 	 *  clip: what he plays as he covers one (default 'win'); label: the meter's word */
 	coverUp?: { order: string[]; clip?: 'win' | 'bonus' | 'bigwin'; label?: string };
+	/** Full Service: her spraying clip's middle (seconds), and the washer's tip through it every `step` seconds: x, y as fractions of her
+	 *  picture and the way it points. Written by the game's make_clips.py */
+	nozzle?: { hold: [number, number]; step: number; tips: number[][] };
 	/** painted car wash foam (decor/foam-1..3.png) covers the screen in the entrance and in every change of scene (shell/FoamFlood.svelte) */
 	foam?: boolean;
 	/** Full Service's Pressure Wash (game/washFx.ts, shell/GaugeMeter.svelte): the gauge's multipliers, how many washes lift it a step,
 	 *  and what she plays as she hoses (default 'win') */
-	wash?: { gauge: number[]; perStep: number; /** where the nozzle is in that clip, as fractions of its picture */ nozzle?: [number, number]; clip?: 'win' | 'bonus' | 'bigwin' | 'spray' };
+	wash?: { gauge: number[]; perStep: number; clip?: 'win' | 'bonus' | 'bigwin' | 'spray' };
 	/** symbols that play their living clip as they land */
 	liveOnLand?: string[];
 	/** symbols that play their living clip at each grab (stateGame.coinShine), with the coins: the parrot */

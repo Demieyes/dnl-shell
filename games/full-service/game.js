@@ -24,10 +24,12 @@ export default {
 	// Her clips are her painted poses and faces, moved by code (source/tools/make_clips.py).
 	character: { side: 'left', handOver: true, scale: 1, canvas: [900, 1600], portrait: true, portraitScale: 1.45, portraitRise: 0.16, clipMs: 3200, tap: true,
 		extras: ['idle2', 'idle3', 'smallwin', 'spray'], spinBeats: ['idle2', 'idle3'], fullWinFrom: 500,
-		clipLengths: { idle: 8000, idle2: 2000, idle3: 2400, smallwin: 1600, win: 3200, spray: 2400, bigwin: 4800, bonus: 4400, tease: 4000, letdown: 3200 } },
+		clipLengths: { idle: 8000, idle2: 2292, idle3: 2708, smallwin: 2083, win: 3792, spray: 4833, bigwin: 5750, bonus: 5333, tease: 4750, letdown: 3208 } },
 
 	// Pressure Wash (game/washFx.ts) and the gauge (shell/GaugeMeter.svelte): the maths' GAUGE, three washes to a step
-	wash: { gauge: [2, 3, 5, 10, 20], perStep: 3, clip: 'spray', nozzle: [0.733, 0.34] },
+	// (make_clips.py writes this line)
+	nozzle: { hold: [0.8333, 3.5833], step: 0.0833, tips: [[0.7596, 0.339, 0.5714, -0.8206], [0.7449, 0.3371, 0.5621, -0.8271], [0.7396, 0.3365, 0.5594, -0.8289], [0.7373, 0.3362, 0.5584, -0.8295], [0.7382, 0.3362, 0.559, -0.8291], [0.7419, 0.3364, 0.5607, -0.828], [0.7465, 0.3367, 0.5629, -0.8266], [0.75, 0.337, 0.5648, -0.8253], [0.7508, 0.3371, 0.5658, -0.8246], [0.7488, 0.3371, 0.5654, -0.8248], [0.7448, 0.3367, 0.5634, -0.8262], [0.7402, 0.3361, 0.5598, -0.8286], [0.7356, 0.3353, 0.5551, -0.8318], [0.7312, 0.3345, 0.5499, -0.8352], [0.7265, 0.3338, 0.5449, -0.8385], [0.7215, 0.3333, 0.5409, -0.8411], [0.7171, 0.333, 0.5385, -0.8426], [0.7149, 0.333, 0.5379, -0.843], [0.7161, 0.3334, 0.5391, -0.8422], [0.721, 0.334, 0.5417, -0.8406], [0.728, 0.3347, 0.545, -0.8384], [0.735, 0.3354, 0.5483, -0.8363], [0.7397, 0.336, 0.5509, -0.8346], [0.741, 0.3364, 0.5522, -0.8337], [0.7392, 0.3366, 0.552, -0.8339], [0.736, 0.3365, 0.5503, -0.835], [0.7326, 0.3362, 0.5476, -0.8368], [0.73, 0.3359, 0.5444, -0.8388], [0.7281, 0.3356, 0.5415, -0.8407], [0.7267, 0.3355, 0.5396, -0.8419], [0.7261, 0.3355, 0.5391, -0.8422], [0.7272, 0.3359, 0.5405, -0.8414], [0.7312, 0.3366, 0.5438, -0.8392]] },
+	wash: { gauge: [2, 3, 5, 10, 20], perStep: 3, clip: 'spray' },
 
 	intro: {
 		volatility: 5,
@@ -51,7 +53,7 @@ export default {
 	bonusStart: { style: 'sauce', drip: '#d9f8fb' },
 	tease: { style: 'brew', tones: [0xffffff, 0xbdf1f7, 0x35b9cc, 0x0b4a59] },
 	// every symbol's own animation (source/tools/sprite_moves.py): as it wins, and now and then while it rests
-	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 24, ms: 1400 }, H2: { frames: 24, ms: 1400 }, H3: { frames: 24, ms: 1400 }, H4: { frames: 24, ms: 1400 }, L1: { frames: 24, ms: 1400 }, L2: { frames: 24, ms: 1400 }, L3: { frames: 24, ms: 1400 }, L4: { frames: 24, ms: 1400 }, L5: { frames: 24, ms: 1400 }, S: { frames: 24, ms: 1400 }, W: { frames: 24, ms: 1400 } } },
+	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: { H1: { frames: 24, ms: 2000 }, H2: { frames: 24, ms: 2000 }, H3: { frames: 24, ms: 2000 }, H4: { frames: 24, ms: 2000 }, L1: { frames: 24, ms: 2000 }, L2: { frames: 24, ms: 2000 }, L3: { frames: 24, ms: 2000 }, L4: { frames: 24, ms: 2000 }, L5: { frames: 24, ms: 2000 }, S: { frames: 24, ms: 2000 }, W: { frames: 24, ms: 2000 } } },
 	liveRest: [2600, 7500],
 	liveAtRest: ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5', 'S', 'W'],
 	react: { H1: 'nod', H2: 'pop', H3: 'hop', H4: 'swing', L1: 'nod', L2: 'swing', L3: 'pop', L4: 'swing', L5: 'pop', W: 'flare', S: 'jump' },

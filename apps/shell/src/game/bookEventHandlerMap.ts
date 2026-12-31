@@ -29,12 +29,12 @@ import { game, features, numRows, paddingReels, spinPadding, symbols } from './g
 import { tumbleBoard, stateTumble } from './stateTumble.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
-import { stateShell, stateShellDerived, moveClock, type MoveClip } from '../shell/stateShell.svelte';
+import { stateShell, stateShellDerived, moveClock, sprayClock, type MoveClip } from '../shell/stateShell.svelte';
 import { bookAmountToMultiple } from '../shell/format';
 import { audio } from '../shell/audio';
 import { stateRoad } from './road.svelte';
 import { potionFx, fxPalette } from './snowFx';
-import { washFx } from './washFx';
+import { washFx, type Jet } from './washFx';
 import { getSymbolX } from './utils';
 import { SYMBOL_SIZE } from './constants';
 /** Cauldron Queen: where a cell's middle is on the board, its row counting the padding row as the reels do */
@@ -156,23 +156,27 @@ const armedPurchase = () =>
 	features.find((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance');
 const armedFeatureSlot = () => armedPurchase()?.slot;
 
-/** Full Service: where the water leaves her washer, in board units, read off her picture as it stands on this screen */
-const nozzleAt = (): [number, number] => {
+/** Full Service: one reel's wash from the first drop to its number, at normal speed (Dylan, 31 Dec 2026: 1.15 s was too fast to enjoy) */
+const WASH_MS = 1900;
+/** Full Service: where the water leaves her washer and which way it points, in board units, read off her picture on this screen
+ *  (game.nozzle: the tip in each moment of her spraying clip). Her picture is as wide as its box and stands on its bottom edge. */
+const nozzleAt = (): Jet => {
 	const cols = stateGame.board.length;
-	const beside: [number, number] = [(game.character?.side === 'left' ? -0.7 : cols + 0.7) * SYMBOL_SIZE, 2.1 * SYMBOL_SIZE];
+	const beside: Jet = { x: (game.character?.side === 'left' ? -0.7 : cols + 0.7) * SYMBOL_SIZE, y: 2.1 * SYMBOL_SIZE, dx: game.character?.side === 'left' ? 0.8 : -0.8, dy: -0.6 };
 	const root = document.querySelector<HTMLElement>('.dnl');
 	const box = document.querySelector('.character')?.getBoundingClientRect();
-	const [at, canvas] = [game.wash?.nozzle, game.character?.canvas];
-	if (!root || !box?.width || !at || !canvas) return beside;
+	const [track, canvas] = [game.nozzle, game.character?.canvas];
+	if (!root || !box?.width || !track || !canvas) return beside;
 	const css = getComputedStyle(root);
 	const px = (name: string) => parseFloat(css.getPropertyValue(`--board-${name}`));
 	const origin = root.getBoundingClientRect();
-	const scale = Math.min(box.width / canvas[0], box.height / canvas[1]);
-	const x = box.left + box.width / 2 + (at[0] - 0.5) * canvas[0] * scale - origin.left;
-	const y = box.bottom - (1 - at[1]) * canvas[1] * scale - origin.top;
+	const at = Math.max(0, (sprayClock.now?.() ?? track.hold[0]) - track.hold[0]) / track.step;
+	const [a, b] = [track.tips[Math.min(track.tips.length - 1, Math.floor(at))], track.tips[Math.min(track.tips.length - 1, Math.floor(at) + 1)]];
+	const [fx, fy, dx, dy] = a.map((value, i) => value + (b[i] - value) * (at % 1));
+	const tall = (box.width * canvas[1]) / canvas[0];
 	const unit = (cols * SYMBOL_SIZE) / px('width');
-	const spot: [number, number] = [(x - px('left')) * unit, (y - px('top')) * unit];
-	return spot.every(Number.isFinite) ? spot : beside;
+	const spot = { x: (box.left + fx * box.width - origin.left - px('left')) * unit, y: (box.bottom - (1 - fy) * tall - origin.top - px('top')) * unit, dx, dy };
+	return Object.values(spot).every(Number.isFinite) ? spot : beside;
 };
 
 /** Cauldron Queen: true while a Brewing spin is revealed */
@@ -711,19 +715,23 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			if (bookEvent.start && !stateShell.skipping) await waitForTimeout(650 * stateShellDerived.pace());
 			return;
 		}
+		stateShell.spraying = true;
 		stateShellDerived.react(game.wash?.clip ?? 'win');
-		const nozzle = nozzleAt();
+		// she winds up and steps out before any water comes (as long as her clip takes to get there)
+		await waitForTimeout((game.nozzle?.hold[0] ?? 0.1) * 1000 * Math.max(0.5, stateShellDerived.pace()));
 		for (const [n, wash] of bookEvent.washes.entries()) {
 			audio.play('sfx.wildland', 0.8);
 			const pace = stateShellDerived.pace();
-			const washed = washFx.wash(wash.reel, wash.multiplier, 1150 * pace, nozzle);
-			await waitForTimeout(600 * pace);
+			const washed = washFx.wash(wash.reel, wash.multiplier, WASH_MS * pace, nozzleAt);
+			await waitForTimeout(WASH_MS * 0.53 * pace);
 			turn(wash);
 			if (washFx.up(wash.reel)) stateGame.washed = [...stateGame.washed, wash.reel];
 			// (the gauge at its last step stays there however many washes follow)
 			show(Math.max(0, bookEvent.level - (bookEvent.washes.length - 1 - n)));
+			if (n === bookEvent.washes.length - 1) stateShell.spraying = false;
 			await washed;
 		}
+		stateShell.spraying = false;
 		await waitForTimeout(160 * stateShellDerived.pace());
 	},
 	coverUp: async (bookEvent: BookEventOfType<'coverUp'>) => {

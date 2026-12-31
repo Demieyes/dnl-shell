@@ -6,7 +6,7 @@
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
 	import { getContext } from '../game/context';
-	import { stateShell, stateShellDerived, characterThrow, clipClock, moveClock, isSpoken, type MoveClip } from './stateShell.svelte';
+	import { stateShell, stateShellDerived, characterThrow, clipClock, moveClock, sprayClock, isSpoken, type MoveClip } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
 	import { later, noAlphaVideo } from './preload';
 	import { audio } from './audio';
@@ -103,6 +103,27 @@
 			if (moveClock.now === now) moveClock.now = undefined;
 			if (hurrying) hurrying();
 			windBack(id, video);
+		};
+	});
+	// Full Service (game.nozzle): she keeps spraying for as long as there is water. The middle of the clip starts and ends in the same
+	// place, so it goes round; with the water off she goes straight on to stepping back.
+	$effect(() => {
+		const track = game.nozzle;
+		const video = track && clipFor(stateShell.characterClip) === 'spray' ? moveVideos.spray : undefined;
+		if (!track || !video || video.error) return;
+		const [from, to] = track.hold;
+		let frame = 0;
+		const step = () => {
+			frame = requestAnimationFrame(step);
+			const at = video.currentTime;
+			if (stateShell.spraying && at > to - 0.05) video.currentTime = from;
+			else if (!stateShell.spraying && at > from && at < to - 0.05) video.currentTime = to;
+		};
+		frame = requestAnimationFrame(step);
+		sprayClock.now = () => video.currentTime;
+		return () => {
+			cancelAnimationFrame(frame);
+			sprayClock.now = undefined;
 		};
 	});
 	// stateShell.clipRush: something else is due, so the rest of this clip (a move only once its hit is past) is played
