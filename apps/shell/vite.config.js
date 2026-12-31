@@ -69,8 +69,20 @@ const engineRules = () => ({
 	},
 });
 
+// game.uiFont: another face for a game's bar, menu and figures. The shell writes 'Titan One' everywhere, so the face is given that name here.
+const TITAN = '@fontsource/titan-one/400.css';
+const uiFont = () => ({
+	name: 'dnl-ui-font',
+	enforce: 'pre',
+	transform: (code, id) => {
+		if (!definition.uiFont || !id.split('?')[0].endsWith('shell/theme.css')) return;
+		const face = (part) => `@font-face { font-family: 'Titan One'; font-style: normal; font-display: swap; font-weight: 400; src: url('@fontsource/${definition.uiFont}/files/${definition.uiFont}-${part}-400-normal.woff2') format('woff2');`;
+		return code.replace(`@import '${TITAN}';`, '') + `\n${face('latin-ext')} unicode-range: U+0100-02FF, U+1E00-20CF; }\n${face('latin')} unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }\n`;
+	},
+});
+
 export default defineConfig({
-	plugins: [dnlAssets(), dnlDevBooks(), engineRules(), sveltekit()],
+	plugins: [uiFont(), dnlAssets(), dnlDevBooks(), engineRules(), sveltekit()],
 	server: { fs: { allow: [root] } },
 	build: { sourcemap: false },
 });

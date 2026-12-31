@@ -22,6 +22,8 @@
 		"@fontsource/cinzel": "5.2.5",
 		"@fontsource/germania-one": "5.2.5",
 		"@fontsource/mountains-of-christmas": "^5.3.1",
+		"@fontsource/racing-sans-one": "^6.0.0",
+		"@fontsource/russo-one": "^6.0.0",
 		"@fontsource/rye": "^5.3.1",
 		"@fontsource/titan-one": "5.2.5",
 		"@sveltejs/kit": "2.17.3",

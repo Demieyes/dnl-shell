@@ -79,6 +79,12 @@ export type GameDefinition = {
 	spin?: Partial<Record<'normal' | 'turbo' | 'super', Partial<{ reelPreSpinSpeed: number; reelSpinSpeed: number; reelSpinSpeedBeforeBounce: number; reelBounceBackSpeed: number; reelBounceSizeMulti: number; reelSpinDelay: number; reelPaddingMultiplierNormal: number; reelPaddingMultiplierAnticipated: number }>>>;
 	/** Full Service: a show of its own for every win tier (shell/washShow.ts); its sounds are audio.fx 'tier-nice' to 'tier-max' */
 	washShow?: boolean;
+	/** God of Dice: the god's hand throws dice over a winning board (shell/DiceRoll.svelte, dice/*) */
+	diceRoll?: boolean;
+	/** a fontsource package drawn wherever the shell says 'Titan One' (vite.config.js) */
+	uiFont?: string;
+	/** 'anime': slashed shapes and split colours on the bar, the bonus menu and the cards (shell/anime.css) */
+	skin?: 'anime';
 	/** the show behind a big win (WinShow.svelte): fire, fireworks and these symbols thrown about; hero: his clips for the max win */
 	winShow?: { /** how big he stands in the middle, 1 as usual: smaller for a character who jumps (sizeUp: on an upright screen) */ size?: number; sizeUp?: number; /** how far he is raised off the bottom, lying screens (the title then hides his feet) */ lift?: string; toss: string[]; hero?: string[]; /** from this banner up he steps into the middle for a big win too, with these clips */ step?: { from: 'epic' | 'mega' | 'insane'; clips: string[] }; /** 'green': witch fire instead of orange */ /** the light and fire drawn sharp on a big screen */ fine?: boolean; /** she stands higher and the max win's title goes under her face */ raised?: boolean; /** a character drawn small in his clips (room for his wings) stands this much larger there */ grow?: number; fire?: 'green'; /** a flat cartoon's own show in place of the realistic fire: a turning sunburst in these two tones, and drawn confetti for the sparks */ flat?: [string, string]; /** what flies about in the flat show in place of paper scraps */ bits?: 'straw' };
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the

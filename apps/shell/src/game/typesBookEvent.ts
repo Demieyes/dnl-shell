@@ -97,6 +97,8 @@ type FireBoost = { index: number; type: 'fireBoost'; cans: (Position & { value: 
 // Scatter template: bombs on the board when a winning tumble sequence ends multiply its win (in free spins they add
 // to the bomb total, which multiplies); a bonus that starts with super bonus symbols pays their prize at once.
 type BombBlast = { index: number; type: 'bombBlast'; bombs: (Position & { value: number })[]; add: number; total: number; keep?: boolean; from: number; to: number };
+/** God of Dice: 1 to 4 dice thrown over the board, read side by side (`value`); in a bonus every roll adds to `total` */
+type DiceRoll = { index: number; type: 'diceRoll'; dice: number[]; value: number; total: number; keep: boolean; from: number; to: number };
 type BombTotal = { index: number; type: 'bombTotal'; total: number };
 type SuperScatter = { index: number; type: 'superScatter'; positions: Position[]; count: number; amount: number };
 // Made by the shell when a round is resumed part-way through a bonus.
@@ -181,6 +183,7 @@ export type BookEvent =
 	| BrewSpin
 	| BrewEnd
 	| BombBlast
+	| DiceRoll
 	| BombTotal
 	| SuperScatter
 	| Reveal

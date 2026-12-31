@@ -47,6 +47,8 @@
 	import Road from './Road.svelte';
 	import Moves from './Moves.svelte';
 	import WinPunch from './WinPunch.svelte';
+	import './anime.css';
+	import DiceRoll from './DiceRoll.svelte';
 	import Yard from './Yard.svelte';
 	import TeaseHay from './TeaseHay.svelte';
 	import EntranceBarrow from './EntranceBarrow.svelte';
@@ -184,6 +186,7 @@
 	data-hero={game.entrance?.hero || game.entrance?.barrow ? 'swing' : undefined}
 	style:--u="{rect.unit}px"
 	style:--label={game.labelFont ? `'${game.labelFont}'` : undefined}
+	data-skin={game.skin}
 	style:--primary={game.palette.primary}
 	style:--secondary={game.palette.secondary}
 	style:--board-left="{rect.left}px"
@@ -227,6 +230,7 @@
 
 	{#if stateShell.screen === 'game'}
 		<ControlBar />
+		{#if game.diceRoll}<DiceRoll {rect} />{/if}
 		{#if !game.hud?.skipCoin && stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
 			<button type="button" class="skip" class:aside={Boolean(game.hud?.skipAside)} class:gutter={gutterSkip} class:mirrored class:compact={compactSkip} style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (stateShell.askSkip = true)}>Skip bonus</button>
 		{/if}

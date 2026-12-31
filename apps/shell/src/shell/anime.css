@@ -1,0 +1,81 @@
+/* game.skin 'anime' (God of Dice, 31 Dec 2026; Dylan: "Keep the UI and buy/ante menu but use the anime style in it").
+   The same bar, menu and cards in the same places, drawn like the game's logo: cut corners, a hard diagonal split of two
+   tones, a gold edge, ink under it, and manga speed lines behind the menu. Colours come from the game's palette and tones. */
+.dnl[data-skin='anime'] {
+	--cut: 10px;
+	--slash: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+	--fire: linear-gradient(168deg, #ffb01f 0 50%, #f0600c 50.5%);
+	--plum: linear-gradient(168deg, #5a2150 0 50%, #43173c 50.5%);
+	--gold: #ffb51f;
+	--deep: #1c0719;
+}
+
+/* ---------- the bar ---------- */
+.dnl[data-skin='anime'] .hud .bar .menu,
+.dnl[data-skin='anime'] .hud.port .bar .ibtn,
+.dnl[data-skin='anime'] .hud.port .bar .betm,
+.dnl[data-skin='anime'] .hud.port .bar .betp {
+	background: var(--plum);
+	color: var(--gold);
+	border-radius: 0;
+	clip-path: var(--slash);
+	box-shadow: inset 0 0 0 2px var(--gold);
+	--cut: 16%;
+}
+.dnl[data-skin='anime'] .hud.land .bar .rowbg { background: var(--plum); border-radius: 0; box-shadow: inset 0 0 0 2px var(--gold); --cut: calc(var(--k) * 11); clip-path: var(--slash); }
+.dnl[data-skin='anime'] .hud.land .bar .cell { color: var(--gold); border-radius: 0; }
+.dnl[data-skin='anime'] .hud.land .bar .cell:active:not(:disabled) { background: #ffb51f33; }
+.dnl[data-skin='anime'] .hud .bar .turbo.is-on { background: var(--fire) !important; color: #fff !important; }
+.dnl[data-skin='anime'] .hud .bar .turbo.is-super { background: linear-gradient(168deg, #ff4f9a 0 50%, #c4125e 50.5%) !important; color: #fff !important; }
+.dnl[data-skin='anime'] .hud .bar .spin {
+	background: var(--fire);
+	color: #fff;
+	box-shadow: 0 0 0 calc(var(--spinD) * 0.028) var(--deep), 0 0 0 calc(var(--spinD) * 0.062) var(--gold), 0 0 0 calc(var(--spinD) * 0.086) var(--deep), inset 0 calc(var(--spinD) * 0.02) 0 #ffe7a8;
+}
+.dnl[data-skin='anime'] .hud .bar .spin svg { filter: drop-shadow(0 calc(var(--spinD) * 0.022) 0 #7a2204); }
+.dnl[data-skin='anime'] .hud .bar .spin .cnt { background: var(--deep); border-radius: 0; clip-path: var(--slash); --cut: 14%; }
+.dnl[data-skin='anime'] .hud .amount span { color: var(--gold); }
+.dnl[data-skin='anime'] .hud.port .pbox { border-radius: 0; background: linear-gradient(168deg, #43173c 0 50%, #2f0f2b 50.5%); box-shadow: inset 0 0 0 1.5px #ffb51f99; --cut: calc(var(--pu) * 6); clip-path: var(--slash); }
+.dnl[data-skin='anime'] .hud .coinlabel.ribbon { border-radius: 0 !important; background: var(--deep) !important; clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%); }
+.dnl[data-skin='anime'] .hud .pop { border-radius: 0; border: 0; background: #2f0f2b; box-shadow: inset 0 0 0 2px var(--gold); --cut: 14px; clip-path: var(--slash); font-family: 'Titan One', sans-serif; }
+.dnl[data-skin='anime'] .hud .pop .opt, .dnl[data-skin='anime'] .hud .pop .cta { border-radius: 0; --cut: 8px; clip-path: var(--slash); font-family: 'Titan One', sans-serif; font-weight: 400; }
+.dnl[data-skin='anime'] .hud .pop .opt { background: var(--plum); }
+.dnl[data-skin='anime'] .hud .pop .opt.is-selected, .dnl[data-skin='anime'] .hud .pop .cta { background: var(--fire); color: #fff; box-shadow: none; }
+.dnl[data-skin='anime'] .hud .pop .lbl, .dnl[data-skin='anime'] .hud .pop .item { font-family: 'Titan One', sans-serif; font-weight: 400; }
+.dnl[data-skin='anime'] .hud .pop .lbl { color: var(--gold); font-size: 13px; }
+
+/* ---------- the bonus menu and its check sheet ---------- */
+.dnl[data-skin='anime'] .dlg .panel.framed {
+	border-radius: 0;
+	background:
+		radial-gradient(ellipse at 50% 46%, #35112f 0 34%, transparent 62%),
+		repeating-conic-gradient(from 3deg at 50% 46%, #4d1c45 0 1.1deg, #35112f 1.1deg 4.7deg, #45183e 4.7deg 5.3deg, #35112f 5.3deg 9deg);
+	background-clip: padding-box;
+}
+.dnl[data-skin='anime'] .dlg .close,
+.dnl[data-skin='anime'] .dlg .arrow { border-radius: 0; background: var(--fire); color: #fff; --cut: calc(var(--f) * 9); clip-path: var(--slash); box-shadow: none; }
+.dnl[data-skin='anime'] .dlg .close { background: var(--plum); box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold); }
+.dnl[data-skin='anime'] .dlg .title { font-size: calc(var(--f) * 19); }
+.dnl[data-skin='anime'] .dlg .tabs button { border-radius: 0 !important; background: var(--plum); transform: skewX(-16deg); }
+.dnl[data-skin='anime'] .dlg .tabs button > span { display: inline-block; transform: skewX(12deg); }
+.dnl[data-skin='anime'] .dlg .tabs button.on { background: var(--fire); box-shadow: inset 0 0 0 calc(var(--f) * 2) #ffe7a8; text-shadow: 0 calc(var(--f) * 2) 0 #7a2204; }
+.dnl[data-skin='anime'] .dlg .go { border-radius: 0; border: 0; background: var(--fire); --cut: calc(var(--f) * 15); clip-path: var(--slash); box-shadow: inset 0 0 0 calc(var(--f) * 3) #ffe08a; text-shadow: 0 calc(var(--f) * 2.5) 0 #7a2204; font-size: calc(var(--f) * 24); }
+.dnl[data-skin='anime'] .dlg .go.wide b { font-size: calc(var(--f) * 25); }
+.dnl[data-skin='anime'] .dlg .no { border-radius: 0; background: var(--plum); --cut: calc(var(--f) * 15); clip-path: var(--slash); font-size: calc(var(--f) * 22); }
+.dnl[data-skin='anime'] .dlg .bet { border-radius: 0; background: linear-gradient(168deg, #43173c 0 50%, #2a0c26 50.5%); --cut: calc(var(--f) * 15); clip-path: var(--slash); }
+.dnl[data-skin='anime'] .dlg .dots i { border-radius: 0; transform: skewX(-24deg); }
+/* the cards: a slashed gold frame in place of planks and bolts, with the dice's red pip in two corners */
+.dnl[data-skin='anime'] .dlg .face { border-radius: 0; --cut: calc(var(--w) * 0.11); clip-path: polygon(var(--cut) 0, 104% 0, 104% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, calc(100% - var(--cut)) 110%, -5% 110%, -5% 60%, 0 60%, 0 var(--cut)); background: linear-gradient(135deg, #1c0719 calc(var(--w) * 0.088), transparent 0), linear-gradient(315deg, #1c0719 calc(var(--w) * 0.088), transparent 0), linear-gradient(168deg, #ffd56a 0 38%, #ffb51f 38.3% 62%, #e07a10 62.3%); box-shadow: inset 0 0 0 calc(var(--w) * 0.012) #1c0719; }
+.dnl[data-skin='anime'] .dlg .face::after { --bolt: radial-gradient(circle at 42% 38%, #ff9a8a 0 12%, #f01a14 26% 52%, #1c0719 56% 70%, transparent 72%); background: var(--bolt) 98% 1.8%, var(--bolt) 2% 98.2%; background-size: calc(var(--w) * 0.05) calc(var(--w) * 0.05); background-repeat: no-repeat; border-radius: 0; }
+.dnl[data-skin='anime'] .dlg .pic { border-radius: 0; inset: calc(var(--w) * 0.05); --cut: calc(var(--w) * 0.095); clip-path: var(--slash); box-shadow: none; }
+.dnl[data-skin='anime'] .dlg .face:not([data-at='0']) { background: linear-gradient(168deg, #7b6a76 0 50%, #5e4d5a 50.5%); }
+.dnl[data-skin='anime'] .dlg .face.lit { filter: drop-shadow(0 0 calc(var(--f) * 7) #ffd31a); }
+.dnl[data-skin='anime'] .dlg .name { width: 122%; left: -11%; }
+.dnl[data-skin='anime'] .dlg .tag > span { background: #1c0719; color: #fff3df; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); font-size: calc(var(--w) * 0.056); }
+.dnl[data-skin='anime'] .dlg .ticket { border-radius: 0; --cut: calc(var(--f) * 16); clip-path: var(--slash); background: linear-gradient(168deg, #fff3df 0 62%, #ffd9a0 62.3%); }
+.dnl[data-skin='anime'] .dlg .facts span { border-radius: 0; clip-path: polygon(calc(var(--f) * 7) 0, 100% 0, calc(100% - var(--f) * 7) 100%, 0 100%); padding-left: calc(var(--f) * 15); padding-right: calc(var(--f) * 15); }
+
+/* ---------- the bonus card: his storm is gold and magenta ---------- */
+.dnl[data-skin='anime'] .start.storm .strikes .glow { stroke: #ff3ca6; }
+.dnl[data-skin='anime'] .start.storm .strikes .core { stroke: #ffe9a8; }
+.dnl[data-skin='anime'] .start.storm .box { border-radius: 0; --cut: calc(6 * var(--c)); clip-path: var(--slash); background: linear-gradient(168deg, #5a2150f2 0 50%, #2a0c26f2 50.4%); box-shadow: inset 0 0 0 calc(1 * var(--c)) #ffb51f; }

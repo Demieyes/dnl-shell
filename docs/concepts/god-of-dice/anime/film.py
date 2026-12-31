@@ -45,7 +45,7 @@ def board(t,pulse=0,dim=0,win='$0.00',char=True):
     if char: o.paste(ch,(W-ch.width+36,H-ch.height+4+int(7*math.sin(t*2.4))),ch)
     put(o,num(win,46),855,1012); return o
 def hand(i,z=1,sx=0,sy=0):
-    p=Image.open(f'mf/{i:03d}.png').convert('RGB'); w,h=int(W*z),int(H*z); p=p.resize((w,h),Image.BICUBIC); fx,fy=.46,.55; x=int((w-W)*fx+sx); y=int((h-H)*fy+sy); x=max(0,min(w-W,x)); y=max(0,min(h-H,y)); return p.crop((x,y,x+W,y+H))
+    p=Image.open(f'mf1/{i:03d}.png').convert('RGB'); w,h=int(W*z),int(H*z); p=p.resize((w,h),Image.BICUBIC); fx,fy=.46,.55; x=int((w-W)*fx+sx); y=int((h-H)*fy+sy); x=max(0,min(w-W,x)); y=max(0,min(h-H,y)); return p.crop((x,y,x+W,y+H))
 def lines(o,cx,cy,k,col=(255,255,255)):
     d=ImageDraw.Draw(o,'RGBA'); R=random.Random(k)
     for _ in range(46):
@@ -64,25 +64,25 @@ def ring(o,cx,cy,k):
     if not 0<k<1: return
     d=ImageDraw.Draw(o,'RGBA'); r=90+250*eo(k); a=int(255*(1-k)); d.ellipse((cx-r,cy-r*.42,cx+r,cy+r*.42),outline=(255,230,150,a),width=int(26*(1-k))+2)
     for q in range(9): t=q*.7+cx; x,y=cx+math.cos(t)*r*1.1,cy+math.sin(t)*r*.55-60*math.sin(k*3); s=16*(1-k); d.polygon([(x,y-s),(x+s*.5,y),(x,y+s),(x-s*.5,y)],fill=(255,190,60,a))
-def film(dice,base,out,fps=30,total=5.4):
+def film(dice,base,out,fps=30,total=5.6):
     mult=int(''.join(map(str,dice))); n=len(dice); amt=base*mult; cx0=BX+C[0]*3; cy=BY+C[1]*2.05; gap={1:0,2:270,3:240,4:212}[n]; sz={1:300,2:280,3:250,4:225}[n]
-    X=[cx0+(i-(n-1)/2)*gap for i in range(n)]; TL=[3.22+.13*i for i in range(n)]; ts=TL[-1]+.34; fx=[(.12,.95),(.42,1.08),(.72,1.05),(.02,.7)]
+    X=[cx0+(i-(n-1)/2)*gap for i in range(n)]; TL=[3.38+.13*i for i in range(n)]; ts=TL[-1]+.34; fx=[(.12,.95),(.42,1.08),(.72,1.05),(.02,.7)]
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(fps),'-i','-','-c:v','libx264','-crf','17','-pix_fmt','yuv420p',out],stdin=subprocess.PIPE)
     for f in range(int(total*fps)):
         t=f/fps; R=random.Random(f)
         def hs(t):
-            if t<1.92:
-                k=(t-.9)/1.0; sh=5+16*k; return hand(int(12+k*32),1.34-.30*eo((t-.9)/.3)+.05*k,R.uniform(-sh,sh)*2,R.uniform(-sh,sh))
-            i=min(104,int(78+(t-2.03)*26)); z=1.03+.13*(1-eo((t-2.03)/.35)); sh=20*(1-min(1,(t-2.03)/.4)); o=hand(i,z,R.uniform(-sh,sh),R.uniform(-sh,sh))
-            if t<2.3: lines(o,W*.46,H*.58,f)
+            if t<1.86:
+                k=(t-.9)/.96; sh=5+16*k; return hand(int(42+k*25),1.34-.30*eo((t-.9)/.3)+.05*k,R.uniform(-sh,sh)*2,R.uniform(-sh,sh))
+            i=min(112,int(69+(t-1.96)*27)); z=1.03+.10*(1-eo((t-1.96)/.5)); sh=18*(1-min(1,(t-1.96)/.5)); o=hand(i,z,R.uniform(-sh,sh),R.uniform(-sh,sh))
+            if 2.1<t<2.45: lines(o,W*.46,H*.58,f)
             for j in range(n):
-                k=(t-2.28-j*.07)/.5
+                k=(t-2.42-j*.07)/.5
                 if 0<k<1:
                     e=k**1.7; s=60+620*e; q=fit(sym[f'd{1+(f*2+j*3)%6}'],s,s).rotate((f*47+j*90)%360,resample=Image.BICUBIC,expand=True); tx,ty=fx[j]; x=W*(.46+(tx-.46)*e*1.25); y=H*(.6+(ty-.6)*e*1.25)
                     d=ImageDraw.Draw(o,'RGBA'); dx,dy=x-W*.46,y-H*.6; L0=math.hypot(dx,dy)+1; ux,uy=-dy/L0,dx/L0; w=s*.36; d.polygon([(W*.46,H*.6),(x+ux*w,y+uy*w),(x-ux*w,y-uy*w)],fill=(255,170,30,130)); d.polygon([(W*.46,H*.6),(x+ux*w*.5,y+uy*w*.5),(x-ux*w*.5,y-uy*w*.5)],fill=(255,244,190,170)); put(o,q,x,y)
             return o
         def bs(t):
-            o=board(t,.5 if t<ts else 1,.95 if t<4.7 else .5,'$%s'%format(base if t<ts+.25 else base+(amt-base)*eo((t-ts-.25)/.7),',.2f'))
+            o=board(t,.5 if t<ts else 1,.95 if t<4.9 else .5,'$%s'%format(base if t<ts+.25 else base+(amt-base)*eo((t-ts-.25)/.7),',.2f'))
             for j in range(n):
                 k=(t-TL[j]+.32)/.32
                 if k<=0: continue
@@ -103,14 +103,14 @@ def film(dice,base,out,fps=30,total=5.4):
             return o
         if t<.9: o=board(t,1,.75*eo((t-.15)/.3),'$%.2f'%base)
         elif t<1.1: o=wipe(board(t,1,.75,'$%.2f'%base),hs(t),(t-.9)/.2+.05)
-        elif t<1.92: o=hs(t)
-        elif t<2.03: o=impact(46 if t<1.97 else 79,t<1.97)
-        elif t<2.82: o=hs(t)
-        elif t<2.9: o=Image.blend(hs(t),Image.new('RGB',(W,H),(255,248,220)),.55+.45*(t-2.82)/.08)
-        elif t<3.02: o=Image.blend(Image.new('RGB',(W,H),(255,248,220)),bs(t),(t-2.9)/.12)
+        elif t<1.86: o=hs(t)
+        elif t<1.96: o=impact(66 if t<1.91 else 68,t<1.91)
+        elif t<2.98: o=hs(t)
+        elif t<3.06: o=Image.blend(hs(t),Image.new('RGB',(W,H),(255,248,220)),.55+.45*(t-2.98)/.08)
+        elif t<3.18: o=Image.blend(Image.new('RGB',(W,H),(255,248,220)),bs(t),(t-3.06)/.12)
         else: o=bs(t)
         p.stdin.write(o.convert('RGB').tobytes())
     p.stdin.close(); p.wait()
 if __name__=='__main__':
     board(0,0,0,'$0.00').save('God-Of-Dice-Anime-Board.png')
-    if 'still' not in sys.argv: film([2,5],2,'r2.mp4'); film([4,6,3,1],.5,'r4.mp4',total=5.8)
+    if 'still' not in sys.argv: film([2,5],2,'r2.mp4'); film([4,6,3,1],.5,'r4.mp4',total=6.0)

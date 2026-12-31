@@ -45,7 +45,7 @@ def frames(game):
     print(' '.join(f'{i}({screens[i][0]})' for i in ids), '->', out, '(m = magenta screen: say "flat pure magenta" in its prompt)')
 
 
-def key(rgb, screen='green'):
+def key(rgb, screen='green', square=False):
     """The screen colour off (soft edge, spill removed), with a round fade at the border so a splash never shows a
     square. Green: green above red and blue; magenta: red and blue above green."""
     rgb = rgb.astype(np.int16)
@@ -77,7 +77,9 @@ def key(rgb, screen='green'):
     h, w = a.shape
     yy, xx = np.mgrid[0:h, 0:w]
     rr = np.hypot(xx - (w - 1) / 2, yy - (h - 1) / 2) / (w / 2)
-    a = (a * np.clip((1.0 - rr) / 0.16, 0, 1)).astype(np.uint8)
+    # screens.json "_square": true: a big move may use the picture's corners, only its very edge fades (God of Dice)
+    edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy)) / (0.03 * w) if square else (1.0 - rr) / 0.16
+    a = (a * np.clip(edge, 0, 1)).astype(np.uint8)
     return np.dstack([r, g, b, a]).astype(np.uint8)
 
 
@@ -122,7 +124,7 @@ def sheets(game):
         pick = [keep[round(i * (len(keep) - 1) / (COLS * ROWS - 1))] for i in range(COLS * ROWS)]
         sheet = Image.new('RGBA', (COLS * FRAME, ROWS * FRAME), (0, 0, 0, 0))
         for i, fr in enumerate(pick):
-            cell = Image.fromarray(key(fr, screens.get(sid, 'green')), 'RGBA').resize((FRAME, FRAME), Image.LANCZOS)
+            cell = Image.fromarray(key(fr, screens.get(sid, 'green'), bool(screens.get('_square'))), 'RGBA').resize((FRAME, FRAME), Image.LANCZOS)
             sheet.paste(cell, ((i % COLS) * FRAME, (i // COLS) * FRAME))
         sheet.save(os.path.join(out, sid + '.webp'), quality=85, method=5)
         # played a little faster than filmed (as Goat's), at most 2 s

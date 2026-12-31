@@ -27,6 +27,7 @@ import { playBookEvent } from './utils';
 import { stateGame, stateGameDerived, planLandingSounds, endTease } from './stateGame.svelte';
 import { game, features, numRows, paddingReels, spinPadding, symbols } from './gameConfig';
 import { tumbleBoard, stateTumble } from './stateTumble.svelte';
+import { playRoll, freshRolls } from './diceStage.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
 import { stateShell, stateShellDerived, moveClock, sprayClock, type MoveClip } from '../shell/stateShell.svelte';
@@ -193,6 +194,7 @@ const tierKey = (count: number) => game.bonus.tierOf?.[count] ?? count;
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	...yardHandlers,
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
+		if (game.diceRoll && bookEvent.gameType === 'basegame') freshRolls();
 		// In a bonus the RGS is told which spin the player has reached, so a reload resumes there.
 		if (checkIsMultipleRevealEvents({ bookEvents })) recordBookEvent({ bookEvent });
 
@@ -389,6 +391,21 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const inBonus = stateGame.gameType === 'freegame';
 		// `keep: false`: a bonus whose bombs count for their own spin only (Hot Mess), so nothing goes on the total sign
 		await tumbleBoard.blast(bookEvent.bombs, bookEvent.from, bookEvent.to, inBonus && bookEvent.keep !== false ? bookEvent.total : null);
+	},
+	diceRoll: async (bookEvent: BookEventOfType<'diceRoll'>) => {
+		if (stateShell.skipping) {
+			stateShell.spinWin = bookEvent.to;
+			if (bookEvent.keep) await tumbleBoard.setMult(bookEvent.total, true);
+			return;
+		}
+		// he punches the sky first, and the hand answers him
+		if (game.character?.extras?.includes('boom')) {
+			stateShellDerived.react('boom');
+			await waitForTimeout(620 * stateShellDerived.pace());
+		}
+		stateShell.hurry = false;
+		await playRoll({ dice: bookEvent.dice, value: bookEvent.value, total: bookEvent.total, keep: bookEvent.keep, from: bookEvent.from, to: bookEvent.to });
+		stateShell.spinWin = bookEvent.to;
 	},
 	bombTotal: async (bookEvent: BookEventOfType<'bombTotal'>) => {
 		// the bonus starts with a bomb total already on the sign (the bigger bonuses)
