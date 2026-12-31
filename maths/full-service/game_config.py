@@ -1,4 +1,4 @@
-"""Full Service: 5x4, 1,024 ways, Pressure Wash (a washer turns its whole reel wild with a multiplier), four modes."""
+"""Full Service: 5x4, 1,024 ways, Pressure Wash (a washer turns its whole reel wild with a multiplier), six modes."""
 
 import os
 from src.config.config import Config
@@ -7,6 +7,12 @@ from src.config.betmode import BetMode
 
 # What a washed reel's multiplier can be, and how often each comes up (parts). In the bonus nothing below the gauge comes up.
 MULTS = {2: 700, 3: 210, 5: 65, 10: 18, 20: 5, 50: 1.5, 100: 0.5}
+# The special spins: how many reels she is sure to wash, which reels those are (parts; reel 0 never has a washer), and what each
+# multiplier comes to there: nothing under the first one listed.
+SPECIALS = {
+    "double": {"reels": {(1, 2): 62, (1, 3): 22, (2, 3): 10, (1, 4): 6}, "mults": {3: 420, 5: 300, 10: 160, 20: 80, 50: 28, 100: 12}},
+    "triple": {"reels": {(1, 2, 3): 70, (1, 2, 4): 20, (1, 3, 4): 10}, "mults": {2: 550, 3: 260, 5: 110, 10: 46, 20: 20, 50: 10, 100: 4}},
+}
 # The pressure gauge: the least multiplier a wash can give, by its step. Every wash in the bonus turns it up one step,
 # so every third wash raises the least multiplier: 2x, 3x, 5x, 10x, 20x.
 GAUGE = [2, 2, 2, 3, 3, 3, 5, 5, 5, 10, 10, 10, 20]
@@ -62,6 +68,7 @@ class GameConfig(Config):
         self.special_symbols = {"wild": ["W"], "scatter": ["S"], "multiplier": []}
 
         self.wash_mults = MULTS
+        self.specials = SPECIALS
         self.gauge = GAUGE
         self.bonus_tiers = BONUS_TIERS
         self.royal_floor = 1000  # the least the five-ticket bonus pays, in bets (gamestate.run_spin)
@@ -71,7 +78,7 @@ class GameConfig(Config):
         }
         self.anticipation_triggers = {self.basegame_type: 2, self.freegame_type: 99}
 
-        self.reels = {name: self.read_reels_csv(os.path.join(self.reels_path, f"{name}.csv")) for name in ("BR0", "FR0", "CR0")}
+        self.reels = {name: self.read_reels_csv(os.path.join(self.reels_path, f"{name}.csv")) for name in ("BR0", "FR0", "CR0", "SR0", "SC0")}
         # what the reels show while they spin
         self.padding_reels[self.basegame_type] = self.reels["BR0"]
         self.padding_reels[self.freegame_type] = self.reels["FR0"]
@@ -95,6 +102,13 @@ class GameConfig(Config):
             return BetMode(name=name, cost=cost, rtp=self.rtp, max_win=self.wincap, auto_close_disabled=False,
                            is_feature=feature, is_buybonus=buy, distributions=distributions)
 
+        # one spin with a set number of washed reels; no tickets on these reels
+        spin_reels = {"reel_weights": {self.basegame_type: {"SR0": 1}, self.freegame_type: {"FR0": 1}}, "force_freegame": False}
+        def special(quota):
+            return [Distribution(criteria="wincap", quota=quota, win_criteria=self.wincap, conditions={
+                        "reel_weights": {self.basegame_type: {"SC0": 1}, self.freegame_type: {"FR0": 1}}, "force_freegame": False, "force_wincap": True}),
+                    Distribution(criteria="special", quota=1 - quota, conditions={**spin_reels, "force_wincap": False})]
+
         self.bet_modes = [
             mode("base", 1.0, [wincap(0.001), bonus("royal", 0.01, 5), bonus("super", 0.03, 4), bonus("freegame", 0.1, 3), zero, basegame]),
             # Extra Suds: tickets land far more often, the reels are the same
@@ -102,4 +116,7 @@ class GameConfig(Config):
             # the two bonus buys
             mode("swarm", 100.0, [wincap(0.002), bonus("freegame", 0.998, 3)], feature=False, buy=True),
             mode("super", 300.0, [wincap(0.002), bonus("super", 0.998, 4)], feature=False, buy=True),
+            # the two special spins: two reels washed for certain, and three
+            mode("double", 250.0, special(0.001)),
+            mode("triple", 1000.0, special(0.002)),
         ]

@@ -38,3 +38,7 @@ def save(cv, name, wide): im = Image.fromarray(cv.clip(0, 255).astype(np.uint8))
 c = sign(1300, 330, (196, 26, 38), (238, 74, 74), True); words(c, 'WIN UP TO', 84, 362, 160, CREAM, (110, 14, 22)); words(c, '25,000x', 128, 878, 156, GOLD, (110, 14, 22)); save(c, 'sign-max', 1100)
 c = sign(900, 210, (12, 108, 124), (44, 168, 182)); words(c, 'PRESSURE WASH', 92, 450, 100, CREAM, (8, 60, 72)); save(c, 'tag-1', 760)
 c = sign(900, 210, (120, 20, 92), (206, 58, 148)); words(c, 'MIDNIGHT WASH', 92, 450, 100, CREAM, (70, 10, 58)); save(c, 'tag-2', 760)
+# the two washed spins' names, in the size of the painted ones (titles/feature-N.png is 1000 x 300)
+for slot, text, face, lit, side in ((4, 'DOUBLE WASH', (12, 108, 124), (44, 168, 182), (8, 60, 72)), (5, 'TRIPLE WASH', (196, 26, 38), (238, 74, 74), (110, 14, 22))):
+    c = sign(1300, 330, face, lit, True); words(c, text, 142, 650, 156, GOLD, side); im = Image.fromarray(c.clip(0, 255).astype(np.uint8)); im = im.crop(im.getbbox()); k = min(980 / im.width, 280 / im.height)
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); cv = Image.new('RGBA', (1000, 300)); cv.paste(im, ((1000 - im.width) // 2, (300 - im.height) // 2)); cv.save(A + f'titles/feature-{slot}.png')

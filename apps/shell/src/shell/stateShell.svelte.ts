@@ -60,6 +60,8 @@ export const stateShell = $state({
 	clipSquash: 0,
 	/** the time (performance.now) by which the clip playing should have ended; 0: at its own speed */
 	clipRush: 0,
+	/** game.character.calm: something is about to happen, so the resting clip goes on to its standing pose a little faster */
+	idleRush: false,
 	/** the next spin of this round has a move in it */
 	moveNext: false,
 	/** how many bonus symbols started the bonus being played: it picks the bonus's look (game.bonus.looks) */
@@ -279,7 +281,34 @@ let teasing = false;
 
 /** Plays a character reaction once; the Character component returns to idle. A reaction never cuts in on a
  *  bigger one still playing; the tease gives way to whatever the spin turns out to be (bonus, win or let-down). */
+// game.character.calm (Dylan, 31 Dec 2026: "limit those to only a few triggers"): three reactions and no more. A nod for a line win,
+// and only if she is standing at rest; her move (the spray); and the celebration, for a bonus and the great wins. One never cuts into
+// another: it starts as she passes through the pose every clip begins and ends in, so no two poses are ever seen at once.
+const CALM: Partial<Record<CharacterClip, CharacterClip | null>> = { win: 'smallwin', bonus: 'bigwin', max: 'bigwin', tease: null, anticipate: null, letdown: null, idle2: null, idle3: null };
+const AT_REST = 6;
+const atRest = () => stateShell.characterClip === 'idle' && (gapAt() ?? 0) <= AT_REST;
+let turn = 0;
+/** Resolves as she stands at rest, or after `ms` at the latest. */
+const rested = async (ms: number) => {
+	const until = performance.now() + ms;
+	stateShell.idleRush = true;
+	stateShell.clipRush = until;
+	while (!atRest() && performance.now() < until && !stateShell.skipping) await wait(16);
+	stateShell.idleRush = false;
+	stateShell.clipRush = 0;
+};
+const calmly = async (asked: CharacterClip) => {
+	const clip = CALM[asked] === undefined ? asked : CALM[asked];
+	// (one still on its way over a slow line is left out rather than shown half loaded)
+	if (!clip || moveClock.ready?.(clip) === false) return;
+	if (clip === 'smallwin') return void (atRest() && show(clip));
+	const mine = (turn += 1);
+	await rested(clip === 'spray' ? 900 : 2600);
+	if (mine === turn && stateShell.characterClip !== clip) show(clip);
+};
+
 const react = (asked: Exclude<CharacterClip, 'idle'>) => {
+	if (game.character?.calm) return void calmly(asked);
 	const now = stateShell.characterClip;
 	if (asked === 'tease' && now === 'sayone') return;
 	const clip = spokenFor(asked);
@@ -333,6 +362,7 @@ export const stateShellDerived = {
 	react,
 	clipEnded,
 	clipFree,
+	rested,
 	endTeaseClip,
 };
 

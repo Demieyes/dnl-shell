@@ -31,6 +31,17 @@ In ChatGPT through Dylan's Chrome, at his request, one prompt at a time in the c
 
 ## Log
 
+- 31 Dec 2026, second version, after Dylan's look at test version 1 ("the animations are still just not good on the character ... arent fluid",
+  "limit those to only a few triggers", "2 full reel and 3 full reel spins", "spray multiple spots at a time", "optimize it to pay"):
+  - Her clips are filmed now (Kling 4.5 on Layer, on his approval of up to 200 credits; 177 spent): rest, nod, spray, celebration. All four
+    start and end on one picture. `source/tools/make_films.py` cuts them out of the green; the painted in-between clips and their tool are gone.
+  - `character.calm`: a nod for a line win, the spray for a wash, one celebration for a bonus and the great wins. None starts until she is
+    passing her standing pose; the tease, let-down and spin beats are gone.
+  - Every washed reel gets its own jet, all at once.
+  - Double Wash (250x) and Triple Wash (1,000x). Maths weighed again: 1,000x+ about 2 to 2.5 times as often, return still 96.70%.
+  - Found on the way: the clip loader waited 6 s for each clip that does not exist; the max win show used a clip that was gone.
+  - Not done: harsh review, a real phone, side by side with top games, his choice of songs, the name check on Stake.
+
 - 31 Dec 2026, afternoon: sounds, win shows, numbers, signs, films, cards. Caught by the studio's own checks and fixed: the white foam read
   as grey (now pink, turquoise, yellow), the frame's bolts were shaved by the picture's edge, she stood too still at rest (she now wipes
   her brow), she stood over the first reel on 1024x768, a losing spin took 3.2 s.

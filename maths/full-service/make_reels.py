@@ -2,6 +2,8 @@
 
 BR0  main game: paying symbols, the washer (W) on reels 2-5, tickets (S) on every reel; never a washer and a ticket in one view
 FR0  Midnight Wash: paying symbols and the washer on reels 2-5, no tickets
+SR0  the special spins: paying symbols only; the washers are placed on it (game_executables.place_washers)
+SC0  their max-win rounds: SR0 with more sports cars
 CR0  the max-win bonus: FR0 with more washers
 """
 import csv, random
@@ -43,3 +45,5 @@ if __name__ == "__main__":
     write("BR0", [strip(rnd, {"S": 3, "W": 1} if reel else {"S": 3}) for reel in range(5)])
     write("FR0", [strip(rnd, {"W": (0, 6, 6, 1, 1)[reel]} if reel else {"H4": 2}) for reel in range(5)])
     write("CR0", [strip(rnd, {"W": 14} if reel else {"H1": 14}) for reel in range(5)])
+    write("SR0", [strip(random.Random(77 + reel), {}) for reel in range(5)])
+    write("SC0", [strip(random.Random(177 + reel), {"H1": 14}) for reel in range(5)])

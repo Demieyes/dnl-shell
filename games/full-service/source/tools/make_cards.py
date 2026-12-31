@@ -30,9 +30,18 @@ def supers():
     cv = scene('14', (560, 0, 1470, 960), (W, H)); w = Image.open(OUT + 'symbols/wash.png').convert('RGBA'); put(cv, w, 560, 90, 330, 8); put(cv, w, 560, 640, 330, -8); put(cv, pose('11'), 900, 370, 440)
     for i, x, y, h in ((3, 110, 690, 210), (2, 620, 700, 230)): put(cv, F(i), h, x, y)
     return cv
-for slot, fn in ((1, suds), (7, midnight), (8, supers)):
+wash = lambda: Image.open(OUT + 'symbols/wash.png').convert('RGBA')
+def double():
+    cv = scene('3', (0, 60, 910, 1020), (W, H)); put(cv, wash(), 690, 420, 350, -4); put(cv, wash(), 690, 610, 350, 4); put(cv, pose('2'), 820, 230, 450)
+    for i, x, y, h in ((1, 80, 690, 210), (2, 620, 690, 240)): put(cv, F(i), h, x, y)
+    return cv
+def triple():
+    cv = scene('14', (120, 60, 1030, 1020), (W, H)); [put(cv, wash(), 700, x, 330, r) for x, r in ((110, 6), (360, 0), (610, -6))]; put(cv, pose('11'), 800, 360, 480)
+    for i, x, y, h in ((3, 90, 690, 230), (1, 630, 690, 230)): put(cv, F(i), h, x, y)
+    return cv
+for slot, fn in ((1, suds), (4, double), (5, triple), (7, midnight), (8, supers)):
     im = fn(); im.save(OUT + f'cards/deck-{slot}.jpg', quality=92); im.crop((0, 90, 720, 540)).resize((640, 400), Image.LANCZOS).save(OUT + f'cards/feature-{slot}.jpg', quality=92)
-    if slot > 1: im.crop((0, 90, 720, 540)).resize((640, 400), Image.LANCZOS).save(OUT + f'cards/callout-{slot - 6}.jpg', quality=92)
+    if slot > 6: im.crop((0, 90, 720, 540)).resize((640, 400), Image.LANCZOS).save(OUT + f'cards/callout-{slot - 6}.jpg', quality=92)
 # the panel's frame: the reel frame cut to a nine-slice, corners of 150 in 400
 f = Image.open(OUT + 'frame/reels.png').convert('RGBA'); k = 1.5; f = f.resize((round(f.width * k), round(f.height * k)), Image.LANCZOS); n = Image.new('RGBA', (400, 400)); w, h = f.size
 for (sx, dx) in ((0, 0), (w - 150, 250)):

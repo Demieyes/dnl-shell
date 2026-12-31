@@ -170,7 +170,7 @@ const nozzleAt = (): Jet => {
 	const css = getComputedStyle(root);
 	const px = (name: string) => parseFloat(css.getPropertyValue(`--board-${name}`));
 	const origin = root.getBoundingClientRect();
-	const at = Math.max(0, (sprayClock.now?.() ?? track.hold[0]) - track.hold[0]) / track.step;
+	const at = Math.max(0, (sprayClock.now?.() ?? 0) - (track.from ?? track.hold[0])) / track.step;
 	const [a, b] = [track.tips[Math.min(track.tips.length - 1, Math.floor(at))], track.tips[Math.min(track.tips.length - 1, Math.floor(at) + 1)]];
 	const [fx, fy, dx, dy] = a.map((value, i) => value + (b[i] - value) * (at % 1));
 	const tall = (box.width * canvas[1]) / canvas[0];
@@ -206,6 +206,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (bookEvent.gameType === 'basegame') lastBats = [];
 		// Bad Ink: a new round starts with nothing covered (the meter goes; a bonus or a special spin puts it back)
 		if (bookEvent.gameType === 'basegame') stateShell.cover = null;
+		// (she makes her way back to her standing pose while the reels turn, if this spin has something for her to do)
+		if (game.character?.calm) stateShell.idleRush = (next < 0 ? after : after.slice(0, next)).some((event) => event.type === 'freeSpinTrigger' || (event.type === 'pressureWash' && event.washes.length > 0));
 		if (game.wash) {
 			washFx.clear(!stateShell.skipping);
 			stateGame.washed = [];
@@ -417,7 +419,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const per = enhancer?.cost ?? 1;
 		const tier = multiple >= price * 2 ? stateShellDerived.tierForMultiple(multiple / per) : null;
 		if (tier) {
-			stateShellDerived.react(['nice', 'amazing'].includes(tier) ? 'win' : 'bigwin');
+			stateShellDerived.react(['nice', 'amazing'].includes(tier) ? 'win' : 'bigwin'); // (calm: 'win' is her nod)
 			await stateShellDerived.present({ type: 'banner', tier, amount: bookEvent.amount, per });
 		} else {
 			await waitForTimeout(450 * (stateShell.special ? 1 : stateShellDerived.pace()));
@@ -718,25 +720,28 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			if (bookEvent.start && !stateShell.skipping) await waitForTimeout(650 * stateShellDerived.pace());
 			return;
 		}
+		// she steps out only as she passes through her standing pose, and no water comes before she has wound up (as long as her clip takes)
+		const pace = stateShellDerived.pace();
+		if (game.character?.calm) await stateShellDerived.rested(900 * Math.max(0.4, pace));
 		stateShell.spraying = true;
 		stateShellDerived.react(game.wash?.clip ?? 'win');
-		// she winds up and steps out before any water comes (as long as her clip takes to get there)
-		await waitForTimeout((game.nozzle?.hold[0] ?? 0.1) * 1000 * Math.max(0.5, stateShellDerived.pace()));
-		for (const [n, wash] of bookEvent.washes.entries()) {
-			const pace = stateShellDerived.pace();
-			// the water is as long as the wash: faster and higher when the game is played faster
-			if (!audio.fx('spray', Math.min(1.6, 1 / Math.max(0.6, pace)))) audio.play('sfx.wildland', 0.8);
+		await waitForTimeout((game.nozzle?.from ?? game.nozzle?.hold[0] ?? 0.1) * 1000 * Math.max(0.5, stateShellDerived.pace()));
+		// one jet for every reel, all at once (Dylan, 31 Dec 2026), each a moment after the last so the foam lands one, two, three
+		if (!audio.fx('spray', Math.min(1.6, 1 / Math.max(0.6, pace)))) audio.play('sfx.wildland', 0.8);
+		const last = bookEvent.washes.length - 1;
+		await Promise.all(bookEvent.washes.map(async (wash, n) => {
+			await waitForTimeout(n * 170 * pace);
 			const washed = washFx.wash(wash.reel, wash.multiplier, WASH_MS * pace, nozzleAt);
 			await waitForTimeout(WASH_MS * 0.53 * pace);
 			turn(wash);
-			audio.fx('foam', 0.95 + Math.random() * 0.1);
-			setTimeout(() => audio.fx('mult', Math.min(1.5, 1 + 0.07 * Math.log2(wash.multiplier))), 260 * pace);
+			audio.fx('foam', 0.92 + 0.08 * n);
+			setTimeout(() => audio.fx('mult', Math.min(1.5, 1 + 0.07 * Math.log2(wash.multiplier) + 0.06 * n)), 260 * pace);
 			if (washFx.up(wash.reel)) stateGame.washed = [...stateGame.washed, wash.reel];
 			// (the gauge at its last step stays there however many washes follow)
-			show(Math.max(0, bookEvent.level - (bookEvent.washes.length - 1 - n)));
-			if (n === bookEvent.washes.length - 1) stateShell.spraying = false;
+			show(Math.max(0, bookEvent.level - (last - n)));
+			if (n === last) stateShell.spraying = false;
 			await washed;
-		}
+		}));
 		stateShell.spraying = false;
 		await waitForTimeout(160 * stateShellDerived.pace());
 	},

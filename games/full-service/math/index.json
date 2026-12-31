@@ -23,6 +23,18 @@
             "cost": 300.0,
             "events": "books_super.jsonl.zst",
             "weights": "lookUpTable_super_0.csv"
+        },
+        {
+            "name": "double",
+            "cost": 250.0,
+            "events": "books_double.jsonl.zst",
+            "weights": "lookUpTable_double_0.csv"
+        },
+        {
+            "name": "triple",
+            "cost": 1000.0,
+            "events": "books_triple.jsonl.zst",
+            "weights": "lookUpTable_triple_0.csv"
         }
     ]
 }

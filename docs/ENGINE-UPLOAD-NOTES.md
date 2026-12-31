@@ -141,3 +141,6 @@ stop before Publish / Start Approval for Dylan to confirm.
 - One bat, three helpers (maths 9 files, front 234, tiles). Both uploads at once broke the maths ("Failed to fetch"): `r.blob()` on files over about 20 MB
   fails in the pane now; `new File([await r.arrayBuffer()], ...)` works. The uploader in tools/engine-uploader reads that way since.
 - One spin on Engine took $1.00 of the test balance and paid out a Pressure Wash. Both tiles saved.
+
+## 31 Dec 2026, later: Full Service test version 2 (maths and front), not submitted
+- Same way as version 1; the four old books came out identical (same seeds), so only nine maths files went up.

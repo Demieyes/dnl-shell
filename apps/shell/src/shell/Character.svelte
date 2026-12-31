@@ -45,7 +45,7 @@
 	// (bookEventHandlerMap.move), so the effect never drifts from him.
 	// game.character.handOver: every other reaction waits loaded in the same way, so no clip is ever fetched as it is needed
 	const extras = game.character.extras ?? [];
-	const REACTIONS = ['win', 'bigwin', 'bonus', 'letdown', 'tease', ...extras];
+	const REACTIONS = game.character.calm ? [...extras, 'bigwin'] : ['win', 'bigwin', 'bonus', 'letdown', 'tease', ...extras];
 	const waitingClips = [...moveIds, ...(handOver ? REACTIONS : [])];
 	// They come in one after another once the title screen is up, his opening move first (DNL, Dec 2026: all of them at once,
 	// before the title screen, were half of what a phone had to fetch before the first spin). One wanted sooner loads there and then.
@@ -86,7 +86,7 @@
 		}
 		if (!video || video.error) return;
 		const isMove = moveIds.includes(id as MoveClip);
-		video.playbackRate = !isMove || isSpoken(id as typeof stateShell.characterClip) ? 1 : handOver ? (untrack(() => stateShell.turbo) ? 1 / 0.85 : 1) : Math.min(3, 1 / Math.max(0.35, untrack(() => stateShellDerived.pace())));
+		video.playbackRate = game.character.calm && id === 'spray' ? 1 / Math.max(0.5, untrack(() => stateShellDerived.pace())) : !isMove || isSpoken(id as typeof stateShell.characterClip) ? 1 : handOver ? (untrack(() => stateShell.turbo) ? 1 / 0.85 : 1) : Math.min(3, 1 / Math.max(0.35, untrack(() => stateShellDerived.pace())));
 		// (a waiting clip has already been wound back to its first frame, so it starts without a seek)
 		if (video.currentTime > 0.02) video.currentTime = 0;
 		video.play().catch(() => undefined);
@@ -136,7 +136,7 @@
 			frame = requestAnimationFrame(step);
 			const left = (video.duration - video.currentTime) * 1000;
 			if (!stateShell.clipRush || !(left > 0) || video.currentTime * 1000 < from) return;
-			const need = Math.max(base, Math.min(2.4, left / Math.max(80, stateShell.clipRush - performance.now())));
+			const need = Math.max(base, Math.min(game.character.calm ? 1.5 : 2.4, left / Math.max(80, stateShell.clipRush - performance.now())));
 			rate += (need - rate) * 0.14;
 			const wanted = Math.round(rate * 8) / 8;
 			if (Math.abs(wanted - video.playbackRate) > 0.1) video.playbackRate = wanted;
@@ -169,6 +169,26 @@
 			video.pause();
 			video.currentTime = 0;
 		}, 760);
+	$effect(() => {
+		if (!game.character.calm || !idleVideo) return;
+		const video = idleVideo;
+		video.playbackRate = 1;
+		if (!stateShell.idleRush) return;
+		// (a move of her resting clip already begun is finished quicker; one not begun yet waits)
+		const quiet = (game.character.quietMs ?? 0) / 1000;
+		if (video.currentTime > quiet) video.playbackRate = 2;
+		let frame = 0;
+		const step = () => {
+			frame = requestAnimationFrame(step);
+			if (video.playbackRate > 1 && video.currentTime < quiet) video.playbackRate = 1;
+			else if (video.playbackRate === 1 && quiet && video.currentTime > quiet - 0.04) video.currentTime = 0;
+		};
+		frame = requestAnimationFrame(step);
+		return () => {
+			cancelAnimationFrame(frame);
+			video.playbackRate = 1;
+		};
+	});
 	// hidden under another clip his rest clip stands still, and it starts from its first frame as he comes back to rest
 	$effect(() => {
 		if (!handOver || !idleVideo) return;
@@ -403,7 +423,7 @@
 	const context = getContext();
 	const tap = () => {
 		if (!context.stateXstateDerived.isIdle()) return;
-		if (stateShell.characterClip === 'idle' && !stateShell.canStop && !stateShell.overlay) stateShell.characterClip = pastimes.length > 3 && Math.random() < 0.75 ? nextPastime() : 'win';
+		if (stateShell.characterClip === 'idle' && !stateShell.canStop && !stateShell.overlay) game.character.calm ? stateShellDerived.react('win') : (stateShell.characterClip = pastimes.length > 3 && Math.random() < 0.75 ? nextPastime() : 'win');
 	};
 
 	// His voice goes with the picture: it starts as the clip's first frame shows (off the clip's own clock) and stops when he is

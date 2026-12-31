@@ -12,7 +12,9 @@ class GameState(GameStateOverride):
         self.repeat = True
         while self.repeat:
             self.reset_book()
-            self.draw_board(emit_event=True)
+            self.draw_board(emit_event=False)
+            self.place_washers()
+            reveal_event(self)
             enter = self.check_fs_condition()  # tickets are counted before anything is washed
             self.wash_reels()
             self.evaluate_ways_board()

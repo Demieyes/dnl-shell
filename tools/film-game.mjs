@@ -26,6 +26,7 @@ await page.addInitScript(() => {
 			let t = (Math.abs(v.currentTime - was) > 0.2 ? v.currentTime : was) + (dt / 1000) * v.playbackRate;
 			if (v.duration && t >= v.duration - 0.01) { if (v.loop) t %= v.duration; else { at.delete(v); v.dispatchEvent(new Event('ended')); continue; } }
 			at.set(v, t);
+			if (v.readyState < 1) continue; // (not loaded yet: it has nowhere to go, and would never say it got there)
 			await new Promise((r) => { const go = () => { v.removeEventListener('seeked', go); r(); }; v.addEventListener('seeked', go); v.currentTime = t; setTimeout(go, 0); });
 		}
 	};

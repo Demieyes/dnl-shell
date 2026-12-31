@@ -135,6 +135,10 @@ export type GameDefinition = {
 		portraitRise?: number;
 		/** her tallest, in widths of the room left of the board (for squarer screens, where she would stand over the reels) */
 		fitGutter?: number;
+		/** only three reactions: a nod on a line win, her own move, and one celebration; each starts from the standing pose (stateShell calmly) */
+		calm?: boolean;
+		/** calm: how much of the resting clip, from its start, is only breathing; she stays in it when something is coming for her to do */
+		quietMs?: number;
 		/** the empty share of his picture on each side (clips shrunk inside it): that much may pass the screen edge */
 		inset?: number;
 		/** moves a mascot on the right further from the board, by this share of her clip's width (a clip with empty room at its sides) */
@@ -315,7 +319,7 @@ export type GameDefinition = {
 	coverUp?: { order: string[]; clip?: 'win' | 'bonus' | 'bigwin'; label?: string };
 	/** Full Service: her spraying clip's middle (seconds), and the washer's tip through it every `step` seconds: x, y as fractions of her
 	 *  picture and the way it points. Written by the game's make_clips.py */
-	nozzle?: { hold: [number, number]; step: number; tips: number[][] };
+	nozzle?: { from?: number; hold: [number, number]; step: number; tips: number[][] };
 	/** painted car wash foam (decor/foam-1..3.png) covers the screen in the entrance and in every change of scene (shell/FoamFlood.svelte) */
 	foam?: boolean;
 	/** Full Service's Pressure Wash (game/washFx.ts, shell/GaugeMeter.svelte): the gauge's multipliers, how many washes lift it a step,

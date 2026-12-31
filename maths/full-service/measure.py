@@ -2,7 +2,7 @@
 game_optimization.py. Run from the math-sdk folder after the simulation:  python games/dnl_full_service/measure.py"""
 import csv, json, os
 LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "library")
-for mode in ("base", "boost", "swarm", "super"):
+for mode in ("base", "boost", "swarm", "super", "double", "triple"):
     f = f"{LIB}/lookup_tables/lookUpTable_{mode}.csv"
     if not os.path.exists(f): continue
     wins = {int(r[0]): int(r[2]) / 100 for r in csv.reader(open(f))}

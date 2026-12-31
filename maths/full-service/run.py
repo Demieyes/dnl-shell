@@ -18,7 +18,7 @@ if __name__ == "__main__":
     publish = "publish" in sys.argv
     skip_sims = "nosims" in sys.argv
     num_threads = 2
-    sims = {"base": 100000, "boost": 100000, "swarm": 50000, "super": 50000}
+    sims = {"base": 100000, "boost": 100000, "swarm": 50000, "super": 50000, "double": 100000, "triple": 100000}
 
     import os
     scale = float(os.environ.get("SIMS_SCALE", 1))  # a quick trial run: SIMS_SCALE=0.02

@@ -32,7 +32,8 @@ if (game.character?.handOver) {
 	await page.waitForFunction(() => [...document.querySelectorAll('.throwclip')].every((v) => v.readyState >= 3 || v.error), null, { timeout: 90000 }).catch(() => undefined);
 	if (game.road) { await page.unrouteAll({ behavior: 'ignoreErrors' }); await page.waitForFunction(() => [...document.querySelectorAll('.driver video')].every((v) => v.readyState >= 3), null, { timeout: 60000 }).catch(() => undefined); }
 	const wrong = [];
-	for (const clip of ['win', 'bigwin', 'bonus', 'letdown', 'tease', ...Object.keys(game.moves ?? {}).slice(0, 2)]) {
+	// (game.character.calm: her clips are her extras and the one celebration)
+	for (const clip of [...(game.character.calm ? [...(game.character.extras ?? []), 'bigwin'] : ['win', 'bigwin', 'bonus', 'letdown', 'tease']), ...Object.keys(game.moves ?? {}).slice(0, 2)]) {
 		// (waits for the picture itself: a computer with no graphics card is slow to draw it)
 		const see = async (name) => { for (let i = 0; i < 60; i += 1) { await page.waitForTimeout(120); const found = (await look()).find(([n]) => n === name); if (found) return found; } };
 		await set(clip);

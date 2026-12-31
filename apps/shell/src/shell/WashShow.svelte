@@ -20,7 +20,7 @@
 
 	// from the fifth tier she steps out in front of it all; her clips begin and end in one pose, so one runs into the next
 	const full = $derived(['insane', 'max'].includes(tier));
-	const ACTS = ['bigwin', 'bonus'];
+	const ACTS = game.character.calm ? ['bigwin'] : ['bigwin', 'bonus'];
 	let act = $state(0);
 	const films = $state<HTMLVideoElement[]>([]);
 	let shown = $state(-1);
