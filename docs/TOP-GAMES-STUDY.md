@@ -104,3 +104,7 @@ Seen: seven Mystery buys (one Super Bonus, 85x) and one Boil Over (215.6x). A pl
 - The old title's letters tumble away in the wave; the new ones drop in one at a time, filled with the same bubbling liquid.
 - The wave to Huge came at about 36x, to Epic at about 94x (the bet was 0.20). A higher tier was not seen.
 - The scenes look built from layers at different depths (trees, mushrooms, houses sliding past), not from one film.
+- **An option for other games, not a rule** (Dylan, 30 Dec 2026: "just keep it as an option for other games"; not for Hot Mess):
+  a scene of its own for each win tier, joined by one wave of the game's own material, the amount counting on in one spot.
+  Offer it when a new game's big wins are planned. The wave and the sliding layers can be made in code; new mascot poses need
+  Layer credits, so ask with the amount. Our own scenes and poses, never theirs. Nothing of it is built yet.
