@@ -163,3 +163,9 @@ stop before Publish / Start Approval for Dylan to confirm.
 - One bat, three helpers (maths 9 files, front 234, tiles). Both uploads at once broke the maths ("Failed to fetch"): `r.blob()` on files over about 20 MB
   fails in the pane now; `new File([await r.arrayBuffer()], ...)` works. The uploader in tools/engine-uploader reads that way since.
 - One spin on Engine took $1.00 of the test balance and paid out a Pressure Wash. Both tiles saved.
+
+## 31 Dec 2026: God of Dice created on Engine for DiceDad to test (dice-studios/god-of-dice), not submitted
+- Math v1 + front v1 (0.2.0), then front v2 (0.2.1: feature films on the title screen, bonus card symbols fit; 5 files changed, 230 reused). On Dylan's yes.
+- Through Claude in Chrome alone: 65 parts of 3.75 MB, joined in the page, SHA-256 matched, Engine's own uploader. The books were squeezed again at zstd level 15
+  first (same content, 376 MB to 175 MB). Any file missing from the folder is removed on Engine, so a front update sends the whole front end (16 parts).
+- Played on Engine: a spin took $1.00; a bought bonus collected 4 dice over 14 spins and paid $2.90 x 13 = $37.70; the round resumed right in front v2.
