@@ -28,9 +28,9 @@ export const playBet = async (bet: Bet) => {
 		stateShell.deadSpins = 0;
 		stateShellDerived.react('letdown');
 	}
-	// one buy, one round: what was bought is let go when its round is over, or the next press of Spin would buy it again at
-	// full price (Dylan, 28 Dec 2026). An enhancer (kind 'chance') is meant to stay on and does; so does a replay's own mode.
-	if (!stateUrlDerived.replay() && features.some((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance')) stateShellDerived.arm(BASE_MODE);
+	// What was picked stays picked until the player switches it off: the bar names it with its price and the round coin beside it takes it
+	// off (Dylan, 31 Dec 2026, for every game: "the bet resets to the base bet after I select a special spin or do a bonus buy. Don't do
+	// that"). From 28 to 31 Dec it was let go after one round.
 };
 
 // A round interrupted part-way (a reload during a bonus) resumes from the event

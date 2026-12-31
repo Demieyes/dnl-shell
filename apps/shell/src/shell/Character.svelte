@@ -8,6 +8,7 @@
 	import { getContext } from '../game/context';
 	import { stateShell, stateShellDerived, characterThrow, clipClock, moveClock, sprayClock, isSpoken, type MoveClip } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
+	import CharacterFilm from './CharacterFilm.svelte';
 	import { later, noAlphaVideo } from './preload';
 	import { audio } from './audio';
 
@@ -22,6 +23,10 @@
 	let llm2d = $state(Boolean(game.character.llm2d) && !(portrait && game.character.llm2dDesktopOnly && !webkitOnly));
 	// until the player has its first frame, the poster (the rest clip's first frame) stands in
 	let llm2dReady = $state(false);
+
+	// all of her on one canvas (game.character.film); the clips below then never load, and stand in only if the canvas cannot run
+	let film = $state(Boolean(game.character.film));
+	let filmReady = $state(false);
 
 	const poster = assetUrl('character.poster');
 	// his named moves (game.moves with a clip of their own): fetched whole ahead of time, so a move starts on the spot
@@ -56,7 +61,7 @@
 	let arrived = $state<Record<string, boolean>>({});
 	let turn = $state(0);
 	$effect(() => {
-		if (stateShell.screen === 'loading' || turn >= clipOrder.length) return;
+		if (film || stateShell.screen === 'loading' || turn >= clipOrder.length) return;
 		const video = moveVideos[clipOrder[turn]];
 		const step = () => (turn += 1);
 		if (!video || video.readyState >= 3 || video.error) return void untrack(step);
@@ -77,6 +82,7 @@
 	let idleVideo = $state<HTMLVideoElement>();
 	moveClock.ready = (id) => (moveVideos[id] ? moveVideos[id]!.readyState >= 3 || Boolean(moveVideos[id]!.error) : undefined);
 	$effect(() => {
+		if (film) return;
 		const id = clipFor(stateShell.characterClip);
 		const video = waitingClips.includes(id) ? moveVideos[id] : undefined;
 		if (video?.error && handOver) {
@@ -147,7 +153,7 @@
 	// a swap between two poses that do not match happens inside a squash and bounce, as a cartoon does it
 	let figure = $state<HTMLElement>();
 	$effect(() => {
-		if (!stateShell.clipSquash || !figure) return;
+		if (film || !stateShell.clipSquash || !figure) return;
 		untrack(() => figure)?.animate([{ transform: 'scale(1.07, 0.9)' }, { transform: 'scale(0.965, 1.045)', offset: 0.45 }, { transform: 'scale(1.012, 0.988)', offset: 0.75 }, { transform: 'scale(1, 1)' }], { duration: 300, easing: 'ease-out', composite: 'add' });
 	});
 	// where the clip on screen is, for the hand-over (stateShell gapAt); a picture's own clock is the time it has shown
@@ -156,7 +162,7 @@
 		void stateShell.characterClip;
 		shownAt = performance.now();
 	});
-	clipClock.canHold = !(noAlphaVideo && Boolean(fileUrl('character/idle.webp')));
+	if (!game.character.film) clipClock.canHold = !(noAlphaVideo && Boolean(fileUrl('character/idle.webp')));
 	clipClock.now = () => {
 		if (!clipClock.canHold) return performance.now() - shownAt;
 		const video = moving ? moveVideos[clipFor(stateShell.characterClip)] : idleVideo;
@@ -281,7 +287,7 @@
 	const usePictures = noAlphaVideo && Boolean(pictures.idle);
 	// the pictures of his moves only have to be in the browser's cache
 	$effect(() => {
-		if (llm2d || !usePictures) return;
+		if (llm2d || film || !usePictures) return;
 		later([...clipOrder, 'win', 'bigwin', 'bonus', 'letdown', 'tease'].map((id) => pictures[id as MoveClip]));
 	});
 	// a small win or anticipation without its own picture plays the win or tease picture, at that clip's length
@@ -305,7 +311,7 @@
 	// length (game.character.clipMs; Goat's clips are 62 frames at 12 a second, 5.15 s): cutting a longer clip
 	// short made him jump back to idle mid-move.
 	$effect(() => {
-		if (!usePictures) return;
+		if (film || !usePictures) return;
 		const clip = stateShell.characterClip;
 		if (clip === 'idle' || clip === 'tease' || !pictures[clip]) return;
 		const timeout = setTimeout(() => {
@@ -553,6 +559,9 @@
 	{#if llm2d}
 		{#if !llm2dReady && poster && !inOutfit}<img class="still" src={poster} alt="" draggable="false" />{/if}
 		<div class="layer" class:hidden={inOutfit}><CharacterLlm2d onfail={() => (llm2d = false)} onready={() => (llm2dReady = true)} /></div>
+	{:else if film}
+		{#if !filmReady && poster}<img class="still" src={poster} alt="" draggable="false" />{/if}
+		<CharacterFilm onfail={() => (film = false)} onready={() => (filmReady = true)} />
 	{:else if inOutfit}
 		<!-- the outfit above stands in -->
 	{:else if usePictures && picture}
@@ -566,7 +575,7 @@
 	{:else if poster}
 		<img src={poster} alt="" draggable="false" />
 	{/if}
-	{#if !usePictures && !llm2d && !inOutfit}
+	{#if !usePictures && !llm2d && !film && !inOutfit}
 		{#each waitingClips as id (id)}
 			<video class="throwclip" class:handover={handOver} class:on={clipFor(stateShell.characterClip) === id} loop={id === 'tease'} style={`${game.character.clipZoom?.[id] ? `scale:${game.character.clipZoom[id]};transform-origin:50% 100%;` : ''}${game.character.clipShift?.[id] ? `translate:${game.character.clipShift[id] * 100}% 0` : ''}` || undefined} bind:this={moveVideos[id]} src={moveClips[id as MoveClip] ?? baseClips[id as 'win']} muted playsinline preload="none" onloadeddata={() => (arrived[id] = true)} onended={() => clipFor(stateShell.characterClip) === id && backToIdle()}></video>
 		{/each}
@@ -601,6 +610,7 @@
 		transform-origin: 50% 100%;
 	}
 	.character.tappable video,
+	.character.tappable :global(canvas),
 	.character.tappable img {
 		pointer-events: auto;
 		cursor: pointer;

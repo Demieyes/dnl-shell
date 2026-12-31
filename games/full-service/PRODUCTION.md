@@ -31,6 +31,15 @@ In ChatGPT through Dylan's Chrome, at his request, one prompt at a time in the c
 
 ## Log
 
+- 31 Dec 2026, third version (front only), after Dylan's look at test version 2:
+  - The reels' tease never drew: its two pictures were never made and the check only asked for a name. Made (`make_suds.py`), and the check asks for them now.
+  - She crosses her fingers in a tease (one more Kling take, 19.8 credits: 196.8 of the 200 he approved).
+  - She starts to spray as the first washer lands and the water waits for her own clip, so she is on time in turbo and super turbo.
+  - No spraying on a spin that lands or buys a bonus: there the foam comes by itself.
+  - Her clips play on one canvas (`character.film`); the numbers and pictures of a wash are ready beforehand (with three reels the game stood still for 220 and 179 ms).
+  - The blur over the scene is gone. One win sound a spin. The bet and the picked feature stay until the player changes them (every game, studio rule 11).
+  - Not done: harsh review, a real phone, side by side with top games, his choice of songs, the name check on Stake.
+
 - 31 Dec 2026, second version, after Dylan's look at test version 1 ("the animations are still just not good on the character ... arent fluid",
   "limit those to only a few triggers", "2 full reel and 3 full reel spins", "spray multiple spots at a time", "optimize it to pay"):
   - Her clips are filmed now (Kling 4.5 on Layer, on his approval of up to 200 credits; 177 spent): rest, nod, spray, celebration. All four

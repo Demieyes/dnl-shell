@@ -23,9 +23,9 @@ export default {
 	frameArt: { size: [1349, 1137], window: [97, 108, 1153, 922] },
 
 	// She stands on the left and faces the board, so the water crosses it from her side.
-	// Her clips are filmed from her standing picture (source/tools/make_films.py). Three reactions and no more: a nod for a line win, the
-	// spray for a wash, one celebration for a bonus and the great wins (Dylan, 31 Dec 2026).
-	character: { side: 'left', handOver: true, calm: true, quietMs: 2833, clipRest, scale: 1, canvas: [900, 1600], portrait: true, portraitScale: 1.45, portraitRise: 0.16, fitGutter: 2.35, clipMs: 3200, tap: true,
+	// Her clips are filmed from her standing picture (source/tools/make_films.py). Four reactions and no more: a nod for a line win, the
+	// spray for a wash, fingers crossed in a tease, one celebration for a bonus and the great wins (Dylan, 31 Dec 2026).
+	character: { side: 'left', handOver: true, calm: true, film: true, quietMs: 2833, clipRest, scale: 1, canvas: [900, 1600], portrait: true, portraitScale: 1.45, portraitRise: 0.16, fitGutter: 2.35, clipMs: 3200, tap: true,
 		extras: ['smallwin', 'spray'], fullWinFrom: 500,
 		clipLengths: { idle: 9833, smallwin: 3042, spray: 4000, bigwin: 6042 } },
 
@@ -42,7 +42,7 @@ export default {
 		],
 	},
 
-	polish: { backgroundBlur: 0.35, smallWin: true, stillCamera: true },
+	polish: { smallWin: true, stillCamera: true },
 	// a dark, calm board (top-30 study) with the symbols straight on it, no boxes
 	glass: { color: '#0d2730', alpha: 0.95 },
 	symbolScale: 0.96,
@@ -76,7 +76,7 @@ export default {
 		// one win or bonus sound at a time, over a lowered song
 		lane: ['sfx.win', 'winlow', 'winover', 'sfx.bonusland', 'sfx.bonustrigger', 'sfx.transition', 'transitionOut', 'bonusEnd', 'tier-nice', 'tier-amazing', 'tier-epic', 'tier-mega', 'tier-insane', 'tier-max'],
 		duck: { 'sfx.bonusland': 0.6, 'sfx.bonustrigger': 0.2, 'sfx.transition': 0.25, transitionOut: 0.25, spray: 0.55, tease: 0.35, bonusEnd: 0.2, winover: 0.6, 'tier-nice': 0.12, 'tier-amazing': 0.12, 'tier-epic': 0.12, 'tier-mega': 0.12, 'tier-insane': 0.12, 'tier-max': 0.12 },
-		limiter: true,
+		limiter: true, oneWin: true,
 		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },
 		musicVolume: 0.5,
 		ambience: 'audio/ambience', ambienceVolume: 0.5,

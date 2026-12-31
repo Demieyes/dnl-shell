@@ -45,6 +45,10 @@ const recipe = (file) => {
 	if (DATA.test(file)) return {};
 	if (/\.png$/.test(file)) return { main: ['png88', 'webp', still(88)] };
 	if (/\.jpe?g$/.test(file)) return { main: ['jpg84', 'webp', still(84)] };
+	// a character's films for the canvas player (shell/CharacterFilm.svelte) go out as they were made: coded once, from the take. A phone, which
+	// draws her smaller, gets three quarters of the size
+	if (/^character\/film\/.*\.mp4$/.test(file)) return { main: ['copy', 'mp4', async (input, out) => fs.copyFileSync(input, out)], phone: ['film-1080-23', 'mp4', (input, out) => run(['-i', input, '-vf', 'scale=1080:-2:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-bf', '0', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-an', '-movflags', '+faststart', out])] };
+	if (/^character\/film\//.test(file)) return {};
 	// her clips for the big-win screen stand nearly as tall as the screen: a desktop gets them as they were made
 	if (/^character\/hero-.*\.webm$/.test(file)) return { main: ['copy', 'webm', async (input, out) => fs.copyFileSync(input, out)], phone: ['vp9-1280-42', 'webm', vp9(1280, 42)] };
 	if (/^character\/hero-.*\.webp$/.test(file)) return {};

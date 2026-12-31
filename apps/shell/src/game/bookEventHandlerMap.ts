@@ -29,7 +29,7 @@ import { game, features, numRows, paddingReels, spinPadding, symbols } from './g
 import { tumbleBoard, stateTumble } from './stateTumble.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
-import { stateShell, stateShellDerived, moveClock, sprayClock, type MoveClip } from '../shell/stateShell.svelte';
+import { stateShell, stateShellDerived, moveClock, sprayClock, characterFilm, type MoveClip } from '../shell/stateShell.svelte';
 import { bookAmountToMultiple } from '../shell/format';
 import { audio } from '../shell/audio';
 import { stateRoad } from './road.svelte';
@@ -44,6 +44,8 @@ if (game.board?.winFx === 'ink') fxPalette(0xff2f92, 0x9a3cff);
 if (game.board?.winFx === 'straw') fxPalette(0xf2c25a, 0xd9762e);
 const numRowsShown = numRows;
 let moveKey = 0;
+/** this spin starts a bonus */
+let bonusSpin = false;
 /** what spins in under a held wild: Cauldron Queen's empty cell, or a plain low symbol in a game without one */
 const UNDER_HELD = symbols.some((symbol) => symbol.name === 'X') ? 'X' : (symbols.filter((symbol) => symbol.group === 'low').at(-1)?.name ?? 'L5');
 
@@ -160,16 +162,32 @@ const armedFeatureSlot = () => armedPurchase()?.slot;
 const WASH_MS = 1900;
 /** Full Service: where the water leaves her washer and which way it points, in board units, read off her picture on this screen
  *  (game.nozzle: the tip in each moment of her spraying clip). Her picture is as wide as its box and stands on its bottom edge. */
+let nozzleSeen: { frame: number; jet: Jet } | undefined;
+let nozzleBox: { at: number; css: { left: number; top: number; width: number }; origin: DOMRect; box: DOMRect } | undefined;
+/** (measured once a frame for however many jets, and the page's own layout only a few times a second: asking it on every frame for every
+ *  jet made the page lay itself out again and again, which was part of the stutter with three reels under water) */
 const nozzleAt = (): Jet => {
+	const frame = document.timeline?.currentTime as number;
+	if (nozzleSeen && frame && nozzleSeen.frame === frame) return nozzleSeen.jet;
+	const jet = findNozzle();
+	nozzleSeen = { frame, jet };
+	return jet;
+};
+const findNozzle = (): Jet => {
 	const cols = stateGame.board.length;
 	const beside: Jet = { x: (game.character?.side === 'left' ? -0.7 : cols + 0.7) * SYMBOL_SIZE, y: 2.1 * SYMBOL_SIZE, dx: game.character?.side === 'left' ? 0.8 : -0.8, dy: -0.6 };
 	const root = document.querySelector<HTMLElement>('.dnl');
-	const box = document.querySelector('.character')?.getBoundingClientRect();
+	if (root && (!nozzleBox || performance.now() - nozzleBox.at > 400)) {
+		const figure = document.querySelector('.character')?.getBoundingClientRect();
+		const css = getComputedStyle(root);
+		const px = (name: string) => parseFloat(css.getPropertyValue(`--board-${name}`));
+		if (figure) nozzleBox = { at: performance.now(), css: { left: px('left'), top: px('top'), width: px('width') }, origin: root.getBoundingClientRect(), box: figure };
+	}
+	const box = nozzleBox?.box;
 	const [track, canvas] = [game.nozzle, game.character?.canvas];
 	if (!root || !box?.width || !track || !canvas) return beside;
-	const css = getComputedStyle(root);
-	const px = (name: string) => parseFloat(css.getPropertyValue(`--board-${name}`));
-	const origin = root.getBoundingClientRect();
+	const px = (name: 'left' | 'top' | 'width') => nozzleBox!.css[name];
+	const { origin } = nozzleBox!;
 	const at = Math.max(0, (sprayClock.now?.() ?? 0) - (track.from ?? track.hold[0])) / track.step;
 	const [a, b] = [track.tips[Math.min(track.tips.length - 1, Math.floor(at))], track.tips[Math.min(track.tips.length - 1, Math.floor(at) + 1)]];
 	const [fx, fy, dx, dy] = a.map((value, i) => value + (b[i] - value) * (at % 1));
@@ -207,7 +225,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// Bad Ink: a new round starts with nothing covered (the meter goes; a bonus or a special spin puts it back)
 		if (bookEvent.gameType === 'basegame') stateShell.cover = null;
 		// (she makes her way back to her standing pose while the reels turn, if this spin has something for her to do)
-		if (game.character?.calm) stateShell.idleRush = (next < 0 ? after : after.slice(0, next)).some((event) => event.type === 'freeSpinTrigger' || (event.type === 'pressureWash' && event.washes.length > 0));
+const own = next < 0 ? after : after.slice(0, next);
+		bonusSpin = own.some((event) => event.type === 'freeSpinTrigger');
+		const washing = own.some((event) => event.type === 'pressureWash' && event.washes.length > 0);
+		if (game.character?.calm) stateShell.idleRush = bonusSpin || washing;
+		stateShell.spraying = false;
+		stateShell.sprayDue = washing && !bonusSpin && !stateShell.skipping;
 		if (game.wash) {
 			washFx.clear(!stateShell.skipping);
 			stateGame.washed = [];
@@ -354,7 +377,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// with wilds) are shown together, so a spin never takes many seconds to pay.
 		if (bookEvent.wins.length <= 2) {
 			await sequence(bookEvent.wins, async (win) => {
-				audio.play('sfx.win');
+				// (game.audio.oneWin: one win sound a spin, with the first of them; the round does not close with another)
+				if (!game.audio?.oneWin || win === bookEvent.wins[0]) audio.play('sfx.win');
 				await animateSymbols(win.positions, win.win);
 			});
 			return;
@@ -689,7 +713,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// The balance is updated from the RGS when the round ends. A paid round under the banner size
 		// (10x) closes with a short sound: a modest one under the bet, a bright one over it.
 		const multiple = bookAmountToMultiple(stateBet.winBookEventAmount ?? 0);
-		if (!stateShell.skipping && multiple > 0 && multiple < 10) audio.fx(multiple < 1 ? 'winlow' : 'winover');
+		if (!game.audio?.oneWin && !stateShell.skipping && multiple > 0 && multiple < 10) audio.fx(multiple < 1 ? 'winlow' : 'winover');
 	},
 	stickyWilds: async (bookEvent: BookEventOfType<'stickyWilds'>) => {
 		// Wicker Husband: the wilds already stuck stand still over the next spin's reels; new ones land with it
@@ -720,19 +744,28 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			if (bookEvent.start && !stateShell.skipping) await waitForTimeout(650 * stateShellDerived.pace());
 			return;
 		}
-		// she steps out only as she passes through her standing pose, and no water comes before she has wound up (as long as her clip takes)
 		const pace = stateShellDerived.pace();
-		if (game.character?.calm) await stateShellDerived.rested(900 * Math.max(0.4, pace));
-		stateShell.spraying = true;
-		stateShellDerived.react(game.wash?.clip ?? 'win');
-		await waitForTimeout((game.nozzle?.from ?? game.nozzle?.hold[0] ?? 0.1) * 1000 * Math.max(0.5, stateShellDerived.pace()));
+		// A bonus is landing on the same spin (or was bought): that moment is the bonus's, so the washers do it without her. The foam comes
+		// down the reel by itself and she stays free to celebrate (Dylan, 31 Dec 2026: "don't have her spray the reel at the same time").
+		const alone = bonusSpin;
+		if (!alone) {
+			if (stateShell.sprayDue || !stateShell.spraying) {
+				stateShell.sprayDue = false;
+				stateShell.spraying = true;
+				stateShellDerived.react(game.wash?.clip ?? 'win');
+			}
+			// the water starts when her washer is up, read off her own clip; a clock only where there is no such clip
+			const up = (game.nozzle?.from ?? game.nozzle?.hold[0] ?? 0.1) * 1000;
+			const until = performance.now() + up * Math.max(0.5, stateShellDerived.pace()) + (characterFilm.on ? 400 : 0);
+			while (performance.now() < until && !stateShell.skipping && !(characterFilm.on && (sprayClock.now?.() ?? 0) * 1000 >= up)) await waitForTimeout(16);
+		}
 		// one jet for every reel, all at once (Dylan, 31 Dec 2026), each a moment after the last so the foam lands one, two, three
-		if (!audio.fx('spray', Math.min(1.6, 1 / Math.max(0.6, pace)))) audio.play('sfx.wildland', 0.8);
+		if (!alone && !audio.fx('spray', Math.min(1.6, 1 / Math.max(0.6, pace)))) audio.play('sfx.wildland', 0.8);
 		const last = bookEvent.washes.length - 1;
 		await Promise.all(bookEvent.washes.map(async (wash, n) => {
 			await waitForTimeout(n * 170 * pace);
-			const washed = washFx.wash(wash.reel, wash.multiplier, WASH_MS * pace, nozzleAt);
-			await waitForTimeout(WASH_MS * 0.53 * pace);
+			const washed = washFx.wash(wash.reel, wash.multiplier, WASH_MS * pace * (alone ? 0.7 : 1), alone ? undefined : nozzleAt);
+			await waitForTimeout(WASH_MS * 0.53 * pace * (alone ? 0.7 : 1));
 			turn(wash);
 			audio.fx('foam', 0.92 + 0.08 * n);
 			setTimeout(() => audio.fx('mult', Math.min(1.5, 1 + 0.07 * Math.log2(wash.multiplier) + 0.06 * n)), 260 * pace);

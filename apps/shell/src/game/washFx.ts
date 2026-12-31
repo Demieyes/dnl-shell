@@ -20,7 +20,7 @@ const heat = (mult: number) => (mult >= 50 ? 0xff4fa3 : mult >= 20 ? 0xff5a36 : 
 type Clump = { sprite: Sprite; x: number; y: number; size: number; at: number; fall: number; drift: number; spin: number };
 /** where the water leaves the washer, in board units, and the way it points */
 export type Jet = { x: number; y: number; dx: number; dy: number };
-type Column = { reel: number; root: Container; panel: Container; label: Container; art: Sprite; foam: Clump[]; jet: Graphics; t: number; ms: number; from: () => Jet; pulse: number; done: () => void; landed: boolean; /** ms left of its way off the board as the next spin starts, or null */ leaving: number | null };
+type Column = { reel: number; root: Container; panel: Container; label: Container; art: Sprite; foam: Clump[]; jet: Graphics; t: number; ms: number; /** undefined: no hose, the foam comes by itself */ from?: () => Jet; pulse: number; done: () => void; landed: boolean; /** ms left of its way off the board as the next spin starts, or null */ leaving: number | null };
 
 let layer: Container | null = null;
 let columns: Column[] = [];
@@ -50,6 +50,24 @@ const drawPanel = (renderer: Renderer) => {
 	return texture;
 };
 
+const drawNumber = (mult: number) => {
+	const words = `x${mult}`;
+	const text = new Text({ text: words, style: { fontFamily: 'Titan One', fontSize: S * (words.length > 3 ? 0.4 : words.length > 2 ? 0.5 : 0.6), fill: heat(mult), stroke: { color: 0x3a0d14, width: 16, join: 'round' }, dropShadow: { color: 0x000000, alpha: 0.6, blur: 8, distance: 6, angle: Math.PI / 2 } } });
+	text.anchor.set(0.5);
+	return text;
+};
+/** the numbers a wash can give, drawn once behind the title screen: drawing three as three washers landed held the game up for a fifth of a second */
+const numbers = new Map<number, () => Sprite>();
+const readyNumbers = (renderer: Renderer) => {
+	for (const mult of [2, 3, 5, 10, 20, 50, 100]) {
+		const text = drawNumber(mult);
+		text.anchor.set(0);
+		const texture = renderer.generateTexture({ target: text, resolution: 1.5 });
+		text.destroy();
+		numbers.set(mult, () => { const sprite = new Sprite(texture); sprite.anchor.set(0.5); return sprite; });
+	}
+};
+
 /** Called once by components/WashFx.svelte. */
 export const mountWash = (into: Container, renderer: Renderer, ticker: Ticker) => {
 	layer = into;
@@ -59,8 +77,11 @@ export const mountWash = (into: Container, renderer: Renderer, ticker: Ticker) =
 		const src = fileUrl(path);
 		if (src) Assets.load(src).then(put).catch(() => undefined);
 	};
-	swap('symbols/wash.png', (texture) => (panelTexture = texture));
-	[0, 1, 2].forEach((i) => swap(`decor/foam-${i + 1}.png`, (texture) => (foamTextures[i] = texture)));
+	// (and each picture is on the graphics chip before it is needed)
+	const upload = (texture: Texture) => (renderer as { texture?: { initSource?: (source: unknown) => void } }).texture?.initSource?.(texture.source);
+	void document.fonts?.load('64px "Titan One"').catch(() => undefined).then(() => layer && readyNumbers(renderer));
+	swap('symbols/wash.png', (texture) => { panelTexture = texture; upload(texture); });
+	[0, 1, 2].forEach((i) => swap(`decor/foam-${i + 1}.png`, (texture) => { foamTextures[i] = texture; upload(texture); }));
 	ticker.add(update);
 	return () => {
 		ticker.remove(update);
@@ -88,7 +109,7 @@ const update = (ticker: Ticker) => {
 		// to 1: the foam slides off the wild and the number lands
 		const sweep = clamp(k / 0.46);
 		c.jet.clear();
-		if (k < 0.5 && !calm) {
+		if (k < 0.5 && !calm && c.from) {
 			// The water leaves the way the washer points and gravity bends it over, so it always comes out of the tip and falls onto the
 			// reel from above, as a real hose does. The tip is read off her picture on every frame.
 			const y = H * (0.04 + 0.92 * sweep);
@@ -169,7 +190,7 @@ const update = (ticker: Ticker) => {
 
 export const washFx = {
 	/** Hoses one reel. Resolves as its number has landed. `from`: where the water comes from, asked on every frame. */
-	wash: (reel: number, mult: number, ms: number, from: () => Jet) =>
+	wash: (reel: number, mult: number, ms: number, from?: () => Jet) =>
 		new Promise<void>((resolve) => {
 			if (!layer || !panelTexture) return resolve();
 			const root = new Container();
@@ -181,10 +202,7 @@ export const washFx = {
 			art.width = S;
 			art.height = H;
 			const label = new Container();
-			const words = `x${mult}`;
-			const text = new Text({ text: words, style: { fontFamily: 'Titan One', fontSize: S * (words.length > 3 ? 0.4 : words.length > 2 ? 0.5 : 0.6), fill: heat(mult), stroke: { color: 0x3a0d14, width: 16, join: 'round' }, dropShadow: { color: 0x000000, alpha: 0.6, blur: 8, distance: 6, angle: Math.PI / 2 } } });
-			text.anchor.set(0.5);
-			label.addChild(text);
+			label.addChild(numbers.get(mult)?.() ?? drawNumber(mult));
 			label.y = -H * 0.2; // over the plain upper half of the painted panel
 			panel.addChild(art, label);
 			const jet = new Graphics();

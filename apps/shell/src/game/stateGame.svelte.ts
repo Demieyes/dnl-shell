@@ -36,6 +36,7 @@ export const endTease = () => {
 	if (stateGame.teaseFrom === null) return;
 	stateGame.teaseFrom = null;
 	stateShell.zoom = false;
+	if (game.character?.calm) return stateShellDerived.endTeaseClip();
 	// the character's side of it: the bonus landed (its own reaction follows) or it missed and he is let down
 	// (on a hit he stays leaning in and the bonus reaction takes over from it; idle only if that never comes)
 	if (landing.step >= Math.max(game.bonus.triggerCount, landing.teaseAt + 1)) setTimeout(() => stateShellDerived.endTeaseClip(), 1500);
@@ -76,6 +77,13 @@ const onReelLand = (reelIndex: number) => {
 		stateGame.teaseFrom = reelIndex + 1;
 	}
 	if (plan.wilds) audio.play('sfx.wildland');
+	// Full Service: she brings the washer up as the first one lands, so she is there with it when the reels stand, at every speed
+	// (Dylan, 31 Dec 2026: "she doesn't always get the animation on time on turbo"). In a tease she waits for its end.
+	if (plan.wilds && stateShell.sprayDue && stateGame.teaseFrom === null) {
+		stateShell.sprayDue = false;
+		stateShell.spraying = true;
+		stateShellDerived.react(game.wash?.clip ?? 'win');
+	}
 	for (let i = 0; i < plan.scatters; i += 1) {
 		const semitones = BONUS_STEPS[Math.min(landing.step, BONUS_STEPS.length - 1)];
 		// a game with its own rising set (game.audio.fx.scatter: one file per bonus symbol) plays it; otherwise the

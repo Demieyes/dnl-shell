@@ -19,6 +19,8 @@ export type ExtraClip = 'spray' | 'grab' | 'max' | 'idle2' | 'idle3' | 'idle4' |
 export const moveClock: { /** true once the clip for this move can play through (undefined: no such video) */ ready?: (id: string) => boolean | undefined; /** ms into the move clip he is playing, or undefined where pictures stand in for video */ now?: () => number | undefined; /** which move that clock belongs to: the last one's clip may still be fading out */ id?: string } = {};
 /** Full Service: seconds into her spraying clip, for the water that comes out of it (Character.svelte) */
 export const sprayClock: { now?: () => number } = {};
+/** the character on one canvas (CharacterFilm.svelte): `away` is how many ms she still is from her standing pose, 0 when anything may begin */
+export const characterFilm: { on?: boolean; /** the film on now (for the studio's checks) */ name?: () => string; away?: () => number } = {};
 /** his own clip for a named move (game.moves with `windMs`) */
 export type MoveClip = 'M1' | 'M2' | 'M3' | 'M4' | 'M5';
 
@@ -69,6 +71,8 @@ export const stateShell = $state({
 	/** the move the character is playing (game.moves): 'name' the card is up, 'wind' the camera is on him, 'hit' it strikes */
 	/** Cauldron Queen's bonus: how strong her next spell is, 1 to 5 */
 	power: null as null | { now: number; was: number; key: number },
+	/** Full Service: a washer is coming down on this spin and she will spray it (not on a spin that starts a bonus) */
+	sprayDue: false,
 	/** Full Service: there is water on: her spraying clip goes round its middle until it is off, then she steps back */
 	spraying: false,
 	/** Full Service's pressure gauge (shell/GaugeMeter.svelte): the least multiplier a wash gives, and its step */
@@ -286,7 +290,7 @@ let teasing = false;
 // another: it starts as she passes through the pose every clip begins and ends in, so no two poses are ever seen at once.
 const CALM: Partial<Record<CharacterClip, CharacterClip | null>> = { win: 'smallwin', bonus: 'bigwin', max: 'bigwin', tease: null, anticipate: null, letdown: null, idle2: null, idle3: null };
 const AT_REST = 6;
-const atRest = () => stateShell.characterClip === 'idle' && (gapAt() ?? 0) <= AT_REST;
+const atRest = () => (characterFilm.away ? characterFilm.away() <= 60 : stateShell.characterClip === 'idle' && (gapAt() ?? 0) <= AT_REST);
 let turn = 0;
 /** Resolves as she stands at rest, or after `ms` at the latest. */
 const rested = async (ms: number) => {
@@ -298,12 +302,14 @@ const rested = async (ms: number) => {
 	stateShell.clipRush = 0;
 };
 const calmly = async (asked: CharacterClip) => {
-	const clip = CALM[asked] === undefined ? asked : CALM[asked];
+	// (she leans in for a tease where she has the clip for it: Dylan, the same evening, "No tease animation for her")
+	const clip = asked === 'tease' && characterFilm.on ? 'tease' : CALM[asked] === undefined ? asked : CALM[asked];
 	// (one still on its way over a slow line is left out rather than shown half loaded)
 	if (!clip || moveClock.ready?.(clip) === false) return;
-	if (clip === 'smallwin') return void (atRest() && show(clip));
+	if (clip === 'smallwin') return void (atRest() && stateShell.characterClip === 'idle' && show(clip));
 	const mine = (turn += 1);
-	await rested(clip === 'spray' ? 900 : 2600);
+	// (on the one canvas her resting clip never leaves her standing pose while a spin is on, so what she does for the board is never late)
+	await rested(characterFilm.on ? (clip === 'spray' ? 120 : clip === 'tease' ? 200 : 1500) : clip === 'spray' ? 900 : 2600);
 	if (mine === turn && stateShell.characterClip !== clip) show(clip);
 };
 
@@ -340,6 +346,11 @@ const react = (asked: Exclude<CharacterClip, 'idle'>) => {
 /** The tease is over and nothing took its place: back to idle. */
 const endTeaseClip = () => {
 	teasing = false;
+	if (game.character?.calm) {
+		turn += 1;
+		if (stateShell.characterClip === 'tease') show('idle');
+		return;
+	}
 	if (waiting?.clip === 'tease' || waiting?.clip === 'sayone') waiting = undefined;
 	if (stateShell.characterClip === 'tease') stateShell.characterClip = 'idle';
 };
@@ -367,4 +378,4 @@ export const stateShellDerived = {
 };
 
 // for the studio's own screen checks (tools/check-tiers.mjs), never in a build
-if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __dnl?: unknown }).__dnl = { stateShell, ...stateShellDerived };
+if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __dnl?: unknown }).__dnl = { stateShell, characterFilm, sprayClock, ...stateShellDerived };

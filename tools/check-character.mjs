@@ -10,7 +10,22 @@ const say = (ok, text) => { if (!ok) failed += 1; console.log(`${ok ? 'PASS' : '
 const named = [...JSON.stringify(game).matchAll(/"((?:ui|decor|fx|cards|effects|character|titles)\/[\w./-]+\.(?:png|webp|jpg|mp4|webm))"/g)].map((m) => m[1]);
 const gone = [...new Set(named)].filter((f) => !fs.existsSync(new URL(`../games/${id}/assets/${f}`, import.meta.url)));
 say(!gone.length, `files named in game.js: ${named.length}, missing ${gone.length} ${gone.join(' ')}`);
-if (game.character?.handOver) {
+if (game.character?.film) {
+	// on one canvas (shell/CharacterFilm.svelte): every clip asked for is on within a quarter of a second, and she is never gone between two
+	const browser = await chromium.launch({ executablePath: process.env.CHROME });
+	const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
+	await page.goto('http://localhost:3001/?rgs_url=local&sessionID=dev&book=1'); await page.waitForSelector('.title .tap.on', { timeout: 120000 }); await page.locator('.intro').click(); await page.waitForSelector('.hud .bar'); await page.waitForTimeout(16000);
+	const out = await page.evaluate(async (clips) => {
+		const d = window.__dnl; const canvas = document.querySelector('.character canvas'); const small = Object.assign(document.createElement('canvas'), { width: 36, height: 64 }); const c = small.getContext('2d', { willReadFrequently: true });
+		const seen = () => { c.clearRect(0, 0, 36, 64); c.drawImage(canvas, 0, 0, 36, 64); const p = c.getImageData(0, 0, 36, 64).data; let n = 0; for (let i = 3; i < p.length; i += 4) if (p[i] > 128) n += 1; return n / (36 * 64); };
+		const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const late = []; let least = 1; let on = true;
+		(async () => { while (on) { least = Math.min(least, seen()); await wait(30); } })();
+		for (const clip of clips) { for (let i = 0; i < 40 && !d.characterFilm.name().startsWith('rest'); i += 1) await wait(300); const t = performance.now(); d.stateShell.characterClip = clip; while (d.characterFilm.name() !== clip && performance.now() - t < 3000) await wait(10); if (performance.now() - t > 250) late.push(`${clip}: ${Math.round(performance.now() - t)} ms`); await wait(700); d.stateShell.characterClip = 'idle'; await wait(1500); }
+		on = false; return { late, least };
+	}, [...game.character.extras, 'tease', 'bigwin']);
+	say(!out.late.length, `every clip starts when it is asked for ${out.late.join(', ')}`); say(out.least > 0.08, `she is always there: the least of her seen is ${(out.least * 100).toFixed(0)}% of her picture`);
+	await browser.close();
+} else if (game.character?.handOver) {
 	const browser = await chromium.launch({ executablePath: process.env.CHROME });
 	const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 	// one reaction arrives late, as on a slow line

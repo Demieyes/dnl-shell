@@ -266,8 +266,10 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    passed review measure 75 to 157 there; Cauldron Queen measured 334 to 362 when it got "Poor animations" x3 (28 Dec 2026).
 10. **The character acts on every card**: the Free Spins and Total Win cards play one of her filmed clips (`game.cardScene.clips`), never a still that
    sways (Dylan, 28 Dec 2026). Pick clips where the face stays clean in every frame, and look at them on a phone: nothing runs behind the words.
-11. **One buy, one round**: a bought bonus or special spin is let go when its round ends, so the next press of Spin costs the normal bet
-   (game/utils.ts, playBet). Only an enhancer stays on.
+11. **What was picked stays picked, in every game** (Dylan, 31 Dec 2026: "the bet resets to the base bet after I select a special spin or do
+   a bonus buy. Don't do that and keep that in the studio for all games"; it takes the place of "one buy, one round" of 28 Dec). The bet and the
+   feature stay until the player changes them; the bar always names the feature with its price, and the coin beside it switches it off
+   (`tools/check-keeps.mjs`).
 12. **A multiplier badge is small**: at most 0.42 of a symbol, in its corner, and WILD can be read in full (`WILD_BADGE`, game/constants.ts).
 13. **Films are shot large**: she fills the picture (source/character/card-first.png), so no screen draws her bigger than she was filmed.
 14. **Nothing is sent to Dylan before `node tools/check-polish.mjs <id>` passes and every picture in release/<id>/polish.jpg has been looked at.**
@@ -457,3 +459,12 @@ spins; characters who act with their face. They also found that their own measur
 - **A clip that ends somewhere else gets a real move back** (a duck and a hop: captain-squawk key_soft.py), never a fade.
 - **The intro films are filmed again** when the board or its symbols change.
 - An older game goes through the whole of package-release before it is shown: Captain Squawk's max-win title lay across his face.
+
+## Rule 23: Full Service, second look (Dylan, 31 Dec 2026)
+- **A tease has to be seen to exist.** The game named one whose pictures were never made, so nothing drew and every check passed. check-polish now asks for the files.
+- **The character leans in for a tease too**, even where she has only a few reactions (`character.calm`).
+- **What she does for the board is on time at every speed**: she starts as the symbol lands, and its effect waits for her own clip, not for a clock.
+- **A spin that lands or buys a bonus belongs to the bonus**: no other move of hers on it.
+- **One win sound a spin** (`audio.oneWin`): none again as the round closes.
+- **Her clips on one canvas** (`character.film`, shell/CharacterFilm.svelte) in a new game: no gap or late start between two clips.
+- **Nothing is drawn or loaded for the first time in the middle of a spin** (numbers, pictures): `node tools/profile-spin.mjs` shows the stalls.

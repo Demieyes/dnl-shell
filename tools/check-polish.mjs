@@ -7,7 +7,7 @@
 //  2 those films, and the max win's, are filmed large enough: at 1920 x 1080 she is not drawn more than 1.35 times her size on film
 //  3 the transition never goes grey (a fade between two far-apart colours), and the waiting reels have an animated tease
 //    that really shows: 1 spin in 20 to 1 in 60, measured on the final maths by check-teases.py
-//  4 one buy, one round: after a bought bonus the next spin costs the plain bet
+//  4 what was bought stays picked after its round, and the bar names it with its price (Dylan, 31 Dec 2026; check-keeps.mjs too)
 //  5 a multiplier badge is at most 0.42 of a symbol
 //  7 the title screen's labels ("win up to", the names under the films) are painted things from the game's world, not outlined
 //    pills, and nothing lies over them
@@ -30,6 +30,12 @@ fs.mkdirSync(out, { recursive: true });
 const badge = +(fs.readFileSync(path.join(root, 'apps/shell/src/game/constants.ts'), 'utf8').match(/WILD_BADGE = ([\d.]+)/)?.[1] ?? 9);
 check('multiplier badge', badge <= 0.42, `${badge} of a symbol (limit 0.42)`);
 check('tease', Boolean(game.tease?.style), game.tease?.style ? `animated, '${game.tease.style}'` : 'the waiting reels have no animated tease (game.tease.style)');
+// a sharp scene behind the board (docs/STUDIO-RULES.md: "no blur unless asked"; Dylan on Full Service, 31 Dec 2026: "The background is incredibly blurry")
+check('background is sharp', !game.polish?.backgroundBlur, game.polish?.backgroundBlur ? `game.polish.backgroundBlur is ${game.polish.backgroundBlur}: take it out` : 'no blur over it');
+// (and it can draw: Full Service named the 'brew' tease for a day with neither of its pictures there, so nothing showed and this passed: Dylan, 31 Dec 2026)
+const teaseArt = { brew: ['decor/brew.webp', 'decor/brew-bits.webp'], blaze: [game.tease?.fire?.src].filter(Boolean) }[game.tease?.style] ?? [];
+const noArt = teaseArt.filter((file) => !fs.existsSync(path.join(assetsDir, file)));
+if (teaseArt.length) check('the tease has its pictures', !noArt.length, noArt.length ? `missing: ${noArt.join(', ')}` : teaseArt.join(', '));
 // (a tease that exists but shows once in 145 spins is no tease: Dice Yard, 29 Dec 2026)
 const mathFile = (name) => { try { return JSON.parse(fs.readFileSync(path.join(gameDir, 'math', name), 'utf8')); } catch { return undefined; } };
 const seen = mathFile('teases.json');
@@ -140,7 +146,7 @@ for (const [label, W, H, phone] of [['desktop', 1920, 1080, false], ['phone', 39
 		const e = await acts(page, 'Total Win', label); if (!phone) sharpEnough('Total Win card', clips.end, e);
 		await page.locator('button.card').click(); await page.waitForTimeout(6000);
 		const after = await page.evaluate(() => document.querySelector('.betBtn')?.innerText.trim());
-		check(`${label}: one buy, one round`, after === bet, `the bar says "${after?.replace(/\n/g, ' ')}" after a bought bonus, "${bet?.replace(/\n/g, ' ')}" before it`);
+		check(`${label}: what was bought stays picked`, Boolean(after) && after !== bet, `the bar says \"${after?.replace(/\n/g, ' ')}\" after a bought bonus, \"${bet?.replace(/\n/g, ' ')}\" before it`);
 		await page.close();
 	}
 	if (top && game.winShow?.hero) {
