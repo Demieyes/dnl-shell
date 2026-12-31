@@ -1,12 +1,12 @@
 <script lang="ts">
 	// God of Dice (game.diceRoll): the roll. A slash opens over the board, the giant fist powers up and throws the dice at the
-	// player, they land on the board with their faces side by side, and the number they make multiplies the win.
-	// The hand is one short film (dice/hand.mp4, 2.2 s); the dice and the number are drawn here, so any of the 1,554 rolls fits it.
+	// player, they land on the board one after the other, their faces are added up as they land, and the total multiplies the win.
+	// 2 to 6 dice in the main game, up to 10 in the last roll of a bonus (two rows from five on).
+	// The hand is one short film (dice/hand.mp4, 2.2 s); the dice and the number are drawn here, so any roll fits it.
 	// Turbo starts at the strike, super turbo and a press go straight to the dice landing.
 	import { untrack } from 'svelte';
 	import { diceStage, rollOver } from '../game/diceStage.svelte';
-	import { tumbleBoard } from '../game/stateTumble.svelte';
-	import { assetUrl, fileUrl } from '../game/assets';
+	import { fileUrl } from '../game/assets';
 	import { stateShell } from './stateShell.svelte';
 	import { formatMoney, bookAmountToMoney } from './format';
 	import { audio } from './audio';
@@ -15,8 +15,9 @@
 	const { rect }: { rect: { left: number; top: number; width: number; height: number } } = $props();
 	const show = $derived(diceStage.show);
 
+	const noMoney = import.meta.env.DEV && '__noMoney' in window; // filming intro clips
 	const film = fileUrl('dice/hand.mp4');
-	const words = assetUrl('title.totalmulti') ?? fileUrl('dice/total-multi.webp');
+	const words = fileUrl('dice/final-roll.webp');
 	const faces = [1, 2, 3, 4, 5, 6].map((n) => {
 		const image = new Image();
 		image.src = fileUrl(`dice/d${n}.webp`) ?? '';
@@ -28,7 +29,6 @@
 	const THROW = 1500;
 	const FLASH = 2090;
 	const LAND = 2470;
-	const GAP = 130;
 	/** where the palm is in the film, as parts of its picture */
 	const PALM = [0.46, 0.58];
 
@@ -39,7 +39,6 @@
 	let filmOn = $state(false);
 	let clip = $state('none');
 	let figure = $state<{ text: string; key: number } | null>(null);
-	let summed = $state(false);
 	let amount = $state<number | null>(null);
 	let leaving = $state(false);
 
@@ -54,21 +53,31 @@
 
 	const play = (roll: NonNullable<typeof show>) => {
 		const n = roll.dice.length;
-		const turbo = stateShell.turbo;
+		const turbo = roll.final ? 0 : stateShell.turbo;
 		const skipFilm = turbo === 2 || stateShell.hurry || still || !film;
-		// the first roll of a round has the whole show; the ones after it, and turbo, come in as the hand strikes
-		const start = skipFilm ? FLASH + 60 : turbo === 1 ? STRIKE - 60 : roll.seen > 1 ? 480 : 0;
-		const land = Array.from({ length: n }, (_, i) => LAND + GAP * i);
-		const slam = land[n - 1] + 300;
-		const sums = roll.keep && roll.total !== roll.value;
-		const sumAt = slam + 620;
-		const payAt = sums ? sumAt + 380 : slam + 330;
-		const paid = payAt + 560;
-		const end = paid + (roll.total >= 100 ? 900 : 520);
+		// turbo comes in as the hand strikes; the last roll of a bonus always has the whole show
+		const start = skipFilm ? FLASH + 60 : turbo === 1 ? STRIKE - 60 : 0;
+		// they land one by one, slower in the last roll, and the very last dice keeps everyone waiting
+		const gap = roll.final ? 300 : 190;
+		const land = Array.from({ length: n }, (_, i) => LAND + gap * i + (roll.final && n > 1 && i === n - 1 ? 420 : 0));
+		const slam = land[n - 1] + 420;
+		const payAt = slam + 420;
+		const paid = payAt + (roll.final ? 1100 : 560);
+		const end = paid + (roll.final ? 1300 : roll.total >= 15 ? 900 : 560);
+		// where each one stands: one row up to four, else two
+		const rows = n <= 4 ? [n] : [Math.ceil(n / 2), Math.floor(n / 2)];
+		const most = rows[0];
+		const [unit, apart] = rows.length === 1 ? [[0.3, 0.29, 0.255, 0.225][n - 1], [0, 0.31, 0.28, 0.24][n - 1]] : [[0, 0, 0, 0.215, 0.19, 0.17][most] || 0.17, [0, 0, 0, 0.25, 0.215, 0.185][most] || 0.185];
+		const spot = (i: number) => {
+			const row = i < rows[0] ? 0 : 1;
+			return { x: ((row ? i - rows[0] : i) - (rows[row] - 1) / 2) * apart, y: rows.length === 1 ? 0.33 : row ? 0.47 : 0.17 };
+		};
 		let t = start;
 		let last = performance.now();
 		let frame = 0;
 		let over = false;
+		let added = 0;
+		let slammed = false;
 		const heard = new Set<string>();
 		const once = (name: string, at: number, sound: () => void) => {
 			if (t < at || heard.has(name)) return;
@@ -76,14 +85,13 @@
 			if (t < at + 400) sound();
 		};
 		figure = null;
-		summed = false;
 		amount = null;
 		leaving = false;
 		filmOn = start < FLASH;
 		clip = 'polygon(0 0,0 0,0 0)';
 		if (video && filmOn) {
 			video.currentTime = start / 1000;
-			void video.play().catch(() => {});
+			if (!(roll.final && words)) void video.play().catch(() => {});
 		}
 
 		const draw = () => {
@@ -134,11 +142,11 @@
 				}
 				// the dice fly out of the palm at the player
 				for (let i = 0; i < n; i += 1) {
-					const f = (t - THROW - i * 70) / 520;
+					const f = (t - THROW - i * Math.min(70, 280 / n)) / 520;
 					if (f <= 0 || f >= 1) continue;
 					const e = f ** 1.7;
 					const size = Math.min(w, fh * 1.6) * (0.035 + 0.36 * e);
-					const [ax, ay] = [[-0.34, 0.42], [-0.04, 0.55], [0.26, 0.5], [-0.46, 0.1]][i];
+					const [ax, ay] = [[-0.34, 0.42], [-0.04, 0.55], [0.26, 0.5], [-0.46, 0.1], [0.44, 0.24], [-0.2, 0.56], [0.12, 0.56], [-0.42, 0.28], [0.36, 0.4], [-0.5, -0.06]][i % 10];
 					const x = px + ax * vw * 0.8 * e * 1.25;
 					const y = py + ay * vh * e * 1.25;
 					const far = Math.hypot(x - px, y - py) + 1;
@@ -164,14 +172,13 @@
 			ctx.beginPath();
 			ctx.rect(bx, by, bw, bh);
 			// (the TOTAL MULTI sign hangs over the board's top edge in the bonus: it stays lit)
-			if (roll.keep) [[-0.116, 0], [-0.1, 0.035], [0.1, 0.035], [0.116, 0]].forEach(([x, y], i) => (i ? ctx.lineTo(bx + bw * (0.5 + x), by + bh * y) : ctx.moveTo(bx + bw * (0.5 + x), by + bh * y)));
+			if (roll.final) [[-0.116, 0], [-0.1, 0.035], [0.1, 0.035], [0.116, 0]].forEach(([x, y], i) => (i ? ctx.lineTo(bx + bw * (0.5 + x), by + bh * y) : ctx.moveTo(bx + bw * (0.5 + x), by + bh * y)));
 			ctx.fill('evenodd');
 			ctx.translate(jolt * Math.sin(t / 9), jolt * Math.cos(t / 11));
-			const size = bw * [0.3, 0.29, 0.255, 0.225][n - 1];
-			const gap = bw * [0, 0.31, 0.28, 0.24][n - 1];
-			const cy = by + bh * 0.33;
+			const size = bw * unit;
 			for (let i = 0; i < n; i += 1) {
-				const x = bx + bw / 2 + (i - (n - 1) / 2) * gap;
+				const x = bx + bw * (0.5 + spot(i).x);
+				const cy = by + bh * spot(i).y;
 				const f = (t - land[i] + 330) / 330;
 				if (f <= 0) continue;
 				if (f < 1) {
@@ -235,8 +242,24 @@
 			ctx.restore();
 		};
 
+		let called = roll.final && words ? 1150 : 0;
+		if (called) {
+			naming = 1;
+			audio.fx('multup', 0.8);
+		}
 		const step = (now: number) => {
 			if (over) return;
+			if (called > 0) {
+				called -= Math.min(60, now - last) * (stateShell.skipping ? 9 : 1);
+				last = now;
+				if (called < 170) naming = 2;
+				if (called <= 0) {
+					naming = 0;
+					if (video && filmOn) void video.play().catch(() => {});
+				}
+				frame = requestAnimationFrame(step);
+				return;
+			}
 			const fast = [1, 1.25, 1.6][turbo];
 			t += Math.min(60, now - last) * fast;
 			last = now;
@@ -250,21 +273,25 @@
 			once('power', 0, () => audio.fx('power'));
 			once('strike', STRIKE, () => audio.fx('strike'));
 			once('throw', THROW, () => audio.fx('throw'));
-			land.forEach((at, i) => once(`d${i}`, at - 20, () => audio.fx('dieland', 0.9 + 0.1 * i)));
+			land.forEach((at, i) => {
+				once(`d${i}`, at - 20, () => audio.fx('dieland', 0.9 + 0.07 * i));
+				// the sum so far, one dice at a time
+				if (t >= at + 40 && i + 1 > added && t < slam) {
+					added = i + 1;
+					figure = { text: String(roll.dice.slice(0, added).reduce((sum, face) => sum + face, 0)), key: added };
+				}
+			});
 			once('slam', slam, () => audio.fx('multup', 1.1));
 			if (t >= FLASH && filmOn) {
 				filmOn = false;
 				clip = 'none';
 				video?.pause();
 			}
-			if (t >= slam && !figure) figure = { text: `${roll.value}x`, key: 1 };
-			if (sums && t >= sumAt && !summed) {
-				summed = true;
-				figure = { text: `${roll.total}x`, key: 2 };
-				audio.fx('multup', 1);
-				void tumbleBoard.setMult(roll.total, true);
+			if (t >= slam && !slammed) {
+				slammed = true;
+				figure = { text: `${roll.total}x`, key: 99 };
 			}
-			if (t >= payAt) amount = Math.round(roll.from + (roll.to - roll.from) * easeOut((t - payAt) / (paid - payAt)));
+			if (t >= FLASH + 200) amount = Math.round(roll.from + (roll.to - roll.from) * easeOut((t - payAt) / (paid - payAt)));
 			if (t > end - 220) leaving = true;
 			draw();
 			if (t >= end) return finish();
@@ -274,12 +301,12 @@
 			if (over) return;
 			over = true;
 			cancelAnimationFrame(frame);
-			if (roll.keep) void tumbleBoard.setMult(roll.total, true);
 			video?.pause();
 			canvas?.getContext('2d')?.clearRect(0, 0, 9999, 9999);
 			filmOn = false;
 			figure = null;
 			amount = null;
+			naming = 0;
 			rollOver();
 		};
 		frame = requestAnimationFrame(step);
@@ -296,17 +323,18 @@
 		const height = Math.min(h, w * 0.74);
 		return { top: Math.max(0, Math.min(h - height, rect.top + rect.height * 0.46 - height / 2)), height, film: height + w * 0.13 };
 	});
-	const long = $derived(figure ? figure.text.length : 1);
+	const long = $derived(figure ? Math.max(2, figure.text.length) : 2);
+	let naming = $state(0);
 </script>
 
 <div class="roll" class:on={Boolean(show)} bind:clientWidth={w} bind:clientHeight={h} aria-hidden="true">
 	{#if film}<div class="film" class:seen={filmOn} style:clip-path={clip}><video bind:this={video} src={film} muted playsinline preload="auto" style:top="{panel.top - (panel.film - panel.height) / 2}px" style:height="{panel.film}px"></video></div>{/if}
 	<canvas bind:this={canvas}></canvas>
-	{#if show && figure}
+	{#if show?.final && words && naming}<img class="words" class:leaving={naming === 2} src={words} alt="Final roll" style:left="{rect.left + rect.width / 2}px" style:top="{rect.top + rect.height * 0.5}px" style:width="{rect.width * 0.94}px" />{/if}
+	{#if show && (figure || amount !== null)}
 		<div class="over" class:leaving style:left="{rect.left}px" style:top="{rect.top}px" style:width="{rect.width}px" style:height="{rect.height}px">
-			{#if summed && words}<img class="words" src={words} alt="" />{/if}
-			{#key figure.key}<strong style:--tilt={figure.key === 1 ? '-4deg' : '-2deg'}><PaintedNumber text={figure.text} height="{Math.min(rect.height * 0.27, (rect.width * 1.18) / long)}px" /></strong>{/key}
-			{#if amount !== null}<b><PaintedNumber text={formatMoney(bookAmountToMoney(amount))} height="{rect.height * 0.115}px" /></b>{/if}
+			{#if figure}{#key figure.key}<strong class:sum={figure.key !== 99} style:--tilt={figure.key === 99 ? '-4deg' : '-2deg'} style:top={(show?.dice.length ?? 0) > 4 ? "75%" : undefined}><PaintedNumber text={figure.text} height="{Math.min(rect.height * ((show?.dice.length ?? 0) > 4 ? 0.21 : 0.27), (rect.width * 1.18) / long)}px" /></strong>{/key}{/if}
+			{#if amount !== null && !noMoney}<b><PaintedNumber text={formatMoney(bookAmountToMoney(amount))} height="{rect.height * 0.115}px" /></b>{/if}
 		</div>
 	{/if}
 </div>
@@ -321,7 +349,8 @@
 	.over > * { position: absolute; left: 50%; translate: -50% -50%; }
 	strong { top: 68%; animation: slam 240ms cubic-bezier(0.2, 1.3, 0.4, 1) both; }
 	b { top: 91%; animation: rise 180ms ease-out both; }
-	.words { top: 50%; width: 46%; animation: rise 200ms ease-out both; }
+	.words { position: absolute; translate: -50% -50%; animation: slam 260ms cubic-bezier(0.2, 1.3, 0.4, 1) both; --tilt: 0deg; }
+	.sum { animation-duration: 150ms; }
 	.leaving { opacity: 0; transition: opacity 180ms; }
 	@keyframes slam { from { transform: scale(2.4) rotate(var(--tilt)); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1) rotate(var(--tilt)); } }
 	@keyframes rise { from { transform: scale(0.6); opacity: 0; } }

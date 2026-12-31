@@ -362,6 +362,7 @@ export type GameDefinition = {
 	yard?: boolean;
 	bonus: { name: string; triggerSymbol: string; triggerCount: number; tiers?: Record<number, string>;
 		/** For each tier: the ladder slot whose card art and title lettering its start card shows. */
+		/** God of Dice: dice already in his hand as this bonus starts */ startDice?: Record<number, number>;
 		tierSlots?: Record<number, number>;
 		/** For each tier: the line under the title on its start card. */
 		tierLines?: Record<number, string>;

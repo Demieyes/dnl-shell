@@ -64,6 +64,8 @@ export const stateTumble = $state({
 	/** a value flying from a petrol can (or a bomb) to the multiplier or the win: 0..1 along the way. `to` sends it
 	 *  somewhere other than the multiplier sign; `text` is what it reads (default `+value`). */
 	boosts: [] as { id: number; x: number; y: number; value: number; t: number; to?: { x: number; y: number }; text?: string; /** starts on the sign wherever it is drawn */ fromSign?: boolean }[],
+	/** God of Dice: a "+1 SPIN" rising off each dice he collected, 0..1 along its way */
+	gains: [] as { id: number; x: number; y: number; t: number }[],
 	/** the multiplier sign is shown (bomb games: in free spins only, where it holds the bomb total) */
 	plaque: !game.board?.bombs && !game.board?.hitch,
 	/** board.hitch: the Big Rig pulling in the loaded wilds (its place and the chains), and the number that slams up after */
@@ -151,7 +153,9 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 	const longest = Math.max(0, ...cells.map((cell) => cellY(cell.row) - starts.get(cell.id)!));
 	// One bonus symbol short of the trigger with columns still to come (board.tease): the rest of the board drops slowly,
 	// a column at a time, while the camera pushes in (Dylan, Dec 2026: every game, like Goat's slow spin and zoom).
-	const teaseGap = game.board?.tease && !stateShell.skipping ? 1100 : 0;
+	// (God of Dice: in its bonus the same symbol is a dice to collect, and there is nothing to be one short of)
+	const collecting = Boolean(game.diceRoll) && stateShell.scene === 'bonus';
+	const teaseGap = game.board?.tease && !stateShell.skipping && !collecting ? 1100 : 0;
 	let teaseFrom = -1;
 	// the last column that is held: once the columns still to come can no longer bring the bonus, the rest drop as usual
 	// (what is teased can always really happen)
@@ -241,7 +245,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 					// each bonus symbol lands bigger, a step higher in pitch, with a jolt of the board
 					landedAt.set(cell.id, t);
 					// game.polish.anticipation: two short of the trigger, he looks round in surprise (one short, the tease takes over)
-					if (game.polish?.anticipation && !teasing && !stateShell.skipping) {
+					if (game.polish?.anticipation && !collecting && !teasing && !stateShell.skipping) {
 						const onBoard = stateTumble.cells.filter((each) => isBonus(each) && (!cells.includes(each) || landedAt.has(each.id))).length;
 						if (onBoard === game.bonus.triggerCount - 2) stateShellDerived.react('anticipate');
 					}
@@ -249,7 +253,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 						// a rising set of bonus landings if the game has one, else the one sound stepped up
 						if (!audio.fxAt('scatter', landedAt.size)) audio.play('sfx.bonusland', 1 + 0.12 * (landedAt.size - 1));
 						// one short of the trigger: the fire builds while the rest falls
-						if (landedAt.size === game.bonus.triggerCount - 1) audio.fx('anticipation');
+						if (landedAt.size === game.bonus.triggerCount - 1 && !collecting) audio.fx('anticipation');
 					}
 				}
 			}
@@ -826,6 +830,45 @@ const boost = async (cans: (Position & { value: number })[], to: number) => {
 	await setMult(to);
 };
 
+/** God of Dice, in the bonus: the bonus dice jump out of their cells, one after the other, into the sign that counts them. */
+const grab = async (positions: Position[], count: number) => {
+	const cells = positions.map(find).filter((cell): cell is Cell => Boolean(cell));
+	const homes = cells.map((cell) => ({ y: cell.y, dx: cell.dx ?? 0 }));
+	for (const cell of cells) Object.assign(cell, { lit: true, clip: 'win', wonAt: performance.now() / 1000 });
+	audio.fx('grab');
+	await animate(340, (t) => {
+		cells.forEach((cell, i) => {
+			cell.scaleX = cell.scaleY = 1 + 0.4 * easeBack(t);
+			cell.rotation = 0.12 * Math.sin(t * Math.PI * 4 + i);
+		});
+	});
+	// "+1 SPIN" is left where each one stood
+	stateTumble.gains = cells.map((cell) => ({ id: cell.id, x: cellX(cell.reel), y: cell.y, t: 0 }));
+	const LAG = 0.22;
+	const whole = 420 + 420 * LAG * (cells.length - 1);
+	let counted = 0;
+	await animate(whole + 420, (t) => {
+		const now = t * (whole + 420);
+		cells.forEach((cell, i) => {
+			const k = Math.min(1, Math.max(0, (now - i * 420 * LAG) / 420));
+			const e = easeIn(k);
+			cell.dx = homes[i].dx + (boardMarks.multAt.x - cellX(cell.reel)) * e;
+			cell.y = homes[i].y + (boardMarks.multAt.y - homes[i].y) * e - Math.sin(k * Math.PI) * SYMBOL_SIZE * 0.35;
+			cell.rotation = e * 9;
+			cell.scaleX = cell.scaleY = 1.4 - 1.05 * e;
+			cell.alpha = k >= 1 ? 0 : 1;
+			if (k >= 1 && counted <= i) {
+				counted = i + 1;
+				setMult(count - cells.length + counted);
+			}
+		});
+		for (const gain of stateTumble.gains) gain.t = Math.min(1, now / (whole + 420));
+	});
+	stateTumble.gains = [];
+	const gone = new Set(cells.map((cell) => cell.id));
+	stateTumble.cells = stateTumble.cells.filter((cell) => !gone.has(cell.id));
+};
+
 /** Lights the given cells (scatters on a trigger) and pulses them. */
 const flash = async (positions: Position[]) => {
 	const cells = positions.map(find).filter((cell): cell is Cell => Boolean(cell));
@@ -1231,4 +1274,4 @@ const rattle = async (positions: Position[]) => {
 /** The super bonus symbols light up on their own before their prize is shown. */
 const superFlash = (positions: Position[]) => flash(positions);
 
-export const tumbleBoard = { settle, clear, restore, drop, win, burst, tumble, hush, setMult, boost, flash, wait, blast, superFlash, hitch, change, rattle, slam, park, tow, honk: honkWaves };
+export const tumbleBoard = { settle, clear, restore, drop, win, burst, tumble, hush, setMult, boost, grab, flash, wait, blast, superFlash, hitch, change, rattle, slam, park, tow, honk: honkWaves };

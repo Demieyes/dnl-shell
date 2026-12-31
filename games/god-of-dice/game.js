@@ -2,7 +2,8 @@
 // picture is drawn from his own character. Brief: BRIEF.md. Maths: maths/god-of-dice. Art: source/tools/make_art.py.
 //
 // Symbols: H1 Sun God, H2 Medusa, H3 Cyclops, H4 Hermes, L1 Fire, L2 Sea, L3 Storm, L4 Forest, L5 Titan, S his own dice head (bonus).
-// The multiplier is not a symbol: his hand throws 1 to 4 dice over a winning board (shell/DiceRoll.svelte).
+// The multiplier is not a symbol: his hand rolls 2 to 6 dice at random over a main game win (shell/DiceRoll.svelte). In the bonus each S
+// that lands is a dice he collects and one more spin, and one roll of them all at the end multiplies the whole win.
 
 import clipRest from './clip-rest.js';
 
@@ -11,13 +12,13 @@ export default {
 	id: 'god-of-dice',
 	studio: 'dice-studios',
 	title: 'God of Dice',
-	version: '0.1.0',
+	version: '0.2.0',
 
 	questionnaire: {
 		character: 'The God of Dice: a tall man in a burnt orange coat with an ivory dice for a head, one glowing red pip for an eye, an amber dice floating over his palm',
 		setting: 'A broken marble temple above the clouds at sunset; the bonus is the same place in a night storm',
 		mathsModel: '6x5, 8 or more of a symbol anywhere pays, tumbling wins',
-		twist: 'His giant hand throws 1 to 4 dice over a win: their faces read side by side are the multiplier, up to x6,666',
+		twist: 'His giant hand rolls dice over a win and their faces added up multiply it; in the bonus he collects dice and rolls them all at the end over the whole win',
 		maxWin: 25000,
 	},
 
@@ -31,11 +32,11 @@ export default {
 	},
 	glass: { color: '#260c24', alpha: 0.93 },
 	diceRoll: true,
-	board: { kind: 'tumble', bombs: { label: 'TOTAL MULTI' }, signUp: 0.2, signSize: 0.72, landBounce: 0.2, flyColor: 0xffb01e, winHold: 1600, shadows: true,
+	board: { kind: 'tumble', bombs: { label: 'DICE' }, signUp: 0.2, signSize: 0.72, landBounce: 0.2, flyColor: 0xffb01e, winHold: 1600, shadows: true,
 		calmWin: { blast: { H1: 'flame', H2: 'drop', H3: 'drop', H4: 'crumb', L1: 'flame', L2: 'drop', L3: 'bolt', L4: 'crumb', L5: 'crumb' }, below: 300, hold: 640, dim: 0.5, amount: 0.62, pop: { H1: 0xffb51f, H2: 0x1fc9a4, H3: 0xe83a8c, H4: 0xdfe6ff, L1: 0xf0402a, L2: 0x3aa0ff, L3: 0xa85cff, L4: 0x86d63a, L5: 0xb9b9c8, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
 		tease: true, teaseEarly: 1, symbolScale: { H1: 1.02, H2: 1.02, H3: 0.98, H4: 1.02, S: 1.08, L1: 0.96, L2: 0.96, L3: 0.96, L4: 0.94, L5: 0.94 } },
 
-	character: { side: 'right', scale: 1.02, shift: 0.05, canvas: [864, 1512], portrait: true, portraitScale: 1.25, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['boom', 'dance', 'idle2', 'idle3', 'idle4'], spinBeats: ['idle3', 'idle4'], clipLengths: { idle: 4792, boom: 4583, idle3: 1917, idle4: 2333 } },
+	character: { side: 'right', scale: 1.02, shift: 0.05, canvas: [864, 1512], portrait: true, portraitScale: 1.25, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['boom', 'dance', 'idle2', 'idle3', 'idle4', 'grab'], spinBeats: ['idle3', 'idle4'], clipLengths: { idle: 4792, boom: 4583, idle3: 1917, idle4: 2333, grab: 2083 } },
 	titleScreen: { caps: 'symbol:S', signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'] } },
 	tease: { style: 'blaze', clears: true, color: 0xff7a1a, fire: { src: 'decor/fire.webp', frames: 32, size: [192, 384], fps: 24 } },
 	bonusStart: { style: 'storm' },
@@ -51,7 +52,7 @@ export default {
 	skin: 'anime', // slashed shapes and split colours on the bar, the menu and the cards (shell/anime.css)
 
 	audio: {
-		fx: { power: 'audio/power', strike: 'audio/strike', throw: 'audio/throw', dieland: 'audio/dieland', multup: 'audio/multup', tease: 'audio/tease', pop: 'audio/pop' },
+		fx: { grab: 'audio/grab', power: 'audio/power', strike: 'audio/strike', throw: 'audio/throw', dieland: 'audio/dieland', multup: 'audio/multup', tease: 'audio/tease', pop: 'audio/pop' },
 		teaseEnds: true,
 		limiter: true,
 		lane: ['sfx.win', 'sfx.bonusland', 'sfx.bonustrigger', 'sfx.transition', 'stinger.bigwin', 'stinger.maxwin'],
@@ -64,7 +65,7 @@ export default {
 	intro: {
 		volatility: 5,
 		callouts: [
-			{ title: 'Olympus Rolls', line: 'Every roll adds to a total that never resets', featureSlot: 7, video: 'cards/intro-1.mp4' },
+			{ title: 'Olympus Rolls', line: 'Collect dice, then roll them all over the whole win', featureSlot: 7, video: 'cards/intro-1.mp4' },
 			{ title: 'Hand of God', line: 'One spin that always wins and always gets a roll', featureSlot: 4, video: 'cards/intro-2.mp4' },
 		],
 	},
@@ -78,10 +79,10 @@ export default {
 	ambient: {},
 
 	features: [
-		{ slot: 1, mode: 'boost', name: 'Divine Favor', tag: 'More bonuses', line: 'The bonuses land over five times as often.', rating: 2 },
-		{ slot: 4, mode: 'hand', name: 'Hand of God', tag: 'Always a roll', line: 'One spin that always wins, and the hand always throws the dice.', rating: 3 },
-		{ slot: 7, mode: 'bonus', name: 'Olympus Rolls', tag: 'Bonus', line: '10 free spins. Every roll adds to a total that never resets.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Wrath of Dice', tag: 'Super bonus', line: '10 free spins. Every roll throws 2, 3 or 4 dice and adds to the total.', rating: 5 },
+		{ slot: 1, mode: 'boost', name: 'Divine Favor', tag: 'More bonuses', line: 'The bonuses land over four times as often.', rating: 2 },
+		{ slot: 4, mode: 'hand', name: 'Hand of God', tag: 'Always a roll', line: 'One spin that always wins, and the hand always rolls 4 dice or more.', rating: 3 },
+		{ slot: 7, mode: 'bonus', name: 'Olympus Rolls', tag: 'Bonus', line: 'Collect dice for +1 spin each. One roll of them all multiplies the whole win.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Wrath of Dice', tag: 'Super bonus', line: 'The same, with 3 dice already in his hand and richer reels.', rating: 5 },
 	],
 	strictLadder: false, // Dylan's prices for Dice Studios: 3x, 30x, 100x, 300x
 
@@ -92,18 +93,21 @@ export default {
 		tiers: { 4: 'Olympus Rolls', 5: 'Wrath of Dice' },
 		tierOf: { 4: 4, 5: 5, 6: 5 },
 		tierSlots: { 4: 7, 5: 8 },
-		tierLines: { 4: 'Every roll adds to a total that never resets', 5: 'Every roll throws 2, 3 or 4 dice' },
+		tierLines: { 4: 'Collect dice: each gives +1 spin. They all roll at the end!', 5: 'He starts with 3 dice. Collect more, and they all roll at the end!' },
+		startDice: { 5: 3 },
 	},
 
 	rules: [
 		'Wins pay for 8 or more of the same symbol anywhere on the board.',
 		'Winning symbols burst. The symbols above fall down and new symbols drop in. This repeats until there is no win.',
-		'When the falling ends with a win, the God of Dice may throw 1 to 4 dice. Their faces are read side by side: a 2 and a 5 make x25, and 4, 6, 3 and 1 make x4,631. The win of the spin is multiplied by that number. Every face of every dice is equally likely.',
-		'4 bonus symbols start Olympus Rolls. 5 or 6 start Wrath of Dice. Each has 10 free spins.',
-		'In both bonuses every roll is added to a total that never resets, and a win with a roll is multiplied by the total. In Wrath of Dice every roll throws at least 2 dice.',
-		'No bonus symbols land in free spins. A bonus always pays at least 1x the bet.',
-		'Divine Favor costs 3x the bet a spin and the bonuses land over five times as often.',
-		'Hand of God costs 30x the bet a spin. The spin always wins and always gets a roll. It does not start free spins.',
+		'In the main game, when the falling ends with a win, the hand of the God of Dice may come down at random and roll 2 to 6 dice. The faces are added up and the win of the spin is multiplied by the total: 3, 5 and 1 make 9x. Every face of every dice is equally likely.',
+		'4 bonus symbols start Olympus Rolls. 5 or 6 start Wrath of Dice. Each starts with 10 free spins.',
+		'In the bonuses he collects every bonus symbol that lands. Each one is a dice for the final roll and gives 1 more free spin. New symbols fall into its place.',
+		'When the free spins are over, the hand rolls all the dice he collected, once. The faces are added up and everything the round has won is multiplied by the total. There are always at least 2 dice in the final roll, and never more than 10.',
+		'Wrath of Dice starts with 3 dice already collected and has richer reels. The hand does not roll during free spins, only at the end.',
+		'A bonus always pays at least 1x the bet.',
+		'Divine Favor costs 3x the bet a spin and the bonuses land over four times as often.',
+		'Hand of God costs 30x the bet a spin. The spin always wins and always gets a roll of 4 to 10 dice. It does not start free spins.',
 		'The most a round can pay is 25,000x the bet. The round ends if that is reached.',
 	],
 

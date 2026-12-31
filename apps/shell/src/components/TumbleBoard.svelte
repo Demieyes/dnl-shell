@@ -555,9 +555,13 @@
 			style={{ fontFamily: 'Titan One', fontSize: SYMBOL_SIZE * 0.46 * phoneUp, fill: game.board?.flyColor ?? 0xff5ad0, stroke: { color: 0x2a0626, width: 9 } }}
 		/>
 	{/each}
+	{#each stateTumble.gains as gain (gain.id)}
+		{@const up = Math.min(1, gain.t * 4)}
+		<Sprite key="frame.gain" anchor={0.5} x={gain.x} y={gain.y - SYMBOL_SIZE * 0.55 * up} width={SYMBOL_SIZE * 1.9 * (0.5 + 0.5 * up)} height={SYMBOL_SIZE * 0.633 * (0.5 + 0.5 * up)} alpha={gain.t > 0.75 ? (1 - gain.t) * 4 : up} />
+	{/each}
 	<!-- the fire multiplier: a sign on the frame's top bar (on the bottom bar when upright); it jumps on every rise -->
 	{@const hot = stateTumble.mult > 1}
-	{@const multText = game.diceRoll ? `${Math.max(0, stateTumble.mult)}x` : game.board?.bombs && stateTumble.mult < 1 ? '—' : `x${stateTumble.mult}`}
+	{@const multText = game.diceRoll ? String(Math.max(0, stateTumble.mult)) : game.board?.bombs && stateTumble.mult < 1 ? '—' : `x${stateTumble.mult}`}
 	{#if !stateTumble.plaque}
 		<!-- board.signLines: what the frame's sign says while it holds no number (upright the logo stands on it) -->
 		{#if game.board?.signLines?.length && !upright}

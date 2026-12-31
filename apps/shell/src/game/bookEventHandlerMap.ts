@@ -27,7 +27,7 @@ import { playBookEvent } from './utils';
 import { stateGame, stateGameDerived, planLandingSounds, endTease } from './stateGame.svelte';
 import { game, features, numRows, paddingReels, spinPadding, symbols } from './gameConfig';
 import { tumbleBoard, stateTumble } from './stateTumble.svelte';
-import { playRoll, freshRolls } from './diceStage.svelte';
+import { playRoll } from './diceStage.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
 import { stateShell, stateShellDerived, moveClock, sprayClock, type MoveClip } from '../shell/stateShell.svelte';
@@ -194,7 +194,6 @@ const tierKey = (count: number) => game.bonus.tierOf?.[count] ?? count;
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	...yardHandlers,
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
-		if (game.diceRoll && bookEvent.gameType === 'basegame') freshRolls();
 		// In a bonus the RGS is told which spin the player has reached, so a reload resumes there.
 		if (checkIsMultipleRevealEvents({ bookEvents })) recordBookEvent({ bookEvent });
 
@@ -395,8 +394,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	diceRoll: async (bookEvent: BookEventOfType<'diceRoll'>) => {
 		if (stateShell.skipping) {
 			stateShell.spinWin = bookEvent.to;
-			if (bookEvent.keep) await tumbleBoard.setMult(bookEvent.total, true);
 			return;
+		}
+		if (bookEvent.final) {
+			// the bonus is over: a breath, then every die he collected is rolled at once, whatever the speed
+			stateShellDerived.setTurbo(0);
+			await waitForTimeout(500);
 		}
 		// he punches the sky first, and the hand answers him
 		if (game.character?.extras?.includes('boom')) {
@@ -404,8 +407,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			await waitForTimeout(620 * stateShellDerived.pace());
 		}
 		stateShell.hurry = false;
-		await playRoll({ dice: bookEvent.dice, value: bookEvent.value, total: bookEvent.total, keep: bookEvent.keep, from: bookEvent.from, to: bookEvent.to });
+		await playRoll({ dice: bookEvent.dice, total: bookEvent.total, final: bookEvent.final, from: bookEvent.from, to: bookEvent.to });
 		stateShell.spinWin = bookEvent.to;
+	},
+	diceGrab: async (bookEvent: BookEventOfType<'diceGrab'>) => {
+		// God of Dice, in the bonus: he snatches every bonus dice off the board; each is one more to roll and one more spin
+		if (!stateShell.skipping) {
+			stateShellDerived.react('grab');
+			await tumbleBoard.grab(bookEvent.positions, bookEvent.count);
+		} else await tumbleBoard.setMult(bookEvent.count, true);
+		if (stateShell.freeSpins) stateShell.freeSpins.total = bookEvent.spins;
 	},
 	bombTotal: async (bookEvent: BookEventOfType<'bombTotal'>) => {
 		// the bonus starts with a bomb total already on the sign (the bigger bonuses)
@@ -502,6 +513,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			// the free spins start their own multiplier: what the trigger spin built up is not carried in
 			if (tumbling) tumbleBoard.setMult(bombs ? 0 : 1, true);
 			if (bombs) stateTumble.plaque = true;
+			// (God of Dice: the bigger bonus starts with dice already in his hand)
+			if (game.bonus.startDice?.[tier]) tumbleBoard.setMult(game.bonus.startDice[tier], true);
 			stateShell.bonusTier = Math.min(tier, 5);
 			stateShellDerived.setScene('bonus');
 			clearBonusSymbols();
@@ -1030,6 +1043,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			clearBonusSymbols();
 			stateShell.freeSpins = { current: 0, total: trigger.totalFs };
 			if (game.yard) yardResume(bookEvents);
+		}
+		// God of Dice: the dice he held when the player left
+		if (trigger && game.diceRoll) {
+			stateTumble.plaque = true;
+			await tumbleBoard.setMult(findLast('diceGrab')?.count ?? game.bonus.startDice?.[tierKey(trigger.positions.length)] ?? 0, true);
 		}
 		const full = findLast('yardFull');
 		if (full) yardFill(full.mult);

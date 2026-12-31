@@ -39,7 +39,8 @@ W=sheet('words',(.185,.345,.53,.69,.83),['nice','amazing','epic','mega','insane'
 for n in 'nice amazing epic mega insane max'.split(): save(on(W[n],1400,500),f'banners/{n}.png')
 for n in '1478': save(on(W['f'+n],1000,300),f'titles/feature-{n}.png'); save(on(W['f'+n],800,320),f'titles/deck-{n}.png')
 save(on(W['f7'],1000,460),'titles/tier-4.png'); save(on(W['f8'],1000,460),'titles/tier-5.png'); save(on(W['total-win'],1000,300),'titles/total-win.png')
-m=W['multi']; save(m.resize((700,round(m.height*700/m.width)),L),'dice/total-multi.webp')
+X={n:(lambda p:p.crop(p.getbbox()))(op('words2').crop((0,t,1920,b))) for n,t,b in (('final',0,380),('dice',380,770),('spin',770,1080))}
+save(X['final'].resize((1100,round(X['final'].height*1100/X['final'].width)),L),'dice/final-roll.webp'); save(on(X['spin'],420,140),'frame/gain.png')
 lg=op('logo'); save(on(lg.crop(lg.getbbox()),1200,600),'titles/logo.png')
 # the interface kit: bar, square frame, coin, hanging sign, name plate
 K=sorted(pieces('kit',grow=8,least=20000),key=lambda q:q[1]); bar=K[0][2]; rest=K[1:]; sq=min(rest,key=lambda q:q[0])[2]; right=sorted([q for q in rest if q[0]>.6],key=lambda q:q[1]); sign,plate=right[0][2],right[1][2]; coin=[q for q in rest if .35<q[0]<.6][0][2]
@@ -55,7 +56,7 @@ for n,w in (('tag-1','f7'),('tag-2','f4')):
     o=plate.resize((760,232),L); t=on(W[w],600,150); o.alpha_composite(t,(80,40)); save(o,f'ui/{n}.webp')
 # the multiplier sign on the frame: the hanging plaque without its words
 s=np.array(sign); h=s.shape[0]; top=int(h*.33); body=s[top:]; hh,ww=body.shape[:2]; o=Image.fromarray(body); d=ImageDraw.Draw(o)
-c=lambda x,y:(x*ww,y*hh); d.polygon([c(.085,.5),c(.185,.12),c(.815,.12),c(.915,.5),c(.815,.87),c(.185,.87)],fill=(54,16,44,255)); q=on(W['multi'],round(ww*.44),round(hh*.24)); o.alpha_composite(q,(round(ww*.28),round(hh*.13))); o=o.crop(o.getbbox()); save(o.resize((600,300),L),'frame/plaque.png')
+c=lambda x,y:(x*ww,y*hh); d.polygon([c(.085,.5),c(.185,.12),c(.815,.12),c(.915,.5),c(.815,.87),c(.185,.87)],fill=(54,16,44,255)); q=on(X['dice'],round(ww*.44),round(hh*.24)); o.alpha_composite(q,(round(ww*.28),round(hh*.13))); o=o.crop(o.getbbox()); save(o.resize((600,300),L),'frame/plaque.png')
 # menu cards
 C=op('cards').convert('RGB')
 for n,(x,y) in {'1':(0,0),'4':(1,0),'7':(0,1),'8':(1,1)}.items():

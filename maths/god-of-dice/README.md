@@ -1,20 +1,14 @@
-# Hot Mess maths
+# God of Dice maths
 
-6 columns x 5 rows. 8 or more of a symbol anywhere pays; winners tumble. Pepper bombs (M, x2 to x2,500) land only in free
-spins and in Bomb Bite. They never pay or tumble: when a winning sequence ends, every bomb on the board is added up and
-multiplies its win. In Extra Hot and Ghost Pepper the bombs add to a total that never resets. No retriggers.
+6 columns x 5 rows. 8 or more of a symbol anywhere pays; winners tumble.
 
-Built 26 December 2026: every mode 96.700%, max win 25,000x, Stake's risk checks 6 of 6, `tools/check-maths.py` PASS.
+- Main game: after a win the hand may come down at random and roll 2 to 6 dice; their total multiplies the win (1 spin in 25).
+- Bonus (4 or more S): 10 free spins. Every S that lands is grabbed: +1 dice, +1 spin, and new symbols fall in. At the end all
+  the dice he holds (2 to 10) are rolled once and the total multiplies everything the round has won. 5 or more S: starts with 3 dice.
+- Hand of God (30x): always wins, always a roll of 4 to 10 dice.
 
-| mode | cost | name | profit % | 1,000x 1 in | max win 1 in |
-|---|---|---|---|---|---|
-| base | 1x | main game (a win 1 in 2.32) | 16.5 | 37,005 | 6,250,001 |
-| boost | 3x | Extra Spicy | 6.5 | 14,663 | 2,083,334 |
-| attack | 30x | Bomb Bite: one spin, 3 to 6 bombs | 40.2 | 41,107 | 83,333 |
-| swarm | 100x | Medium Heat (4 bonus symbols) | 31.4 | 1,267 | 25,000 |
-| super | 250x | Extra Hot (5) | 35.1 | 40 | 8,333 |
-| ultra | 500x | Ghost Pepper (6) | 41.5 | 9 | 3,333 |
+Built 31 December 2026: every mode 96.700%, max win 25,000x, risk checks 6 of 6, `tools/check-maths.py` PASS.
+Main game: a win 1 in 2.7, a bonus 1 in 353. Divine Favor: a bonus 1 in 66.
 
-In the main game: Medium Heat 1 in 330, Extra Hot 1 in 2,200, Ghost Pepper 1 in 12,000. Extra Spicy: 60, 450, 3,500.
-
-Build: `sh games/dnl_hot_mess/run_all.sh` from the math-sdk folder (PY=env/bin/python). `tune.py` tries reel settings.
+Build: `sh games/dnl_god_of_dice/run_all.sh` from the math-sdk folder (PY=env/bin/python). `quick.py`, `look.py` and `tune.py` try settings.
+The version before (dice read side by side) is in git, 31 December 2026.

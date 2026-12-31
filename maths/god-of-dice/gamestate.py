@@ -23,6 +23,9 @@ class GameState(GameStateOverride):
                 fixed = self.get_current_betmode_distributions().get_win_criteria() is not None
                 if conditions.get("no_zero") and self.final_win == 0:
                     self.repeat = True
+                # every bonus has at least two dice to roll (never a 1x), and never more than the hand holds
+                elif self.trigger_count >= 4 and self.held < 2 or self.held > self.config.max_dice or self.longest > self.config.max_falls:
+                    self.repeat = True
                 # house rule: no bonus pays less than 1x the bet
                 elif not fixed and self.trigger_count >= 4 and self.final_win < 1:
                     self.repeat = True
@@ -40,4 +43,5 @@ class GameState(GameStateOverride):
             self.draw_board()
             self.play_tumbles()
             self.win_manager.update_gametype_wins(self.gametype)
+        self.roll_bonus()
         self.end_freespin()

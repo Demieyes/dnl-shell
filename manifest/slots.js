@@ -130,6 +130,15 @@ export const FRAME_SLOTS = [
 		mobile: false,
 		use: "A tumbling game's multiplier sign, in the frame's own art: its label painted on, a dark window left for the number. Transparent PNG.",
 	},
+	{
+		id: 'frame.gain',
+		path: 'frame/gain.png',
+		kind: 'image',
+		size: [420, 140],
+		required: false,
+		mobile: false,
+		use: 'God of Dice: the words that rise off a collected dice (+1 SPIN).',
+	},
 ];
 
 /** Character clips. Video with transparency: WebM (VP9 + alpha), 60 fps. */

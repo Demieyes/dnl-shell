@@ -3,8 +3,8 @@
 Each group is written as (raw average win, one in this many rounds). Its share of the return follows from those
 (average / (hit rate x cost)). The last group of each mode takes whatever share is left.
 
-Raw averages (31 December 2026): Free Spins 83.5x, Super 311x, plain spins that profit 4.26x (main game) and 11.8x
-(chance booster), other plain wins 0.51x and 0.93x, the Hand of God spin 36.7x.
+Raw averages (31 December 2026, his change): Free Spins 120x, Super 330x, plain spins that profit 6.7x (main game) and 11x
+(chance booster), other plain wins 0.52x and 1.07x, the Hand of God spin 31.5x.
 Re-measure and update these after any change to reels, pays or rolls.
 """
 
@@ -17,7 +17,7 @@ from optimization_program.optimization_config import (
 
 WINCAP = 25000
 RTP = 0.967
-FREE, SUPER = 83.5, 311.0
+FREE, SUPER = 120.0, 330.0
 
 
 def tier(n):
@@ -28,10 +28,10 @@ PROFIT = {"profit": "1"}
 
 # mode: cost, wincap share, [(group, raw average, one in N rounds or None for the remainder, search)]
 PLAN = {
-    "base": (1, 0.004, [("super", SUPER, 2000, tier(5)), ("freegame", FREE, 330, tier(4)),
-                        ("profit", 4.26, 10, PROFIT), ("basegame", 0.51, None, None)]),
-    "boost": (3, 0.004, [("super", SUPER, 450, tier(5)), ("freegame", FREE, 60, tier(4)),
-                         ("profit", 11.8, 28, PROFIT), ("basegame", 0.93, None, None)]),
+    "base": (1, 0.004, [("super", SUPER, 3000, tier(5)), ("freegame", FREE, 400, tier(4)),
+                        ("profit", 6.69, 17, PROFIT), ("basegame", 0.518, None, None)]),
+    "boost": (3, 0.004, [("super", SUPER, 550, tier(5)), ("freegame", FREE, 75, tier(4)),
+                         ("profit", 11.18, 30, PROFIT), ("basegame", 1.07, None, None)]),
     "hand": (30, 0.01, [("basegame", None, "x", None)]),
     "bonus": (100, 0.01, [("freegame", None, "x", None)]),
     "super": (300, 0.012, [("super", None, "x", None)]),
