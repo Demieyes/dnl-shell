@@ -37,7 +37,7 @@ def sheet(f,cuts,names):
     return out
 W=sheet('words',(.185,.345,.53,.69,.83),['nice','amazing','epic','mega','insane','max','f1','f4','f7','f8','total-win','multi'])
 for n in 'nice amazing epic mega insane max'.split(): save(on(W[n],1400,500),f'banners/{n}.png')
-for n in '1478': save(on(W['f'+n],1000,300),f'titles/feature-{n}.png'); save(on(W['f'+n],1000,460),f'titles/deck-{n}.png')
+for n in '1478': save(on(W['f'+n],1000,300),f'titles/feature-{n}.png'); save(on(W['f'+n],800,320),f'titles/deck-{n}.png')
 save(on(W['f7'],1000,460),'titles/tier-4.png'); save(on(W['f8'],1000,460),'titles/tier-5.png'); save(on(W['total-win'],1000,300),'titles/total-win.png')
 m=W['multi']; save(m.resize((700,round(m.height*700/m.width)),L),'dice/total-multi.webp')
 lg=op('logo'); save(on(lg.crop(lg.getbbox()),1200,600),'titles/logo.png')

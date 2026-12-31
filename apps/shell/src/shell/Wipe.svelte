@@ -7,6 +7,7 @@
 	import { WIPE_MS, stateShell } from './stateShell.svelte';
 	import { stateRoad } from '../game/road.svelte';
 	import Tide from './Tide.svelte';
+	import DiceWipe from './DiceWipe.svelte';
 	import Stampede from './Stampede.svelte';
 	import FoamFlood from './FoamFlood.svelte';
 
@@ -72,6 +73,8 @@
 		<div class="rush">{#each rays as ray}<i class="ray" style:--turn="{ray.turn}deg" style:--long="{ray.long}vmax" style:--wide="{ray.wide}vmin" style:animation-delay="{ray.lag}ms"></i>{/each}</div>
 		<img class="truck" src={truck} alt="" style:--x="{from.x}px" style:--y="{from.y}px" style:--from={from.scale} />
 		<div class="glare"></div>
+	{:else if game.wipe?.dice}
+		<DiceWipe />
 	{:else if game.wipe?.stampede}
 		<Stampede />
 	{:else if game.foam}

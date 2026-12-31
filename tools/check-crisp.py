@@ -131,6 +131,10 @@ def check(game):
     if "studio: 'dice-studios'" in cfg:
         landing = re.search(r"landing: \{([^}]*)\}", cfg); lands = set(re.findall(r"(\w+):", landing.group(1))) if landing else set()
         idles = {os.path.basename(p)[:-6] for p in glob.glob(base + 'assets/symbols/live/*2.webp')} if 'liveIdle: true' in cfg else set()
+        # a tumbling board: each symbol's own big movement in code (game.idle, a kind nobody else has) and its filmed clip as a glance between spins
+        if "kind: 'tumble'" in cfg and 'livingBoard: true' in cfg:
+            m = re.search(r"^\tidle: \{([^}]*)\}", cfg, re.M); kinds = dict(re.findall(r"(\w+): '(\w+)'", m.group(1))) if m else {}
+            big = set('strut boil munch sprout laugh hatch rage sob woozy swagger startle'.split()); idles |= {n for n, k in kinds.items() if k in big and list(kinds.values()).count(k) == 1 and os.path.exists(base + f'assets/symbols/live/{n}.webp')}
         for what, have in (('a landing of its own', lands), ('an idle act of its own', idles)):
             short = [n for n in names if n not in have]; rows.append(('FAIL' if short else 'ok', f'every symbol has {what}: ' + (f'missing {short}' if short else f'{len(names)} of {len(names)}')))
     sheets = {os.path.basename(p).split('.')[0]: p for p in glob.glob(base + 'assets/symbols/live/*') if p.lower().endswith(('.webp', '.png'))}

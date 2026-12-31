@@ -35,11 +35,12 @@ export default {
 		calmWin: { blast: { H1: 'flame', H2: 'drop', H3: 'drop', H4: 'crumb', L1: 'flame', L2: 'drop', L3: 'bolt', L4: 'crumb', L5: 'crumb' }, below: 300, hold: 640, dim: 0.5, amount: 0.62, pop: { H1: 0xffb51f, H2: 0x1fc9a4, H3: 0xe83a8c, H4: 0xdfe6ff, L1: 0xf0402a, L2: 0x3aa0ff, L3: 0xa85cff, L4: 0x86d63a, L5: 0xb9b9c8, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
 		tease: true, teaseEarly: 1, symbolScale: { H1: 1.02, H2: 1.02, H3: 0.98, H4: 1.02, S: 1.08, L1: 0.96, L2: 0.96, L3: 0.96, L4: 0.94, L5: 0.94 } },
 
-	character: { side: 'right', scale: 1.02, shift: 0.05, canvas: [864, 1512], portrait: true, portraitScale: 1.5, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['boom', 'dance', 'idle2'], clipLengths: { idle: 5125, boom: 4583 } },
+	character: { side: 'right', scale: 1.02, shift: 0.05, canvas: [864, 1512], portrait: true, portraitScale: 1.25, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['boom', 'dance', 'idle2', 'idle3', 'idle4'], spinBeats: ['idle3', 'idle4'], clipLengths: { idle: 4792, boom: 4583, idle3: 1917, idle4: 2333 } },
 	titleScreen: { caps: 'symbol:S', signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'] } },
 	tease: { style: 'blaze', clears: true, color: 0xff7a1a, fire: { src: 'decor/fire.webp', frames: 32, size: [192, 384], fps: 24 } },
 	bonusStart: { style: 'storm' },
 	cardScene: { glow: '#ff8a2e', bright: true, clips: { start: 'bonus', end: 'dance' } },
+	wipe: { dice: true }, // into and out of the bonus: a giant dice rolls the next scene in (shell/DiceWipe.svelte)
 	entrance: { style: 'storm' },
 	digits: { width: 4679, height: 200, glyphs: { 0: [1, 22, 157, 150], 1: [170, 22, 107, 150], 2: [289, 22, 157, 150], 3: [458, 22, 149, 150], 4: [619, 22, 144, 150], 5: [775, 22, 147, 150], 6: [934, 22, 146, 150], 7: [1092, 22, 153, 150], 8: [1257, 22, 141, 150], 9: [1410, 22, 141, 150], '.': [1563, 121, 56, 51], ',': [1627, 127, 62, 72], x: [1697, 73, 141, 99], '+': [1850, 49, 114, 109], '$': [1976, 21, 154, 152], '€': [2142, 22, 171, 150], '£': [2325, 22, 150, 150], '¥': [2487, 22, 153, 150], A: [2652, 22, 165, 150], C: [2829, 22, 145, 150], X: [2986, 22, 215, 150], M: [3213, 22, 187, 150], R: [3412, 22, 159, 150], S: [3583, 22, 160, 150], G: [3755, 22, 165, 150], U: [3932, 22, 168, 150], D: [4112, 22, 176, 150], T: [4300, 22, 177, 150], B: [4489, 22, 175, 150] } },
 	hud: { plank: 'bar', accent: '#ffb51f', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'fate'], tones: ['#260c24', '#4a1a42', '#f0600c', '#ffb51f'], frame: ['#ffb51f', '#e07a10', '#ffe9b0'] } },
@@ -63,15 +64,17 @@ export default {
 	intro: {
 		volatility: 5,
 		callouts: [
-			{ title: 'Olympus Rolls', line: 'Every roll adds to a total that never resets', featureSlot: 7 },
-			{ title: 'Hand of God', line: 'One spin that always wins and always gets a roll', featureSlot: 4 },
+			{ title: 'Olympus Rolls', line: 'Every roll adds to a total that never resets', featureSlot: 7, video: 'cards/intro-1.mp4' },
+			{ title: 'Hand of God', line: 'One spin that always wins and always gets a roll', featureSlot: 4, video: 'cards/intro-2.mp4' },
 		],
 	},
 
 	// filmed for each symbol (MiniMax H3 Max through Layer, first and last frame its own picture; source/live, tools/make-live-symbols.py)
 	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: {H1: {frames: 36, ms: 1700, front: true}, H2: {frames: 36, ms: 1700, front: true}, H3: {frames: 36, ms: 1700, front: true}, H4: {frames: 36, ms: 1700, front: true}, L1: {frames: 36, ms: 1700, front: true}, L2: {frames: 36, ms: 1700, front: true}, L3: {frames: 36, ms: 1700, front: true}, L4: {frames: 36, ms: 1700, front: true}, L5: {frames: 36, ms: 1700, front: true}, S: {frames: 36, ms: 1700, front: true}} },
 	react: { H1: 'swing', H2: 'nod', H3: 'hop', H4: 'pop', S: 'jump', L1: 'swing', L2: 'nod', L3: 'pop', L4: 'nod', L5: 'pop' },
-	idle: { H1: 'beat', H2: 'rock', H3: 'tick', H4: 'bob', S: 'rock', L1: 'beat', L2: 'rock', L3: 'tick', L4: 'bob', L5: 'breathe' },
+	landing: { H1: 'party', H2: 'reel', H3: 'stomp', H4: 'swagger', S: 'wobble', L1: 'rattle', L2: 'blub', L3: 'clank', L4: 'strut', L5: 'flop' },
+	idle: { H1: 'laugh', H2: 'woozy', H3: 'rage', H4: 'swagger', S: 'hatch', L1: 'boil', L2: 'sob', L3: 'startle', L4: 'strut', L5: 'munch' },
+	idleGain: 0.55,
 	ambient: {},
 
 	features: [

@@ -1,6 +1,7 @@
 """The god's hand, cut from its film (source/film/hand.mp4, MiniMax H3 Max through Layer, first frame art/fs2.png, last art/openA.png).
-Frames 42-67 power up, two ink frames, 69-97 the throw, with the camera's push and shake baked in. Run from the repo root.
-The grip is right in every frame of 1-113 (thumb across the front of the index and middle fingers): keep it so in any new take."""
+Frames 45-69 power up, two ink frames, 75-103 the hand opens and throws, with the camera's push and shake baked in. Run from the repo root.
+The grip is right in every frame (thumb across the front of the index and middle fingers), and the open hand shows its palm: every fingertip
+its pad, no nail, the thumb up and out (DiceDad's game, Dylan, 31 Dec 2026: "thumb facing the wrong way on release"). Keep both in any new take."""
 import subprocess, random, math, tempfile, os, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 G='games/god-of-dice/'; W,H=1280,720; T=tempfile.mkdtemp()
@@ -18,10 +19,10 @@ def ink(i,inv):
 p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset','slow','-crf','24','-g','8','-pix_fmt','yuv420p','-movflags','+faststart',G+'assets/dice/hand.mp4'],stdin=subprocess.PIPE)
 for f in range(66):
     t=f/30; R=random.Random(f)
-    if t<.96: k=t/.96; s=(5+16*k)*.67; o=hand(int(42+k*25),1.34-.30*eo(t/.3)+.05*k,R.uniform(-s,s)*2,R.uniform(-s,s))
-    elif t<1.06: o=ink(66 if t<1.01 else 68,t<1.01)
+    if t<.96: k=t/.96; s=(5+16*k)*.67; o=hand(int(45+k*24),1.34-.30*eo(t/.3)+.05*k,R.uniform(-s,s)*2,R.uniform(-s,s))
+    elif t<1.06: o=ink(70 if t<1.01 else 74,t<1.01)
     else:
-        u=t-1.06; s=12*(1-min(1,u/.5)); o=hand(min(112,int(69+u*27)),1.03+.10*(1-eo(u/.5)),R.uniform(-s,s),R.uniform(-s,s))
+        u=t-1.06; s=12*(1-min(1,u/.5)); o=hand(min(120,int(75+u*27)),1.03+.10*(1-eo(u/.5)),R.uniform(-s,s),R.uniform(-s,s))
         if .14<u<.49: lines(o,W*.46,H*.58,f)
     p.stdin.write(o.tobytes())
 p.stdin.close(); p.wait()

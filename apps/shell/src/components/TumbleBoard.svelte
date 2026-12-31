@@ -22,7 +22,8 @@
 	import { Assets, Texture, Rectangle as PixiRect } from 'pixi.js';
 	import { hasAsset, fileUrl } from '../game/assets';
 	import { liveAnchor, liveFrames, liveMs, liveScale, preloadLiveSymbols } from '../game/liveSymbols';
-	import { idleClock, idlePose } from '../game/idle.svelte';
+	import { idleClock, idlePose, softer } from '../game/idle.svelte';
+	import { landPose, LAND_MS } from '../game/land';
 	import { reactPose } from '../game/react';
 	import { preloadLights, lightsOf, snapPose, flashAt, shineAt, drawBehind, lightRays, lightAt } from '../game/popFx';
 	import { afterTitle } from '../shell/preload';
@@ -269,9 +270,12 @@
 	<!-- at rest each symbol makes its own small movement (game.idle), out of step with its neighbours, as on Goat's reels -->
 	<!-- a winner without a clip or a rig of its own makes its own move (game.react) -->
 	{@const move = cell.clip === 'calm' && cell.wonAt ? snapPose(sinceWin(cell), cell.id % 2 ? 1 : -1) : reactPose(cell.wonAt && ((cell.clip === 'win' && !skeletonOf(cell) && !liveFrames(cell.symbol.name))) ? game.react?.[cell.symbol.name] : undefined, (idleClock.now - (cell.wonAt ?? 0)) / 0.6)}
-	{@const pose = idlePose(!cell.lit && (cell.clip === 'idle' || cell.clip === 'land') ? game.idle?.[cell.symbol.name] : undefined, idleClock.now + cell.id * 1.37)}
+	{@const calmPose = softer(idlePose(!cell.lit && (cell.clip === 'idle' || cell.clip === 'land') ? game.idle?.[cell.symbol.name] : undefined, idleClock.now + cell.id * 1.37), game.idleGain)}
+	<!-- game.landing: how this one arrives, weight first and then something only it would do -->
+	{@const thud = landPose(cell.landAt ? game.landing?.[cell.symbol.name] : undefined, ((idleClock.now - (cell.landAt ?? 0)) * 1000) / LAND_MS)}
+	{@const pose = { x: (calmPose.x ?? 0) + thud.x, y: calmPose.y + thud.y, rotation: calmPose.rotation + thud.rotation, scaleX: calmPose.scaleX * thud.scaleX, scaleY: calmPose.scaleY * thud.scaleY }}
 	<Container
-		x={cellX(cell.reel) + (cell.dx ?? 0) + ((cell.span ?? 1) - 1) * SYMBOL_SIZE * 0.5 + move.x * SYMBOL_SIZE}
+		x={cellX(cell.reel) + (cell.dx ?? 0) + ((cell.span ?? 1) - 1) * SYMBOL_SIZE * 0.5 + (pose.x + move.x) * SYMBOL_SIZE}
 		y={cell.y + ((cell.span ?? 1) - 1) * SYMBOL_SIZE * 0.5 + (pose.y + move.y) * SYMBOL_SIZE}
 		scale={{ x: cell.scaleX * pose.scaleX * move.scaleX, y: cell.scaleY * pose.scaleY * move.scaleY }}
 		rotation={cell.rotation + pose.rotation + move.rotation}
@@ -553,7 +557,7 @@
 	{/each}
 	<!-- the fire multiplier: a sign on the frame's top bar (on the bottom bar when upright); it jumps on every rise -->
 	{@const hot = stateTumble.mult > 1}
-	{@const multText = game.board?.bombs && stateTumble.mult < 1 ? '—' : `x${stateTumble.mult}`}
+	{@const multText = game.diceRoll ? `${Math.max(0, stateTumble.mult)}x` : game.board?.bombs && stateTumble.mult < 1 ? '—' : `x${stateTumble.mult}`}
 	{#if !stateTumble.plaque}
 		<!-- board.signLines: what the frame's sign says while it holds no number (upright the logo stands on it) -->
 		{#if game.board?.signLines?.length && !upright}

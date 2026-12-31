@@ -106,7 +106,7 @@
 			const py = fy + (fh - vh) / 2 + vh * PALM[1];
 
 			// ---- the film's opening
-			if (t < FLASH + 90 && filmOn) {
+			if (t < FLASH && filmOn) {
 				const k = easeOut((t - start) / 190);
 				const slope = upright ? 0.12 : 0.42;
 				const reach = (upright ? fh * 0.5 : (w * slope + h) * 0.62) * k;
@@ -154,18 +154,18 @@
 					tumbling(ctx, x, y, size, t / 38 + i * 2, t / 34 + i * 3);
 				}
 			}
-			if (t > FLASH - 90 && t < FLASH + 190 && !skipFilm) {
-				ctx.fillStyle = `rgba(255,248,220,${t < FLASH ? (t - FLASH + 90) / 90 : 1 - (t - FLASH) / 190})`;
-				ctx.fillRect(0, 0, w, h);
-			}
-			if (t < FLASH) return;
+			if (t < FLASH) return flash(ctx);
 
 			// ---- the dice land on the board
 			const dark = Math.min(1, (t - FLASH) / 120) * (t > end - 220 ? Math.max(0, (end - t) / 220) : 1);
 			const jolt = [...land, slam].reduce((most, at) => (t >= at && t < at + 230 ? Math.max(most, (at === slam ? 9 : 5) * (1 - (t - at) / 230)) : most), 0);
 			ctx.globalAlpha = dark;
 			ctx.fillStyle = 'rgba(20,4,22,.74)';
-			ctx.fillRect(bx, by, bw, bh);
+			ctx.beginPath();
+			ctx.rect(bx, by, bw, bh);
+			// (the TOTAL MULTI sign hangs over the board's top edge in the bonus: it stays lit)
+			if (roll.keep) [[-0.116, 0], [-0.1, 0.035], [0.1, 0.035], [0.116, 0]].forEach(([x, y], i) => (i ? ctx.lineTo(bx + bw * (0.5 + x), by + bh * y) : ctx.moveTo(bx + bw * (0.5 + x), by + bh * y)));
+			ctx.fill('evenodd');
 			ctx.translate(jolt * Math.sin(t / 9), jolt * Math.cos(t / 11));
 			const size = bw * [0.3, 0.29, 0.255, 0.225][n - 1];
 			const gap = bw * [0, 0.31, 0.28, 0.24][n - 1];
@@ -216,6 +216,15 @@
 				ctx.drawImage(image, x - dw / 2, cy + size * 0.52 - dh, dw, dh);
 			}
 			ctx.globalAlpha = 1;
+			flash(ctx);
+		};
+		// the white-out hides the change from the hand to the board: over everything, solid while the film goes
+		const flash = (ctx: CanvasRenderingContext2D) => {
+			if (t <= FLASH - 90 || t >= FLASH + 240 || skipFilm) return;
+			const k = t < FLASH ? (t - FLASH + 90) / 90 : t < FLASH + 50 ? 1 : 1 - (t - FLASH - 50) / 190;
+			ctx.setTransform(1, 0, 0, 1, 0, 0);
+			ctx.fillStyle = `rgba(255,248,220,${k})`;
+			ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 		};
 		const tumbling = (ctx: CanvasRenderingContext2D, x: number, y: number, size: number, face: number, turn: number) => {
 			const image = faces[Math.floor(Math.abs(face)) % 6];
@@ -243,7 +252,7 @@
 			once('throw', THROW, () => audio.fx('throw'));
 			land.forEach((at, i) => once(`d${i}`, at - 20, () => audio.fx('dieland', 0.9 + 0.1 * i)));
 			once('slam', slam, () => audio.fx('multup', 1.1));
-			if (t > FLASH + 90 && filmOn) {
+			if (t >= FLASH && filmOn) {
 				filmOn = false;
 				clip = 'none';
 				video?.pause();

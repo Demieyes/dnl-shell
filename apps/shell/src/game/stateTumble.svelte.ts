@@ -5,6 +5,7 @@
 import { numReels, numRows, game, paddingReels } from './gameConfig';
 import { audio } from '../shell/audio';
 import { SYMBOL_SIZE } from './constants';
+import { idleClock } from './idle.svelte';
 import type { RawSymbol, Position } from './types';
 import { stateShell, stateShellDerived, throwHits, characterThrow } from '../shell/stateShell.svelte';
 import { snowFx as fx, roadFx } from './snowFx';
@@ -25,7 +26,7 @@ export type Cell = {
 	/** drawn above the dimming while it wins */
 	lit: boolean;
 	/** when its win began, in seconds (its own move, game.react) */
-	wonAt?: number;
+	/** when it came down, on the idle clock (game.landing) */ landAt?: number; wonAt?: number;
 	rotation: number;
 	/** the animated symbol's clip: static while falling, land, idle, win, trigger (scatter), boost (petrol can) */
 	clip: string;
@@ -222,6 +223,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 			}
 			if (local >= 1 && cell.clip === 'static') {
 				cell.clip = 'land';
+				cell.landAt = idleClock.now;
 				// one themed hit per column as it lands, a random variant each time
 				if (!landedCols.has(cell.reel) && !stateShell.skipping) {
 					if (game.tease?.clears && stateTumble.frost) stateTumble.frost = stateTumble.frost.filter((reel) => reel !== cell.reel);
