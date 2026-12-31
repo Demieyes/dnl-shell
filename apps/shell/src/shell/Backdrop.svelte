@@ -41,9 +41,9 @@
 	{#if picture}<div class="picture" class:lively class:bright={lively?.bright} class:soft={Boolean(soft)} style:background-image="url({soft ?? picture})"></div>{/if}
 	{#if lively}<div class="vignette" class:bright={lively.bright} style:--glow={lively.glow}></div>{/if}
 	{#if clipUrl && noAlphaVideo}
-		<img class="figure film" class:upright src={clipUrl} alt="" draggable="false" />
+		<img class="figure film" class:left={lively?.left} class:upright src={clipUrl} alt="" draggable="false" />
 	{:else if clipUrl}
-		<video class="figure film" class:upright class:moving src={clipUrl} autoplay loop muted playsinline preload="auto" onplaying={() => (moving = true)}></video>
+		<video class="figure film" class:left={lively?.left} class:upright class:moving src={clipUrl} autoplay loop muted playsinline preload="auto" onplaying={() => (moving = true)}></video>
 	{/if}
 	{#if figureUrl && (!clipUrl || (late && !moving && !noAlphaVideo))}<img class="figure" class:upright class:truck={Boolean(game.road)} src={figureUrl} style:right={upright ? undefined : lively?.figureRight} alt="" draggable="false" />{/if}
 	{#each motes as mote}
@@ -94,6 +94,11 @@
 	/* her film: she stands in the lower half of it, feet on its bottom edge */
 	.figure.film { right: 0; bottom: -4vh; height: 118vh; aspect-ratio: 9 / 16; filter: none; animation: enter 560ms 160ms cubic-bezier(0.25, 1.5, 0.45, 1) both; }
 	.figure.film.upright { right: -4vw; bottom: 3vh; height: 52vh; }
+	/* game.cardScene.left */
+	.figure.film.left { right: auto; left: 1vw; bottom: 1vh; height: 98vh; animation-name: enterleft; }
+	.figure.film.left.upright { left: 50%; translate: -50% 0; bottom: 7.5vh; height: 47vh; animation: enterup 560ms 160ms cubic-bezier(0.25, 1.4, 0.45, 1) both; }
+	@keyframes enterleft { from { translate: -40vw 0; } }
+	@keyframes enterup { from { translate: -50% 60vh; } }
 	video.film:not(.moving) { visibility: hidden; }
 	/* Gear Jammer: the whole truck and him, all in view: in the middle over the line that says to press, or beside the words
 	   (the picture is 1000 x 741) */

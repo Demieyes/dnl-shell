@@ -100,8 +100,8 @@ const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
 	});
 
 	reel.reelState.spinOptions = () => {
-		if (reel.reelState.spinType !== 'fast') return SPIN_OPTIONS_DEFAULT;
-		return stateShell.turbo === 2 ? SPIN_OPTIONS_FASTEST : SPIN_OPTIONS_FAST;
+		if (reel.reelState.spinType !== 'fast') return { ...SPIN_OPTIONS_DEFAULT, ...game.spin?.normal };
+		return stateShell.turbo === 2 ? { ...SPIN_OPTIONS_FASTEST, ...game.spin?.super } : { ...SPIN_OPTIONS_FAST, ...game.spin?.turbo };
 	};
 
 	return reel;

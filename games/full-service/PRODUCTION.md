@@ -7,15 +7,18 @@ Done means checked, with the check named. Update this at the end of every sessio
 - [x] 1 Audit: shell, studio rules, earlier internal prototype
 - [x] 2a Art direction and picture list (ART-SHEET.md, made from source/prompts.json)
 - [x] 2b All pictures made in ChatGPT (Dylan's Plus account, through his Chrome) on 31 Dec 2026 and in source/art; the first sports car looked like a real make, so it was redrawn as an invented hot rod
-- [ ] 3 Playable scene: art, her 11 clips (breathing, blinks, glances, spray, laugh, cheer, tease, let-down), 11 moving symbols, foam sweep, menu cards and buy coin are in and filmed. Left: painted win numbers, title films, board and her size on a phone
+- [x] 3 Playable scene, with painted metal win numbers, title signs, two title films, her size on every phone
 - [ ] 4 Compare side by side with the reference games
 - [x] 5 Maths: check-maths PASS, check-wins PASS, check-teases PASS (1 spin in 21)
-- [ ] 6 Bonus: mechanic and gauge play on stand-in art (filmed on phone and computer); scene, transition and end card not made
-- [ ] 7 Sound: only the studio's shared effects are in; no music; no water or foam sound
-- [ ] 7 Five different win shows
-- [ ] 8 All 10 sizes in the brief; a real phone
-- [ ] 9 The 52-point list and the harsh review, 90 or more
-- [ ] 10 Packages; Engine test version (never submit without his yes)
+- [x] 6 Bonus: three-colour foam between the scenes, gauge, start card and total card with her acting on both
+- [x] 7a Sound: ElevenLabs through Layer (255 credits, Dylan's OK up to 270); songs A and A wired; Dylan has not chosen yet
+- [x] 7b Five win shows and the max win (shell/washShow.ts), looked at on 1280x720 and 390x844 (tools/check-tiers.mjs)
+- [x] 8a Sizes looked at: 1280x720, 1024x768, 844x390, 768x1024, 430x932, 390x844, 375x667, 360x800, 320x568. check-layout also ran its own list
+- [ ] 8b A real phone
+- [x] 9a Engine's list: 31 of 31 checks (check-guidelines). Timings measured: 1,383 / 583 / 383 ms for a losing spin (check-timing)
+- [ ] 9b The harsh review, 90 or more
+- [x] 10a Package gate passed: 47.5 MB
+- [ ] 10b Engine test version (never submit without his yes)
 
 ## How pictures are made
 
@@ -28,6 +31,9 @@ In ChatGPT through Dylan's Chrome, at his request, one prompt at a time in the c
 
 ## Log
 
+- 31 Dec 2026, afternoon: sounds, win shows, numbers, signs, films, cards. Caught by the studio's own checks and fixed: the white foam read
+  as grey (now pink, turquoise, yellow), the frame's bolts were shaved by the picture's edge, she stood too still at rest (she now wipes
+  her brow), she stood over the first reel on 1024x768, a losing spin took 3.2 s.
 - 31 Dec 2026, after Dylan's first look ("fix the water from the hose its off by a lot", "animations are very fast and look fake"):
   the jet was measured from the wrong box; it now leaves the nozzle's tip each frame (`game.nozzle`, written by make_clips.py) and arcs
   under gravity. Her reactions use painted in-between figures (source/art 20-24) held 3 to 8 frames each, no shake; a wash lasts 1.9 s

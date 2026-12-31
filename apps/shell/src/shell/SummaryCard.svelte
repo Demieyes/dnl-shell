@@ -6,6 +6,8 @@
 	import Backdrop from './Backdrop.svelte';
 	import PaintedNumber from './PaintedNumber.svelte';
 	import { audio } from './audio';
+	import WashShow from './WashShow.svelte';
+	import { assetUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
 
 	type Props = { overlay: Extract<Overlay, { type: 'summary' }> };
@@ -16,6 +18,7 @@
 
 	let ready = $state(false);
 	$effect(() => {
+		audio.fx('bonusEnd'); // a closing phrase of its own, if the game has one
 		const timeout = setTimeout(() => (ready = true), 600);
 		return () => clearTimeout(timeout);
 	});
@@ -29,11 +32,12 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="card" class:cast={Boolean(game.cardScene)} class:road={Boolean(game.road)} onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
+<button class="card" class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
 	<Backdrop figure="end" bonus />
+	{#if game.washShow}<WashShow tier="amazing" done={false} />{/if}
 	<div class="inner">
-		{#if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}
-		<strong class="amount"><PaintedNumber text={amount} height="calc({game.digits ? 23 : Math.min(34, 184 / amount.length)} * var(--c))" /></strong>
+		{#if game.washShow}<img class="painted" src={assetUrl('title.totalwin')} alt="Total win" draggable="false" />{:else if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}
+		<strong class="amount"><PaintedNumber text={amount} height="calc({game.washShow ? Math.min(38, 170 / amount.length) : game.digits ? 23 : Math.min(34, 184 / amount.length)} * var(--c))" /></strong>
 	</div>
 	<span class="tap" class:ready>Press to continue</span>
 </button>
@@ -45,6 +49,10 @@
 	@media (orientation: portrait) { .cast .inner { margin-top: -26vh; } .cast .tap { left: 5vw; right: auto; width: 38vw; bottom: 7vh; line-height: 1.3; z-index: 2; } }
 	@media (orientation: landscape) { .road .inner, .road .tap { translate: -24vw 0; } .road .inner { --c: calc(min(44vw, 70vh, 640px) / 100); } }
 	@media (orientation: portrait) { .card.road .tap { left: 0; right: 0; width: auto; } }
+	@media (orientation: portrait) { .cast.leftcast .inner { margin-top: -34vh; } }
+	/* game.cardScene.left: she stands on the left (below the words, on a phone, with the line to press under her) */
+	@media (orientation: landscape) { .cast.leftcast .inner, .cast.leftcast .tap { translate: 13vw 0; } }
+	@media (orientation: portrait) { .cast.leftcast .tap { left: 0; right: 0; width: auto; bottom: 3.5vh; } }
 	.card {
 		position: absolute;
 		inset: 0;
@@ -70,6 +78,7 @@
 		animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 	}
 
+	.painted { width: calc(112 * var(--c)); max-width: 88vw; height: auto; }
 	h2 {
 		margin: 0;
 		font: 400 calc(12 * var(--c)) / 1 'Titan One', sans-serif;

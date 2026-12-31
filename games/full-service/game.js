@@ -18,13 +18,13 @@ export default {
 	palette: { primary: '#e3262f', secondary: '#ffc83c' },
 
 	// the painted chrome frame's window for the 5x4 board (source/tools/make_assets.py measures it)
-	frameArt: { size: [1325, 1113], window: [85, 96, 1153, 922] },
+	frameArt: { size: [1349, 1137], window: [97, 108, 1153, 922] },
 
 	// She stands on the left and faces the board, so the water crosses it from her side.
 	// Her clips are her painted poses and faces, moved by code (source/tools/make_clips.py).
-	character: { side: 'left', handOver: true, scale: 1, canvas: [900, 1600], portrait: true, portraitScale: 1.45, portraitRise: 0.16, clipMs: 3200, tap: true,
+	character: { side: 'left', handOver: true, scale: 1, canvas: [900, 1600], portrait: true, portraitScale: 1.45, portraitRise: 0.16, fitGutter: 2.35, clipMs: 3200, tap: true,
 		extras: ['idle2', 'idle3', 'smallwin', 'spray'], spinBeats: ['idle2', 'idle3'], fullWinFrom: 500,
-		clipLengths: { idle: 8000, idle2: 2292, idle3: 2708, smallwin: 2083, win: 3792, spray: 4833, bigwin: 5750, bonus: 5333, tease: 4750, letdown: 3208 } },
+		clipLengths: { idle: 11292, idle2: 2292, idle3: 2708, smallwin: 2083, win: 3792, spray: 4833, bigwin: 5750, bonus: 5333, tease: 4750, letdown: 3208 } },
 
 	// Pressure Wash (game/washFx.ts) and the gauge (shell/GaugeMeter.svelte): the maths' GAUGE, three washes to a step
 	// (make_clips.py writes this line)
@@ -34,19 +34,20 @@ export default {
 	intro: {
 		volatility: 5,
 		callouts: [
-			{ title: 'Pressure Wash', line: 'A washer turns its whole reel wild, x2 to x100', featureSlot: 7 },
-			{ title: 'Midnight Wash', line: 'Every third wash raises the lowest multiplier', featureSlot: 8 },
+			{ title: 'Pressure Wash', line: 'A washer turns its whole reel wild, x2 to x100', featureSlot: 7, video: 'cards/intro-1.mp4' },
+			{ title: 'Midnight Wash', line: 'Every third wash raises the lowest multiplier', featureSlot: 8, video: 'cards/intro-2.mp4' },
 		],
 	},
 
-	polish: { backgroundBlur: 0.35, smallWin: true },
+	polish: { backgroundBlur: 0.35, smallWin: true, stillCamera: true },
 	// a dark, calm board (top-30 study) with the symbols straight on it, no boxes
 	glass: { color: '#0d2730', alpha: 0.95 },
 	symbolScale: 0.96,
-	// the painted win numbers (tools/make-digits.py)
-	digits: { width: 2470, height: 150, glyphs: { 0: [4, 26, 90, 103], 1: [98, 26, 62, 102], 2: [164, 25, 78, 103], 3: [246, 26, 78, 103], 4: [328, 27, 80, 101], 5: [412, 26, 78, 103], 6: [494, 25, 83, 104], 7: [581, 25, 74, 103], 8: [659, 26, 82, 103], 9: [745, 25, 83, 104], '.': [832, 76, 43, 49], ',': [879, 76, 43, 64], x: [926, 36, 90, 88], '+': [1020, 45, 72, 80], '$': [1096, 20, 83, 115], '€': [1183, 27, 81, 102], '£': [1268, 19, 78, 109], '¥': [1350, 26, 90, 102], A: [1444, 27, 94, 101], C: [1542, 26, 82, 103], X: [1628, 26, 93, 102], M: [1725, 26, 106, 103], R: [1835, 25, 90, 103], S: [1929, 26, 83, 103], G: [2016, 25, 85, 104], U: [2105, 26, 89, 103], D: [2198, 27, 89, 101], T: [2291, 26, 84, 102], B: [2379, 25, 87, 103] } },
+	// the painted win numbers (source/tools/make_digits.py)
+	digits: { width: 3050, height: 200, glyphs: { 0: [4, 35, 112, 130], 1: [120, 36, 76, 128], 2: [200, 35, 97, 129], 3: [301, 35, 96, 130], 4: [401, 36, 99, 128], 5: [504, 36, 97, 129], 6: [605, 35, 104, 130], 7: [713, 36, 92, 127], 8: [809, 35, 104, 130], 9: [917, 35, 104, 130], '.': [1025, 102, 51, 58], ',': [1080, 102, 51, 77], x: [1135, 49, 113, 110], '+': [1252, 62, 89, 97], '$': [1345, 27, 104, 146], '€': [1453, 37, 101, 128], '£': [1558, 27, 97, 137], '¥': [1659, 37, 114, 127], A: [1777, 36, 120, 127], C: [1901, 35, 103, 130], X: [2008, 37, 118, 127], M: [2130, 37, 131, 127], R: [2265, 35, 112, 129], S: [2381, 35, 104, 130], G: [2489, 35, 106, 130], U: [2599, 36, 110, 129], D: [2713, 37, 111, 127], T: [2828, 37, 105, 127], B: [2937, 35, 109, 129] } },
 	hud: { accent: '#ffc83c', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'wash'], tones: ['#0a2f3a', '#12586a', '#c8202b', '#ffcf4a'] } },
-	titleScreen: {},
+	titleScreen: { caps: 'symbol:L5', films: true, filmsColumn: true, signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'] } }, // source/tools/make_signs.py
+	cardScene: { glow: '#ff5fb0', bright: true, left: true, clips: { start: 'bonus', end: 'bigwin' } },
 	// painted foam drops over the screen and slides off; the board comes in behind it. The same between the game and the free spins
 	foam: true,
 	entrance: { style: 'sauce', tones: ['#0a5a6b', '#1597ab', '#4cc7d6', '#9be7ee', '#d9f8fb', '#ffffff'] },
@@ -60,6 +61,23 @@ export default {
 	idle: { H1: 'tick', H2: 'beat', H3: 'bob', H4: 'tip', W: 'rock', S: 'rock', L1: 'jiggle', L2: 'jiggle', L3: 'jiggle', L4: 'jiggle', L5: 'jiggle' },
 	idleLevel: 1.9,
 	ambient: {},
+	// a spin that pays nothing is over in about 1.3 s, 0.6 on turbo and 0.4 on super turbo (tools/check-timing.mjs)
+	spin: { normal: { reelPaddingMultiplierNormal: 0.28, reelSpinDelay: 80, reelPreSpinSpeed: 3.4, reelSpinSpeed: 4.5 }, turbo: { reelPreSpinSpeed: 3.4, reelSpinSpeed: 3.4 }, super: { reelPreSpinSpeed: 2.8, reelSpinSpeed: 2.8 } },
+	// a different show for each win tier (shell/washShow.ts)
+	washShow: true,
+	// ElevenLabs takes, cut and levelled by source/tools/make_sounds.py
+	audio: {
+		fx: { spray: 'audio/spray', foam: 'audio/foam', mult: 'audio/mult', gauge: 'audio/gauge', tease: 'audio/tease', flood: 'audio/sfx-transition', transitionOut: 'audio/transition-out', bonusEnd: 'audio/bonus-end',
+			winlow: 'audio/winlow', winover: 'audio/winover', countup: 'audio/countup', countupEnd: 'audio/countup-end',
+			'tier-nice': 'audio/tier-1', 'tier-amazing': 'audio/tier-2', 'tier-epic': 'audio/tier-3', 'tier-mega': 'audio/tier-4', 'tier-insane': 'audio/tier-5', 'tier-max': 'audio/stinger-maxwin' },
+		// one win or bonus sound at a time, over a lowered song
+		lane: ['sfx.win', 'winlow', 'winover', 'sfx.bonusland', 'sfx.bonustrigger', 'sfx.transition', 'transitionOut', 'bonusEnd', 'tier-nice', 'tier-amazing', 'tier-epic', 'tier-mega', 'tier-insane', 'tier-max'],
+		duck: { 'sfx.bonusland': 0.6, 'sfx.bonustrigger': 0.2, 'sfx.transition': 0.25, transitionOut: 0.25, spray: 0.55, tease: 0.35, bonusEnd: 0.2, winover: 0.6, 'tier-nice': 0.12, 'tier-amazing': 0.12, 'tier-epic': 0.12, 'tier-mega': 0.12, 'tier-insane': 0.12, 'tier-max': 0.12 },
+		limiter: true,
+		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },
+		musicVolume: 0.5,
+		ambience: 'audio/ambience', ambienceVolume: 0.5,
+	},
 
 
 	features: [

@@ -66,13 +66,17 @@ export type GameDefinition = {
 	/** a wild's multiplier on a bold round badge in its corner, in place of plain lettering across it */
 	wildBadge?: boolean;
 	/** the bonus's start and total cards show the bonus scene in full colour with the character in it (decor/card-start.webp, card-end.webp) */
-	cardScene?: { /** her clips on the two cards (character/<name>), so she acts there and does not stand still */ clips?: { start?: string; end?: string }; /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean; /** how far the character stands from the right edge, lying screens (default 3vw) */ figureRight?: string };
+	cardScene?: { /** she stands on the left of the words and faces them */ left?: boolean; /** her clips on the two cards (character/<name>), so she acts there and does not stand still */ clips?: { start?: string; end?: string }; /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean; /** how far the character stands from the right edge, lying screens (default 3vw) */ figureRight?: string };
 	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' | 'sauce'; /** 'sauce': the colour of what runs over the card's top edge (hot sauce red unless set) */ drip?: string };
 	/** realistic effects: blast, a see-through cannon-blast clip (e.g. 'fx/cannon-blast', .webm with a .webp beside it), fire to the right,
 	 *  played in place of the drawn flash and smoke wherever a cannon fires */
 	fx?: { blast?: string };
 	/** the face of the title screen's lines and the buy coin (default Germania One, made for Goat of Valhalla) */
 	labelFont?: string;
+	/** a reel game's own spin feel, over the shell's (game/constants.ts, SPIN_OPTIONS); measured by tools/check-timing.mjs */
+	spin?: Partial<Record<'normal' | 'turbo' | 'super', Partial<{ reelPreSpinSpeed: number; reelSpinSpeed: number; reelSpinSpeedBeforeBounce: number; reelBounceBackSpeed: number; reelBounceSizeMulti: number; reelSpinDelay: number; reelPaddingMultiplierNormal: number; reelPaddingMultiplierAnticipated: number }>>>;
+	/** Full Service: a show of its own for every win tier (shell/washShow.ts); its sounds are audio.fx 'tier-nice' to 'tier-max' */
+	washShow?: boolean;
 	/** the show behind a big win (WinShow.svelte): fire, fireworks and these symbols thrown about; hero: his clips for the max win */
 	winShow?: { toss: string[]; hero?: string[]; /** 'green': witch fire instead of orange */ /** the light and fire drawn sharp on a big screen */ fine?: boolean; /** she stands higher and the max win's title goes under her face */ raised?: boolean; /** a character drawn small in his clips (room for his wings) stands this much larger there */ grow?: number; fire?: 'green' };
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
@@ -129,6 +133,8 @@ export type GameDefinition = {
 		portraitScale?: number;
 		/** how much of that bigger picture may rise over the board's bottom edge (default 0.3): his empty headroom, no more */
 		portraitRise?: number;
+		/** her tallest, in widths of the room left of the board (for squarer screens, where she would stand over the reels) */
+		fitGutter?: number;
 		/** the empty share of his picture on each side (clips shrunk inside it): that much may pass the screen edge */
 		inset?: number;
 		/** moves a mascot on the right further from the board, by this share of her clip's width (a clip with empty room at its sides) */

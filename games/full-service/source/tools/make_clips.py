@@ -74,10 +74,10 @@ def spot(p, pose, x=0, y=0, sx=1, sy=1, lean=0, breath=0, sway=0, turn=0, flap=0
     mx, my = at(*p, pose); dx, dy = bend(np.float64(mx), np.float64(my), pose, breath, sway, turn, flap); u, v = (mx + dx - HIPX) * S * sx, (my + dy - GROUND) * S * sy; a = math.radians(lean)
     return (CX + x + u * math.cos(a) - v * math.sin(a)) / W, (FLOOR + y + u * math.sin(a) + v * math.cos(a)) / H
 
-def life(t, L, k=1.0):
+def life(t, L, k=1.0, wide=1.0):
     """a breath every 4 s, a slow shift of weight: whole turns in L, so a clip starts and ends the same"""
     n, m = max(1, round(L / 4)), max(1, round(L / 8)); f = max(1, round(L * .45))
-    return dict(breath=k * (.5 - .5 * math.cos(TAU * n * t / L)), sway=k * 9 * math.sin(TAU * m * t / L), turn=k * 1.4 * math.sin(TAU * m * t / L), flap=k * 3 * math.sin(TAU * f * t / L))
+    return dict(breath=k * (.5 - .5 * math.cos(TAU * n * t / L)), sway=k * 9 * wide * math.sin(TAU * m * t / L), turn=k * 1.4 * (wide * .5 + .5) * math.sin(TAU * m * t / L), flap=k * 3 * wide * math.sin(TAU * f * t / L))
 def plus(o, **p):
     for k, v in p.items(): o[k] = o.get(k, 1) * v if k in ('sx', 'sy') else o.get(k, 0) + v
     return o
@@ -90,7 +90,7 @@ def curve(t, *pts):
 # ---- the clips: drawings with how many 24ths each is held, and what her body does meanwhile. A number after a colon is the face.
 def film(text): return [(w.split('*')[0], int(w.split('*')[1])) for w in text.split()]
 CLIPS = {
-    'idle': film('rest:0*50 rest:1*3 rest:0*22 rest:1*3 rest:2*40 rest:1*3 rest:0*46 rest:1*3 rest:0*22'),
+    'idle': film('rest:0*50 rest:1*3 rest:0*22 rest:1*3 rest:2*40 rest:1*3 rest:0*20 rest:1*3 rest:0*8 23-1*8 23-2*8 23-3*34 23-4*12 23-1*8 rest:0*22 rest:1*3 rest:0*24'),
     'idle2': film('rest:0*3 rest:1*3 rest:2*36 rest:1*3 rest:0*6'),
     'idle3': film('23-1*6 23-2*6 23-3*20 23-4*10 23-1*6 rest:0*4 rest:1*3 rest:0*6'),
     'smallwin': film('21-1*7 rest:3*30 rest:1*3 rest:0*6'),
@@ -112,8 +112,8 @@ def shot(name, i):
     for j, (d, k) in enumerate(CLIPS[name]):
         if n < k: break
         n -= k
-    t, L = i / FPS, LEN[name]; pose, _, face = d.partition(':'); u = n / k; o = life(t, L, 1 if name == 'idle' else .8)
-    if name == 'idle': look = curve(t, (3.0, 0), (3.5, 1), (4.7, 1), (5.2, 0), (9, 0)); plus(o, turn=3 * look, sway=6 * look)
+    t, L = i / FPS, LEN[name]; pose, _, face = d.partition(':'); u = n / k; o = life(t, L, 1 if name == 'idle' else .8, 2.0 if name == 'idle' else 1.0)  # (at rest she leans from hip to hip: check-crisp 6)
+    if name == 'idle': look = curve(t, (3.0, 0), (3.5, 1), (4.7, 1), (5.2, 0), (12, 0)); plus(o, turn=3 * look, sway=6 * look)
     if name == 'idle2': k2 = curve(t, (0, 0), (.5, 1), (1.5, 1), (2.1, 0), (3, 0)); plus(o, turn=3.4 * k2, sway=11 * k2)
     if name == 'smallwin' and pose == 'rest': m = curve(t, (.25, 0), (.5, 1), (1.3, 1), (1.7, 0), (2, 0)); plus(o, turn=2.4 * m * math.sin(TAU * 1.5 * t), y=-5 * m * abs(math.sin(TAU * 1.5 * t)))
     if pose == 'laugh': m = math.sin(math.pi * u) ** .5; plus(o, turn=2.2 * m * math.sin(TAU * 1.5 * t), y=-5 * m * abs(math.sin(TAU * 1.5 * t)), sway=7 * m * math.sin(TAU * .75 * t))

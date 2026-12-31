@@ -66,8 +66,8 @@ if __name__ == '__main__':
     f = clean(A + '8.png' if False else A + '7.png'); im = Image.fromarray(f); im = im.crop(im.getbbox()); a = np.array(im)[..., 3]; H, W = a.shape
     x0 = next(x for x in range(W // 2, 0, -1) if a[H // 2, x] > 30) + 1; x1 = next(x for x in range(W // 2, W) if a[H // 2, x] > 30)
     y0 = next(y for y in range(H // 2, 0, -1) if a[y, W // 2] > 30) + 1; y1 = next(y for y in range(H // 2, H) if a[y, W // 2] > 30)
-    k = 1153 / (x1 - x0); ky = 922 / (y1 - y0); im = im.resize((round(W * k), round(H * ky)), Image.LANCZOS); im.save(OUT + 'frame/reels.png')
-    print('frameArt size', im.size, 'window', [round(x0 * k), round(y0 * ky), 1153, 922])
+    k = 1153 / (x1 - x0); ky = 922 / (y1 - y0); im = im.resize((round(W * k), round(H * ky)), Image.LANCZOS); p = Image.new('RGBA', (im.width + 24, im.height + 24)); p.paste(im, (12, 12)); im = p; im.save(OUT + 'frame/reels.png')  # (a margin, so no bolt is shaved by the picture's edge)
+    print('frameArt size', im.size, 'window', [round(x0 * k) + 12, round(y0 * ky) + 12, 1153, 922])
 
     lg = Image.fromarray(clean(A + '8.png')); lg = lg.crop(lg.getbbox()); fit(lg, (1160, 590), (1200, 600)).save(OUT + 'titles/logo.png')
     fit(total, (940, 270), (1000, 300)).save(OUT + 'titles/total-win.png')

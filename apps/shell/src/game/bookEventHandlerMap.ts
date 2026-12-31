@@ -703,7 +703,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const gauge = game.wash?.gauge ?? [];
 		const perStep = game.wash?.perStep ?? 1;
 		const show = (level: number) => {
-			if (bookEvent.gauge) stateShell.gauge = { least: gauge[Math.min(Math.floor(level / perStep), gauge.length - 1)], level };
+			if (!bookEvent.gauge) return;
+			const least = gauge[Math.min(Math.floor(level / perStep), gauge.length - 1)];
+			if (stateShell.gauge && least > stateShell.gauge.least && !stateShell.skipping) audio.fx('gauge');
+			stateShell.gauge = { least, level };
 		};
 		const turn = (wash: (typeof bookEvent.washes)[number]) => {
 			for (const [row, symbol] of (stateGame.board[wash.reel]?.reelState.symbols ?? []).entries())
@@ -720,11 +723,14 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// she winds up and steps out before any water comes (as long as her clip takes to get there)
 		await waitForTimeout((game.nozzle?.hold[0] ?? 0.1) * 1000 * Math.max(0.5, stateShellDerived.pace()));
 		for (const [n, wash] of bookEvent.washes.entries()) {
-			audio.play('sfx.wildland', 0.8);
 			const pace = stateShellDerived.pace();
+			// the water is as long as the wash: faster and higher when the game is played faster
+			if (!audio.fx('spray', Math.min(1.6, 1 / Math.max(0.6, pace)))) audio.play('sfx.wildland', 0.8);
 			const washed = washFx.wash(wash.reel, wash.multiplier, WASH_MS * pace, nozzleAt);
 			await waitForTimeout(WASH_MS * 0.53 * pace);
 			turn(wash);
+			audio.fx('foam', 0.95 + Math.random() * 0.1);
+			setTimeout(() => audio.fx('mult', Math.min(1.5, 1 + 0.07 * Math.log2(wash.multiplier))), 260 * pace);
 			if (washFx.up(wash.reel)) stateGame.washed = [...stateGame.washed, wash.reel];
 			// (the gauge at its last step stays there however many washes follow)
 			show(Math.max(0, bookEvent.level - (bookEvent.washes.length - 1 - n)));

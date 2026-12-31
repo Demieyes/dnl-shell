@@ -134,3 +134,5 @@ stop before Publish / Start Approval for Dylan to confirm.
 ## 31 Dec 2026: Hot Mess front v9, Bad Ink front v2, Captain Squawk front v16 (test versions, none submitted)
 - One bat (`Start-DNL-three-31Dec.bat`) unpacked the three and started a helper each. 11, 46 and 77 files up; Front end only each time; one spin on each took the bet.
 - Pack an older game in the background (check-polish alone is about 7 minutes): the 595 s limit cut Captain Squawk's build off after its checks had passed.
+
+- 31 Dec 2026, later: Bad Ink's page on Engine answers Not Found; Dylan said to ignore it for now. Its front r3 (real menu cards) was never uploaded.

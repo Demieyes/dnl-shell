@@ -35,6 +35,7 @@
 	import TitleScreen from './TitleScreen.svelte';
 	import { moveFx } from './moveFx';
 	import { winShow } from './winShow';
+	import { washShow } from './washShow';
 	import Entrance from './Entrance.svelte';
 	import EntranceMove from './EntranceMove.svelte';
 	import EntranceRise from './EntranceRise.svelte';
@@ -158,6 +159,7 @@
 	// the moves' effects are built while the title screen is up (moveFx.ts), so the first one never stalls the game
 	$effect(() => {
 		if (game.moves && stateShell.screen !== 'loading') moveFx(moveEffects);
+		if (game.washShow && stateShell.screen !== 'loading') washShow();
 		if (game.winShow && stateShell.screen !== 'loading') winShow(game.winShow.toss.flatMap((id) => fileUrl(`symbols/${id}.png`) ?? []));
 	});
 </script>

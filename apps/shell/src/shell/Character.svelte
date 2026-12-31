@@ -318,9 +318,11 @@
 			const grow = game.character.portraitScale ?? 1;
 			portH = Math.min(Math.max((barTop - frameBottom) * 1.15 * grow, 160 * grow), window.innerHeight * (grow > 1 ? 0.4 : 0.31));
 			// on short phones a bigger mascot shrinks to the room there is rather than hiding behind the buttons
-			if (grow > 1) portH = Math.max(Math.min(portH, (barTop - frameBottom) * 2.5), 160);
+			if (grow > 1) portH = Math.max(Math.min(portH, (barTop - frameBottom) * (game.character.portraitRise ? 2.15 : 2.5)), 160);
 			// a bigger mascot may rise into the board's bottom edge by his headroom, so more of him clears the bar (Dylan Dec 2026)
-			portTop = grow > 1 ? Math.max(barTop - portH * 0.92, frameBottom - portH * (game.character.portraitRise ?? 0.3)) : Math.max(barTop - portH * 0.97, frameBottom - 4);
+			// (a game that asks for less rise gets more of it where the room is short: seven tenths of her stay above the buttons)
+			const rise = game.character.portraitRise ? Math.min(0.3, Math.max(game.character.portraitRise, 0.73 - (barTop - frameBottom) / portH)) : 0.3;
+			portTop = grow > 1 ? Math.max(barTop - portH * 0.92, frameBottom - portH * rise) : Math.max(barTop - portH * 0.97, frameBottom - 4);
 		};
 		const frame = requestAnimationFrame(fit);
 		const later = setTimeout(fit, 400);
@@ -522,7 +524,7 @@
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} class:cropped={Boolean(game.character.cropped)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
+<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} class:cropped={Boolean(game.character.cropped)} class:gutter={Boolean(game.character.fitGutter)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--gutter:{game.character.fitGutter ?? 9};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -615,6 +617,9 @@
 	.character.flip {
 		scale: -1 1;
 	}
+
+	/* game.character.fitGutter: on a squarer screen she is drawn no larger than the room beside the board takes */
+	.character.gutter:not(.port) { --h: min(calc(100vh * var(--char-scale, 1)), calc(var(--board-left) * var(--gutter))); }
 
 	.character[data-side='left'] {
 		left: max(calc((var(--board-left) - var(--frame)) / 2 - var(--w) / 2), calc(var(--w) * var(--inset) * -1));
