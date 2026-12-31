@@ -18,7 +18,7 @@ Done means checked, with the check named. Update this at the end of every sessio
 - [x] 9a Engine's list: 31 of 31 checks (check-guidelines). Timings measured: 1,383 / 583 / 383 ms for a losing spin (check-timing)
 - [ ] 9b The harsh review, 90 or more
 - [x] 10a Package gate passed: 47.5 MB
-- [ ] 10b Engine test version (never submit without his yes)
+- [x] 10b On Engine as test version 1, tiles saved, not submitted (never submit without his yes)
 
 ## How pictures are made
 

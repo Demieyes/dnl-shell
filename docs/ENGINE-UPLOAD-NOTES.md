@@ -136,3 +136,8 @@ stop before Publish / Start Approval for Dylan to confirm.
 - Pack an older game in the background (check-polish alone is about 7 minutes): the 595 s limit cut Captain Squawk's build off after its checks had passed.
 
 - 31 Dec 2026, later: Bad Ink's page on Engine answers Not Found; Dylan said to ignore it for now. Its front r3 (real menu cards) was never uploaded.
+
+## 31 Dec 2026: Full Service created on Engine, test version 1 (math v1, front v1), not submitted
+- One bat, three helpers (maths 9 files, front 234, tiles). Both uploads at once broke the maths ("Failed to fetch"): `r.blob()` on files over about 20 MB
+  fails in the pane now; `new File([await r.arrayBuffer()], ...)` works. The uploader in tools/engine-uploader reads that way since.
+- One spin on Engine took $1.00 of the test balance and paid out a Pressure Wash. Both tiles saved.
