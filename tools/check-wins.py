@@ -30,7 +30,14 @@ for file in sorted(os.listdir(os.path.join(root, "dev-books"))):
     mode = file[:-5]
     checked = 0
     for book in json.load(open(os.path.join(root, "dev-books", file))):
+        washed = {}
         for event in book["events"]:
+            # Full Service: the multipliers of the washed reels a win runs through are added together and multiply it. Read from the
+            # spin's own pressureWash event (what the player sees), not from the win's own figures.
+            if event["type"] == "reveal":
+                washed = {}
+            if event["type"] == "pressureWash":
+                washed = {wash["reel"]: wash["multiplier"] for wash in event["washes"]}
             if event["type"] != "winInfo" or checked >= 5:
                 continue
             for win in event["wins"]:
@@ -48,6 +55,7 @@ for file in sorted(os.listdir(os.path.join(root, "dev-books"))):
                     want = round(expected * meta.get("ways", 1) * max(meta.get("globalMult", 1), 1) * 100)  # ways already counts wild multipliers
                     if "lineIndex" in meta:  # a line win: the line's added-up wild multipliers
                         want = round(want * max(meta.get("multiplier", 1), 1))
+                want *= sum(mult for reel, mult in washed.items() if not scatter and reel < kind) or 1
                 want = min(want, cap)  # one win never shows more than the round can pay
                 if abs(want - win["win"]) > 1:
                     fails.append(f"{mode} book {book['id']}: {win['symbol']} x{kind} paid {win['win']/100}x, rules say {want/100}x")

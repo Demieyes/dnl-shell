@@ -1,0 +1,160 @@
+{
+	"name": "hot_mess",
+	"about": "Hot Mess (DNL Studios): ten symbols split into layers in code (tools/layerize.py), rigged by the symbol template with their own acting at rest, on landing and in a small win: loose parts on their joints, flames that flicker, eyes that blink. Big wins are the game's drawn sheets.",
+	"tiers": [
+		1,
+		0.5
+	],
+	"entries": [
+		{
+			"id": "h1",
+			"kind": "symbol",
+			"about": "hot sauce bottle with a crown",
+			"rig": {
+				"build": "subjects/hot-mess/build.ts",
+				"file": "subjects/hot-mess/H1/rig/h1.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "h2",
+			"kind": "symbol",
+			"about": "sauced drumstick",
+			"rig": {
+				"build": "subjects/hot-mess/build.ts",
+				"file": "subjects/hot-mess/H2/rig/h2.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "h3",
+			"kind": "symbol",
+			"about": "crawfish with raised claws",
+			"rig": {
+				"build": "subjects/hot-mess/build.ts",
+				"file": "subjects/hot-mess/H3/rig/h3.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "h4",
+			"kind": "symbol",
+			"about": "corn with melting butter",
+			"rig": {
+				"build": "subjects/hot-mess/build.ts",
+				"file": "subjects/hot-mess/H4/rig/h4.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "s",
+			"kind": "symbol",
+			"about": "boiling pot marked FS",
+			"rig": {
+				"build": "subjects/hot-mess/build.ts",
+				"file": "subjects/hot-mess/S/rig/s.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "l1",
+			"kind": "symbol",
+			"about": "chili with a burning tail",
+			"rig": {
+				"build": "subjects/hot-mess/build.ts",
+				"file": "subjects/hot-mess/L1/rig/l1.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "l2",
+			"kind": "symbol",
+			"about": "frozen pepper",
+			"rig": {
+				"build": "subjects/hot-mess/build.ts",
+				"file": "subjects/hot-mess/L2/rig/l2.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "l3",
+			"kind": "symbol",
+			"about": "green pepper with a bolt in his head",
+			"rig": {
+				"build": "subjects/hot-mess/build.ts",
+				"file": "subjects/hot-mess/L3/rig/l3.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "l4",
+			"kind": "symbol",
+			"about": "ghost pepper sticking his tongue out",
+			"rig": {
+				"build": "subjects/hot-mess/build.ts",
+				"file": "subjects/hot-mess/L4/rig/l4.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "l5",
+			"kind": "symbol",
+			"about": "scorpion pepper",
+			"rig": {
+				"build": "subjects/hot-mess/build.ts",
+				"file": "subjects/hot-mess/L5/rig/l5.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		}
+	]
+}

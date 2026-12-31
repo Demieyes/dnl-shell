@@ -9,6 +9,7 @@
 	import { game } from '../game/gameConfig';
 	import { stateShell } from './stateShell.svelte';
 	import { audio } from './audio';
+	import FoamFlood from './FoamFlood.svelte';
 
 	type Props = { portrait: boolean };
 	const props: Props = $props();
@@ -87,10 +88,12 @@
 {/snippet}
 
 <div class="entrance" aria-hidden="true" style:--in="{-back.tall - 10}px" style:--cover="{-front.base + H * 1.02}px" style:--out="{H + 20}px">
+	{#if game.foam}<FoamFlood ms={2100} />{:else}
 	{@render sauce(back, 'back', tones[0], tones[1], tones[2])}
 	{@render sauce(front, 'front', tones[3], tones[4], tones[5])}
 	{@render drops(landing)}
 	{@render drops(burst)}
+	{/if}
 </div>
 
 <style>

@@ -6,7 +6,7 @@
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
 	import { getContext } from '../game/context';
-	import { stateShell, stateShellDerived, characterThrow, clipClock, moveClock, isSpoken, type MoveClip } from './stateShell.svelte';
+	import { stateShell, stateShellDerived, characterThrow, clipClock, moveClock, sprayClock, isSpoken, type MoveClip } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
 	import { later, noAlphaVideo } from './preload';
 	import { audio } from './audio';
@@ -50,7 +50,9 @@
 	// They come in one after another once the title screen is up, his opening move first (DNL, Dec 2026: all of them at once,
 	// before the title screen, were half of what a phone had to fetch before the first spin). One wanted sooner loads there and then.
 	const opening = game.entrance?.style === 'move' ? game.entrance.move : undefined;
-	const clipOrder = [...waitingClips].sort((a, b) => Number(b === opening) - Number(a === opening));
+	// (what he does as a spin starts, game.character.spinBeats, is wanted from the first spin on: next after the opening)
+	const early = (id: string) => (id === opening ? 2 : game.character.spinBeats?.includes(id) ? 1 : 0);
+	const clipOrder = [...waitingClips].sort((a, b) => early(b) - early(a));
 	let arrived = $state<Record<string, boolean>>({});
 	let turn = $state(0);
 	$effect(() => {
@@ -101,6 +103,27 @@
 			if (moveClock.now === now) moveClock.now = undefined;
 			if (hurrying) hurrying();
 			windBack(id, video);
+		};
+	});
+	// Full Service (game.nozzle): she keeps spraying for as long as there is water. The middle of the clip starts and ends in the same
+	// place, so it goes round; with the water off she goes straight on to stepping back.
+	$effect(() => {
+		const track = game.nozzle;
+		const video = track && clipFor(stateShell.characterClip) === 'spray' ? moveVideos.spray : undefined;
+		if (!track || !video || video.error) return;
+		const [from, to] = track.hold;
+		let frame = 0;
+		const step = () => {
+			frame = requestAnimationFrame(step);
+			const at = video.currentTime;
+			if (stateShell.spraying && at > to - 0.05) video.currentTime = from;
+			else if (!stateShell.spraying && at > from && at < to - 0.05) video.currentTime = to;
+		};
+		frame = requestAnimationFrame(step);
+		sprayClock.now = () => video.currentTime;
+		return () => {
+			cancelAnimationFrame(frame);
+			sprayClock.now = undefined;
 		};
 	});
 	// stateShell.clipRush: something else is due, so the rest of this clip (a move only once its hit is past) is played
@@ -343,9 +366,11 @@
 			const grow = game.character.portraitScale ?? 1;
 			portH = Math.min(Math.max((barTop - frameBottom) * 1.15 * grow, 160 * grow), window.innerHeight * (grow > 1 ? 0.4 : 0.31));
 			// on short phones a bigger mascot shrinks to the room there is rather than hiding behind the buttons
-			if (grow > 1) portH = Math.max(Math.min(portH, (barTop - frameBottom) * 2.5), 160);
+			if (grow > 1) portH = Math.max(Math.min(portH, (barTop - frameBottom) * (game.character.portraitRise ? 2.15 : 2.5)), 160);
 			// a bigger mascot may rise into the board's bottom edge by his headroom, so more of him clears the bar (Dylan Dec 2026)
-			portTop = grow > 1 ? Math.max(barTop - portH * 0.92, frameBottom - portH * 0.3) : Math.max(barTop - portH * 0.97, frameBottom - 4);
+			// (a game that asks for less rise gets more of it where the room is short: seven tenths of her stay above the buttons)
+			const rise = game.character.portraitRise ? Math.min(0.3, Math.max(game.character.portraitRise, 0.73 - (barTop - frameBottom) / portH)) : 0.3;
+			portTop = grow > 1 ? Math.max(barTop - portH * 0.92, frameBottom - portH * rise) : Math.max(barTop - portH * 0.97, frameBottom - 4);
 		};
 		const frame = requestAnimationFrame(fit);
 		const later = setTimeout(fit, 400);
@@ -496,6 +521,33 @@
 		return () => clearInterval(timer);
 	});
 
+	// While the reels turn he does not just stand there (game.character.spinBeats: short clips of his own, each about a
+	// spin long, named in extras): one starts with the spin, a different one each time. They rank with his pastimes, so a
+	// win, a tease or a move hurries him out of one. Not in turbo (the spin is over before he has moved), not in the
+	// bonus (his moves fill it), and not on the heels of the last one.
+	// (Dylan, Wicker Husband, 29 Dec 2026: "the husband has 0 animation while spinning". He stood on his rest clip through
+	// every spin and only moved for a win.)
+	const beats = extras.filter((id) => game.character.spinBeats?.includes(id)).sort((a, b) => game.character.spinBeats!.indexOf(a) - game.character.spinBeats!.indexOf(b));
+	let beat = -1;
+	let beatOver = 0;
+	let spinsSeen = stateShell.spins;
+	$effect(() => {
+		const spins = stateShell.spins;
+		if (spins === spinsSeen) return;
+		spinsSeen = spins;
+		untrack(() => {
+			if (!beats.length || stateShell.turbo || stateShell.characterClip !== 'idle' || stateShell.overlay || stateShell.scene === 'bonus' || performance.now() < beatOver) return;
+			// (one that has not loaded yet is left for a later spin: asked for early it showed him twice, the beat over his rest
+			// clip. The other one goes in its place if it is there.)
+			// (a character whose clips are not kept waiting, no handOver, loads a beat as he does any reaction)
+			const ready = [1, 2].map((step) => (beat + step) % beats.length).find((index) => usePictures || !handOver || arrived[beats[index]]);
+			if (ready === undefined) return;
+			beat = ready;
+			beatOver = performance.now() + (game.character.clipLengths?.[beats[beat]] ?? 1700) + 300;
+			stateShellDerived.react(beats[beat]);
+		});
+	});
+
 	// Without a reaction clip the poster gives a short bounce instead.
 	$effect(() => {
 		if (llm2d) return;
@@ -520,7 +572,7 @@
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:cut={Boolean(game.character.cut)} class:port={portrait} class:cropped={Boolean(game.character.cropped)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--gap-fit:{game.character.gapFit ?? 99};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-in:{game.character.portraitIn ?? 0}vw;--port-h:{portH}px;--port-top:{portTop}px">
+<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:cut={Boolean(game.character.cut)} class:port={portrait} class:cropped={Boolean(game.character.cropped)} class:gutter={Boolean(game.character.fitGutter)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--gap-fit:{game.character.gapFit ?? 99};--gutter:{game.character.fitGutter ?? 9};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-in:{game.character.portraitIn ?? 0}vw;--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -620,6 +672,9 @@
 	.character.flip {
 		scale: -1 1;
 	}
+
+	/* game.character.fitGutter: on a squarer screen she is drawn no larger than the room beside the board takes */
+	.character.gutter:not(.port) { --h: min(calc(100vh * var(--char-scale, 1)), calc(var(--board-left) * var(--gutter))); }
 
 	.character[data-side='left'] {
 		left: max(calc((var(--board-left) - var(--frame)) / 2 - var(--w) / 2), calc(var(--w) * var(--inset) * -1));

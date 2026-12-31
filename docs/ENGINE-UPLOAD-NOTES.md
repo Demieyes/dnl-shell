@@ -83,3 +83,83 @@ stop before Publish / Start Approval for Dylan to confirm.
 - Approval form (seen 29 Dec 2026): Readiness, Payment (first game only), Distribution (tick Stake alone = exclusive), Compliance (2 ticks), Details (paste the game-details text), Review (licence contract tick and Submit: Dylan's own to press). A game needs 6 of 9 points from 3 reviewers; below that the thread is locked for 3 days, then it can go in again. No feedback is given.
 - **Dice Yard NOT PASSED 29 Dec 2026** (front v7, maths v3). Only feedback: "Low quality assets". No issues raised. Resubmission opens 1 Jan 2027, 10:28 PM ET. My own look: the dice read as emoji faces on one repeated flat cube; flat dice beside glossy lettering; big-win confetti hides the mascot. Never submit again with a known open art worry unsaid.
 - Dice Yard front end v8 (0.8.0, all new art) uploaded 30 Dec 2026 with maths v3 for DiceDad to test: 179 files changed, 116 unchanged. One spin played on Engine: $1.40 won, adds up. Not submitted. Media page still holds the old store art and films: put the new ones up (release/dice-yard/media) and ask before deleting the old, once DiceDad approves the look and before resubmitting.
+## 29 Dec 2026, second upload the same day (Hot Mess front v7, Wicker Husband front v11)
+- File Explorer was still granted from the morning (click only), so no new approval was needed. Its view of
+  `D:\Slot\Downloads` does not show a file just written there until Refresh is pressed.
+- The helpers answer `/quit`: after the upload each helper this session started was closed from the Engine page
+  (`fetch('http://localhost:<port>/quit')`, after checking `/info` names the folder it is meant to be), so no window is left
+  for Dylan to close. A helper lending another session's folder is never touched.
+- A helper started with a folder reads its file list once: a new build needs a new folder and a new helper, files written
+  into the old folder are not seen.
+- Engine's page refuses `eval` and scripts from a blob, so the uploader's text is run in each game's Files page anew
+  (it cannot be kept in sessionStorage and woken up on the next page).
+- In a browser pane that is not on show the page gets no animation frames (`requestAnimationFrame` ran 0 times in a second):
+  a tumbling board then looks stuck empty for seconds after a spin. That is the pane, not the game; a screenshot forces a
+  frame. Judge timing in the studio's own filmed checks, not there.
+- Only the files that changed went up: 25 for Wicker Husband (the three character clips, 13 sheets, the code), 8 for Hot Mess.
+
+## 29 Dec 2026: Wicker Husband resubmitted (front v11, math v3), on Dylan's "Do it"
+- Before pressing it: package-release (art, polish, crisp, weight) passed, polish.jpg looked at, check-guidelines 31 of 31,
+  check-bonus-play and check-wins passed. check-parity is a comparison with Goat, not a gate (Trash Alley passed review
+  with 9 items missing); Wicker Husband has 4 missing, three of them things the check does not yet know the newer form of
+  (painted digits, scene life, per-clip lengths).
+- Approval page, "Resubmit Game": one dialog, "Update to the latest version? Your approval request is set to front v9, but
+  you've since uploaded front v11", with Cancel / Resubmit without updating / Update to latest & resubmit. No terms to
+  accept and no readiness step on a resubmission. After it the page says "With Engine, Waiting for a reviewer".
+- The earlier comment with the game details stays in the thread (the page says the conversation is cleared; it was not) and
+  is now tagged "Math v3 - Front v11". Its heading still says front v8 and one testing note is out of date (a bought bonus
+  is one round since the "one buy, one round" fix). A new comment needs Dylan's yes.
+- The last round's result, for the record: "Low quality assets x2, Poor animations x2" on front v9.
+
+
+## 29 Dec 2026, evening: Wicker Husband front v11 failed review
+
+- Dylan, the same evening: "Wicker failed but that makes sense, its animations are choppy and laggy and have so many after images
+  etc. it's really bad, and should never have been submitted." (The reviewers' own tags were not read off the page that day.)
+- What was found in the build that was submitted: 20 double-image frames in 5 character clips (both spin beats at each end, so on
+  every spin; win twice; letdown; the Lawn Mower move), and a tease clip that starts and ends 46% away from the rest pose. See
+  docs/STUDIO-RULES.md rule 18 and `tools/check-crisp.py` measures 8 and 9, which now stop a pack with either fault.
+- The lesson for this file: "resubmit whenever you say" was offered on the strength of checks that measured how much moved, and of
+  stills. Do not offer a submit again until the last rejection's reason is answered by a measure or a film made after the change.
+- Wicker Husband must not be resubmitted as it is. Its faked clips have to go first (rule 18).
+
+## 29 Dec 2026, evening: Bad Ink created on Engine and put up as test version 1 (math v1, front v1), not submitted
+
+- Dylan's yes covered: create the game under the name Bad Ink, upload it as an unsubmitted test version.
+- Create new game (Games page): one field, the name; the page says titles must be unique and must not imply another
+  publisher or series. No terms to accept. The slug came out `bad-ink`. Start Approval was never opened.
+- One bat (`Start-DNL-BadInk-r1.bat`) joined the parts and started three helpers: maths (`BadInk-math-v1`, 21 files, 359 MB,
+  16 parts), front end (`BadInk-frontend-r1`, 220 files), tile pictures (`BadInk-media-v1`, which needs the stub index.html
+  to be lent). File Explorer's grant had lapsed and was asked for again (click only, background).
+- Files page: the uploader text run twice, `__dnlKind = 'math'` then `'front'`, each with `__dnlFolder`. The maths took about
+  two minutes to go up. Publish: tick Math and Front end both the first time. Front v1 was there at once, math v1 about half
+  a minute later (`/api/teams/dnl-studios/games/bad-ink/versions`), though the page's own panel still said "Publishing".
+- Media Editor (`/media/tile?ratio=3:4` and `16:9`): two file inputs, background then foreground; a File made from the
+  helper's bytes is set on each with a change event. Title lines are typed (BAD / INK, 2 lines, widest font fits); the
+  gradient colour is a colour input (set to the game's pink). Save on 3:4 also sets the game cover.
+  On the wide tile the character is enlarged by dragging a corner handle: it scales about the middle, not the far corner.
+- Engine's editor says of tile pictures: "Do not use images with wording or multipliers". The shop is full of signs, so the
+  tiles use a wordless copy (games/bad-ink/source/tools/plain_shop.py); the game itself keeps its signs.
+- A file written into a helper's folder after it started is served (the helper reads bytes when asked; only its list is fixed),
+  so the retouched tile pictures went into the same folder without a new helper.
+- Checked on Engine: Play game launched `?launch=true&...&math=1&front=1`, the title screen loaded, one spin took $1.00 from
+  $1,000.00 and a board landed.
+- Maths: every mode 96.70%; the SDK's risk checks 5 of 6. Max Ink is a 1 in 33 chance at the max win, as Max Husband is, and
+  fails the big-win frequency check, which lowers that mode's bet template (docs/MATHS-RULES.md).
+- Still to do before any submit: the pre-submission checks (check-guidelines, check-bonus-play, check-wins), Dylan's own look,
+  and his yes.
+
+## 30 Dec 2026: Hot Mess front v8 (test version, not submitted)
+- 58 files up, 275 unchanged, 3 removed; Publish with Front end only; one spin took the bet and paid. Helper closed after.
+- The launch link needs every parameter: `?launch=true&team=&game=&currency=USD&language=en&deviceType=desktop&balance=1000000000&social=false&math=1&front=8&checklist=false&replay=false&amount=1000000`. The public `/share/...` link stays off unless Dylan turns it on.
+
+## 31 Dec 2026: Hot Mess front v9, Bad Ink front v2, Captain Squawk front v16 (test versions, none submitted)
+- One bat (`Start-DNL-three-31Dec.bat`) unpacked the three and started a helper each. 11, 46 and 77 files up; Front end only each time; one spin on each took the bet.
+- Pack an older game in the background (check-polish alone is about 7 minutes): the 595 s limit cut Captain Squawk's build off after its checks had passed.
+
+- 31 Dec 2026, later: Bad Ink's page on Engine answers Not Found; Dylan said to ignore it for now. Its front r3 (real menu cards) was never uploaded.
+
+## 31 Dec 2026: Full Service created on Engine, test version 1 (math v1, front v1), not submitted
+- One bat, three helpers (maths 9 files, front 234, tiles). Both uploads at once broke the maths ("Failed to fetch"): `r.blob()` on files over about 20 MB
+  fails in the pane now; `new File([await r.arrayBuffer()], ...)` works. The uploader in tools/engine-uploader reads that way since.
+- One spin on Engine took $1.00 of the test balance and paid out a Pressure Wash. Both tiles saved.

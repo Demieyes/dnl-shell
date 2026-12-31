@@ -2,6 +2,7 @@
 //   DNL_GAME=<id> pnpm dev (running)
 //   node tools/check-sound-overlap.mjs "<menu name | base>" [book] [seconds]
 // Fails when two sounds longer than 1.5 s (loops left out) are both heard for more than 0.4 s, or when the bonus plays the main song.
+// The banner's count-up notes (audio.tap: the first fifth of a second of the win sound) are taps, not that sound ringing.
 import { pickFeature } from './lib.mjs';
 const { chromium } = process.env.PW ? await import(process.env.PW) : await import('playwright');
 const [, , mode = 'base', book = '0', seconds = '60'] = process.argv;
@@ -16,11 +17,11 @@ await page.addInitScript(() => {
 	const connect = AudioNode.prototype.connect;
 	AudioNode.prototype.connect = function (to, ...rest) { if (this instanceof AudioBufferSourceNode) this.__gain = to; return connect.call(this, to, ...rest); };
 	const { start, stop } = AudioBufferSourceNode.prototype;
-	AudioBufferSourceNode.prototype.start = function (...a) { live.add(this); this.__off = false; this.addEventListener('ended', () => live.delete(this)); return start.apply(this, a); };
+	AudioBufferSourceNode.prototype.start = function (...a) { live.add(this); this.__off = false; this.__from = performance.now(); this.addEventListener('ended', () => live.delete(this)); return start.apply(this, a); };
 	AudioBufferSourceNode.prototype.stop = function (...a) { live.delete(this); return stop.apply(this, a); };
 	setInterval(() => {
 		const now = performance.now(); const row = [];
-		for (const s of live) { const g = s.__gain?.gain?.value ?? 0; if (g > 0.04 && s.buffer) row.push([names.get(s.buffer) ?? '?', +g.toFixed(2), s.loop, s.buffer.duration]); }
+		for (const s of live) { const g = s.__gain?.gain?.value ?? 0; if (g > 0.04 && s.buffer) row.push([names.get(s.buffer) ?? '?', +g.toFixed(2), s.loop, s.buffer.duration, now - (s.__from ?? now)]); }
 		window.__log.push([now, row, document.querySelector('.scene')?.className ?? '']);
 	}, 100);
 });
@@ -38,7 +39,9 @@ const pairs = {}; const run = {}; let last = ''; const songs = new Set();
 log.forEach(([t, row], i) => {
 	const step = i ? t - log[i - 1][0] : 100;
 	const ringing = [];
-	const long = [...row.filter(([, g, loop, d]) => !loop && d > 1.5 && g > 0.35)]; // (one kept low under his voice is no clash)
+	// (one kept low under his voice is no clash; a count-up note is a 0.2 s tap of the win sound, stopped by audio.tap, not that sound ringing:
+	// a play only counts once it has rung for longer than a tap lasts)
+	const long = [...row.filter(([, g, loop, d, age = 1e9]) => !loop && d > 1.5 && g > 0.35 && age > 260)];
 	for (const [n, , loop, d] of row) if (loop && d > 10) songs.add(n);
 	for (let a = 0; a < long.length; a++) for (let b = a + 1; b < long.length; b++) ringing.push([long[a][0], long[b][0]].sort().join(' + '));
 	// the longest single stretch counts: a hand-over is a short fade each time, and those are not added up

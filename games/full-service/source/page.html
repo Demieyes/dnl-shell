@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full Service picture prompts</title>
+<meta name="claude:search" content="A checklist of 17 ready-made picture prompts for Full Service, a retro car wash slot game. Each has a copy button, says what to attach and can be ticked off. Turquoise, cherry red and cream, with a neon sign at the top. Also called an art list or prompt sheet.">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;color-scheme:light;background:#fff3d9;color:#3a1410;font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+*{box-sizing:border-box;min-width:0}
+h1,h2{font-family:Lobster,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+.band{padding:28px max(5vw,16px)}.in{max-width:1100px;margin:auto}
+button,summary{font:600 16px Rubik,system-ui,sans-serif;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid #0b6f80;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>.top{background:#12899b;padding:0}.top svg{display:block;width:100%;height:auto;max-height:420px}</style>
+<div class="top"><svg viewBox="0 0 900 340" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A car wash sign at sunset">
+<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#12899b"/><stop offset=".6" stop-color="#ffb14a"/><stop offset="1" stop-color="#f0563f"/></linearGradient></defs>
+<rect width="900" height="340" fill="url(#s)"/><circle cx="700" cy="230" r="78" fill="#ffe08a"/><path d="M0 270q130-60 260-20t270-10 370 10v90H0z" fill="#a52a35"/><path d="M0 296h900v44H0z" fill="#3a1410"/>
+<path d="M250 90 650 60q60 0 60 50t-60 60L250 190q-50 0-50-50t50-50z" fill="#c8202b" stroke="#ffcf4a" stroke-width="10"/><path d="M430 185h16v115h-16zM470 183h16v117h-16z" fill="#5a1a1a"/>
+<text x="455" y="152" text-anchor="middle" font-family="Lobster,Georgia,serif" font-size="78" fill="#fff3d9" transform="rotate(-3 455 130)">Full Service</text>
+<g fill="#fff" stroke="#12899b" stroke-width="4"><circle cx="232" cy="196" r="24"/><circle cx="268" cy="204" r="17"/><circle cx="640" cy="172" r="20"/><circle cx="672" cy="160" r="13"/><circle cx="196" cy="60" r="12"/><circle cx="742" cy="66" r="16"/></g></svg></div>
+<style>.how ol{margin:14px 0 0;padding-left:1.3em;max-width:62ch}.how li{margin:6px 0}#left{font-weight:700;margin:16px 0 0}</style>
+<section class="band how"><div class="in"><h1 style="font-size:clamp(32px,6vw,46px)">Seventeen pictures, one mechanic</h1>
+<ol><li>Copy a prompt, paste it into ChatGPT, and attach the picture it names.</li><li>Picture 1 is done and she is in the game. Attach her to 1b next.</li><li>Then do 2 to 9 in the same ChatGPT chat. With 1b, that is enough to build the first playable version.</li><li>Save each at full size and send them to Claude. Any order, any file names.</li></ol><p id="left" aria-live="polite">9 to go before the first playable version</p></div></section>
+<style>ul{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+ul li{background:#fff;color:#3a1410;border-radius:14px;padding:16px;display:flex;flex-direction:column}
+li header{display:flex;gap:10px;align-items:center}h3{margin:0;font-size:19px;line-height:1.2}li input{width:26px;height:26px;flex:none;accent-color:#c8202b}li p{margin:8px 0}
+.need{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:600;color:#0b6f80}li button{margin-top:auto;border:0;border-radius:10px;background:#c8202b;color:#fff}li button.ok{background:#0b6f80}
+summary{display:flex;align-items:center;color:#0b6f80}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Rubik,system-ui,sans-serif;margin:0;background:#fff3d9;padding:12px;border-radius:8px}li.done h3{text-decoration:line-through;opacity:.6}</style>
+<section class="band" style="background:#12899b;color:#fff"><div class="in"><h2 style="font-size:34px">First: the playable version</h2><ul>
+<!--S1-->
+</ul></div></section>
+<section class="band" style="background:#c8202b;color:#fff"><div class="in"><h2 style="font-size:34px">Then: her acting, midnight and the big wins</h2><ul>
+<!--S2-->
+</ul></div></section>
+<script>{
+const all=[...document.querySelectorAll('li[id]')],key='full-service-done';let done=[];
+try{done=JSON.parse(localStorage.getItem(key))||[]}catch{}
+if(!done.includes('p1'))done.push('p1');
+const show=()=>{for(const li of all){const on=done.includes(li.id);li.classList.toggle('done',on);li.querySelector('input').checked=on}
+const n=10-done.filter(i=>parseInt(i.slice(1))<=9).length;document.getElementById('left').textContent=n?n+' to go before the first playable version':'All ten are done. Send them to Claude.'};
+for(const li of all){li.querySelector('input').addEventListener('change',e=>{done=done.filter(i=>i!==li.id);if(e.target.checked)done.push(li.id);try{localStorage.setItem(key,JSON.stringify(done))}catch{}show()});
+const b=li.querySelector('button');b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(li.querySelector('pre').textContent);b.textContent='Copied';b.classList.add('ok')}catch{li.querySelector('details').open=true;const r=document.createRange();r.selectNodeContents(li.querySelector('pre'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Press and hold to copy'}setTimeout(()=>{b.textContent='Copy prompt';b.classList.remove('ok')},2200)})}
+show();
+}</script></body></html>

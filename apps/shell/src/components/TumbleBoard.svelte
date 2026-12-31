@@ -46,12 +46,35 @@
 		loadSet(set, { tier: pickTier(set, SYMBOL_SIZE) })
 			.then((data) => {
 				skeletons = data as Record<string, SkeletonData>;
-				stateTumble.animated = true;
+				// board.l2dRest: the shell keeps its own squash, jump and win timing, so the rig is not 'animated' in that sense
+				stateTumble.animated = !game.board?.l2dRest;
 			})
 			.catch((error) => console.error('animated symbols failed, using pictures', error));
 	// game.board.l2dSkip: symbols whose rig is retired (new art without a rig yet) draw as pictures / live clips
 	const skipRig = new Set(game.board?.l2dSkip ?? []);
-	const skeletonOf = (cell: Cell) => (skipRig.has(cell.symbol.name) ? undefined : skeletons?.[cell.symbol.name.toLowerCase()]);
+	// game.board.l2dRest (Hot Mess, 30 Dec 2026; docs/STUDIO-RULES.md rule 21): the layered rig is the symbol at rest, as it
+	// lands and in a small win (its loose parts turn on their joints, its eyes blink). The game's drawn sheet still takes over
+	// for a big win, a trigger, a boost and a glance, and the blurred picture while the reel rolls.
+	const restOnly = Boolean(game.board?.l2dRest);
+	const SHEET_CLIPS = ['win', 'trigger', 'boost', 'glance'];
+	const rigFor = (cell: Cell, clip = cell.clip) => {
+		const name = cell.symbol.name;
+		if (skipRig.has(name)) return undefined;
+		const data = skeletons?.[name.toLowerCase()];
+		if (!data || !restOnly) return data;
+		if (clip === 'roll' && blurTex[name]) return undefined;
+		if (SHEET_CLIPS.includes(clip) && liveReady && liveFrames(name)) return undefined;
+		return data;
+	};
+	const skeletonOf = (cell: Cell) => rigFor(cell);
+	/** the rig's clip for the cell's state; a state the rig has no clip for holds its still pose */
+	const rigClip = (cell: Cell, data: SkeletonData) => {
+		const want = cell.clip === 'glance' ? 'win' : cell.clip;
+		return !restOnly || data.animations.some((a) => a.name === want) ? want : 'static';
+	};
+	/** at rest every symbol keeps its own time (0.7 to 1.3 of the clip's), so a board never blinks as one (board.l2dRest):
+	 *  with the reels landing one after the other, a first blink falls anywhere in about a second and a half */
+	const ownPace = (cell: Cell) => (restOnly && cell.clip === 'idle' ? 0.7 + ((cell.id * 7919) % 13) * 0.05 : 1);
 	// symbol clips keep their own speed in every turbo; only a press (hurry) fast-forwards them
 	const speed = $derived(stateShell.hurry ? 1 / stateShellDerived.pace() : 1);
 	// upright screens have the logo over the frame's top bar, so there the plaque sits on the bottom bar
@@ -135,8 +158,8 @@
 		// symbols with a rig (game.board.l2d) play their own win move; the rest need a live clip (game.liveSymbols)
 		if (!game.polish?.livingBoard || (!game.liveSymbols && !set)) return;
 		// never the bonus symbol: its move would read as a bonus about to start
-		const canGlance = (cell: Cell) => cell.symbol.name !== game.bonus.triggerSymbol && game.liveSymbols?.clips[cell.symbol.name]?.glance !== false && (Boolean(skeletonOf(cell)) || Boolean(liveFrames(cell.symbol.name)));
-		const glanceMs = (cell: Cell) => (skeletonOf(cell) ? 2000 : liveMs(cell.symbol.name) || 1800);
+		const canGlance = (cell: Cell) => cell.symbol.name !== game.bonus.triggerSymbol && game.liveSymbols?.clips[cell.symbol.name]?.glance !== false && (Boolean(rigFor(cell, 'glance')) || Boolean(liveFrames(cell.symbol.name)));
+		const glanceMs = (cell: Cell) => (rigFor(cell, 'glance') ? 2000 : liveMs(cell.symbol.name) || 1800);
 		let last = -1;
 		let timer: ReturnType<typeof setTimeout>;
 		const quiet = () =>
@@ -260,7 +283,7 @@
 			{@const fit = game.board?.l2dFit?.[cell.symbol.name] ?? [1, 0.5, 0.5]}
 			<L2DProvider {data} width={sizeOf(cell) * fit[0]} anchor={{ x: fit[1], y: fit[2] }} timeScale={speed}>
 				<!-- a 'glance' on a rigged symbol is its win move, played between spins (polish.livingBoard) -->
-				<L2DTrack animationName={cell.clip === 'glance' ? 'win' : cell.clip} loop={cell.clip === 'idle'} />
+				<L2DTrack animationName={rigClip(cell, data)} loop={cell.clip === 'idle'} timeScale={ownPace(cell)} />
 				<L2DEvents
 					oncomplete={() => {
 						if (cell.clip === 'land') cell.clip = 'idle';
@@ -549,7 +572,7 @@
 			/>
 		{/if}
 	{:else if plaqueArt}
-		{@const signW = SYMBOL_SIZE * 2.25}
+		{@const signW = SYMBOL_SIZE * 2.25 * (upright ? 1 : (game.board?.signSize ?? 1))}
 		{@const signH = signW / 2}
 		{@const numberY = signH * 0.12}
 		<Container x={multAt.x} y={multAt.y} scale={phoneUp * (1 + 0.22 * stateTumble.multPulse)}>

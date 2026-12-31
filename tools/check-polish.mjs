@@ -48,7 +48,17 @@ const filmed = async (clip) => {
 	const name = clip.replace(/^hero-/, '');
 	const folders = fs.existsSync(path.join(gameDir, 'source')) ? fs.readdirSync(path.join(gameDir, 'source'), { withFileTypes: true }).filter((d) => d.isDirectory() && !/^live/.test(d.name)).map((d) => d.name) : [];
 	const film = [path.join(gameDir, 'source', 'character', `${name}-green.mp4`), ...folders.map((d) => path.join(gameDir, 'source', d, `${name}.mp4`))].find((f) => fs.existsSync(f));
-	if (!film) return undefined;
+	if (!film) {
+		// a character drawn and moved in code has no film (Bad Ink): the clip the game ships is how large she was made, and the
+		// rule is the same one, that no screen draws her bigger than that
+		const shipped = path.join(gameDir, 'assets', 'character', `${name}.webm`);
+		if (!fs.existsSync(shipped)) return undefined;
+		const { stdout } = spawnSync('ffmpeg', ['-v', 'error', '-c:v', 'libvpx-vp9', '-i', shipped, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { maxBuffer: 1 << 28 });
+		const { data, info } = await sharp(stdout).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+		let top = -1; let bottom = 0;
+		for (let y = 0; y < info.height; y++) { let n = 0; for (let x = 0; x < info.width; x++) if (data[(y * info.width + x) * 4 + 3] > 40) n++; if (n > info.width * 0.012) { if (top < 0) top = y; bottom = y; } }
+		return { px: bottom - top, share: (bottom - top) / info.height, head: top / info.height };
+	}
 	const { stdout } = spawnSync('ffmpeg', ['-v', 'error', '-i', film, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { maxBuffer: 1 << 28 });
 	const { data, info } = await sharp(stdout).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 	let top = -1; let bottom = 0;

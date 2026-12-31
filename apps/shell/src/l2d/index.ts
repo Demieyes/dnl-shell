@@ -4,3 +4,4 @@ export { SkeletonView } from './runtime/pixi/SkeletonView';
 export type { SkeletonData } from './runtime/core/data';
 export { loadSymbol, loadSet, loadPlates, underlay, pickTier, kindOf, type ExportedSet, type ExportedSymbol, type ExportedPlate, type LoadOptions } from './load';
 export { dumpster_fire } from './dumpster_fire';
+export { hot_mess } from './hot_mess';

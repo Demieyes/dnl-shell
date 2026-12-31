@@ -29,6 +29,29 @@
 				6
 			],
 			"record": "docs/qa/L5/batch/dumpster_fire/describe"
+		},
+		"hot_mess": {
+			"source": "subjects/sets/hot_mess.json",
+			"symbols": [
+				"h1",
+				"h2",
+				"h3",
+				"h4",
+				"s",
+				"l1",
+				"l2",
+				"l3",
+				"l4",
+				"l5"
+			],
+			"tiers": [
+				1,
+				0.5
+			],
+			"webp": [
+				6
+			],
+			"record": "docs/qa/L5/batch/hot_mess/describe"
 		}
 	}
 }

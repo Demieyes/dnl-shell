@@ -18,6 +18,8 @@ MAP = {'H1': ('tiger/f0', (500, 500)), 'H2': ('sym/H2', (492, 492)), 'H3': ('sym
        'W': ('sym/W', (500, 500)), 'S': ('sym/S', (500, 500))}
 for k, (src, box) in MAP.items():
     im = Image.open(SRC + src + '.png').convert('RGBA') if src.startswith('tiger') else cut(SRC + src + '.png')
+    # squat ink pots: the bottles as drawn were 66 px wide in a 115 px cell and left the board looking empty (30 Dec 2026)
+    if k[0] == 'L': im = im.resize((round(im.width * 1.24), im.height), Image.LANCZOS); box = (420, 479)
     on_canvas(im, box).save(OUT + f'symbols/{k}.png')
 
 # the shop, wide and upright

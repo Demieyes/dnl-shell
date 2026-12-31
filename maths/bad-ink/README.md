@@ -4,14 +4,14 @@ A Stake Engine Math SDK game. Written for this repo; built on the SDK (MIT), com
 
 - 5 reels x 4 rows, 1,024 ways, 50,000x max win, 96.70% in every mode
 - Ten modes: the main game plus the nine DNL ladder features (`manifest/ladder.js`)
-- Bat Swarm: wild bats with multipliers walk one reel left before each free spin
+- Cover-Up: in the free spins the bottle colours (10, J, Q, K, A) are covered in wild ink one after another; a needle (a wild on reel 3) covers the next, and once all five are covered each needle adds 1 to a win multiplier
 
 | File | What it holds |
 | --- | --- |
-| `game_config.py` | Pays, bat multiplier tables, bonus tiers, the ten modes |
-| `gamestate.py` | How a round plays: main spin, feature spins, Bat Swarm |
-| `game_executables.py` | Bat rules: landing, walking, merging |
-| `game_events.py` | The `batSwarm` event the shell reads |
+| `game_config.py` | Pays, wild multiplier tables, bonus tiers (Cover-Up 10 spins and 1 colour, Super Cover-Up 8 and 2, Blackout 12 and 3), the ten modes |
+| `gamestate.py` | How a round plays: main spin, feature spins, the Cover-Up free spins |
+| `game_executables.py` | Covering rules: which colours are covered, the needle, the win multiplier |
+| `game_events.py` | The `coverUp` event the shell reads |
 | `game_optimization.py` | How each mode's 96.70% is split, and the lean towards profitable rounds |
 | `make_reels.py`, `reels/` | Reel strips (the CSVs are what the game uses) |
 | `run.py` | Simulate, optimise, write files |
@@ -33,42 +33,29 @@ Then, from this repo:
 
 ```
 python3 tools/check-maths.py <math-sdk>/games/dnl_bad_ink/library
-python3 tools/export-dev-books.py <math-sdk>/games/dnl_bad_ink/library games/vampire-husband
+python3 tools/export-dev-books.py <math-sdk>/games/dnl_bad_ink/library games/bad-ink
 ```
 
 Rounds are seeded: the same code gives the same books every time. 100,000 rounds for the
 main game and each chance feature, 50,000 for each buy.
 
-## Last full run (11 December 2026)
+## Last full run (29 December 2026)
 
-The SDK's upload checks pass and Stake's risk checks pass 6 of 6 (max base bet up to $250).
-`tools/check-maths.py` on the optimised tables (`zero %` is rounds paying nothing,
-`profit %` is rounds paying more than the mode costs):
+The SDK's upload checks pass. One Stake risk check fails, on Max Ink alone, as on Max Husband in the two Husband games: it is a
+chance at the max win (1 in 33), so it pays 10,000x or more on over 1% of rounds. Failing a risk check lowers the bet limits the
+mode is given (docs/MATHS-RULES.md); it was Dylan's choice for the Husband line ("a chance to Max win") and is kept here.
+`tools/check-maths.py` on the optimised tables (`zero %` is rounds paying nothing, `profit %` is rounds paying more than the mode costs):
 
 ```
 mode       cost    rtp %  zero %  profit %  hit 1 in  1000x 1 in  max win 1 in   top x   books
-base          1   96.700    66.1      14.7      2.95      79,594    25,000,015   50000  100000  
-boost         3   96.700    66.2       8.8      2.96      10,052     7,246,381   50000  100000  
-blood         6   96.700    68.4       4.6      3.16       4,843     2,252,252   50000  100000  
-crown        20   96.700    68.5       2.6      3.18         110       357,143   50000  100000  
-attack      250   96.700     0.0      30.2      1.00          20        20,000   50000   50000  
-spins      1000   96.700     0.0      41.1      1.00           2         5,000   50000   50000  
-maxh       2000   96.700     0.0      33.4      1.00           2         2,500   50000   50000  
-swarm       100   96.700     0.2      28.6      1.00         953        50,000   50000   50000  
-super       300   96.700     0.0      38.1      1.00          26        16,667   50000   50000  
-mystery     500   96.700     0.0      23.0      1.00           7         9,804   50000   50000  
-PASS
+base          1   96.700    66.1      13.9      2.95      39,685    25,000,015   50000  100000
+boost         3   96.700    66.1       8.9      2.95       5,500     7,246,381   50000  100000
+blood         6   96.700    68.5       4.5      3.17       1,081     2,252,252   50000  100000
+crown        20   96.700    49.2       2.3      1.97         125       357,143   50000  100000
+attack      250   96.700     0.0      29.7      1.00          33        20,000   50000   50000
+spins      1000   96.700     0.0      32.9      1.00           3         5,000   50000   50000
+maxh       2000   96.700     0.0       3.2      1.00           8            33   50000   50000  (the risk check above)
+swarm       100   96.700     0.1      22.1      1.00         348        50,000   50000   50000
+super       300   96.700     0.0      36.4      1.00          25        16,667   50000   50000
+mystery     500   96.700     0.0      24.2      1.00           6         9,804   50000   50000
 ```
-
-Any Bat Swarm: 1 in 290 spins in the main game, 1 in 58 with Bonus Boost, 1 in 76 with
-Blood Moon (Super or Royal only), about 1 in 48 with Royal Hunt (Royal only).
-
-## How it is shaped
-
-- Pays are multiples of 0.1x because Stake Engine only accepts payouts in 0.1x steps.
-- Plain spins that pay more than the mode costs are marked in the books and have their own
-  optimiser group ("profit"), which sets the profit share of the main game, Bonus Boost
-  and Blood Moon. Royal Hunt has none and is left as the high-risk feature.
-- Max Husband spins paying 5,000x or more have their own group ("big"), held at 1 in 30.
-- If the optimiser stops with "failed to converge", read the notes in `game_optimization.py`.
-  `run.py` hides that message; run `cargo run --release` in `optimization_program` to see it.

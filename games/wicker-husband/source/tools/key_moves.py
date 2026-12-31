@@ -110,11 +110,108 @@ for m in [x for x in only if x in SEG]:
         for n, w in enumerate((.25, .5, .75)):
             seq[j - 1 + n] = mix(seq[j - 2], seq[min(len(seq) - 1, j + 2)], w)
     write(m, seq); print(m, len(seq), 'frames', round(len(seq) * 1000 / FPS), 'ms, windMs', hitms, flush=True)
-# rest: he stands on, breathing: the settled end of an unused take, there and back
+# ---- his rest, and what he does while the reels turn (29 Dec 2026, free: his own films and soft warps of them) ----------
+# Before this his rest was the still end of a take, there and back: in the game he stood frozen through every spin (Dylan:
+# "0 animation while spinning"). Now the same frames breathe and shift their weight, and two short beats are cut from his
+# films for the shell to play as a spin starts (game.character.spinBeats) and now and then at rest (extras idle2, idle3).
+YY, XX = np.mgrid[0:1280, 0:720].astype(np.float32)
+
+def oval(cx, cy, rx, ry, rot=0.0, feather=.5):
+    c, s = np.cos(np.radians(rot)), np.sin(np.radians(rot))
+    def w(X, Y):
+        x, y = X - cx, Y - cy
+        t = np.clip((np.sqrt(((x * c + y * s) / rx) ** 2 + ((-x * s + y * c) / ry) ** 2) - (1 - feather / 2)) / feather, 0, 1)
+        return 1 - t * t * (3 - 2 * t)
+    return w
+
+def above(y0, y1):  # all of him above y0, fading out by y1
+    def w(X, Y):
+        t = np.clip((Y - y0) / (y1 - y0), 0, 1)
+        return 1 - t * t * (3 - 2 * t)
+    return w
+
+def turn(mask, pivot, rot=0.0, sx=1.0, sy=1.0, dx=0.0, dy=0.0):
+    """Turn (degrees), stretch and shift what lies under mask about pivot: returns where in the picture a place in the frame shows."""
+    px, py = pivot; a = np.radians(rot); c, s = np.cos(a), np.sin(a)
+    def inv(X, Y):
+        x, y = X - px - dx, Y - py - dy
+        Xi, Yi = px + (x * c + y * s) / sx, py + (-x * s + y * c) / sy
+        w = mask(Xi, Yi) if mask else 1.0
+        return X + w * (Xi - X), Y + w * (Yi - Y)
+    return inv
+
+def bend(im, moves=(), M=None):
+    """The frame with the moves applied (and M, a 2x3 placing of the whole picture), edges kept clean (premultiplied)."""
+    p = im.astype(np.float32); p[..., :3] *= p[..., 3:] / 255
+    if M is not None: p = cv2.warpAffine(p, M, (720, 1280), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    if moves:
+        X, Y = XX, YY
+        for m in reversed(moves): X, Y = m(X, Y)
+        p = cv2.remap(p, np.asarray(X, np.float32), np.asarray(Y, np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    al = np.clip(p[..., 3:], 0, 255)
+    return np.dstack([np.clip(p[..., :3] / np.maximum(al / 255, 1e-3), 0, 255), al]).astype(np.uint8)
+
+def breathe(rest):
+    """His rest frames, alive: the chest fills, the shoulders and the cup rise with it, the head tips, the weight goes from
+    one foot to the other. Every move is nought at the first frame, so the loop still starts in the clips' common pose."""
+    out = []
+    for i, im in enumerate(rest):
+        ph = 2 * np.pi * i / len(rest); b = (1 - np.cos(ph)) / 2; s = np.sin(ph)
+        out.append(bend(im, [
+            turn(oval(400, 640, 230, 170), (400, 720), sx=1 + .045 * b, sy=1 + .03 * b),
+            turn(oval(245, 712, 160, 108, -22), (125, 800), rot=BREATH['cup'] * b),
+            turn(oval(320, 385, 165, 150), (345, 505), rot=BREATH['head'] * s, dy=-6 * b),
+            turn(above(700, 980), (400, 900), dy=-BREATH['rise'] * b),
+            turn(None, (400, 1290), rot=BREATH['sway'] * s),
+        ]))
+    return out
+BREATH = dict(cup=7.0, head=4.5, rise=22, sway=1.6)
+
+def placing(src, dst):
+    """Where a film's standing frame must go (size and place, no turn) to lie on the rest pose: matched on his own details."""
+    sift = cv2.SIFT_create(4000)
+    def feats(im):
+        g = cv2.cvtColor(im[..., :3], cv2.COLOR_BGR2GRAY); m = (im[..., 3] > 200).astype(np.uint8) * 255; m[980:] = 0
+        return sift.detectAndCompute(g, m)
+    (ka, da), (kb, db) = feats(src), feats(dst)
+    good = [m for m, n in cv2.BFMatcher().knnMatch(da, db, k=2) if m.distance < .72 * n.distance]
+    A = np.float32([ka[m.queryIdx].pt for m in good]); B = np.float32([kb[m.trainIdx].pt for m in good])
+    M, inl = cv2.estimateAffinePartial2D(A, B, method=cv2.RANSAC, ransacReprojThreshold=6)
+    k = float(np.hypot(M[0, 0], M[1, 0]))
+    cx, cy = A[inl.ravel() > 0].mean(0); tx, ty = B[inl.ravel() > 0].mean(0)
+    print('   placing: scale %.3f, %d of %d matches' % (k, int(inl.sum()), len(good)))
+    return np.float32([[k, 0, tx - k * cx], [0, k, ty - k * cy]])
+
+# BEATS: film, first frame, last frame, speed there, frames held at the far end, speed back, how far he steps aside (px)
+BEATS = {
+    'idle2': ('idle', 2, 29, 1.5, 4, 1.5, 0),      # a swig from his cup
+    'idle3': ('tease', 5, 29, 1.45, 7, 1.45, -118),  # leans in for a look at the reels, hand to his chin
+}
+rest0 = None
+def rest_frames():
+    global rest0
+    if rest0 is None: rest0 = [key(f) for f in frames('source/character/idle-green.mp4')[-30:-2]]
+    return rest0
 if not sys.argv[1:] or 'idle' in only:
-    rest = [key(f) for f in frames('source/character/idle-green.mp4')[-30:-2]]
-    write('idle', rest + rest[-2:0:-1]); print('idle', 2 * len(rest) - 2)
+    rest = rest_frames()
+    write('idle', breathe(rest + rest[-2:0:-1])); print('idle', 2 * len(rest) - 2)
     cv2.imwrite(f'{OUT}/poster.png', rest[0])
+for name, (film, a, b, there, hold, back, aside) in BEATS.items():
+    if sys.argv[1:] and name not in only: continue
+    fs = frames(f'source/character/{film}-green.mp4')
+    M = placing(key(fs[a]), rest_frames()[0])
+    up = [round(a + i * there) for i in range(int((b - a) / there) + 1)]
+    idx = up + [b + 1 + i for i in range(hold)] + [round(b - i * back) for i in range(int((b - a) / back) + 1)]
+    far = max(1, len(up) - 1); seq = []
+    for n, i in enumerate(idx):
+        # (he steps aside as he leans, so his elbow stays off the first reel; eased with the lean itself)
+        k = min(1, n / far, (len(idx) - 1 - n) / far); k = k * k * (3 - 2 * k)
+        Mi = M.copy(); Mi[0, 2] += aside * k
+        seq.append(bend(key(fs[i]), M=Mi))
+    # the first and last frames meet the rest pose itself, so he never jumps into or out of a beat
+    for n, w in enumerate((.0, .34, .67)):
+        seq[n] = mix(rest_frames()[0], seq[n], w); seq[-1 - n] = mix(rest_frames()[0], seq[-1 - n], w)
+    write(name, seq); print(name, len(seq), 'frames', round(len(seq) * 1000 / FPS), 'ms', flush=True)
 # tease: he leans in and waits, there and back, so it can go on for as long as the reels do
 if not sys.argv[1:] or 'tease' in only:
     lean = [key(f) for f in frames('source/character/tease-green.mp4')[40:100:1]]

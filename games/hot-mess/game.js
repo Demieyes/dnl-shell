@@ -39,20 +39,28 @@ export default {
 		duck: { 'sfx.bonusland': 0.6, 'sfx.transition': 0.25, 'sfx.bonustrigger': 0.15, 'stinger.bigwin': 0.12, 'stinger.maxwin': 0.12, petrol: 0.45, flood: 0.4 },
 	},
 
-	logoWide: 440,
+	logoWide: 396,
 	palette: { primary: '#d3261a', secondary: '#ffc933' },
 
 	// a tumbling, pay-anywhere board. Bombs (M) show their value and multiply the win; the sign over the board holds the
 	// total in the two bonuses that keep it.
-	frameArt: { size: [1400, 1217], window: [150, 161, 1099, 916] }, // source/tools/make_frame_logo.py
-	board: { kind: 'tumble', bombs: { label: 'TOTAL MULTI' }, signLines: ['WIN UP TO 25,000x', 'BOMBS UP TO x2,500', '4 POTS = FREE SPINS'], signShift: -1.15, flyColor: 0xffb01e, winHold: 1600,
+	// slimmer beams (source/tools/make_frame_slim.py) and a bigger board: symbols of about 100 px on a 1280 x 720 screen (they were 84)
+	frameArt: { size: [1543, 1323], window: [112, 120, 1319, 1099] },
+	placement: {
+		desktop: { x: 772, y: 402, scale: 0.86 },
+		landscape: { x: 772, y: 402, scale: 0.86 },
+		tablet: { x: 600, y: 548, scale: 0.94 },
+		portrait: { x: 450, y: 720, scale: 0.85 },
+	},
+	// symbols at rest, landing and in a small win are the layered rigs (docs/STUDIO-RULES.md rule 21); big wins keep their drawn sheets
+	board: { kind: 'tumble', l2d: 'hot_mess', l2dRest: true, bombs: { label: 'TOTAL MULTI' }, signLines: ['WIN UP TO 25,000x', 'BOMBS UP TO x2,500', '4 POTS = FREE SPINS'], signShift: -1.15, signUp: 0.25, signSize: 0.68, landBounce: 0.2, flyColor: 0xffb01e, winHold: 1600,
 		// depth, as on Goat's board (source/tools/make_board.py): brass plates under the high symbols, a shadow under every one
 		tiles: { H1: 'ui/plate-high.png', H2: 'ui/plate-high.png', H3: 'ui/plate-high.png', H4: 'ui/plate-high.png' }, tileSize: 0.97, shadows: true,
 		// wins under 3x the bet (97 in 100) stay calm: a snappy jump, flash and shine (game/popFx.ts), then a pop; the rest
 		// and the bonus pots jump again and again over bigger light
 		calmWin: { blast: { H1: 'drop', H2: 'crumb', H3: 'drop', H4: 'corn', L1: 'flame', L2: 'ice', L3: 'bolt', L4: 'drop', L5: 'flame' }, below: 300, hold: 640, dim: 0.5, amount: 0.62, pop: { H1: 0xe8301a, H2: 0xff8a2a, H3: 0xf0432e, H4: 0xffd23a, L1: 0xf0402a, L2: 0x4fb4ff, L3: 0x7ddc3a, L4: 0xb455ff, L5: 0xff9a2a, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
 		 // (teaseEarly: also held with two pots down while three or more columns are still to come: 1 spin in 37, was 1 in 130)
-		 tease: true, teaseEarly: 1, symbolScale: { H1: 0.9, H2: 0.86, H3: 0.88, H4: 0.88, S: 1.08, L1: 0.97, L2: 0.95, L3: 0.95, L4: 0.96, L5: 0.95, M: 1.2 } },
+		 tease: true, teaseEarly: 1, symbolScale: { H1: 0.94, H2: 0.91, H3: 0.92, H4: 0.92, S: 1.08, L1: 1.01, L2: 1, L3: 1, L4: 1, L5: 1, M: 1.2 } },
 
 	// his clips are filmed with room round him for the raised bottle and the fire; source/tools/key_gator.py
 	character: { side: 'right', scale: 1.08, shift: 0.17, canvas: [900, 1600], portrait: true, portraitScale: 2, clipMs: 5167, tap: true, handOver: true, clipRest,
@@ -60,7 +68,7 @@ export default {
 		extras: ['smallwin', 'anticipate', 'boom', 'dance', 'max', 'idle2', 'idle3', 'idle4', 'idle5', 'idle6',
 			// his lines (source/tools/make_voice.py)
 			'idle7', 'sayhi', 'sayone', 'sayshucks', 'saybonus', 'saybig', 'saymore', 'saymax'],
-		clipLengths: { win: 3625, bigwin: 4708, bonus: 4125, tease: 4542, letdown: 4125, smallwin: 1917, anticipate: 4292, boom: 4333, dance: 4958, max: 4833, idle2: 4167, idle3: 4500, idle4: 4208, idle5: 4667, idle6: 4375, idle7: 4417, sayhi: 4708, sayone: 4542, sayshucks: 3958, saybonus: 4542, saybig: 1792, saymore: 4792, saymax: 5000 } },
+		clipLengths: { win: 3625, bigwin: 4708, bonus: 4125, tease: 4542, letdown: 4125, smallwin: 1917, anticipate: 4292, boom: 4333, dance: 4958, max: 4833, idle2: 4167, idle3: 4500, idle4: 4208, idle5: 4667, idle6: 4375, idle7: 4417, sayhi: 4708, sayone: 4542, sayshucks: 3958, saybonus: 4542, saybig: 2417, saymore: 4792, saymax: 5000 } },
 	// a nearly solid backing, so the scene behind never competes with the symbols
 	glass: { color: '#1b1030', alpha: 0.92 },
 	// signs: the three labels are planks from the sauce shack, painted in code (source/tools/make_signs.py), not outlined pills
@@ -95,7 +103,7 @@ export default {
 
 	// each symbol's own move when it wins (apps/shell/src/game/react.ts), until its animated clip is in
 	react: { H1: 'swing', H2: 'nod', H3: 'hop', H4: 'pop', S: 'jump', M: 'flare', L1: 'swing', L2: 'nod', L3: 'pop', L4: 'nod', L5: 'pop' },
-	idle: { H1: 'tip', H2: 'bob', H3: 'rock', H4: 'beat', S: 'rock', M: 'beat', L1: 'breathe', L2: 'breathe', L3: 'breathe', L4: 'breathe', L5: 'breathe' },
+	idle: { M: 'beat' }, // the rest breathe in their own rigs
 	ambient: {},
 
 	features: [

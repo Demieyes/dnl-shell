@@ -100,8 +100,8 @@ const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
 	});
 
 	reel.reelState.spinOptions = () => {
-		if (reel.reelState.spinType !== 'fast') return SPIN_OPTIONS_DEFAULT;
-		return stateShell.turbo === 2 ? SPIN_OPTIONS_FASTEST : SPIN_OPTIONS_FAST;
+		if (reel.reelState.spinType !== 'fast') return { ...SPIN_OPTIONS_DEFAULT, ...game.spin?.normal };
+		return stateShell.turbo === 2 ? { ...SPIN_OPTIONS_FASTEST, ...game.spin?.super } : { ...SPIN_OPTIONS_FAST, ...game.spin?.turbo };
 	};
 
 	return reel;
@@ -134,6 +134,8 @@ export const stateGame = $state({
 	/** Captain Squawk: gold coins held on the board through the free spins (rows count the padding row). */
 	/** Cauldron Queen: kept potions drawn over the reels while they spin */
 	/** Cauldron Queen's bonus: the multiplier each spot keeps for the next wild (rows count the padding row) */
+	/** Full Service: the reels washed on this spin; the tall wild (game/washFx.ts) stands in for their cells */
+	washed: [] as number[],
 	spots: [] as { reel: number; row: number; multiplier: number }[],
 	heldPotions: [] as { id: string; reel: number; row: number; multiplier: number }[],
 	heldCoins: [] as { id: string; reel: number; row: number; prize: number; isNew: boolean; hidden?: boolean }[],
@@ -142,6 +144,8 @@ export const stateGame = $state({
 	/** Captain Squawk: what a parrot just grabbed, shown over him (book units), or null. */
 	/** Captain Squawk: counts up at each grab; every coin on show plays its glint clip as it does */
 	coinShine: 0,
+	/** counts up as a spin's reels come to rest with nothing won: a few symbols then play their own clips (Symbol.svelte) */
+	settled: 0,
 	grabPop: null as null | { id: string; reel: number; row: number; amount: number; multiplier: number },
 	/** Captain Squawk: the grab level in the free spins (index into game.grab.levels) and parrots towards the next. */
 	grab: null as null | { level: number; seen: number },

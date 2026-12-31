@@ -299,6 +299,53 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
    own style; a game's moves are in games/<id>/source/tools/sprite_moves.py. Sheets of 24 frames at 256 px. Hot Mess (10 symbols) and Wicker
    Husband (16) were done this way first. The three published games used filmed clips (about 7 Layer credits a symbol) or a rig, so how
    reviewers take the free version is not yet known.
+17. **Never standing still, never stiff (Dylan on Wicker Husband, 29 Dec 2026: "the husband has 0 animation while spinning", "symbols also
+   feel stiff"; measures 6 and 7 of `python3 tools/check-crisp.py <id>`, run by packing).**
+   What was wrong: his rest clip was the still end of a take, played there and back, so he stood frozen through every spin and only moved
+   for a win (he travelled 1.5% of his height at rest; the games that passed review travel 4.9% to 7.9%). The symbols played their sheets
+   only on a win, or after 5 s or more untouched, which a player who keeps spinning never reaches; they landed as rigid tiles; and the top
+   symbols' sheets only nudged the picture (8% to 24% of the shape moved; the games that passed are 26% and up).
+   The rule, for every game:
+   - **The character moves at rest**: at least 3.5% of his height (check-crisp 6). With no film of it, the rest frames are made to breathe
+     and shift their weight in code (games/wicker-husband/source/tools/key_moves.py `breathe`, free).
+   - **He does something as a spin starts**: `game.character.spinBeats`, two or more short clips (1.4 to 1.8 s) named in `extras`.
+     (As first built, 29 Dec 2026, these were cut from his films and faded into the rest pose: that is what rule 18 forbids. A beat is
+     a continuous piece of film that starts and ends on the rest pose, or there is no beat.) The
+     shell plays one each spin in turn, not in turbo or the bonus, and a win, a tease or a move hurries him out of it. They also play as
+     his pastimes when he is left alone. A beat that leans towards the board steps aside as it leans, so he never covers the first reel.
+   - **Symbols give when they land**: every reel symbol squashes as its reel hits the stop and stretches as it bounces back (ReelSymbol,
+     on unless `game.polish.landSquash: false`; a tumbling board already squashed its drops).
+   - **The board answers every spin**: on a spin with nothing won, one symbol in five plays its sheet as it comes to rest
+     (`stateGame.settled`), and symbols left alone play theirs every 3.5 to 14 s (was 5 to 22).
+   - **A win swells**: a symbol with a sheet also grows 10% as it wins.
+   - **A sheet moves the whole symbol**: a crouch, a hop with a stretch, a hard landing and a springy settle (`bounce()` in
+     tools/spritekit.py), with the part moves on top. Under 25% of the shape moved fails (check-crisp 7); a symbol meant to stay inside
+     its outline says `still: true` on its clip.
+   Hot Mess's gator already moved at rest (5.4%); five of its symbols were stiff and were redone the same day.
+18. **Moving is not enough: it must move cleanly (Dylan on Wicker Husband, 29 Dec 2026, after it failed review again with rule 17's
+   changes in it: "its animations are choppy and laggy and have so many after images ... it's really bad, and should never have been
+   submitted"; measures 8 and 9 of `python3 tools/check-crisp.py <id>`, run by packing).**
+   What was wrong: rule 17 was met by faking motion. The two spin beats were cut from his films and joined to the rest pose by fading
+   one picture over the other for three frames at each end, so on every spin he had two hats and two cups; the same fade hid the joins
+   inside three older clips (win twice, letdown, the Lawn Mower move): 20 double-image frames in 5 clips. His tease clip begins and ends
+   leaned in, 46% away from the rest pose, so the shell's hand-over showed two bodies each time. The checks of the day only asked whether
+   he and the symbols moved enough; none asked whether the movement was clean, and stills and numbers were taken for a look at the game.
+   The games that passed review have none of this: every clip is one continuous take that starts and ends on the rest pose.
+   The rule, for every game:
+   - **No picture is ever faded over another to make a frame** (no `mix()` of two poses, no cross-fade at a join, no blend to "meet"
+     the rest pose). check-crisp 8 finds every such frame and fails.
+   - **A clip is one continuous take.** If a take must be cut, it is cut where the two frames already match, or the part is left out.
+   - **Every clip the shell plays over his rest starts and ends on the rest pose**: at most 8% of the outlines apart, as the shell
+     places it (check-crisp 9). A clip that waits in another pose (a tease that holds a lean) still begins from rest and returns to it.
+   - **A beat or a pastime is real film or it does not ship.** If there is no film of it, he keeps his rest clip and the game waits for
+     film: a stand-in made of warped or blended frames is not a stand-in.
+   - **Before any submit or resubmit is recommended**: check-crisp passes with 8 and 9, and the reason for the last rejection is
+     answered by something that was measured or filmed after the change, not by the change having been made.
+   Not measured yet: how smoothly a real phone draws the game. `tools/check-speed.mjs` (rule 9) reads the build machine only; there
+   Wicker Husband measured 116 ms a frame at rest and 142 spinning the day it failed, inside the limit, so "laggy" is not something the
+   studio can see for itself yet.
+   Where the games stood that day: Vampire Husband, Trash Alley, Snowball Brawl and Goat pass 8 and 9; Bad Ink passes; Wicker Husband
+   fails both; Hot Mess fails 9 (saybig ends 23% off); Cauldron Queen fails both; Captain Squawk and Gear Jammer fail 9.
 
 20. **His clips run into each other** (Dylan, 29 Dec 2026, Dice Yard: "Animation breaks a bit in the celebration make sure it doesnt for any of the others too on transitions
    of animation"): `python3 tools/check-joins.py <id>`, run by packing for a game that cuts straight between clips. Every clip stands at the same size and place as his rest
@@ -323,3 +370,118 @@ missing; the others are looked at. The state of each game is in `docs/UPGRADE-LI
 - **Look at every clip for smears and green specks** at full size: `cel_dad.py` re-inks soft frames and holds a clean pose where one is mush. Never jump a pose: check-joins.
 - **Never smear a film's border** (ffmpeg fillborders): falling things turn into streaks. Never change the game's files while tools/film-game.mjs is filming.
 - A resting symbol moves its whole body, 25 % of its shape or more; when the films do that, `game.idleGain` keeps the coded hops from adding up and leaving the frame.
+19. **A rigged character only makes moves a person could make** (Dylan, Dec 30 2026, on the first rig test of Bad Ink's
+   tattoo artist, where the rigger's stock big win flung one arm out flat and folded the other behind his head: "his arms flair
+   back in the video and that looks awful and impossible", "review the rigging as if a human can make that motion and it looks
+   normal", "Simple actions will be enough").
+   - **Simple actions.** A breath, a sway, a tip of the head, a small pump of a fist, a lift of what he holds, a sag. Nothing
+     flung, nothing spun, no stock "arms up" move from a template: a template knows nothing of how this character was drawn.
+   - **Every joint has a limit, written down before the moves are.** How far it may turn from the drawn pose and still look
+     like a body, one-sided where the drawing is: an elbow drawn bent must not open out flat, a fist drawn beside the head
+     must not fold in behind it, crossed and planted legs do not slide. The build refuses a move past a limit and prints how
+     far each joint went (the pattern: `games/bad-ink/source/rig/clips.ts`, `LIMIT` and `turn()`).
+   - **The review question, asked of a large filmstrip of every clip before Dylan sees it:** could a person standing like this
+     do that, and would it look normal? If the answer needs explaining, the move is wrong.
+   - A hand, a prop or a head never passes behind a part it was drawn in front of, or the other way.
+   - This is on top of rule 18: a rig's moves start and end on the rest pose by themselves, but they must still be looked at.
+
+20. **A rig is built the manual's way, and its checks are reported as they came out** (Dylan, Dec 30 2026: "Is there rigging
+   tutorial or anything you could watch or study to become better with the rigging tool?" The honest answer was that the first
+   two rig tests were made from the tool's quick start after reading a small part of its manual. This is what reading the rest
+   changed.)
+   - **Read first, every time a new character is rigged:** the tool's `CLAUDE.md`, `docs/FIRST_CHARACTER.md`,
+     `docs/CAPABILITIES.md` part 4, `docs/COOKBOOK.md` 2.5 (hosts) and the known failures in part 6 (F1 bend test, F2 rest pose,
+     F5 seams, F9 dark outline pixels, F13 fill patches, F24 an idle nobody can see, F28 a gesture that reads wrong, F29 a feeling
+     needs a face).
+   - **Never the template's stock clips on a new drawing** (F28). They were written for the tool's own example character
+     (rule 19 is what happened when they were used).
+   - **Check the direction of every joint on the pictures, the trunk and the head too, not only the arms.** In test 2 of Bad
+     Ink's artist the chest and the head were keyed backwards: "leans in to watch" leaned away from the reels, "head thrown
+     back" ducked his nose toward the machine in his fist, and "sags" tipped him back. Lint cannot see this. Name the
+     direction in the code (`IN` in `games/bad-ink/source/rig/clips.ts`) and look at each clip's furthest pose beside the rest
+     pose, on a grid, before anything else.
+   - **Scale the picture to the rig's size first, then cut it**, so the rest pose rebuilds the picture exactly (the tool's
+     `neutral` must be under 4 of 765; the artist's is 0.01). Give `rigcheck` and `charcheck` the build's own origin
+     (`template.json`): with the wrong one the rest pose reads as a failure it is not.
+   - **A flat picture means small moves.** The manual says so: what a part hides was never drawn. Bigger moves need the hidden
+     parts drawn (the body behind an arm), and a feeling needs face drawings as hidden layers (eyes closed for a blink, a happy
+     face, a sad face). Without them a rig has one face, and a big win on a rig is weaker than a drawn pose: keep the drawn
+     pose for the big win until there are face drawings.
+   - **The checks, in this order, before a film goes to Dylan:**
+     1. the build: every joint inside its written limit (rule 19);
+     2. the tool's `charcheck`: bend test, rest pose against the picture, lint of every clip against its brief. The build must
+        write `clips.json` beside the rig, or `charcheck` lints nothing and still prints no complaint;
+     3. our `holecheck.ts`, when the bend test flags a lean. The bend test counts any see-through hole that lies where art was
+        at rest. A drawing with see-through gaps of its own (between hanging hair, neck and shoulder) trips it whenever the
+        whole trunk leans, because the gap travels. `holecheck.ts` pairs every gap of every pose with a gap at rest and names
+        only unpaired holes over art as torn;
+     4. our `overlap.ts`: no move carries an arm behind a part it was drawn clear of (rule 19's last line, measured on every
+        frame);
+     5. the large filmstrip of every clip, with rule 19's question, and the trails picture of the idle: can it be seen at all.
+   - **The describe-back is part of the tool's loop**: a fresh reader describes each clip from its pictures without knowing what
+     it was meant to be. It needs a fresh assistant or Dylan. Until it is done, say that it was not done.
+   - **A check that exits 1 is reported as failing**, with what was measured about why. It is never called passed, never
+     skipped, and the tool's checks are never edited to suit one character.
+   Where Bad Ink's artist stood (test 3, Dec 30): build inside every limit; `charcheck` exits 1 on the bend test's two chest
+   poses (43 and 45 px against 30); `holecheck.ts` finds no hole opening in the art in any of the 16 poses (the counted pixels are
+   the drawing's own gap beside his neck); rest pose 0.01 of 765; lint 0 blocking and 0 warnings on all five clips; `overlap.ts`
+   at most 30 px more hidden than at rest against an allowance of 40; all five filmstrips looked at large; describe-back not done;
+   not in the game.
+
+21. **Symbols are layers, not one picture** (Dylan, Dec 30 2026, on Exoframe Labs' thread about their Yokai Lantern scatter:
+   "Apply it to ours but without me editing anything", "Apply it to the whole studio if its better looking than our current
+   style").
+   What the thread shows (Spinner of Exoframe Labs on X, 24 Nov 2026, a post and eight short films; their games are live on
+   Engine): pick the picture that can be animated; before cutting anything, list what has to move on its own (body, front hair,
+   back hair, eyes, mouth, brows); take the subject off its frame and lettering; ask for one layer at a time with the hidden
+   areas rebuilt; put the pieces back over the reference until they fit, with hand touch-ups (his words: the biggest lever for
+   making it not feel AI generated); export every layer on the same canvas, untrimmed, clearly named; brief the animation
+   exactly (what stays still: frame, torso, hair roots; what moves: bangs, loose ends, face; how far each part may go; beats
+   such as breathe, blink, settle; a calm loop of about 4 s that ends on the pose it began with); then tune one thing at a
+   time. Three states: idle, land, win.
+   This is the route Trash Alley took (Layer's Layerize at 0.73 credits a layer, then the rig; `games/dumpster-fire/source/layers`),
+   and Trash Alley passed review. Later games dropped it for cost and moved one flat picture about instead (rule 16's free way).
+   The rule, for every game from here on:
+   - A symbol with a face or loose parts is split into layers before it is animated. Flat cartoon art is split in code, at no
+     cost and with nobody editing by hand: `python3 tools/layerize.py <game>` reads `games/<id>/source/layers.py` (each part
+     named by a point inside it; `--map` draws the areas to pick from) and writes `games/<id>/source/layers/<SYMBOL>/`. A part
+     that sits on something (an eye, a label print) takes its whole outline and the surface under it is rebuilt in the surface's
+     flat colour; a part that sticks out (a claw, a stem, a flame) shares its joint line with its neighbour so no gap opens. Every
+     eye gets a closed-eye layer in the symbol's own line, for the blink.
+   - The fit check is part of the tool: the stack at rest is laid over the original picture and must give it back (exit 1 if
+     not). Nobody fits pieces by eye.
+   - The rig is written in `games/<id>/source/rig/build.ts`: every part has its joint and its widest turn in degrees, written
+     down. The body holds still; loose ends turn on their joints, out of step with each other; flames flicker unevenly (an even
+     flicker is refused by the rigging tool's lint as code-made, rightly); faces blink at rest, squeeze shut on a landing and go
+     wide on a win.
+   - Checks, in this order, none skipped: the fit check; the rigging tool's lint with no blocking finding (fix the clip, never
+     the check; a blink is declared as a snap because it is one); every clip's frames looked at, largest turns enlarged, for
+     gaps; the blind describe-back by a fresh reader. The tool refuses to export a set into a game until the describe-backs are
+     in, and that refusal is not worked round by rendering the rig some other way. Say plainly when they have not been done.
+   - Painted symbols (Cauldron Queen, Wicker Husband) cannot be split by this tool: their hidden areas need an image model
+     (Layerize, credits). Ask Dylan with the amount before spending.
+   What seven rounds of blind readers taught (30 Dec 2026), on flat art split in code:
+   - What holds up: a loose end standing clear of the body (stalk, crown, flames, feelers) cut THROUGH its own material along a
+     row and leaning or stretching from exactly that row; a run of sauce or butter stretching from its neck; a blink through a
+     drawn half-closed eye with a lash line; the body breathing from its foot. A loose end sways on its own time, wider than
+     feels needed: in step with the breath it was not seen at all.
+   - What does not, so it stays still: anything lying against the body or turning on a joint inside it (claws beside a head, husk
+     leaves, a bone in meat, a tongue in a mouth), and an eye glancing aside. They showed slivers or a second outline.
+   - A flame beside a face may only rise; the lines of what a part lies on (kernels) stay on the body, never on the part.
+   Where it stands: Hot Mess, ten symbols, stack equal to the original, no blocking lint, thirty clips read blind and passed,
+   exported (`board.l2d`, `board.l2dRest`: the rig is the symbol at rest, landing and in a small win; the drawn sheets keep big
+   wins). The pepper bomb keeps its filmed blast. Known and left: movements are small, the body leans as one sheet, the shut
+   eye's lash line sits close to the outline. Not started: every other game.
+
+## Rule 22: what 57 reviews of another studio's games showed, measured in ours (30 Dec 2026)
+REDAGE (redage.dev, their own reviews, one studio, small samples; not Engine's rules) found: animation is the commonest reason for a fail,
+then art; symbols of about 100 px on a 1280 x 720 screen; reels that run past their stop and spring back; every symbol moving between
+spins; characters who act with their face. They also found that their own measurements did not tell passes from fails, so this is a floor.
+- **Symbols about 100 px tall at 1280 x 720.** A board too small for that gets slimmer beams first (hot-mess make_frame_slim.py), then a bigger placement.
+- **A landing runs past its place and comes back.** Reels do (reelBounceSizeMulti); a falling board needs `board.landBounce` (0.2).
+- **No symbol stands still between spins.** `idleLevel` 1.8 or more (at 1 a swell is about a pixel, which nobody sees) and `liveRest`.
+- **The character's face acts at rest:** blinks, looks, a mouth that moves. For a drawn pose, bad-ink face.py does it without touching an arm.
+- **A clip is scaled and coded once, from its film.** Captain Squawk's had been through it three times and kept 79% of the still's detail; from the film, 98%.
+- **A clip that ends somewhere else gets a real move back** (a duck and a hop: captain-squawk key_soft.py), never a fade.
+- **The intro films are filmed again** when the board or its symbols change.
+- An older game goes through the whole of package-release before it is shown: Captain Squawk's max-win title lay across his face.

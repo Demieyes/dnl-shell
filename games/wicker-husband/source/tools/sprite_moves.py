@@ -25,9 +25,9 @@ def H1(t):
     glasses = Ell(0.5, 0.31, 0.22, 0.09)
     return dict(
         moves=[
-            part(Ell(0.5, 0.7, 0.17, 0.19), (0.62, 0.92), rot=-7 * pump, dy=-0.045 * pump),
-            part(Ell(0.42, 0.26, 0.36, 0.28), (0.42, 0.54), rot=5 * wig(t, 1.5) * e, dy=0.012 * abs(wig(t, 3)) * e),
-            body(**jump(t, 0.06, 0.34, 0.03, 0.04)),
+            part(Ell(0.5, 0.7, 0.17, 0.19), (0.62, 0.92), rot=-12 * pump, dy=-0.07 * pump),
+            part(Ell(0.42, 0.26, 0.36, 0.28), (0.42, 0.54), rot=9 * wig(t, 1.5) * e, dy=0.03 * abs(wig(t, 3)) * e),
+            body(**bounce(t, 0.07, 0.42, 0.085, 0.11, lean=-4, wobble=5)),
         ],
         post=lambda img: shine(img, (t - 0.25) / 0.4, 0.05, 0.9, mask=glasses) if 0.25 < t < 0.65 else img,
         front=lambda L: sparkle(L, P(0.67), P(0.27), S * 0.11 * window(t, 0.38, 0.72, 0.12), 20 + 60 * t),
@@ -44,7 +44,7 @@ def H2(t):
             wave(Times(fl, Grad(0.57, 0.46, 0.57, 0.12)), 0.028 * e, 0.22, TAU * 3 * t),
             part(fl, (0.57, 0.46), sy=1 + 0.3 * e * (0.8 + 0.2 * wig(t, 5)), sx=1 + 0.06 * e),
             bulge((0.57, 0.45), 0.2, 0.07 * abs(wig(t, 4)) * e),
-            body(rot=2.2 * math.sin(TAU * 5 * t) * e, **jump(t, 0.05, 0.3, 0.03, 0.05)),
+            body(**{**bounce(t, 0.06, 0.38, 0.08, 0.11, wobble=4), 'rot': 3 * math.sin(TAU * 5 * t) * e + 4 * spring(t, 0.43, 2.5, 4.5)}),
         ],
         back=lambda L: L.glow(P(0.55), P(0.38), S * 0.56, (255, 150, 40), 0.6 * e),
         front=lambda L: [
@@ -58,7 +58,7 @@ def H2(t):
 H3_STARS = [(0.3, 0.44, 0.1), (0.52, 0.4, 0.28), (0.74, 0.46, 0.46), (0.16, 0.62, 0.36), (0.86, 0.6, 0.18), (0.6, 0.78, 0.54)]
 def H3(t):
     e = env(t)
-    clink = lambda ph: 8 * wig(t, 3, ph) * e
+    clink = lambda ph: 13 * wig(t, 3, ph) * e
     return dict(
         moves=[
             part(Ell(0.235, 0.34, 0.07, 0.14, rot=-22), (0.3, 0.47), rot=clink(0.0)),
@@ -66,7 +66,7 @@ def H3(t):
             part(Ell(0.555, 0.3, 0.06, 0.15, rot=-4), (0.56, 0.45), rot=clink(0.5)),
             part(Ell(0.72, 0.37, 0.07, 0.15, rot=28), (0.66, 0.5), rot=clink(0.75)),
             bulge((0.5, 0.47), 0.3, 0.06 * abs(wig(t, 3)) * e),
-            body(**jump(t, 0.05, 0.32, 0.04, 0.06)),
+            body(**bounce(t, 0.06, 0.4, 0.085, 0.12, wobble=4)),
         ],
         post=lambda img: shine(img, (t - 0.35) / 0.45, 0.06, 0.45, mask=Ell(0.5, 0.72, 0.46, 0.24)) if 0.35 < t < 0.8 else img,
         front=lambda L: [
@@ -85,7 +85,7 @@ def H4(t):
         moves=[
             part(Ell(0.11, 0.34, 0.1, 0.13), (0.12, 0.44), rot=16 * sp - 10 * sit),
             wave(Ell(0.55, 0.3, 0.24, 0.26), 0.012 * env(t), 0.32, TAU * 2 * t),
-            body(sy=1 - 0.1 * sit + 0.07 * sp, sx=1 + 0.06 * sit - 0.04 * sp, rot=-2 * sit),
+            body(sy=1 - 0.18 * sit + 0.13 * sp, sx=1 + 0.11 * sit - 0.08 * sp, rot=-4 * sit + 3 * sp, dy=-0.05 * max(0.0, sp)),
         ],
         front=lambda L: [L.glow(P(0.11) + arc(b, t - 0.2, 1100)[0], P(0.26) + arc(b, t - 0.2, 1100)[1], 9 * b[4], (255, 214, 120), 0.95 * (1 - float(smooth(0.5, 0.66, t)))) for b in H4_BITS] if 0.2 < t < 0.7 else None,
     )
@@ -97,7 +97,7 @@ def L1(t):
     return dict(
         moves=[
             wave(Ell(0.5, 0.47, 0.42, 0.17, rot=-33, feather=0.6), 0.02 * e, 0.42, TAU * 2.5 * t, vertical=True),
-            body((0.5, 0.85), rot=-4 * wig(t, 2) * e, **jump(t, 0.06, 0.38, 0.06, 0.08)),
+            body((0.5, 0.85), **{**bounce(t, 0.06, 0.4, 0.1, 0.12), 'rot': -7 * wig(t, 2) * e}),
         ],
         post=lambda img: shine(img, (t - 0.3) / 0.4, 0.05, 0.4) if 0.3 < t < 0.7 else img,
         front=lambda L: [smoke(L, P(x), P(0.24 - 0.3 * (t - t0)), S * (0.04 + 0.13 * (t - t0)), (250, 246, 240), 0.7 * window(t, t0, t0 + 0.42, 0.14)) for x, t0 in ((0.5, 0.3), (0.7, 0.42), (0.36, 0.5))],
@@ -113,7 +113,7 @@ def L2(t):
             part(Ell(0.5, 0.2, 0.48, 0.2, feather=0.5), (0.5, 0.36), dy=-0.085 * air, rot=5 * air),
             part(Ell(0.5, 0.42, 0.5, 0.1, feather=0.6), (0.5, 0.42), dy=-0.045 * air),
             part(Ell(0.5, 0.6, 0.5, 0.1, feather=0.6), (0.5, 0.6), dy=-0.018 * air),
-            body(dy=-0.07 * air, sy=1 - 0.07 * window(t, 0, 0.1, 0.05) - 0.1 * land + 0.05 * spring(t, 0.62, 2.5, 4), sx=1 + 0.05 * window(t, 0, 0.1, 0.05) + 0.08 * land),
+            body(dy=-0.1 * air, sy=1 - 0.07 * window(t, 0, 0.1, 0.05) - 0.1 * land + 0.05 * spring(t, 0.62, 2.5, 4), sx=1 + 0.05 * window(t, 0, 0.1, 0.05) + 0.08 * land),
         ],
         front=lambda L: [sparkle(L, P(x), P(y), S * 0.07 * window(t, t0, t0 + 0.3, 0.1), 40 * t) for x, y, t0 in ((0.2, 0.3, 0.5), (0.82, 0.36, 0.56), (0.5, 0.1, 0.62))],
     )
@@ -169,7 +169,8 @@ def Sym(t):
         moves=[
             wave(Ell(0.5, 0.74, 0.52, 0.15, feather=0.5), 0.013 * e, 0.5, TAU * 2 * t, vertical=True),
             part(Ell(0.5, 0.74, 0.44, 0.13, feather=0.3), (0.5, 0.74), sx=1 + 0.06 * abs(wig(t, 2)) * e, sy=1 + 0.06 * abs(wig(t, 2)) * e),
-            part(Ell(0.5, 0.34, 0.5, 0.3, feather=0.3), (0.5, 0.6), rot=-6 * hop(t, 0.1, 0.5), dy=-0.05 * hop(t, 0.1, 0.5)),
+            part(Ell(0.5, 0.34, 0.5, 0.3, feather=0.3), (0.5, 0.6), rot=-11 * hop(t, 0.1, 0.5), dy=-0.06 * hop(t, 0.1, 0.5)),
+            body(**bounce(t, 0.07, 0.44, 0.07, 0.1, wobble=5)),
         ],
         post=lambda img: shine(img, (t - 0.3) / 0.45, 0.06, 0.7) if 0.3 < t < 0.75 else img,
         back=lambda L: L.glow(P(0.5), P(0.45), S * 0.64, (255, 214, 80), 0.7 * e),
@@ -188,10 +189,10 @@ def W(t):
     beat = abs(wig(t, 2)) * e
     return dict(
         moves=[
-            wave(Inv(core), 0.024 * e, 0.24, TAU * 3 * t),
-            wave(Inv(core), 0.016 * e, 0.3, TAU * 2.5 * t + 1.3, vertical=True),
-            part(Ell(0.5, 0.5, 0.44, 0.19, feather=0.25), (0.5, 0.5), sx=1 + 0.09 * beat, sy=1 + 0.09 * beat, rot=-2 * wig(t, 2) * e),
-            part(All(), (0.5, 0.5), sx=1 + 0.04 * e, sy=1 + 0.04 * e),
+            wave(Inv(core), 0.04 * e, 0.24, TAU * 3 * t),
+            wave(Inv(core), 0.026 * e, 0.3, TAU * 2.5 * t + 1.3, vertical=True),
+            part(Ell(0.5, 0.5, 0.44, 0.19, feather=0.25), (0.5, 0.5), sx=1 + 0.12 * beat, sy=1 + 0.12 * beat, rot=-4 * wig(t, 2) * e),
+            part(All(), (0.5, 0.5), sx=1 + 0.05 * e + 0.07 * beat, sy=1 + 0.05 * e + 0.07 * beat, rot=4 * wig(t, 2) * e),
         ],
         post=lambda img: shine(img, (t - 0.28) / 0.45, 0.06, 0.75, mask=Ell(0.5, 0.5, 0.46, 0.2)) if 0.28 < t < 0.75 else img,
         back=lambda L: L.glow(P(0.5), P(0.5), S * 0.66, (255, 140, 30), 0.7 * e),
@@ -205,11 +206,11 @@ def panel(inside, amp=0.02, extra=None):
     def move(t):
         e = env(t)
         punch = window(t, 0.04, 0.34, 0.08)
-        moves = [wave(inside, amp * e, 0.22, TAU * 3 * t), wave(inside, amp * 0.6 * e, 0.3, TAU * 2.5 * t + 1.0, vertical=True)]
+        moves = [wave(inside, 1.7 * amp * e, 0.22, TAU * 3 * t), wave(inside, amp * e, 0.3, TAU * 2.5 * t + 1.0, vertical=True)]
         if extra:
             moves.append(extra(t))
-        moves.append(body((0.5, 0.5), sx=1 + 0.09 * punch + 0.04 * spring(t, 0.34, 3, 4), sy=1 + 0.09 * punch + 0.04 * spring(t, 0.34, 3, 4),
-                          rot=3 * math.sin(TAU * 6 * t) * window(t, 0.04, 0.5, 0.1), dx=0.008 * math.sin(TAU * 9 * t) * e))
+        moves.append(body((0.5, 0.5), sx=1 + 0.15 * punch + 0.07 * spring(t, 0.34, 3, 4), sy=1 + 0.15 * punch + 0.07 * spring(t, 0.34, 3, 4),
+                          rot=5.5 * math.sin(TAU * 5 * t) * window(t, 0.04, 0.55, 0.1), dx=0.012 * math.sin(TAU * 9 * t) * e))
         return dict(moves=moves, post=lambda img: shine(img, (t - 0.36) / 0.42, 0.06, 0.5) if 0.36 < t < 0.8 else img)
     return move
 

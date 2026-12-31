@@ -13,6 +13,7 @@
 	import { audio } from './audio';
 	import PaintedNumber from './PaintedNumber.svelte';
 	import WinShow from './WinShow.svelte';
+	import WashShow from './WashShow.svelte';
 	import { ready } from './preload';
 	import { game } from '../game/gameConfig';
 
@@ -45,7 +46,7 @@
 	const target = props.overlay.amount;
 	const duration = props.overlay.quick ? 1200 : COUNT_MS[props.overlay.tier];
 	const tier = $derived(
-		done || (game.winShow && isMax) ? props.overlay.tier : (stateShellDerived.tierForMultiple(bookAmountToMultiple(counted) / (props.overlay.per ?? 1)) ?? 'nice'),
+		done || ((game.winShow || game.washShow) && isMax) ? props.overlay.tier : (stateShellDerived.tierForMultiple(bookAmountToMultiple(counted) / (props.overlay.per ?? 1)) ?? 'nice'),
 	);
 	// The lettering of every tier is loaded and decoded before it is needed, and a new tier's lettering
 	// replaces the last one only once it is ready, so the title never blinks out as the win climbs.
@@ -127,7 +128,7 @@
 
 	onMount(() => {
 		const startedAt = performance.now() + HIT_MS;
-		const go = setTimeout(() => ((hit = true), audio.play(['insane', 'max'].includes(props.overlay.tier) ? 'stinger.maxwin' : 'stinger.bigwin')), HIT_MS);
+		const go = setTimeout(() => ((hit = true), audio.fx(`tier-${props.overlay.tier}`) || audio.play(['insane', 'max'].includes(props.overlay.tier) ? 'stinger.maxwin' : 'stinger.bigwin')), HIT_MS);
 		let nextTap = 0;
 		stopCount = audio.fxLoop('countup');
 		const tick = (now: number) => {
@@ -161,6 +162,8 @@
 <button class="scrim banner" class:lit={game.polish?.litCharacter && game.character.side === 'right'} class:road={Boolean(game.road)} data-tier={tier} onclick={press} aria-label="Win {formatMoney(bookAmountToMoney(target))}">
 	{#if game.winShow}
 		<WinShow tier={shownTier} max={isMax} {done} {stepped} hit={HIT_MS} />
+	{:else if game.washShow}
+		<WashShow tier={shownTier} {done} />
 	{:else}
 	<div class="confetti" aria-hidden="true">
 		{#each pieces as piece}
@@ -205,16 +208,16 @@
 	{/if}
 
 	{#if game.road && isMax && done}<div class="blast" aria-hidden="true"></div>{/if}
-	<div class="inner" class:show={Boolean(game.winShow)} class:loud={game.polish?.bigWins} class:max={isMax || stepped} class:under={(isMax || stepped) && game.winShow?.raised} class:waiting={!hit}>
+	<div class="inner" class:show={Boolean(game.winShow || game.washShow)} class:loud={game.polish?.bigWins} class:max={(isMax || stepped) && !game.washShow} class:wash={Boolean(game.washShow)} class:beside={game.washShow && ['insane', 'max'].includes(shownTier)} class:under={(isMax || stepped) && game.winShow?.raised} class:waiting={!hit}>
 		{#key `${shownTier}${hit}`}
 			{#if lettering}
-				<span class="lettering"><img src={lettering} alt={shownTier} draggable="false" />{#if game.winShow}<i class="gleam" style:--art="url({lettering})"></i>{/if}<Bolts asset="banner.{shownTier}" /></span>
+				<span class="lettering"><img src={lettering} alt={shownTier} draggable="false" />{#if game.winShow || game.washShow}<i class="gleam" style:--art="url({lettering})"></i>{/if}<Bolts asset="banner.{shownTier}" /></span>
 			{:else}
 				<h2 class="display">{shownTier === 'max' ? 'Max win' : shownTier}</h2>
 			{/if}
 		{/key}
-		<strong class="amount" class:done><PaintedNumber text={formatMoney(bookAmountToMoney(counted))} height="calc({game.polish?.bigWins ? (isMax || stepped ? 96 : 150) : 96} * var(--u))" /></strong>
-		{#if (game.winShow || game.road) && isMax}<strong class="times" class:done><PaintedNumber text="{multiple.toLocaleString('en-US')}x" height="calc({game.polish?.bigWins ? 56 : 70} * var(--u))" /></strong>{/if}
+		<strong class="amount" class:done><PaintedNumber text={formatMoney(bookAmountToMoney(counted))} height={game.washShow ? `min(calc(158 * var(--u)), ${(148 / formatMoney(bookAmountToMoney(target)).length).toFixed(1)}vw)` : `calc(${game.polish?.bigWins ? (isMax || stepped ? 96 : 150) : 96} * var(--u))`} /></strong>
+		{#if (game.winShow || game.washShow || game.road) && isMax}<strong class="times" class:done><PaintedNumber text="{multiple.toLocaleString('en-US')}x" height="calc({game.washShow ? 112 : game.polish?.bigWins ? 56 : 70} * var(--u))" /></strong>{/if}
 	</div>
 </button>
 
@@ -396,6 +399,11 @@
 	.times { opacity: 0; line-height: 1.1; }
 	.times.done { opacity: 1; animation: slam 420ms cubic-bezier(0.2, 1.5, 0.4, 1) both; }
 	@keyframes throb { to { transform: scale(1.06); } }
+
+	/* game.washShow: the amount reads from across the room; from the fifth tier on she stands on the left (below, upright) */
+	.wash { translate: 0 -3vh; z-index: 1; transition: translate 420ms cubic-bezier(0.2, 1.2, 0.4, 1); }
+	@media (orientation: landscape) { .wash.beside { translate: 13vw -3vh; } }
+	:global(.dnl[data-layout='portrait']) .wash.beside { translate: 0 -25vh; }
 
 	h2 {
 		margin: 0;

@@ -75,7 +75,7 @@ art = max(when(p) for _, p in symbols(game)); late = [q.name for q in [A / 'card
 print('PASS ' if not late else 'LOOK ', 'intro films, menu cards and buy coin are as new as the symbols' + (': older, check they do not show the old art: ' + ', '.join(late) if late else ''))
 
 # 6 the Captain Squawk standard, for every game (Dylan, 28 Dec 2026: "all these changes to apply to all games ... going forward")
-wipe = re.search(r"^\t(?:wipe: \{[^\n]*(?:flame|tide|stampede):|road: \{)", src, re.M) or (list((A / 'decor').glob('flyer*')) and 'flyers: false' not in src)
+wipe = re.search(r"^\t(?:wipe: \{[^\n]*(?:flame|tide|stampede):|road: \{|foam: true)", src, re.M) or (list((A / 'decor').glob('flyer*')) and 'flyers: false' not in src)
 say(bool(wipe), 'the change from game to bonus is its own moving scene, not a plain fade (game.wipe or decor/flyer)')
 say(bool(re.search(r"^\tentrance: \{[^\n]*(?:hero:|move:|style: '(?:storm|sauce|bats|snowball|blaze|barrow)')|^\troad: \{", src, re.M)), 'he makes an entrance of his own, he does not only slide in (game.entrance: hero, move or a themed style)')
 say(bool(re.search(r'^\t\tlane: \[', src, re.M)) and bool(re.search(r'^\t\tduck: \{', src, re.M)), 'win and bonus sounds take turns over a lowered song (audio.lane, audio.duck; then tools/check-sound-overlap.mjs)')

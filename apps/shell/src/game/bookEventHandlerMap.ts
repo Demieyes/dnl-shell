@@ -29,17 +29,19 @@ import { game, features, numRows, paddingReels, spinPadding, symbols } from './g
 import { tumbleBoard, stateTumble } from './stateTumble.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
-import { stateShell, stateShellDerived, moveClock, type MoveClip } from '../shell/stateShell.svelte';
+import { stateShell, stateShellDerived, moveClock, sprayClock, type MoveClip } from '../shell/stateShell.svelte';
 import { bookAmountToMultiple } from '../shell/format';
 import { audio } from '../shell/audio';
 import { stateRoad } from './road.svelte';
 import { yardClose, yardFill, yardHandlers, yardOpen, yardResume, stateYard } from './yard.svelte';
 import { potionFx, fxPalette } from './snowFx';
+import { washFx, type Jet } from './washFx';
 import { getSymbolX } from './utils';
 import { SYMBOL_SIZE } from './constants';
 /** Cauldron Queen: where a cell's middle is on the board, its row counting the padding row as the reels do */
 const cellAt = (cell: { reel: number; row: number }): [number, number] => [getSymbolX(cell.reel), (cell.row - 0.5) * SYMBOL_SIZE];
-const potionsOn = () => game.board?.winFx === 'potion' || game.board?.winFx === 'straw';
+const potionsOn = () => game.board?.winFx === 'potion' || game.board?.winFx === 'straw' || game.board?.winFx === 'ink';
+if (game.board?.winFx === 'ink') fxPalette(0xff2f92, 0x9a3cff);
 if (game.board?.winFx === 'straw') fxPalette(0xf2c25a, 0xd9762e);
 const numRowsShown = numRows;
 let moveKey = 0;
@@ -155,6 +157,29 @@ const armedPurchase = () =>
 	features.find((feature) => feature.mode === stateShell.armedMode && feature.kind !== 'chance');
 const armedFeatureSlot = () => armedPurchase()?.slot;
 
+/** Full Service: one reel's wash from the first drop to its number, at normal speed (Dylan, 31 Dec 2026: 1.15 s was too fast to enjoy) */
+const WASH_MS = 1900;
+/** Full Service: where the water leaves her washer and which way it points, in board units, read off her picture on this screen
+ *  (game.nozzle: the tip in each moment of her spraying clip). Her picture is as wide as its box and stands on its bottom edge. */
+const nozzleAt = (): Jet => {
+	const cols = stateGame.board.length;
+	const beside: Jet = { x: (game.character?.side === 'left' ? -0.7 : cols + 0.7) * SYMBOL_SIZE, y: 2.1 * SYMBOL_SIZE, dx: game.character?.side === 'left' ? 0.8 : -0.8, dy: -0.6 };
+	const root = document.querySelector<HTMLElement>('.dnl');
+	const box = document.querySelector('.character')?.getBoundingClientRect();
+	const [track, canvas] = [game.nozzle, game.character?.canvas];
+	if (!root || !box?.width || !track || !canvas) return beside;
+	const css = getComputedStyle(root);
+	const px = (name: string) => parseFloat(css.getPropertyValue(`--board-${name}`));
+	const origin = root.getBoundingClientRect();
+	const at = Math.max(0, (sprayClock.now?.() ?? track.hold[0]) - track.hold[0]) / track.step;
+	const [a, b] = [track.tips[Math.min(track.tips.length - 1, Math.floor(at))], track.tips[Math.min(track.tips.length - 1, Math.floor(at) + 1)]];
+	const [fx, fy, dx, dy] = a.map((value, i) => value + (b[i] - value) * (at % 1));
+	const tall = (box.width * canvas[1]) / canvas[0];
+	const unit = (cols * SYMBOL_SIZE) / px('width');
+	const spot = { x: (box.left + fx * box.width - origin.left - px('left')) * unit, y: (box.bottom - (1 - fy) * tall - origin.top - px('top')) * unit, dx, dy };
+	return Object.values(spot).every(Number.isFinite) ? spot : beside;
+};
+
 /** Cauldron Queen: true while a Brewing spin is revealed */
 let brewing = false;
 /** Cauldron Queen: the potions kept for the Pouring spins */
@@ -186,6 +211,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShell.special = Boolean(game.character?.handOver) && (stateShell.moveSpin || armedPurchase()?.kind === 'spin');
 		if (game.polish?.spinZoom && !stateShell.skipping && !stateShell.moveSpin) stateShell.spinPulse += 1;
 		if (bookEvent.gameType === 'basegame') lastBats = [];
+		// Bad Ink: a new round starts with nothing covered (the meter goes; a bonus or a special spin puts it back)
+		if (bookEvent.gameType === 'basegame') stateShell.cover = null;
+		if (game.wash) {
+			washFx.clear(!stateShell.skipping);
+			stateGame.washed = [];
+			if (bookEvent.gameType === 'basegame') stateShell.gauge = null;
+		}
 		if (bookEvent.gameType === 'basegame' && lastThunderIndex !== bookEvent.index - 1) stateGame.thunderMult = null;
 		if (!tumbling) {
 			if (!spinWon) spinStreak = 0;
@@ -257,6 +289,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// a press that came before the result did stops these reels as soon as they can stop
 		if (stateShell.hurry) stateGameDerived.enhancedBoard.stop();
 		await spinning;
+		// nothing won, no move and no bonus on this spin: the symbols that landed still answer it (Symbol.svelte)
+		if (!stateShell.skipping && !(next < 0 ? after : after.slice(0, next)).some((event) => ['winInfo', 'move', 'freeSpinTrigger'].includes(event.type))) stateGame.settled += 1;
 		for (const potion of kept) {
 			const reelSymbol = stateGame.board[potion.reel]?.reelState.symbols[potion.row];
 			if (reelSymbol) reelSymbol.rawSymbol = { name: 'W', wild: true, multiplier: potion.multiplier };
@@ -481,6 +515,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateShell.freeSpins = { current: bookEvent.amount - Math.min(1, first) + 1, total: bookEvent.total, label: stateShell.freeSpins?.label };
 	},
 	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {
+		if (game.wash) {
+			washFx.clear();
+			stateGame.washed = [];
+		}
 		pourPotions = [];
 		stateGame.heldPotions = [];
 		stateGame.spots = [];
@@ -671,6 +709,83 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	spots: async (bookEvent: BookEventOfType<'spots'>) => {
 		// Cauldron Queen: the wilds of this spin leave their multipliers in their spots (components/SpotMark.svelte)
 		stateGame.spots = bookEvent.spots;
+	},
+	pressureWash: async (bookEvent: BookEventOfType<'pressureWash'>) => {
+		// Full Service: she hoses each reel a washer landed on, left to right (game/washFx.ts); its cells turn wild under the foam, and
+		// only then does the spin pay. In the free spins every wash moves the gauge on (shell/GaugeMeter.svelte).
+		const gauge = game.wash?.gauge ?? [];
+		const perStep = game.wash?.perStep ?? 1;
+		const show = (level: number) => {
+			if (!bookEvent.gauge) return;
+			const least = gauge[Math.min(Math.floor(level / perStep), gauge.length - 1)];
+			if (stateShell.gauge && least > stateShell.gauge.least && !stateShell.skipping) audio.fx('gauge');
+			stateShell.gauge = { least, level };
+		};
+		const turn = (wash: (typeof bookEvent.washes)[number]) => {
+			for (const [row, symbol] of (stateGame.board[wash.reel]?.reelState.symbols ?? []).entries())
+				if (row > 0 && row <= numRowsShown) symbol.rawSymbol = { name: 'W', wild: true };
+		};
+		if (stateShell.skipping || bookEvent.start) {
+			bookEvent.washes.forEach(turn);
+			show(bookEvent.level);
+			if (bookEvent.start && !stateShell.skipping) await waitForTimeout(650 * stateShellDerived.pace());
+			return;
+		}
+		stateShell.spraying = true;
+		stateShellDerived.react(game.wash?.clip ?? 'win');
+		// she winds up and steps out before any water comes (as long as her clip takes to get there)
+		await waitForTimeout((game.nozzle?.hold[0] ?? 0.1) * 1000 * Math.max(0.5, stateShellDerived.pace()));
+		for (const [n, wash] of bookEvent.washes.entries()) {
+			const pace = stateShellDerived.pace();
+			// the water is as long as the wash: faster and higher when the game is played faster
+			if (!audio.fx('spray', Math.min(1.6, 1 / Math.max(0.6, pace)))) audio.play('sfx.wildland', 0.8);
+			const washed = washFx.wash(wash.reel, wash.multiplier, WASH_MS * pace, nozzleAt);
+			await waitForTimeout(WASH_MS * 0.53 * pace);
+			turn(wash);
+			audio.fx('foam', 0.95 + Math.random() * 0.1);
+			setTimeout(() => audio.fx('mult', Math.min(1.5, 1 + 0.07 * Math.log2(wash.multiplier))), 260 * pace);
+			if (washFx.up(wash.reel)) stateGame.washed = [...stateGame.washed, wash.reel];
+			// (the gauge at its last step stays there however many washes follow)
+			show(Math.max(0, bookEvent.level - (bookEvent.washes.length - 1 - n)));
+			if (n === bookEvent.washes.length - 1) stateShell.spraying = false;
+			await washed;
+		}
+		stateShell.spraying = false;
+		await waitForTimeout(160 * stateShellDerived.pace());
+	},
+	coverUp: async (bookEvent: BookEventOfType<'coverUp'>) => {
+		// Bad Ink's Cover-Up (shell/CoverMeter.svelte). The maths lands covered colours as wild ink already, so this event has two
+		// jobs: keep the meter (which colours are covered, which is next, the multiplier), and, on the spin a needle lands, ink over
+		// the bottles of the colour it adds: he lunges at the board, each bottle is splashed and turns wild (the tiger on reel 1),
+		// left to right, and only then does the spin pay.
+		const was = stateShell.cover;
+		const grew = Boolean(was) && bookEvent.multiplier > (was?.multiplier ?? 1);
+		stateShell.cover = { covered: bookEvent.covered, fresh: bookEvent.new, multiplier: bookEvent.multiplier, grew, key: bookEvent.index + 1 };
+		const turn = (change: (typeof bookEvent.changes)[number]) => {
+			const reelSymbol = stateGame.board[change.reel]?.reelState.symbols[change.row];
+			if (reelSymbol) reelSymbol.rawSymbol = change.symbol === 'W' ? { name: 'W', wild: true, multiplier: 1 } : { name: change.symbol };
+			return reelSymbol;
+		};
+		if (stateShell.skipping) return void bookEvent.changes.forEach(turn);
+		const pace = stateShellDerived.pace();
+		if (bookEvent.start) return void (await waitForTimeout(650 * pace));
+		if (bookEvent.new.length || grew) {
+			stateShellDerived.react(game.coverUp?.clip ?? 'win');
+			if (!audio.fx('needle')) audio.play('sfx.bonusland', 0.7);
+			await waitForTimeout(420 * pace);
+		}
+		const cells = [...bookEvent.changes].sort((a, b) => a.reel - b.reel || a.row - b.row);
+		// (a board full of one colour is not a slow march: the gap shrinks so the whole cover takes about a second)
+		const gap = Math.max(35, Math.min(120, 1100 / Math.max(1, cells.length))) * pace;
+		for (const [n, change] of cells.entries()) {
+			const reelSymbol = turn(change);
+			if (!reelSymbol) continue;
+			potionFx.splash(...cellAt(change), SYMBOL_SIZE);
+			reelSymbol.symbolState = 'land';
+			if (n % 2 === 0) audio.play('sfx.wildland', 0.7);
+			await waitForTimeout(gap);
+		}
+		if (cells.length || grew) await waitForTimeout(380 * pace);
 	},
 	power: async (bookEvent: BookEventOfType<'power'>) => {
 		// Cauldron Queen: her next spell is a step stronger (shell/PowerMeter.svelte)
@@ -911,6 +1026,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateShell.freeSpins = { current: 0, total: brewed.totalFs, label: 'POURING' };
 		}
 		const strength = findLast('power');
+		const washed = findLast('pressureWash');
+		if (washed?.gauge && trigger) await playBookEvent({ ...washed, washes: [], start: true }, { bookEvents });
 		const kept = findLast('spots');
 		if (kept && trigger) stateGame.spots = kept.spots;
 		if (strength && trigger) await playBookEvent({ ...strength, was: strength.power }, { bookEvents });

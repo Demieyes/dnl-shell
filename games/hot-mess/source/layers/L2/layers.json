@@ -1,0 +1,58 @@
+{
+ "width": 512,
+ "height": 512,
+ "from": "games/hot-mess/assets/symbols/L2.png",
+ "fit": {
+  "mean": 0.0,
+  "worst": 75.6
+ },
+ "layers": [
+  {
+   "file": "01_body.png",
+   "name": "body",
+   "hidden": false
+  },
+  {
+   "file": "02_stem.png",
+   "name": "stem",
+   "hidden": false,
+   "rebuilt": 4250
+  },
+  {
+   "file": "03_eye_l.png",
+   "name": "eye_l",
+   "hidden": false,
+   "rebuilt": 4370
+  },
+  {
+   "file": "04_half_l.png",
+   "name": "half_l",
+   "hidden": false,
+   "rest": "not drawn"
+  },
+  {
+   "file": "05_lid_l.png",
+   "name": "lid_l",
+   "hidden": false,
+   "rest": "not drawn"
+  },
+  {
+   "file": "06_eye_r.png",
+   "name": "eye_r",
+   "hidden": false,
+   "rebuilt": 5720
+  },
+  {
+   "file": "07_half_r.png",
+   "name": "half_r",
+   "hidden": false,
+   "rest": "not drawn"
+  },
+  {
+   "file": "08_lid_r.png",
+   "name": "lid_r",
+   "hidden": false,
+   "rest": "not drawn"
+  }
+ ]
+}

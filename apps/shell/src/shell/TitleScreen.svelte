@@ -152,7 +152,7 @@
 	{/if}
 
 	{#if idle || poster}
-		<div class="hero" style:right={portrait ? game.titleScreen?.heroRight : undefined} style:scale={portrait ? game.titleScreen?.heroScale : undefined} style:transform-origin="100% 100%" class:left={game.character?.side === 'left'} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:driving class:flip={Boolean(game.character?.flip)}>
+		<div class="hero" style:right={portrait ? game.titleScreen?.heroRight : undefined} style:scale={portrait ? game.titleScreen?.heroScale : undefined} style:transform-origin="100% 100%" class:left={game.character?.side === 'left'} class:gutter={Boolean(game.character?.fitGutter)} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:driving class:flip={Boolean(game.character?.flip)}>
 			{#if picture}
 				<img src={picture} alt="" draggable="false" />
 			{:else if idle}
@@ -415,6 +415,8 @@
 	/* a character who lives on the left of the board stands on the left here too, facing the films (studio rule: he
 	   looks into the game); one cut off at the legs melts into the grass on a phone instead of ending in a line */
 	.hero.left { right: auto; left: 0; }
+	/* on a squarer screen she leaves the logo and the sign clear */
+	.title:not(.portrait) .hero.gutter { height: min(104vh, 74vw); }
 	.title:has(.hero.left) .films { left: auto; right: 2.5vw; }
 	.portrait .hero.left { right: auto; left: -8vw; }
 	.portrait:has(.hero.left) .films.column { left: auto; right: 3vw; }

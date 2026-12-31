@@ -81,7 +81,7 @@ export const stateTumble = $state({
 export const cellX = (reel: number) => SYMBOL_SIZE * (reel + 0.5);
 export const cellY = (row: number) => SYMBOL_SIZE * (row - 0.5);
 /** Where the fire multiplier plaque sits: centred on the frame's top bar, where it is seen at a glance. */
-export const MULT_AT = { x: (SYMBOL_SIZE * numReels) / 2, y: -SYMBOL_SIZE * 0.5 };
+export const MULT_AT = { x: (SYMBOL_SIZE * numReels) / 2, y: -SYMBOL_SIZE * (game.board?.signUp ?? 0.5) };
 /** where the board draws things that move with the layout (the sign sits on the bottom bar when upright) */
 // (and, in Gear Jammer, the roof of the cab: horn blasts and chains come from there)
 export const boardMarks = { multAt: { ...MULT_AT }, cab: { x: (SYMBOL_SIZE * numReels) / 2, y: SYMBOL_SIZE * (numRows + 0.3) } };
@@ -182,9 +182,12 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 			cell.symbol = { name: decoy };
 		}
 	}
+	// board.landBounce: a column that lands runs a little past its place and springs back, as a reel does (98 in 100 slots do, by
+	// about a quarter of a cell: a studio's timing of 581 of them, Dec 2026)
+	const bounce = game.board?.landBounce ?? 0;
 	// a bonus symbol needs room to finish its pop after the last one lands
 	const total =
-		260 + columnDelay * columns.length + longest * 0.12 + (cells.some(isBonus) ? 380 : 0) + (teaseFrom < 0 ? 0 : (teaseUntil - teaseFrom) * teaseGap);
+		260 + columnDelay * columns.length + longest * 0.12 + (cells.some(isBonus) ? 380 : bounce ? 130 : 0) + (teaseFrom < 0 ? 0 : (teaseUntil - teaseFrom) * teaseGap);
 	const teaseAt = teaseFrom < 0 ? 2 : (teaseFrom * columnDelay + 260) / total;
 	let teasing = false;
 	let hush: (() => void) | undefined;
@@ -213,6 +216,10 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 			const span = Math.max(0.2, (200 + (to - from) * 0.12) / total);
 			const local = Math.min(1, Math.max(0, (t - delay) / span));
 			cell.y = from + (to - from) * easeIn(local);
+			if (bounce && local >= 1) {
+				const k = Math.min(1, Math.max(0, (t - delay - span) / (190 / total)));
+				cell.y = to + SYMBOL_SIZE * bounce * (k < 0.62 ? Math.sin((k / 0.62) * Math.PI) : -0.16 * Math.sin(((k - 0.62) / 0.38) * Math.PI));
+			}
 			if (local >= 1 && cell.clip === 'static') {
 				cell.clip = 'land';
 				// one themed hit per column as it lands, a random variant each time

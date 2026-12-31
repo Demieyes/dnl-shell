@@ -4,7 +4,7 @@
 	// blurred scene: the bonus's title lettering, the trigger symbols that landed, the
 	// number of free spins, and "press to continue". A won bonus waits here; it never
 	// starts itself.
-	import { assetUrl } from '../game/assets';
+	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
 	import { stateShellDerived, type Overlay } from './stateShell.svelte';
 	import { audio } from './audio';
@@ -77,7 +77,7 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="start" class:cast={Boolean(game.cardScene)} class:road={Boolean(game.road)} class:storm class:broadside class:blizzard class:sauce onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
+<button class="start" class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} class:storm class:broadside class:blizzard class:sauce style:--drip={game.bonusStart?.drip} onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
 	<Backdrop figure="start" bonus />
 	{#if look && !game.cardScene?.clips}<div class="wash" style:background={look.light} aria-hidden="true"></div>{/if}
 	{#if storm}
@@ -135,13 +135,16 @@
 		</div>
 	{:else}
 	<!-- (a game with a crossing of its own needs no flood here: for a moment it was one flat red screen) -->
-	{#if sauce && !game.wipe?.tide}
+	{#if sauce && !game.wipe?.tide && !game.foam}
 		<div class="flood" aria-hidden="true">
 			<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M 0 20 V 9 q 5 -9 11 -2 t 12 0 t 13 -1 t 12 1 t 13 -1 t 12 1 t 13 -1 t 14 2 V 20 Z" /></svg>
 		</div>
 	{/if}
 	<div class="box" style:--n={symbols || 1}>
-		{#if sauce}<svg class="run" viewBox="0 0 100 20" aria-hidden="true"><path d={run} class="edge" /><path d={run} />{#each drips as { x, len }}<circle cx={x + 4} cy={len - 0.6} r="0.7" class="glint" />{/each}</svg>{/if}
+		{#if game.foam}
+			<!-- the game's own painted foam lies over the card's top edge -->
+			<div class="suds" aria-hidden="true">{#each [2, 1, 3, 2, 1] as n, i}<img src={fileUrl(`decor/foam-${n}.png`)} alt="" draggable="false" style:--i={i} />{/each}</div>
+		{:else if sauce}<svg class="run" viewBox="0 0 100 20" aria-hidden="true"><path d={run} class="edge" /><path d={run} />{#each drips as { x, len }}<circle cx={x + 4} cy={len - 0.6} r="0.7" class="glint" />{/each}</svg>{/if}
 		{#if useLogo}
 			<div class="logo"><LogoArt /></div>
 		{:else if lettering}
@@ -190,6 +193,14 @@
 	@media (orientation: landscape) { .road .big, .road .box, .road .tap { translate: -24vw 0; } .road .box { max-width: 46vw; --c: calc(min(44vw, 60vh, 560px) / 100); } }
 	@media (orientation: portrait) { .start.road .tap { left: 0; right: 0; width: auto; } }
 	@media (orientation: portrait) { .cast .big { --g: min(1.85vw, 1.6vh); } .cast .big, .cast .box { margin-top: -30vh; } .cast .opens { max-width: 82vw; box-sizing: border-box; text-align: center; text-wrap: balance; } .cast .tap { left: 5vw; right: auto; width: 38vw; bottom: 7vh; line-height: 1.3; z-index: 2; } }
+	.suds { position: absolute; left: -7%; right: -7%; top: calc(-13 * var(--c)); height: calc(20 * var(--c)); z-index: 1; display: flex; justify-content: space-between; }
+	.suds img { width: 26%; height: auto; align-self: flex-start; margin: 0 -3%; translate: 0 calc(var(--i) * var(--i) * 0.4% - var(--i) * 2%); animation: puff 620ms calc(120ms + var(--i) * 70ms) cubic-bezier(0.3, 1.7, 0.4, 1) both, heave 3.2s calc(700ms + var(--i) * -430ms) ease-in-out infinite alternate; }
+	@keyframes puff { from { transform: scale(0) rotate(-20deg); } }
+	@keyframes heave { to { transform: translateY(4%) scale(1.05, 0.97); } }
+	@media (orientation: portrait) { .cast.leftcast .box { align-self: start; margin-top: 8vh; --c: calc(min(70vw, 36vh, 480px) / 100); } }
+	/* game.cardScene.left: she stands on the left (below the words, on a phone, with the line to press under her) */
+	@media (orientation: landscape) { .cast.leftcast .big, .cast.leftcast .box, .cast.leftcast .tap { translate: 13vw 0; } }
+	@media (orientation: portrait) { .cast.leftcast .tap { left: 0; right: 0; width: auto; bottom: 3.5vh; } }
 	.start {
 		position: absolute;
 		inset: 0;
@@ -502,7 +513,8 @@
 		animation: land 520ms 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 	}
 	.run { position: absolute; left: calc(-2 * var(--c)); top: calc(-2.4 * var(--c)); width: calc(100% + 4 * var(--c)); overflow: visible; }
-	.run path { fill: #ff4a1c; }
+	/* game.bonusStart.drip: what runs over the plank in another game's colour (Bad Ink: pink ink) */
+	.run path { fill: var(--drip, #ff4a1c); }
 	.run .edge { stroke: #2a0806; stroke-width: 1.6; stroke-linejoin: round; }
 	.run .glint { fill: #ffd9b8; }
 	.sauce .row { margin-top: calc(3 * var(--c)); }

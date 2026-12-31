@@ -93,7 +93,7 @@ def H4(t):
             part(Ell(0.2, 0.7, 0.21, 0.24), (0.44, 0.9), rot=-11 * flap),
             part(Ell(0.8, 0.68, 0.21, 0.24), (0.54, 0.9), rot=11 * flap),
             bulge((0.46, 0.45), 0.3, 0.09 * abs(wig(t, 5)) * popping),
-            body(**jump(t, 0.08, 0.36, 0.05, 0.07)),
+            body(**bounce(t, 0.08, 0.42, 0.09, 0.12, lean=5, wobble=5)),
         ],
         front=lambda L: [puff(L, P(0.48) + arc(b, t - 0.24 - 0.04 * (i % 4), 1000)[0], P(0.42) + arc(b, t - 0.24 - 0.04 * (i % 4), 1000)[1], 21 * b[4], (255, 250, 228), 1 - float(smooth(0.78, 0.94, t)), DARK, 5)
                          for i, b in enumerate(H4_BITS) if t > 0.24 + 0.04 * (i % 4)],
@@ -129,7 +129,7 @@ def L2(t):
         moves=[
             part(Ell(0.3, 0.86, 0.06, 0.1), (0.3, 0.76), sy=1 + 0.3 * e * abs(wig(t, 2))),
             part(Ell(0.665, 0.81, 0.05, 0.09), (0.665, 0.72), sy=1 + 0.3 * e * abs(wig(t, 2, 0.25))),
-            body(dx=0.014 * math.sin(TAU * 9 * t) * e, sx=1 + 0.02 * wig(t, 9) * e, sy=1 - 0.02 * wig(t, 9) * e),
+            body(**{**bounce(t, 0.08, 0.4, 0.085, 0.12, wobble=4), 'dx': 0.03 * math.sin(TAU * 9 * t) * e}),
         ],
         post=lambda img: tint(img, None, ICE, 0.16 * e),
         front=cold,
@@ -152,7 +152,7 @@ def L3(t):
         moves=[
             part(Ell(0.57, 0.16, 0.18, 0.18), (0.55, 0.3), sx=1 + 0.32 * zap, sy=1 + 0.32 * zap, rot=7 * wig(t, 8) * zap),
             bulge((0.55, 0.66), 0.26, 0.07 * zap),
-            body(dx=0.012 * math.sin(TAU * 12 * t) * zap, sx=1 + 0.05 * zap, sy=1 - 0.05 * zap + 0.04 * spring(t, 0.7, 2.5, 4)),
+            body(dx=0.028 * math.sin(TAU * 12 * t) * zap, dy=-0.075 * zap, rot=5 * math.sin(TAU * 6 * t) * zap, sx=1 - 0.07 * zap + 0.06 * spring(t, 0.7, 2.5, 4), sy=1 + 0.11 * zap - 0.08 * spring(t, 0.7, 2.5, 4)),
         ],
         post=lambda img: tint(img, None, (255, 255, 235), 0.34 * zap * (0.6 + 0.4 * abs(wig(t, 10)))),
         back=lambda L: L.glow(P(0.5), P(0.55), S * 0.62, (255, 236, 90), 0.42 * zap) if zap > 0.05 else None,
@@ -190,7 +190,7 @@ def L5(t):
     return dict(
         moves=[
             bulge((0.5, 0.6), 0.5, 0.2 * swell),
-            body(dx=0.01 * math.sin(TAU * 11 * t) * swell, sy=1 + 0.05 * spring(t, 0.58, 2.5, 4), sx=1 - 0.05 * spring(t, 0.58, 2.5, 4)),
+            body((0.5, 0.6), dx=0.022 * math.sin(TAU * 11 * t) * swell, sy=1 + 0.11 * swell + 0.1 * spring(t, 0.58, 2.5, 4), sx=1 + 0.11 * swell - 0.1 * spring(t, 0.58, 2.5, 4), rot=4 * spring(t, 0.58, 2.5, 4)),
         ],
         post=lambda img: tint(img, None, (230, 30, 10), 0.3 * swell),
         back=lambda L: [fire(L, P(x), P(y), size * swell * (0.92 + 0.08 * wig(t, 7, ph)), lean + 4 * wig(t, 5, ph), 1.0, flip, 1.6) for x, y, size, lean, flip, ph in ((0.24, 0.42, 0.62, -30, False, 0.0), (0.76, 0.42, 0.62, 30, True, 0.3), (0.5, 0.31, 0.72, 0, False, 0.6))],
@@ -209,7 +209,7 @@ def Sym(t):
             wave(Times(fl, Grad(0.5, 0.4, 0.5, 0.04)), 0.032 * e, 0.26, TAU * 3 * t),
             part(fl, (0.5, 0.4), sy=1 + 0.24 * e * (0.8 + 0.2 * wig(t, 5))),
             part(Ell(0.5, 0.745, 0.44, 0.28, feather=0.25), (0.5, 0.76), sx=1 + 0.07 * beat, sy=1 + 0.07 * beat),
-            body(rot=2.5 * math.sin(TAU * 6 * t) * e),
+            body(**{**bounce(t, 0.07, 0.42, 0.075, 0.11), 'rot': 4 * math.sin(TAU * 6 * t) * e}),
         ],
         post=lambda img: shine(img, (t - 0.3) / 0.45, 0.05, 0.55) if 0.3 < t < 0.75 else img,
         back=lambda L: fire(L, P(0.5), P(0.38), 1.2 * e * (0.94 + 0.06 * wig(t, 6)), 2 * wig(t, 4), 1.0, int(t * N) % 4 > 1, 1.4),

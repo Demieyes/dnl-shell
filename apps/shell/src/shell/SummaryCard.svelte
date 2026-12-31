@@ -6,6 +6,7 @@
 	import Backdrop from './Backdrop.svelte';
 	import PaintedNumber from './PaintedNumber.svelte';
 	import { audio } from './audio';
+	import WashShow from './WashShow.svelte';
 	import { game } from '../game/gameConfig';
 	import { assetUrl, fileUrl } from '../game/assets';
 
@@ -20,6 +21,7 @@
 
 	let ready = $state(false);
 	$effect(() => {
+		audio.fx('bonusEnd'); // a closing phrase of its own, if the game has one
 		const timeout = setTimeout(() => (ready = true), 600);
 		return () => clearTimeout(timeout);
 	});
@@ -33,12 +35,13 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="card" class:cast={Boolean(game.cardScene)} class:road={Boolean(game.road)} onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
+<button class="card" class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
 	<Backdrop figure="end" bonus />
+	{#if game.washShow}<WashShow tier="amazing" done={false} />{/if}
 	<div class="inner" class:signed={sign}>
 		{#if sign}<img class="sign" src={sign} alt="" />{#if words}<img class="words" src={words} alt="" />{/if}{:else}
-		{#if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}{/if}
-		<strong class="amount"><PaintedNumber text={amount} height="calc({sign ? Math.min(19, 108 / amount.length) : game.digits ? 23 : Math.min(34, 184 / amount.length)} * var(--c))" /></strong>
+		{#if game.washShow}<img class="painted" src={assetUrl('title.totalwin')} alt="Total win" draggable="false" />{:else if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}{/if}
+		<strong class="amount"><PaintedNumber text={amount} height="calc({sign ? Math.min(19, 108 / amount.length) : game.washShow ? Math.min(38, 170 / amount.length) : game.digits ? 23 : Math.min(34, 184 / amount.length)} * var(--c))" /></strong>
 	</div>
 	<span class="tap" class:ready>Press to continue</span>
 </button>
@@ -55,6 +58,10 @@
 	.signed .words { position: relative; width: calc(58 * var(--c)); margin-top: calc(9 * var(--c)); }
 	.signed .amount { position: relative; margin-top: calc(-1 * var(--c)); }
 	@keyframes hang { 0% { transform: translateY(-90vh); } 55% { transform: rotate(3deg); } 78% { transform: rotate(-1.4deg); } 100% { transform: none; } }
+	@media (orientation: portrait) { .cast.leftcast .inner { margin-top: -34vh; } }
+	/* game.cardScene.left: she stands on the left (below the words, on a phone, with the line to press under her) */
+	@media (orientation: landscape) { .cast.leftcast .inner, .cast.leftcast .tap { translate: 13vw 0; } }
+	@media (orientation: portrait) { .cast.leftcast .tap { left: 0; right: 0; width: auto; bottom: 3.5vh; } }
 	.card {
 		position: absolute;
 		inset: 0;
@@ -80,6 +87,7 @@
 		animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 	}
 
+	.painted { width: calc(112 * var(--c)); max-width: 88vw; height: auto; }
 	h2 {
 		margin: 0;
 		font: 400 calc(12 * var(--c)) / 1 'Titan One', sans-serif;

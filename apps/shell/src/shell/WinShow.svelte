@@ -96,7 +96,7 @@
 	{#if flat}<div class="burst" class:full={max && lit} style:--a={flat[0]} style:--b={flat[1]} style:--k={max ? 0.5 : 0.42 + POWER[tier] * 0.75}><i></i></div>{/if}
 	<div class="layer" bind:this={behind}></div>
 	{#if clip && (max || stepped)}
-		<div class="hero" class:cut={game.character?.cut} class:raised={game.winShow?.raised} style:--size={game.winShow?.size ?? 1} style:--lift={game.winShow?.lift ?? '0'} style:--size-up={game.winShow?.sizeUp ?? 1}>
+		<div class="hero" class:cut={game.character?.cut} class:raised={game.winShow?.raised} style:--grow={game.winShow?.grow ?? 1} style:--size={game.winShow?.size ?? 1} style:--lift={game.winShow?.lift ?? '0'} style:--size-up={game.winShow?.sizeUp ?? 1}>
 			{#if pictures}
 				{#if up}{#key act}<img style:scale={zoom} src="{clip}#{act}" alt="" in:fade={{}} out:fade={{ hold: true }} />{/key}{/if}
 			{:else}
@@ -120,7 +120,7 @@
 	/* he has stepped into the middle: his place beside the board is empty meanwhile */
 	:global(.dnl:has(.show.max.lit) .stage .character), :global(.dnl:has(.show.stepped) .stage .character) { visibility: hidden; }
 	/* he stands in the middle, cut at the knees by the fire in front of the lawn */
-	.hero { position: absolute; left: 50%; bottom: -20vh; height: calc(116vh * var(--size)); aspect-ratio: 9 / 16; translate: -50% 0; }
+	.hero { position: absolute; left: 50%; bottom: -20vh; height: calc(116vh * var(--size) * var(--grow, 1)); aspect-ratio: 9 / 16; translate: -50% 0; }
 	.lit .hero, .stepped .hero { animation: rise 900ms cubic-bezier(0.2, 1.25, 0.4, 1) both; }
 	.hero video, .hero img { position: absolute; inset: auto 0 0 0; width: 100%; height: auto; transform-origin: 50% 100%; }
 	.hero video { opacity: 0; transition: opacity 0s 200ms; }
@@ -128,7 +128,7 @@
 	.hero.cut video, .hero.cut video.up { transition: none; }
 	/* (on the clip, not on the box: his arms reach out past the box) */
 	.hero video, .hero img { -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 97%); mask-image: linear-gradient(180deg, #000 80%, transparent 97%); filter: drop-shadow(0 0 3vh rgba(255, 140, 30, 0.75)); }
-	:global(.dnl[data-layout='portrait']) .hero { height: calc(78vh * var(--size-up)); bottom: 4vh; }
+	:global(.dnl[data-layout='portrait']) .hero { height: calc(78vh * var(--size-up) * var(--grow, 1)); bottom: 4vh; }
 	/* game.winShow.raised: the title goes under the face, not across it */
 	.hero.raised { bottom: var(--lift); }
 	:global(.dnl[data-layout='portrait']) .hero.raised { bottom: 15vh; }

@@ -1,0 +1,34 @@
+{
+ "width": 512,
+ "height": 512,
+ "from": "games/hot-mess/assets/symbols/S.png",
+ "fit": {
+  "mean": 0.003,
+  "worst": 63.6
+ },
+ "layers": [
+  {
+   "file": "01_body.png",
+   "name": "body",
+   "hidden": false
+  },
+  {
+   "file": "02_fire.png",
+   "name": "fire",
+   "hidden": false,
+   "rebuilt": 13421
+  },
+  {
+   "file": "03_letter_f.png",
+   "name": "letter_f",
+   "hidden": false,
+   "rebuilt": 34239
+  },
+  {
+   "file": "04_letter_s.png",
+   "name": "letter_s",
+   "hidden": false,
+   "rebuilt": 40510
+  }
+ ]
+}

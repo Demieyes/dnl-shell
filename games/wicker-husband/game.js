@@ -43,7 +43,10 @@ export default {
 	},
 
 	// he stands on the left, turned to the board (studio rule: the mascot always faces it)
-	character: { side: 'left', handOver: true, cropped: true, scale: 0.76, inset: -0.1, canvas: [720, 1280], portrait: true, portraitScale: 1.45, clipMs: 2250, tap: true, clipShift: { tease: -0.16 }, clipZoom: { M2: 1.29, M3: 1.29, win: 1.29, bigwin: 1.29, bonus: 1.29, tease: 1.29 }, clipLengths: { win: 2000, bigwin: 3950, bonus: 3660, letdown: 3410, M1: 3410, M2: 3160, M3: 3830, M4: 3330, M5: 3700 } },
+	character: { side: 'left', handOver: true, cropped: true, scale: 0.76, inset: -0.1, canvas: [720, 1280], portrait: true, portraitScale: 1.45, clipMs: 2250, tap: true,
+		// what he does while the reels turn and when left alone: a swig from his cup, a lean-in look at the reels (both cut from
+		// his own films, source/tools/key_moves.py BEATS)
+		extras: ['idle2', 'idle3'], spinBeats: ['idle3', 'idle2'], clipShift: { tease: -0.16 }, clipZoom: { M2: 1.29, M3: 1.29, win: 1.29, bigwin: 1.29, bonus: 1.29, tease: 1.29 }, clipLengths: { idle2: 1750, idle3: 1710, win: 2000, bigwin: 3950, bonus: 3660, letdown: 3410, M1: 3410, M2: 3160, M3: 3830, M4: 3330, M5: 3700 } },
 
 	// one sound per move, picked by Dylan by ear (Dec 2026); the music is slow blues in both, so the moves stand out, and dips under them
 	audio: {

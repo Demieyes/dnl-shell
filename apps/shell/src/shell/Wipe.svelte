@@ -8,6 +8,7 @@
 	import { stateRoad } from '../game/road.svelte';
 	import Tide from './Tide.svelte';
 	import Stampede from './Stampede.svelte';
+	import FoamFlood from './FoamFlood.svelte';
 
 	// A game can give a fire wave instead (game.wipe.flame): a curtain of flame sweeps up the screen with the
 	// game's own symbols tossed up in it, the scene changes behind the dark middle, and the curtain leaves at the top.
@@ -73,6 +74,8 @@
 		<div class="glare"></div>
 	{:else if game.wipe?.stampede}
 		<Stampede />
+	{:else if game.foam}
+		<FoamFlood ms={WIPE_MS} />
 	{:else if game.wipe?.tide}
 		<Tide />
 	{:else}

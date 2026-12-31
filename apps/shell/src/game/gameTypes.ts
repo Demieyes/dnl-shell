@@ -68,15 +68,19 @@ export type GameDefinition = {
 	/** a wild's multiplier on a bold round badge in its corner, in place of plain lettering across it */
 	wildBadge?: boolean;
 	/** the bonus's start and total cards show the bonus scene in full colour with the character in it (decor/card-start.webp, card-end.webp) */
-	cardScene?: { /** his film's height on an upright card (52vh when unset): what he throws up stays under the words */ uprightHeight?: string; /** the Total Win hangs on this painted sign (its plank is the lowest part of the picture) */ sign?: string; /** the cards' scene is drawn sharp, only darker: a flat cartoon goes to mush in a blur */ crisp?: boolean; /** how tall her film stands on a lying screen (118vh): just over 100vh for one who jumps to the top of it */ filmHeight?: string; /** her clips on the two cards (character/<name>), so she acts there and does not stand still */ clips?: { start?: string; end?: string }; /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean; /** how far the character stands from the right edge, lying screens (default 3vw) */ figureRight?: string; /** the same on upright screens (default -4vw) */ uprightRight?: string };
-	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' | 'sauce' };
+	cardScene?: { /** she stands on the left of the words and faces them */ left?: boolean; /** his film's height on an upright card (52vh when unset): what he throws up stays under the words */ uprightHeight?: string; /** the Total Win hangs on this painted sign (its plank is the lowest part of the picture) */ sign?: string; /** the cards' scene is drawn sharp, only darker: a flat cartoon goes to mush in a blur */ crisp?: boolean; /** how tall her film stands on a lying screen (118vh): just over 100vh for one who jumps to the top of it */ filmHeight?: string; /** her clips on the two cards (character/<name>), so she acts there and does not stand still */ clips?: { start?: string; end?: string }; /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean; /** how far the character stands from the right edge, lying screens (default 3vw) */ figureRight?: string; /** the same on upright screens (default -4vw) */ uprightRight?: string };
+	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' | 'sauce'; /** 'sauce': the colour of what runs over the card's top edge (hot sauce red unless set) */ drip?: string };
 	/** realistic effects: blast, a see-through cannon-blast clip (e.g. 'fx/cannon-blast', .webm with a .webp beside it), fire to the right,
 	 *  played in place of the drawn flash and smoke wherever a cannon fires */
 	fx?: { blast?: string };
 	/** the face of the title screen's lines and the buy coin (default Germania One, made for Goat of Valhalla) */
 	labelFont?: string;
+	/** a reel game's own spin feel, over the shell's (game/constants.ts, SPIN_OPTIONS); measured by tools/check-timing.mjs */
+	spin?: Partial<Record<'normal' | 'turbo' | 'super', Partial<{ reelPreSpinSpeed: number; reelSpinSpeed: number; reelSpinSpeedBeforeBounce: number; reelBounceBackSpeed: number; reelBounceSizeMulti: number; reelSpinDelay: number; reelPaddingMultiplierNormal: number; reelPaddingMultiplierAnticipated: number }>>>;
+	/** Full Service: a show of its own for every win tier (shell/washShow.ts); its sounds are audio.fx 'tier-nice' to 'tier-max' */
+	washShow?: boolean;
 	/** the show behind a big win (WinShow.svelte): fire, fireworks and these symbols thrown about; hero: his clips for the max win */
-	winShow?: { /** how big he stands in the middle, 1 as usual: smaller for a character who jumps (sizeUp: on an upright screen) */ size?: number; sizeUp?: number; /** how far he is raised off the bottom, lying screens (the title then hides his feet) */ lift?: string; toss: string[]; hero?: string[]; /** from this banner up he steps into the middle for a big win too, with these clips */ step?: { from: 'epic' | 'mega' | 'insane'; clips: string[] }; /** 'green': witch fire instead of orange */ /** the light and fire drawn sharp on a big screen */ fine?: boolean; /** she stands higher and the max win's title goes under her face */ raised?: boolean; fire?: 'green'; /** a flat cartoon's own show in place of the realistic fire: a turning sunburst in these two tones, and drawn confetti for the sparks */ flat?: [string, string]; /** what flies about in the flat show in place of paper scraps */ bits?: 'straw' };
+	winShow?: { /** how big he stands in the middle, 1 as usual: smaller for a character who jumps (sizeUp: on an upright screen) */ size?: number; sizeUp?: number; /** how far he is raised off the bottom, lying screens (the title then hides his feet) */ lift?: string; toss: string[]; hero?: string[]; /** from this banner up he steps into the middle for a big win too, with these clips */ step?: { from: 'epic' | 'mega' | 'insane'; clips: string[] }; /** 'green': witch fire instead of orange */ /** the light and fire drawn sharp on a big screen */ fine?: boolean; /** she stands higher and the max win's title goes under her face */ raised?: boolean; /** a character drawn small in his clips (room for his wings) stands this much larger there */ grow?: number; fire?: 'green'; /** a flat cartoon's own show in place of the realistic fire: a turning sunburst in these two tones, and drawn confetti for the sparks */ flat?: [string, string]; /** what flies about in the flat show in place of paper scraps */ bits?: 'straw' };
 	/** open on one full-scene title screen (logo, character, loading bar, tap to continue) instead of the
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: {
@@ -117,7 +121,10 @@ export type GameDefinition = {
 		 *  the max win, idle2 to idle6 to pass the time between spins, boom as bombs go off, dance on a 4th tumble win in one spin, and
 		 *  smallwin and anticipate when he has clips of his own for them (else his win and tease stand in) */
 		/** with a small-win clip of his own: his full win clip from this win up (100 = 1x the bet); else board.calmWin.below */ fullWinFrom?: number;
-		extras?: ('grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'smallwin' | 'anticipate' | /* his lines, each with its voice in audio.fx under the same name */ 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax')[];
+		/** short clips (named in extras) he plays as a spin starts, one each spin in turn, so he is never just standing while the
+		 *  reels turn. Each should be about a spin long (1.4 to 1.8 s); a win or a move hurries him out of one. */
+		spinBeats?: string[];
+		extras?: ('grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'smallwin' | 'anticipate' | /* Full Service: she fires the pressure washer */ 'spray' | /* his lines, each with its voice in audio.fx under the same name */ 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax')[];
 		/** a clip's own length in ms when it is not clipMs long (the moves' clips too) (the iPhone pictures are sent back to idle after it) */
 		/** how far each frame of each clip is from their common pose (tools/make-clip-rest.py), for the hand-over */ clipRest?: Record<string, number[]>; clipLengths?: Record<string, number>; /** on a phone: this much further in from the right edge, in vw */ portraitIn?: number; /** his height is at most this many times the room between the board's frame and the screen's edge */ gapFit?: number;
 		/** a clip filmed with him smaller in the picture (room for wide arms): how much to grow it, about his feet, to his usual size */
@@ -130,6 +137,10 @@ export type GameDefinition = {
 		portrait?: boolean;
 		/** on a phone held upright: grow him by this much (1.5 = half as big again); the extra goes down behind the bar */
 		portraitScale?: number;
+		/** how much of that bigger picture may rise over the board's bottom edge (default 0.3): his empty headroom, no more */
+		portraitRise?: number;
+		/** her tallest, in widths of the room left of the board (for squarer screens, where she would stand over the reels) */
+		fitGutter?: number;
 		/** the empty share of his picture on each side (clips shrunk inside it): that much may pass the screen edge */
 		inset?: number;
 		/** moves a mascot on the right further from the board, by this share of her clip's width (a clip with empty room at its sides) */
@@ -205,6 +216,8 @@ export type GameDefinition = {
 		 *  (default 'TOTAL MULTI'). `superSymbol`: the super bonus symbol (pays a prize when a bonus starts). */
 		bombs?: { label?: string; superSymbol?: string };
 		/** upright screens: how far the multiplier sign moves sideways, in cells, to stay clear of the character */ signShift?: number;
+		/** wide screens: how far the sign stands above the board, in cells (0.5), and its size (1), for a slimmer frame */ signUp?: number; signSize?: number;
+		/** falling symbols run this far past their place as they land, in cells, and spring back */ landBounce?: number;
 		/** the colour of the numbers that fly to the multiplier sign (pink) */ flyColor?: number;
 		/** 'snow': a win throws a frost ring off each winner and the winners hop; as they clear they burst into lumps of
 		 *  snow (Snowball Brawl: reviewers marked plain win animations down) */
@@ -219,14 +232,14 @@ export type GameDefinition = {
 			/** the wins from `below` up, and the bonus symbols of a trigger, make the same jump again and again (every `beat` seconds)
 			 *  over bigger light, instead of a filmed clip */
 			strong?: { hold: number; beat: number; dim?: number; trigger?: number } };
-		winFx?: 'snow' | 'potion' | 'straw' | 'fire';
+		winFx?: 'snow' | 'potion' | 'straw' | 'fire' | /* Bad Ink: pink and violet splashes as a bottle is inked over */ 'ink';
 		/** tumbling boards: the winners blow up as in calmWin.blast, with any way of showing the win: symbol name -> [bits, colour] */
 		winBlast?: { symbols: Record<string, [import('./sauceBlast').Bit, number]>; ground?: 'sauce' | 'smoke' };
 		/** reel boards, where winners stay put: each winner goes off in a flash with its own bits flying (game/sauceBlast.ts), reel by
 		 * reel: symbol name -> [bits, colour of the ground and of tintable bits]; `ground` is what spreads under it, `jolt` a small shake */
 		winBurst?: { symbols: Record<string, [import('./sauceBlast').Bit, number]>; ground?: 'sauce' | 'smoke' | 'none' };
 		/** one bonus symbol short of the trigger with columns still to fall: the rest drops slowly with the camera zoom */
-		tease?: boolean; /** with tease: the board is also held two bonus symbols short, while the columns still to come outnumber the symbols still needed by at least this many (stateTumble heldFor) */ teaseEarly?: number; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>; /** symbols drawn without their rig (new art, no rig yet) */ l2dSkip?: string[]; /** a plate behind each symbol: symbol name -> image (opt-in) */ tiles?: Record<string, string>; /** tile size as a share of a cell (default 0.96) */ tileSize?: number; /** the plate a winning (lit) symbol shows instead */ tileLit?: string;
+		tease?: boolean; /** with tease: the board is also held two bonus symbols short, while the columns still to come outnumber the symbols still needed by at least this many (stateTumble heldFor) */ teaseEarly?: number; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>; /** symbols drawn without their rig (new art, no rig yet) */ l2dSkip?: string[]; /** the rig is the symbol at rest, landing and in a small win only; the game's drawn sheets (liveSymbols) still play a big win, a trigger, a boost and a glance, and the shell keeps its own squash and win timing (rule 21) */ l2dRest?: boolean; /** a plate behind each symbol: symbol name -> image (opt-in) */ tiles?: Record<string, string>; /** tile size as a share of a cell (default 0.96) */ tileSize?: number; /** the plate a winning (lit) symbol shows instead */ tileLit?: string;
 		/** a smooth fire strip over the bonus symbol's own fire: `at` its bottom centre and `w` its width, in parts of the symbol */
 		scatterFire?: Strip & { at: [number, number]; w: number; /** follow a bone of the symbol's skeleton, so the fire grows and moves with it: bone-space bottom centre [x, y up] and width, in skeleton units */ bone?: { name: string; at: [number, number]; w: number } } };
 	/** how each symbol reacts when it wins, drawn in code (game/react.ts); a symbol with its own clip plays that instead */
@@ -255,7 +268,7 @@ export type GameDefinition = {
 	 * clip (character/smallwin) on every win below the banners. anticipation: he plays his anticipation clip
 	 * (character/anticipate) as the bonus symbols build up, two short of the trigger.
 	 */
-	polish?: { /** every win is bigger (Dylan, 29 Dec 2026: "the wins need to be more exaggerated"): the winners swell, coins are thrown out over the board, the amount grows with the win and counts up, the board jolts, the banners start louder, and the character hops with every spin and win */ /** a special spin stays chosen, spin after spin, until the player turns it off */ keepSpins?: boolean; bigWins?: boolean; /** the character is never still for long between spins */ restless?: boolean; /** the big win screen darkens the board but not the character (right-hand side games) */ litCharacter?: boolean; /** the camera never pushes in for the tease or the bonus trigger (Dylan, Dec 2026: far too much, and it made the game stutter) */ stillCamera?: boolean; spinZoom?: boolean; backgroundBlur?: number; livingBoard?: boolean; smallWin?: boolean; anticipation?: boolean };
+	polish?: { /** false: the symbols do not squash as their reel lands */ landSquash?: boolean; /** every win is bigger (Dylan, 29 Dec 2026: "the wins need to be more exaggerated"): the winners swell, coins are thrown out over the board, the amount grows with the win and counts up, the board jolts, the banners start louder, and the character hops with every spin and win */ /** a special spin stays chosen, spin after spin, until the player turns it off */ keepSpins?: boolean; bigWins?: boolean; /** the character is never still for long between spins */ restless?: boolean; /** the big win screen darkens the board but not the character (right-hand side games) */ litCharacter?: boolean; /** the camera never pushes in for the tease or the bonus trigger (Dylan, Dec 2026: far too much, and it made the game stutter) */ stillCamera?: boolean; spinZoom?: boolean; backgroundBlur?: number; livingBoard?: boolean; smallWin?: boolean; anticipation?: boolean };
 	liveSymbols?: { frame: number; cols: number; scale?: number; clips: Record<string, { frames: number; ms: number; /** its own frame size, scale and middle, for a clip filmed with room for fire round it */ frame?: number; scale?: number; anchorY?: number; /** false: never played between spins (livingBoard), for an effect so big it would read as a win */ glance?: boolean; /** it climbs out of its cell: drawn over every neighbour while it plays */ front?: boolean }> };
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
 	ambient?: {
@@ -309,6 +322,21 @@ export type GameDefinition = {
 	/** symbols that play their living clip on their own now and then while they rest (every 4 to 9 s, each
 	 *  on its own timer), as well as on a win: Captain Squawk's gold coins */
 	liveAtRest?: string[];
+	/** how long such a symbol rests between two of its clips, in ms: at least, at most (3500, 14000) */
+	liveRest?: [number, number];
+	/** how large the resting movements (`idle`) are: 1 is barely seen, 2 reads as alive */
+	idleLevel?: number;
+	/** Bad Ink's Cover-Up: the bottle colours in the order they are covered, for the meter under the board (shell/CoverMeter.svelte);
+	 *  clip: what he plays as he covers one (default 'win'); label: the meter's word */
+	coverUp?: { order: string[]; clip?: 'win' | 'bonus' | 'bigwin'; label?: string };
+	/** Full Service: her spraying clip's middle (seconds), and the washer's tip through it every `step` seconds: x, y as fractions of her
+	 *  picture and the way it points. Written by the game's make_clips.py */
+	nozzle?: { hold: [number, number]; step: number; tips: number[][] };
+	/** painted car wash foam (decor/foam-1..3.png) covers the screen in the entrance and in every change of scene (shell/FoamFlood.svelte) */
+	foam?: boolean;
+	/** Full Service's Pressure Wash (game/washFx.ts, shell/GaugeMeter.svelte): the gauge's multipliers, how many washes lift it a step,
+	 *  and what she plays as she hoses (default 'win') */
+	wash?: { gauge: number[]; perStep: number; clip?: 'win' | 'bonus' | 'bigwin' | 'spray' };
 	/** symbols that play their living clip as they land */
 	liveOnLand?: string[];
 	/** symbols that play their living clip at each grab (stateGame.coinShine), with the coins: the parrot */

@@ -28,7 +28,10 @@ def key(f, fire=False, edge=1):
 # the impatient clip lurched into a close-up half-way: its good parts only, joined where he stands the same (from, to, step; `to` not in)
 PARTS = {'idle6': [(0, 40, 1), (16, 40, 1), (16, 40, 1), (16, -1, -1)],
     # he grew a third arm for "now that's a hot one": only his "hoo-wee", left on the grin (the shell swaps to rest under a squash)
-    'saybig': [(0, 43, 1)]}  # taps his foot, then back the way he came
+    # 30 Dec 2026: the clip ended on the grin, 23% off his rest pose (check-crisp measure 9). Now he goes back the way he came:
+    # from frame 42 to frame 19 is no more than one of his own steps while he taps (3.6% of his outline; his steps are 0.7% to
+    # 4.3%), then his own first frames run backwards to the rest pose. Real frames only, nothing faded over anything.
+    'saybig': [(0, 43, 1), (19, 9, -2), (9, -1, -1)]}
 def frames_of(n):
     cap = cv2.VideoCapture(f'{G}source/gator/{n}.mp4'); out = []
     while True:

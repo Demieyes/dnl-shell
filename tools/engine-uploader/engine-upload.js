@@ -56,8 +56,8 @@
 				try {
 					const r = await fetch(BASE + '/file/' + encodeURIComponent(this.path));
 					if (!r.ok) throw new Error('status ' + r.status);
-					const blob = await r.blob();
-					return new File([blob], this.name, { type: typeOf(this.name), lastModified: Date.now() });
+					const bytes = await r.arrayBuffer(); // (not blob(): it fails on big files in the pane, 31 Dec 2026)
+					return new File([bytes], this.name, { type: typeOf(this.name), lastModified: Date.now() });
 				} catch (e) {
 					if (tries >= 3) throw e;
 					await new Promise((ok) => setTimeout(ok, 500 * (tries + 1)));

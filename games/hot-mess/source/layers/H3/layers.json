@@ -1,0 +1,58 @@
+{
+ "width": 512,
+ "height": 512,
+ "from": "games/hot-mess/assets/symbols/H3.png",
+ "fit": {
+  "mean": 0.001,
+  "worst": 95.9
+ },
+ "layers": [
+  {
+   "file": "01_body.png",
+   "name": "body",
+   "hidden": false
+  },
+  {
+   "file": "02_feelers.png",
+   "name": "feelers",
+   "hidden": false,
+   "rebuilt": 8340
+  },
+  {
+   "file": "03_eye_l.png",
+   "name": "eye_l",
+   "hidden": false,
+   "rebuilt": 4034
+  },
+  {
+   "file": "04_half_l.png",
+   "name": "half_l",
+   "hidden": false,
+   "rest": "not drawn"
+  },
+  {
+   "file": "05_lid_l.png",
+   "name": "lid_l",
+   "hidden": false,
+   "rest": "not drawn"
+  },
+  {
+   "file": "06_eye_r.png",
+   "name": "eye_r",
+   "hidden": false,
+   "rebuilt": 4138
+  },
+  {
+   "file": "07_half_r.png",
+   "name": "half_r",
+   "hidden": false,
+   "rest": "not drawn"
+  },
+  {
+   "file": "08_lid_r.png",
+   "name": "lid_r",
+   "hidden": false,
+   "rest": "not drawn"
+  }
+ ]
+}
