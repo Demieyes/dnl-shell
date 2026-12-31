@@ -108,3 +108,11 @@ Seen: seven Mystery buys (one Super Bonus, 85x) and one Boil Over (215.6x). A pl
   a scene of its own for each win tier, joined by one wave of the game's own material, the amount counting on in one spot.
   Offer it when a new game's big wins are planned. The wave and the sliding layers can be made in code; new mascot poses need
   Layer credits, so ask with the amount. Our own scenes and poses, never theirs. Nothing of it is built yet.
+
+## Two X posts Dylan sent, 30 Dec 2026 (ways of playing to learn from, never looks to copy)
+- **Fuzey Studios, tease reels** (seven games side by side): the waiting reel's frame is an object of the game (vines, a
+  gallery frame, neon), something lives inside it (bubbles, coins, flames), and on landing the other symbols fade back and
+  the bonus symbol grows out past the reel's edges. Ours that are only a plain glow: Captain Squawk, Gear Jammer.
+- **Own Your Slot, max wins** (six games): the max win is one emblem ASSEMBLED piece by piece in about 2 to 3 seconds: the
+  backdrop object first (shield, curtain, pillars, ship's wheel), the mascot appearing in it, the words letter by letter in
+  the game's material, then the number on its own plaque last. It stays alive afterwards, and has a second burst.
