@@ -169,3 +169,8 @@ stop before Publish / Start Approval for Dylan to confirm.
 - Through Claude in Chrome alone: 65 parts of 3.75 MB, joined in the page, SHA-256 matched, Engine's own uploader. The books were squeezed again at zstd level 15
   first (same content, 376 MB to 175 MB). Any file missing from the folder is removed on Engine, so a front update sends the whole front end (16 parts).
 - Played on Engine: a spin took $1.00; a bought bonus collected 4 dice over 14 spins and paid $2.90 x 13 = $37.70; the round resumed right in front v2.
+- Front v3 (0.2.2), same day: **money bug found while testing on Engine.** Leave a bought bonus half-way, come back, let it finish: the next plain spin was sent as the bonus
+  again ($100.00 charged, the bar said $1.00). Authenticate.svelte puts the resumed round's mode in stateBet.activeBetModeKey and nothing took it back. Fixed in
+  components/Game.svelte (every spin is sent as the bar shows it); `tools/check-resume-mode.mjs` fails without the fix. Seen right on Engine in v3: $1.00.
+  EVERY game on this shell has it: Dice Yard front v8 on Engine still does (fix it before resubmitting), and the DNL games on main.
+- The test wallet starts at the link's balance again at every launch, so a balance does not add up across a resumed round there.
