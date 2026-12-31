@@ -54,7 +54,7 @@
 
 {#if show}
 	<!-- game.symbolScale: every symbol a little smaller than its cell, so the frame's corners never cover one -->
-	<Container x={getSymbolX(props.reelIndex)} y={y + SYMBOL_SIZE * 0.065 * squash} scale={{ x: size * (1 + 0.12 * squash), y: size * (1 - 0.13 * squash) }} zIndex={game.grabbers?.includes(props.reelSymbol.rawSymbol.name) ? 5 : 0}>
+	<Container visible={!stateGame.washed.includes(props.reelIndex)} x={getSymbolX(props.reelIndex)} y={y + SYMBOL_SIZE * 0.065 * squash} scale={{ x: size * (1 + 0.12 * squash), y: size * (1 - 0.13 * squash) }} zIndex={game.grabbers?.includes(props.reelSymbol.rawSymbol.name) ? 5 : 0}>
 		<Symbol
 			state={props.reelSymbol.symbolState}
 			rawSymbol={props.reelSymbol.rawSymbol}

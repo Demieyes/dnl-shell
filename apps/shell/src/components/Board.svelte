@@ -16,6 +16,7 @@
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { getSymbolX } from '../game/utils';
 	import { potionFx } from '../game/snowFx';
+	import { washFx } from '../game/washFx';
 	import BoardContainer from './BoardContainer.svelte';
 	import ReelSymbol from './ReelSymbol.svelte';
 	import FlyingBat from './FlyingBat.svelte';
@@ -24,6 +25,7 @@
 	import HeldPotion from './HeldPotion.svelte';
 	import SpotMark from './SpotMark.svelte';
 	import SnowFx from './SnowFx.svelte';
+	import WashFx from './WashFx.svelte';
 	import PaintedAmount, { canPaint, paintedWidth } from './PaintedAmount.svelte';
 	import SauceBlast from './SauceBlast.svelte';
 	import { burstBits, preloadBlasts } from '../game/sauceBlast';
@@ -79,6 +81,7 @@
 			context.stateGame.showingWin = true;
 			pop.set(0, { duration: 0 });
 			pop.set(1, { duration: 520, easing: backOut });
+			if (game.wash) washFx.win(symbolPositions.map((position) => position.reel));
 			burstAll(symbolPositions);
 			if (game.board?.winFx === 'straw') for (const { reel, row } of symbolPositions) potionFx.win(getSymbolX(reel), (row - 0.5) * SYMBOL_SIZE, SYMBOL_SIZE, reel * 70);
 			await Promise.all(
@@ -162,6 +165,7 @@
 		<Rectangle alpha={context.stateGame.showingWin ? 1 : 0} width={layout.width} height={layout.height} backgroundColor={0x05030c} backgroundAlpha={0.72} />
 		{#if burst}<SauceBlast splats />{/if}
 		{@render symbols()}
+		{#if game.wash}<WashFx />{/if}
 		{#if context.stateGame.showingWin && context.stateGame.winAmount}
 			{@const money = formatMoney(bookAmountToMoney(context.stateGame.winAmount))}
 			{#if canPaint(money)}

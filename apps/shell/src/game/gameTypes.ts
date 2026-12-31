@@ -305,6 +305,9 @@ export type GameDefinition = {
 	/** Bad Ink's Cover-Up: the bottle colours in the order they are covered, for the meter under the board (shell/CoverMeter.svelte);
 	 *  clip: what he plays as he covers one (default 'win'); label: the meter's word */
 	coverUp?: { order: string[]; clip?: 'win' | 'bonus' | 'bigwin'; label?: string };
+	/** Full Service's Pressure Wash (game/washFx.ts, shell/GaugeMeter.svelte): the gauge's multipliers, how many washes lift it a step,
+	 *  and what she plays as she hoses (default 'win') */
+	wash?: { gauge: number[]; perStep: number; clip?: 'win' | 'bonus' | 'bigwin' };
 	/** symbols that play their living clip as they land */
 	liveOnLand?: string[];
 	/** symbols that play their living clip at each grab (stateGame.coinShine), with the coins: the parrot */

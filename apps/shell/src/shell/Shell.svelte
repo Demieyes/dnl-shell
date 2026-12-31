@@ -47,6 +47,7 @@
 	import Moves from './Moves.svelte';
 	import PowerMeter from './PowerMeter.svelte';
 	import CoverMeter from './CoverMeter.svelte';
+	import GaugeMeter from './GaugeMeter.svelte';
 	import BonusLook from './BonusLook.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import MessagePanel from './MessagePanel.svelte';
@@ -197,6 +198,7 @@
 			{#if game.moves}<Moves {rect} portrait={layoutType === 'portrait'} />{/if}
 			{#if stateShell.power}<PowerMeter {rect} />{/if}
 			{#if stateShell.cover && game.coverUp}<CoverMeter {rect} portrait={layoutType === 'portrait'} />{/if}
+			{#if stateShell.gauge && game.wash}<GaugeMeter {rect} portrait={layoutType === 'portrait'} />{/if}
 			<Logo />
 			<Ambient />
 			<Life layer="front" />
