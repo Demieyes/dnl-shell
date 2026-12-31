@@ -363,4 +363,4 @@ export const stateShellDerived = {
 };
 
 // for the studio's own screen checks (tools/check-tiers.mjs), never in a build
-if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __dnl?: unknown }).__dnl = { stateShell, ...stateShellDerived };
+if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __dnl?: unknown }).__dnl = { stateShell, stateBet, ...stateShellDerived };
