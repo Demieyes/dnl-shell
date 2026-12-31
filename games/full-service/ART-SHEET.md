@@ -13,19 +13,29 @@ She stands beside the reels all game. Everything else is matched to her, so make
 ```
 Tall picture, 1024 x 1536. ART STYLE (the same for every picture in this set): premium hand-painted retro Americana illustration, like a 1950s advertising poster repainted for a modern game. Clean confident dark-brown outlines of even thickness, smooth painted shading, glossy chrome and enamel, warm sunset light from the upper right with a thin turquoise rim light on the left edge. Palette: turquoise, cherry red, cream, golden yellow. Everything drawn by one artist. No text, letters, numbers, logos or watermarks unless I ask for them. Nothing copied from any brand, film, game or real person.
 
-An original character for a car wash game: a confident, glamorous woman mechanic of about 30, clearly an adult. Classic pin-up poster charm, curvy hourglass figure, fully clothed. Auburn hair in big victory rolls under a cherry-red polka-dot headscarf, winged eyeliner, red lipstick, a knowing half smile with one eyebrow up. Outfit: fitted turquoise short-sleeve mechanic's coveralls, belted at the waist with a cream belt, sleeves rolled, collar open at the neck, a golden yellow rag in the back pocket, cherry-red work gloves, cream and red saddle boots. In both hands, held low and ready, a polished brass pressure washer lance with a turquoise hose curling to the ground.
+An original character for a car wash game: a confident, glamorous woman mechanic of about 30, clearly an adult. Classic pin-up poster charm, curvy hourglass figure, fully clothed. Auburn hair in big victory rolls under a cherry-red polka-dot headscarf, winged eyeliner, red lipstick, a knowing half smile with one eyebrow up. Outfit: turquoise short-sleeve work shirt knotted at the waist, sleeves rolled, frayed denim shorts with a cream belt, a golden yellow rag in the back pocket, cherry-red work gloves, cream and red lace-up boots. In both hands, held low and ready, a polished brass pressure washer lance with a turquoise hose curling to the ground.
 
 Full figure from headscarf to boots, standing, weight on one hip, turned three-quarters so she faces the RIGHT side of the picture. Arms clear of her body so there is a gap between each arm and her waist. Relaxed, natural hands with five fingers. Transparent background (PNG). If you cannot do transparent, use one completely flat lime green background with no shadow on it. Nothing touches or runs off the edges of the picture.
 ```
 
-## 2. She sprays (stage 1, tall, attach: picture 1)
+## 1b. She waits (stage 1, tall, attach: picture 1)
+
+Her resting pose. In picture 1 the lance pokes over the reels, so here she holds it upright.
+
+```
+Tall picture, 1024 x 1536. Use the attached picture of the mechanic: the exact same woman, face, hair, outfit, proportions, outline and lighting. ART STYLE (the same for every picture in this set): premium hand-painted retro Americana illustration, like a 1950s advertising poster repainted for a modern game. Clean confident dark-brown outlines of even thickness, smooth painted shading, glossy chrome and enamel, warm sunset light from the upper right with a thin turquoise rim light on the left edge. Palette: turquoise, cherry red, cream, golden yellow. Everything drawn by one artist. No text, letters, numbers, logos or watermarks unless I ask for them. Nothing copied from any brand, film, game or real person.
+
+Now she stands relaxed, weight on one hip, body turned three-quarters to the RIGHT and her face three-quarters towards us so both eyes show, a knowing half smile with one eyebrow up. The brass washer lance stands UPRIGHT beside her in her far hand, its handle at her hip and its tip pointing straight up past her shoulder, like a soldier's staff. Her other gloved hand rests on her hip. The turquoise hose drops from the handle and curls on the ground behind her boots. The whole figure is narrow: nothing reaches out to the side past her elbows. Full figure from headscarf to boots, as large as fits. Transparent background (PNG). If you cannot do transparent, use one completely flat lime green background with no shadow on it. Nothing touches or runs off the edges of the picture.
+```
+
+## 2. She sprays (stage 1, tall, attach: pictures 1 and 1b)
 
 The Pressure Wash itself: she hoses a reel.
 
 ```
 Tall picture, 1024 x 1536. Use the attached picture of the mechanic: the exact same woman, face, hair, outfit, proportions, outline and lighting. ART STYLE (the same for every picture in this set): premium hand-painted retro Americana illustration, like a 1950s advertising poster repainted for a modern game. Clean confident dark-brown outlines of even thickness, smooth painted shading, glossy chrome and enamel, warm sunset light from the upper right with a thin turquoise rim light on the left edge. Palette: turquoise, cherry red, cream, golden yellow. Everything drawn by one artist. No text, letters, numbers, logos or watermarks unless I ask for them. Nothing copied from any brand, film, game or real person.
 
-Now she braces with her feet apart and aims the brass washer lance up and to the RIGHT with both hands, leaning back a little against the push of the water, laughing with delight, hair and scarf ends blown back. Do NOT draw any water, spray or foam: the game adds it. Same size in the picture as before, full figure, facing right. Transparent background (PNG). If you cannot do transparent, use one completely flat lime green background with no shadow on it. Nothing touches or runs off the edges of the picture.
+Now she fires the washer: feet apart, leaning back a little against the push of the water, laughing with delight, hair and scarf ends blown back. She holds the brass lance close, handle at her hip, aimed steeply UP and to the RIGHT, so its tip ends near her shoulder height and no further right than her front boot. Do NOT draw any water, spray or foam: the game adds it. Same size in the picture as before, full figure, facing right. Transparent background (PNG). If you cannot do transparent, use one completely flat lime green background with no shadow on it. Nothing touches or runs off the edges of the picture.
 ```
 
 ## 3. Sunset, wide (stage 1, wide, attach: picture 1)
@@ -107,7 +117,7 @@ Right of it: three different clumps of thick white car wash foam, each about a t
 No words, no numbers. Transparent background (PNG). If you cannot do transparent, use one completely flat lime green background with no shadow on it. Nothing touches or runs off the edges of the picture.
 ```
 
-## 10. She laughs (stage 2, tall, attach: picture 1)
+## 10. She laughs (stage 2, tall, attach: pictures 1 and 1b)
 
 A good win.
 
@@ -117,7 +127,7 @@ Tall picture, 1024 x 1536. Use the attached picture of the mechanic: the exact s
 She has won something nice: head tipped back a little, laughing, one gloved hand on her hip, the other resting the washer lance over her shoulder. Full figure, same size in the picture, facing RIGHT. Transparent background (PNG). If you cannot do transparent, use one completely flat lime green background with no shadow on it. Nothing touches or runs off the edges of the picture.
 ```
 
-## 11. She celebrates (stage 2, tall, attach: picture 1)
+## 11. She celebrates (stage 2, tall, attach: pictures 1 and 1b)
 
 The biggest wins and the bonus.
 
@@ -127,17 +137,17 @@ Tall picture, 1024 x 1536. Use the attached picture of the mechanic: the exact s
 The biggest win of her life: up on her toes, washer lance held high over her head in one hand like a trophy, the other fist pumped, mouth open in a huge joyful shout, scarf ends flying. Full figure with space above the raised arm, same size in the picture, facing RIGHT. Transparent background (PNG). If you cannot do transparent, use one completely flat lime green background with no shadow on it. Nothing touches or runs off the edges of the picture.
 ```
 
-## 12. She holds her breath (stage 2, tall, attach: picture 1)
+## 12. She holds her breath (stage 2, tall, attach: pictures 1 and 1b)
 
 One ticket away from the bonus.
 
 ```
 Tall picture, 1024 x 1536. Use the attached picture of the mechanic: the exact same woman, face, hair, outfit, proportions, outline and lighting. ART STYLE (the same for every picture in this set): premium hand-painted retro Americana illustration, like a 1950s advertising poster repainted for a modern game. Clean confident dark-brown outlines of even thickness, smooth painted shading, glossy chrome and enamel, warm sunset light from the upper right with a thin turquoise rim light on the left edge. Palette: turquoise, cherry red, cream, golden yellow. Everything drawn by one artist. No text, letters, numbers, logos or watermarks unless I ask for them. Nothing copied from any brand, film, game or real person.
 
-She is one step from the big prize: leaning towards the RIGHT, eyes wide, biting her lip in a hopeful smile, both gloved hands gripping the washer lance close to her chest. Full figure, same size in the picture. Transparent background (PNG). If you cannot do transparent, use one completely flat lime green background with no shadow on it. Nothing touches or runs off the edges of the picture.
+She is one step from the big prize: leaning towards the RIGHT, eyes wide, biting her lip in a hopeful smile, both gloved hands gripping the washer lance upright, close to her chest, so nothing reaches out to the side. Full figure, same size in the picture. Transparent background (PNG). If you cannot do transparent, use one completely flat lime green background with no shadow on it. Nothing touches or runs off the edges of the picture.
 ```
 
-## 13. Her faces (stage 2, wide, attach: picture 1)
+## 13. Her faces (stage 2, wide, attach: picture 1b)
 
 Blinking, looking round and small reactions.
 

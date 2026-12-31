@@ -6,7 +6,7 @@ Done means checked, with the check named. Update this at the end of every sessio
 
 - [x] 1 Audit: shell, studio rules, earlier internal prototype
 - [x] 2a Art direction and picture list (ART-SHEET.md, made from source/prompts.json)
-- [ ] 2b Pictures 1 to 9 from Dylan, checked at 60 px and against each other
+- [ ] 2b Pictures 1 to 9 from Dylan. 1 is in (31 Dec 2026, source/art/1-mechanic.png, clean cut-out); its lance covers a symbol, so 1b is the resting pose
 - [ ] 3 One production-quality playable scene: character acting, symbols moving, frame, sunset, wash, wins
 - [ ] 4 Compare side by side with the reference games
 - [x] 5 Maths: check-maths PASS, check-wins PASS, check-teases PASS (1 spin in 21)
@@ -19,7 +19,7 @@ Done means checked, with the check named. Update this at the end of every sessio
 
 ## Not possible here without him
 
-Painting pictures. There is no free picture generator in the workspace, and his Layer balance is 0.16 units. He makes the 16 pictures
+Painting pictures. There is no free picture generator in the workspace, and his Layer balance is 0.16 units. He makes the 17 pictures
 from the prompts; everything after that (cutting, moving, faces, effects) is done here.
 
 ## Lessons taken from the earlier prototype

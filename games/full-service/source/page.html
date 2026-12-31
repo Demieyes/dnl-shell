@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Full Service picture prompts</title>
-<meta name="claude:search" content="A checklist of 16 ready-made picture prompts for Full Service, a retro car wash slot game. Each has a copy button, says what to attach and can be ticked off. Turquoise, cherry red and cream, with a neon sign at the top. Also called an art list or prompt sheet.">
+<meta name="claude:search" content="A checklist of 17 ready-made picture prompts for Full Service, a retro car wash slot game. Each has a copy button, says what to attach and can be ticked off. Turquoise, cherry red and cream, with a neon sign at the top. Also called an art list or prompt sheet.">
 <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 body{margin:0;color-scheme:light;background:#fff3d9;color:#3a1410;font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
@@ -20,8 +20,8 @@ button,summary{font:600 16px Rubik,system-ui,sans-serif;min-height:44px;cursor:p
 <text x="455" y="152" text-anchor="middle" font-family="Lobster,Georgia,serif" font-size="78" fill="#fff3d9" transform="rotate(-3 455 130)">Full Service</text>
 <g fill="#fff" stroke="#12899b" stroke-width="4"><circle cx="232" cy="196" r="24"/><circle cx="268" cy="204" r="17"/><circle cx="640" cy="172" r="20"/><circle cx="672" cy="160" r="13"/><circle cx="196" cy="60" r="12"/><circle cx="742" cy="66" r="16"/></g></svg></div>
 <style>.how ol{margin:14px 0 0;padding-left:1.3em;max-width:62ch}.how li{margin:6px 0}#left{font-weight:700;margin:16px 0 0}</style>
-<section class="band how"><div class="in"><h1 style="font-size:clamp(32px,6vw,46px)">Sixteen pictures, one mechanic</h1>
-<ol><li>Copy a prompt, paste it into ChatGPT, and attach the picture it names.</li><li>Start with picture 1. Redo it until you love her, because every other picture is matched to it.</li><li>Then do 2 to 9 in the same ChatGPT chat. Those nine are enough to build the first playable version.</li><li>Save each at full size and send them to Claude. Any order, any file names.</li></ol><p id="left" aria-live="polite">9 to go before the first playable version</p></div></section>
+<section class="band how"><div class="in"><h1 style="font-size:clamp(32px,6vw,46px)">Seventeen pictures, one mechanic</h1>
+<ol><li>Copy a prompt, paste it into ChatGPT, and attach the picture it names.</li><li>Picture 1 is done and she is in the game. Attach her to 1b next.</li><li>Then do 2 to 9 in the same ChatGPT chat. With 1b, that is enough to build the first playable version.</li><li>Save each at full size and send them to Claude. Any order, any file names.</li></ol><p id="left" aria-live="polite">9 to go before the first playable version</p></div></section>
 <style>ul{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 ul li{background:#fff;color:#3a1410;border-radius:14px;padding:16px;display:flex;flex-direction:column}
 li header{display:flex;gap:10px;align-items:center}h3{margin:0;font-size:19px;line-height:1.2}li input{width:26px;height:26px;flex:none;accent-color:#c8202b}li p{margin:8px 0}
@@ -36,8 +36,9 @@ summary{display:flex;align-items:center;color:#0b6f80}pre{white-space:pre-wrap;o
 <script>{
 const all=[...document.querySelectorAll('li[id]')],key='full-service-done';let done=[];
 try{done=JSON.parse(localStorage.getItem(key))||[]}catch{}
+if(!done.includes('p1'))done.push('p1');
 const show=()=>{for(const li of all){const on=done.includes(li.id);li.classList.toggle('done',on);li.querySelector('input').checked=on}
-const n=9-done.filter(i=>+i.slice(1)<=9).length;document.getElementById('left').textContent=n?n+' to go before the first playable version':'All nine are done. Send them to Claude.'};
+const n=10-done.filter(i=>parseInt(i.slice(1))<=9).length;document.getElementById('left').textContent=n?n+' to go before the first playable version':'All ten are done. Send them to Claude.'};
 for(const li of all){li.querySelector('input').addEventListener('change',e=>{done=done.filter(i=>i!==li.id);if(e.target.checked)done.push(li.id);try{localStorage.setItem(key,JSON.stringify(done))}catch{}show()});
 const b=li.querySelector('button');b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(li.querySelector('pre').textContent);b.textContent='Copied';b.classList.add('ok')}catch{li.querySelector('details').open=true;const r=document.createRange();r.selectNodeContents(li.querySelector('pre'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Press and hold to copy'}setTimeout(()=>{b.textContent='Copy prompt';b.classList.remove('ok')},2200)})}
 show();
