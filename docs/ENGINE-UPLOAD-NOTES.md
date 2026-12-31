@@ -130,3 +130,7 @@ stop before Publish / Start Approval for Dylan to confirm.
 ## 30 Dec 2026: Hot Mess front v8 (test version, not submitted)
 - 58 files up, 275 unchanged, 3 removed; Publish with Front end only; one spin took the bet and paid. Helper closed after.
 - The launch link needs every parameter: `?launch=true&team=&game=&currency=USD&language=en&deviceType=desktop&balance=1000000000&social=false&math=1&front=8&checklist=false&replay=false&amount=1000000`. The public `/share/...` link stays off unless Dylan turns it on.
+
+## 31 Dec 2026: Hot Mess front v9, Bad Ink front v2, Captain Squawk front v16 (test versions, none submitted)
+- One bat (`Start-DNL-three-31Dec.bat`) unpacked the three and started a helper each. 11, 46 and 77 files up; Front end only each time; one spin on each took the bet.
+- Pack an older game in the background (check-polish alone is about 7 minutes): the 595 s limit cut Captain Squawk's build off after its checks had passed.
