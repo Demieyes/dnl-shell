@@ -155,3 +155,8 @@ stop before Publish / Start Approval for Dylan to confirm.
 - Start Approval has five steps: Readiness, Distribution, Compliance, Details, Review. Distribution: tick Stake alone for 7.5%.
 - The details box takes Markdown. Engine's review prompt is at /docs-content/prompt.md (52 guidelines, three reviewers, under 2 stars = 3 days' wait).
 - The terms box on the last step is a licence agreement: Dylan's yes every time.
+
+## 1 January 2027: Ribbit Ronin v1 (maths 1, front 1), a new game page, not submitted
+- Maths (553 MB) and front end (260 files) went up together from one page script, each from its own helper: about three minutes. Maths takes half a minute longer than the front end to publish.
+- A minimized File Explorer window cannot be used in the background: full-screen control for one click on the taskbar, then background again.
+- Played on Engine with test money: title, one spin, a bought Swamp Duel into the free spins.
