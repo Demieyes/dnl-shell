@@ -19,7 +19,7 @@ import zstandard
 
 game_id, library = sys.argv[1], Path(sys.argv[2]) / "publish_files"
 script = f"""import g from {json.dumps((root / 'games' / game_id / 'game.js').as_uri())};
-console.log(JSON.stringify({{ at: g.tease?.teaseAt?.base ?? null, need: g.bonus.triggerCount, tumble: g.board?.kind === 'tumble', on: Boolean(g.board?.tease), early: g.board?.teaseEarly ?? null,
+console.log(JSON.stringify({{ at: g.tease?.teaseAt?.base ?? null, need: g.bonus.triggerCount, tumble: g.board?.kind === 'tumble', on: Boolean(g.board?.tease), early: g.board?.teaseEarly ?? null, rare: Boolean(g.tease?.rare),
 symbols: [g.bonus.triggerSymbol ?? 'S', g.board?.bombs?.superSymbol].filter(Boolean) }}))"""
 game = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True).stdout)
 
@@ -54,7 +54,7 @@ with open(library / "books_base.jsonl.zst", "rb") as f:
 if read != len(weight):
     sys.exit(f"{read} rounds in the books but {len(weight)} in the lookup table: not the same build")
 one_in, real_in = total / teased if teased else 0, teased / real if real else 0
-ok = 20 <= one_in <= 60 and real > 0
+ok = 20 <= one_in <= (400 if game["rare"] else 60) and real > 0  # (game.tease.rare: the owner asked for the strict rule alone)
 stats = root / "games" / game_id / "math" / "mode_stats.json"
 maths = json.loads(stats.read_text()).get("base", {}).get("profitChance") if stats.exists() else None
 (stats.parent / "teases.json").write_text(json.dumps({"from": game["at"], "oneIn": round(one_in), "realOneIn": round(real_in, 1), "maths": maths, "pass": ok}) + "\n")

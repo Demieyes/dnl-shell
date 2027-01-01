@@ -276,7 +276,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 						// a rising set of bonus landings if the game has one, else the one sound stepped up
 						if (!audio.fxAt('scatter', landedAt.size)) audio.play('sfx.bonusland', 1 + 0.12 * (landedAt.size - 1));
 						// one short of the trigger: the fire builds while the rest falls
-						if (landedAt.size === game.bonus.triggerCount - 1 && !collecting) audio.fx('anticipation');
+						if (landedAt.size === game.bonus.triggerCount - 1 && !collecting && cells.some((each) => each.clip === 'static' && each.reel !== cell.reel)) audio.fx('anticipation'); // (not when no column is left to bring the last one)
 					}
 				}
 			}
