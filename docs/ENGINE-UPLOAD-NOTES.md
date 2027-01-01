@@ -182,3 +182,4 @@ stop before Publish / Start Approval for Dylan to confirm.
   into a temporary input, joined in the page (SHA-256), a File set on the page's own input (3 thumbnail, 9 trailer, 10 vertical).
 - Dice Studios may have ONE review open until its first game is live: God of Dice in review blocks Dice Yard's resubmission (Dylan chose God of Dice first, Stake only, Guaranteed 7.5%).
 - The form was filled up to Review (v5, maths v1); the licence contract tick and Submit are Dylan's own. `film-game.mjs` froze the board in one upright film (recorder only; a live run on two phone sizes was right): look at every film.
+- **God of Dice SUBMITTED 31 Dec 2026, 10:20 PM ET** (front v5, maths v1, Stake only, Guaranteed 7.5%), on Dylan's "Submit it". "With Engine, Waiting for a reviewer". No new version or change there without his yes. Dice Yard waits for the result (one open review).
