@@ -1,0 +1,16 @@
+s-0.5x.webp
+size:376,308
+filter:Linear,Linear
+00_straps
+bounds:2,2,241,124
+offsets:0,0,240.5,124
+01_body
+bounds:2,142,226,163
+offsets:0,-0.5,226,162.5
+02_head
+bounds:244,142,142,128
+rotate:90
+03_front
+bounds:259,2,124,85
+offsets:0,-0.5,124,84.5
+rotate:90

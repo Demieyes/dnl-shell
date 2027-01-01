@@ -1,0 +1,10 @@
+1. A BONUS symbol: a cream die with one glowing red pip standing as the head in the raised collar of an orange coat, dark straps flying behind, over a gold-framed BONUS sign. It squashes F1-F3, springs up F4-F8 (die highest about F7-F8, tipping and lifting out of the collar), drops with a small second squash F12-F14, settled by about F18. The die leans a few degrees, the straps and the gold strap-end swing a little late, collar and sign stretch with the whole.
+2. Bouncy, excited, a bit mysterious (faceless coated figure).
+3. Bonus symbol landing, or announcing the bonus.
+4. Faults:
+ - F12-F14 (trace at F15): the lower right strap loses contact with the sign. Its bottom end lifts off and shows a cut, slightly ragged edge with background between it and the sign's gold frame. About 2-4 px at game size, for 3 or so frames: a careful eye could catch it; most players would not.
+ - Small ragged black bits at the cut strap ends: right of the collar tip (most frames, clearest F12-F14), at the left strap's foot (F5-F10), and beside the die's left corner at F10. 1-2 px: not visible at game size on a dark reel, may show as specks on a light one.
+ - The sign and lettering squash and widen with the body, slightly rubbery; BONUS stays fully readable.
+ The red pip does not noticeably pulse. The red dot with glow could be taken for a laser dot or a single eye; not violent to me.
+5. No particles; only the soft red glow on the die face.
+6. The bonus jumps up at the player, who should feel something special is about to start.

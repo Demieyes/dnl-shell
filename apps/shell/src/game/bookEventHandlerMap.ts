@@ -27,7 +27,7 @@ import { playBookEvent } from './utils';
 import { stateGame, stateGameDerived, planLandingSounds, endTease } from './stateGame.svelte';
 import { game, features, numRows, paddingReels, spinPadding, symbols } from './gameConfig';
 import { tumbleBoard, stateTumble } from './stateTumble.svelte';
-import { playRoll } from './diceStage.svelte';
+import { diceStage, playRoll } from './diceStage.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
 import { stateShell, stateShellDerived, moveClock, sprayClock, type MoveClip } from '../shell/stateShell.svelte';
@@ -406,6 +406,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			stateShellDerived.react('boom');
 			await waitForTimeout(620 * stateShellDerived.pace());
 		}
+		// he drops out of sight first, then the slash opens on the giant hand: never both (Dylan, 1 Jan 2027)
+		if ((bookEvent.final || stateShell.turbo !== 2) && !stateShell.skipping) {
+			diceStage.hand = true;
+			await waitForTimeout(230 * stateShellDerived.pace());
+		}
 		stateShell.hurry = false;
 		await playRoll({ dice: bookEvent.dice, total: bookEvent.total, final: bookEvent.final, from: bookEvent.from, to: bookEvent.to });
 		stateShell.spinWin = bookEvent.to;
@@ -413,7 +418,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	diceGrab: async (bookEvent: BookEventOfType<'diceGrab'>) => {
 		// God of Dice, in the bonus: he snatches every bonus dice off the board; each is one more to roll and one more spin
 		if (!stateShell.skipping) {
-			stateShellDerived.react('grab');
+			stateShellDerived.react(game.character?.extras?.includes('grab') ? 'grab' : 'win');
 			await tumbleBoard.grab(bookEvent.positions, bookEvent.count);
 		} else await tumbleBoard.setMult(bookEvent.count, true);
 		if (stateShell.freeSpins) stateShell.freeSpins.total = bookEvent.spins;

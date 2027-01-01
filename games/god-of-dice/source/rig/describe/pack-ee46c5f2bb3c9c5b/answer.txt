@@ -1,0 +1,12 @@
+1. A white die with a sly smirk and blue eyes, wearing a gold winged helmet with a blue band and gem (a Hermes/Mercury type). It idles.
+ - F0-F28: the head rises very slightly as if breathing in, highest about F20-F29. The wings open outward (widest about F12), then drift to the left (about F24-F29).
+ - F28-F44: head settles back down.
+ - about F44: one blink, both eyes closed (only F44 is pictured closed; open at F40 and F48).
+ - F45-F72: wings draw inward and upright, the left wing leaning clearly in toward the helmet (most at about F72).
+ - F72-F84: wings open back to the start pose; F84 matches F0.
+ Smirk, brows and pupils stay fixed. The bottom corner stays planted.
+2. Light, cocky, sly, relaxed.
+3. Idle loop of a character symbol resting on the reels.
+4. No real fault. At 110-180 px the blink shows clearly and the wing flap is small but visible (several pixels at the tips, slow); the breathing is barely noticeable. Each wing moves as one stiff piece, feathers do not move separately; fine at game size. The blink is clean, lids match the face. No gaps at the wing roots, nothing cut off or doubled, loop closes. No violence, smoke, fire or debris.
+5. No particles.
+6. That a quick, cheeky character is waiting with a trick up its sleeve.

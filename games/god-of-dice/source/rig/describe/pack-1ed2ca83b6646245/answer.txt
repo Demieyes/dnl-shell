@@ -1,0 +1,12 @@
+1. A golden die with a smug, angry-eyed grinning face and a crown of crystal spikes round its head (sun rays / spiky anime hair). The spikes swing anticlockwise and swell a little F1-F3, swing back clockwise and overshoot about F5-F7, then ease to rest by F12-F13. F13-F17 are still. Only the spikes move; I see no movement in the cube, eyes, brows or mouth.
+2. Cocky, fiery, proud. Light, quick flick, firm settle.
+3. Landing on the reel, or a small acknowledgement. Too small for a big win.
+4. Faults:
+ - The spikes move as one rigid ring, like a wheel turning behind the head, with no spread between them. Readable as a small shake at game size (tips travel roughly 3-6 px), but slightly mechanical.
+ - The face is frozen while the hair moves. Noticeable at game size, as lack of life rather than an error.
+ - The small lower-left spike has a ragged, chopped-off inner edge sticking out below it beside the brow, clearest F2-F6 (slight in the rest pose too). About 2-3 px at game size: barely visible.
+ - The lower-right spike has a small square notch where it meets the cube, F2-F3. Not visible at game size.
+ - Soft smudgy orange patches at the spike roots, without line work. Not visible at game size.
+ No violence, smoke or debris.
+5. No particles.
+6. A short, cocky "I'm here" that makes the player feel a strong character has landed.

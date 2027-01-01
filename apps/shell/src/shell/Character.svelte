@@ -10,6 +10,7 @@
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
 	import { later, noAlphaVideo } from './preload';
 	import { audio } from './audio';
+	import { diceStage } from '../game/diceStage.svelte';
 
 	// on a phone held upright (game.character.portrait) he stands smaller, bottom-left, between the board and the bar
 	// room: the free width beside the board on his side (px), so a seat can shrink to it instead of covering symbols
@@ -574,7 +575,7 @@
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:cut={Boolean(game.character.cut)} class:port={portrait} class:cropped={Boolean(game.character.cropped)} class:gutter={Boolean(game.character.fitGutter)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--gap-fit:{game.character.gapFit ?? 99};--gutter:{game.character.fitGutter ?? 9};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-in:{game.character.portraitIn ?? 0}vw;--port-h:{portH}px;--port-top:{portTop}px">
+<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:cut={Boolean(game.character.cut)} class:port={portrait} class:cropped={Boolean(game.character.cropped)} class:gutter={Boolean(game.character.fitGutter)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:rolls={Boolean(game.diceRoll)} class:handup={diceStage.hand} class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--gap-fit:{game.character.gapFit ?? 99};--gutter:{game.character.fitGutter ?? 9};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-in:{game.character.portraitIn ?? 0}vw;--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -626,6 +627,11 @@
 		   bonus jumped above the rose bushes in front of him and they vanished (Dylan, Vampire Husband, Dec 2026) */
 		isolation: isolate;
 	}
+
+	/* God of Dice: while the giant hand is on the screen he is not beside the board: he drops out of sight, and comes back up as the
+	   dice land */
+	.character.rolls { transition: translate 260ms cubic-bezier(0.2, 0.9, 0.3, 1.08), opacity 120ms linear; }
+	.character.rolls.handup { translate: 0 112vh; opacity: 0; transition: translate 200ms cubic-bezier(0.6, 0, 0.9, 0.5), opacity 40ms linear 170ms; }
 
 	/* tappable (game.character.tap): his clip takes the tap, the empty box around it does not */
 	.character.tappable {

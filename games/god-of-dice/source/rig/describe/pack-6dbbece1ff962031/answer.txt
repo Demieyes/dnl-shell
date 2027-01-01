@@ -1,0 +1,13 @@
+1. A pink one-eyed monster die (cyclops) with a horn, tusks, pointed ears and a gold hoop earring. One quick squash-and-stretch.
+ - F0-F3: squashes down (horn and top drop about 5% of the height, F3 lowest) with the bottom corner planted.
+ - F3-F8: springs up past its normal height, tallest about F7-F9.
+ - F9-F13: drops to slightly under normal; F13-F18 recovers; F18-F24 practically still, ending as at F0.
+ - The hoop earring follows late: swings out to the right about F4-F7, swings back in toward the head about F9-F11, then settles by about F16-F18.
+ The eye, brow and mouth do not act: no blink and no mouth change.
+2. Heavy, solid, grumpy, with a bit of bounce; a short thud.
+3. The symbol landing on the reels when the reel stops.
+4. The squash and rebound is clear at 110-180 px (several pixels); the earring swing is small but should just be seen.
+ Tiny fault: at F5-F7, when the hoop swings out, a small uneven pink/dark patch shows on the ear and cheek where the hoop normally sits. About 1-2 px; not visible at game size.
+ The whole body scales as one block, so the squash is a little mechanical, but it is short enough to pass. Nothing cut off, doubled or floating, no blur, flicker, violence, smoke, fire or debris.
+5. No particles.
+6. That something heavy and mean just dropped into place.

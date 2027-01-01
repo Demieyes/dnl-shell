@@ -1,0 +1,10 @@
+1. A red die with a big gold letter A, and flames along its top left edge. Calm loop: it rises and leans left to about F24-F28, sinks and leans slightly right to about F52-F70, back by F84. The flames stretch up (tallest about F12-F26), lean left at about F36-F40, flatten and lean right about F52-F72. The A moves only with the die.
+2. Warm, steady, confident; calm rather than blazing.
+3. Idle of a high card symbol.
+4. Faults:
+ - The flames keep the same shape throughout and only stretch and lean like a soft crest; the licks do not flicker or change. At game size they read clearly as flames, but as a swaying crest or hair rather than burning fire.
+ - Where the flames meet the die's top edge, the black outline breaks into small dashes and little notches that shift, e.g. F36, F52, F68. About 1 px: not visible at game size.
+ - Body sway is small and smooth, slightly mechanical, fine for an idle.
+ Fire is part of the design and decorative; no smoke, no debris, nothing burning down. Loop ends match.
+5. Flames only; no sparks or smoke.
+6. A hot, valuable letter gently alive, making the player feel warmth and promise.

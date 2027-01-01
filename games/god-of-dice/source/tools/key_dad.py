@@ -17,6 +17,9 @@ def key(f):
         if st[k][4]<140: a[lab==k]=0
     # white or yellow streaks over the green are half green themselves: they go
     pale=((ex>14)&(B+R>170)&(a>.12)).astype(np.uint8); body=cv2.morphologyEx((a>.95).astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5),np.uint8)); near=cv2.dilate(body,np.ones((5,5),np.uint8))>0; a[(pale>0)&~near]=0
+    n,lab,st,_=cv2.connectedComponentsWithStats((a>.12).astype(np.uint8)); big=1+int(np.argmax(st[1:,4])) if n>1 else 0
+    for k in range(1,n): # (speed lines drawn on the green left thin dark threads in the air)
+        if k!=big and (st[k][4]<700 or a[lab==k].mean()<.6): a[lab==k]=0
     edge=cv2.dilate((ex>90).astype(np.uint8),np.ones((7,7),np.uint8))>0; Gn=np.where(edge,np.minimum(Gr,lim+2),Gr); o=np.dstack([B,Gn,R]); m=a[...,None]; e=(a<1)&(a>0); o[e]*=np.minimum(1,a[e])[:,None]; a=a*RUNOUT; m=a[...,None]
     return np.dstack([o*m,a*255]).clip(0,255)      # premultiplied
 def fine(im):
@@ -31,7 +34,12 @@ def crisp(im,want):
 # ON EVERY FRAME (1 Jan 2027, Dylan: "a ton of lag between animations"): ten of his films hold each drawing for two frames, 12 moves a second against the
 # 24 of his rest clip, and stand still for up to 1.8 s before and after the move. tools/between.py draws the frame between two drawings (RIFE, free) in
 # place of the held one; where that one smears (score .25 and up) the held frame is left out, so the move snaps. The still ends go.
+# SIX CLIPS, LIKE GOAT'S (1 Jan 2027, Dylan: "still bad and lagging with after affects ... the same amount of animations as GOAT"): idle, win, bigwin, bonus,
+# letdown, tease. His rest is now two quiet films one after the other (the coat blowing, then a toss of the dice; both start and end in his rest pose):
+# 2 of movement a frame, as Goat's, where the old rest had 6.9. The throw and the whirl at every spin were blurred in the films themselves: gone.
+# BLUR: drawings the film itself smeared; the move snaps over them. SIX: what is made when no name is given.
 import json
+SIX=['idle','win','bigwin','bonus','letdown','tease']; REST=[('idle-calm',0,88),('idle2',1,108)]; BLUR={'bigwin':(18,19),'bonus':(18,19)}
 SCORE=json.load(open(G+'source/between/scores.json')); SMEAR=.25; EDGE=2.2
 def flow(name,F,idx):
     mid={i:s for i,_,s in SCORE.get(name,[])}; out=[]; M={}
@@ -39,6 +47,7 @@ def flow(name,F,idx):
         cap=cv2.VideoCapture(f'{G}source/between/{name}.mkv'); order=sorted(mid)
         for i in order: ok,m=cap.read(); assert ok; M[i]=m
     for i in idx:
+        if i in BLUR.get(name,()): continue
         if i not in mid: out.append(F[i])
         elif mid[i]<SMEAR: out.append(M[i])
     if name=='idle' or name in ('throw','whirl'): return out
@@ -53,13 +62,16 @@ def flow(name,F,idx):
 def run(name):
     global WANT
     rd=subprocess.run(['ffmpeg','-v','error','-i',f'{G}source/film/{name}.mp4','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE).stdout
-    F=np.frombuffer(rd,np.uint8).reshape(-1,H,W,3); idx=KEEP.get(name,lambda n:list(range(n)))(len(F))
-    if name=='idle': idx=idx[:-1]
+    if name=='idle': rd=b''.join(subprocess.run(['ffmpeg','-v','error','-i',f'{G}source/film/{n}.mp4','-vf',f'trim=start_frame={a}:end_frame={b},setpts=PTS-STARTPTS','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE).stdout for n,a,b in REST)
+    F=np.frombuffer(rd,np.uint8).reshape(-1,H,W,3); idx=(lambda n:list(range(n))) if name=='idle' else None; idx=(idx or KEEP.get(name,lambda n:list(range(n))))(len(F))
     F=flow(name,F,idx); idx=range(len(F))
     wr=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgra','-s',f'{OW}x{OH}','-r','24','-i','-','-c:v','libvpx-vp9','-pix_fmt','yuva420p','-b:v','0','-crf','23' if name=='idle' else '26','-deadline','good','-cpu-used','4','-row-mt','1','-auto-alt-ref','0','-an',f'{G}assets/character/{name}.webm'],stdin=subprocess.PIPE)
     k=1.25 if name in ROOM else 1; small=[]
     for j,i in enumerate(idx):
-        o=key(F[i]); q=cv2.warpAffine(o,np.float32([[k,0,(OW-W*k)/2],[0,k,OH-H*k]]),(OW,OH),flags=cv2.INTER_CUBIC).clip(0,255)
+        o=key(F[i]); M_=np.float32([[k,0,(OW-W*k)/2],[0,k,OH-H*k]])
+        if name=='idle': # he breathes and sways from his feet (Goat's rest travels 5% of his height; this film alone 3.3%); nothing of it on the first and last frame
+            t=j/len(idx); up=1+.016*(1-np.cos(2*np.pi*3*t))/2; lean=.017*np.sin(2*np.pi*2*t); foot=OH*.985; M_=np.float32([[1,-lean,lean*foot],[0,up,foot*(1-up)]])@np.vstack([M_,[0,0,1]]).astype(np.float32)
+        q=cv2.warpAffine(o,M_,(OW,OH),flags=cv2.INTER_CUBIC).clip(0,255)
         if name=='whirl': # his coat flares past the canvas: it runs out there too
             e=np.ones(OW,np.float32); e[-40:]=np.linspace(1,0,40)**.8; e[:40]=np.linspace(0,1,40)**.8; q=q*e[None,:,None]
         if WANT is None: WANT=fine(q.astype(np.float32))
@@ -73,5 +85,5 @@ if '--ends' in sys.argv:
     for n in SCORE:
         rd=subprocess.run(['ffmpeg','-v','error','-i',f'{G}source/film/{n}.mp4','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE).stdout; F=np.frombuffer(rd,np.uint8).reshape(-1,H,W,3); print(len(flow(n,F,KEEP.get(n,lambda n:list(range(n)))(len(F)))))
     sys.exit()
-names=['idle']+[n for n in sys.argv[1:] if n!='idle'] if sys.argv[1:] else ['idle']+[f[:-4] for f in sorted(os.listdir(G+'source/film')) if f.endswith('.mp4') and f not in('hand.mp4','idle-calm.mp4','idle.mp4')]
+names=['idle']+[n for n in sys.argv[1:] if n!='idle'] if sys.argv[1:] else SIX
 L={n:run(n) for n in names}; print('clipLengths',L)

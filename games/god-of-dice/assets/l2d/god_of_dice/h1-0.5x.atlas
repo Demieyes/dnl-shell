@@ -1,0 +1,13 @@
+h1-0.5x.webp
+size:256,356
+filter:Linear,Linear
+00_crown
+bounds:2,2,249,175
+offsets:0,-0.5,249,174.5
+01_body
+bounds:2,193,161,162
+rotate:90
+02_lids
+bounds:180,193,116,62
+offsets:0,0,115.5,62
+rotate:90

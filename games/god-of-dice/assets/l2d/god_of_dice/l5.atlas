@@ -1,0 +1,10 @@
+l5.webp
+size:496,636
+filter:Linear,Linear
+00_moss_back
+bounds:2,499,226,135
+01_body
+bounds:2,2,481,492
+rotate:90
+02_moss
+bounds:244,499,226,135

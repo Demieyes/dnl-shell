@@ -1,0 +1,6 @@
+1. A teal die with an angry, fanged Medusa face and green snakes for hair, looping. F0-F24: cube and snakes rise and lean slightly left, tallest about F20-F24. F28-F52: it sinks back down. F52-F72: lowest, leaning slightly right. F60: eyes are fully shut (a blink; open at F56 and F64). F72-F84: returns to the start. The snakes mostly ride along with the cube, with small differences of their own between heads. Their mouths and tongues do not clearly open, close or flick.
+2. Menacing, calm, watchful; slow breathing.
+3. Idle of a high-value character symbol while the reels are at rest.
+4. No gaps, doubles or cut parts seen; the blink is clean, with proper closed lids. The snakes do not writhe much independently, so the hair reads as one stiff clump on a slow sway; at 110-180 px the sway is only a few pixels and the blink is the only clearly noticeable event. Thin pink lines show behind the lower right snake in all frames (rim light or a tongue, hard to tell); too small to matter at game size. Start and end match, so the loop looks clean. Fangs are mildly scary, not violent.
+5. None.
+6. That a dangerous creature is alive and watching them.

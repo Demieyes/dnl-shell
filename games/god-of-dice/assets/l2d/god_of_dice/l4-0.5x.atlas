@@ -1,0 +1,10 @@
+l4-0.5x.webp
+size:228,364
+filter:Linear,Linear
+00_body
+bounds:2,2,224,241
+offsets:0,-0.5,224,240.5
+01_leaf
+bounds:2,259,101,109
+offsets:0,0,100.5,109
+rotate:90

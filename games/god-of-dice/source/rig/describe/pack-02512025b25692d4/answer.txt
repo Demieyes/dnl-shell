@@ -1,0 +1,10 @@
+1. A green die with a big gold "J" and a laurel sprig with five leaves at the top left corner. Only the sprig moves. F0-F2: it swings up and back (peak F2). F3-F6: it drops forward to the right, below rest (lowest about F5-F6). F7-F10: small swing back up. F11-F17: settles to F0. Cube and letter are still.
+2. Light, springy, cheerful; a friendly little nod.
+3. A card-rank symbol (the Jack) landing or a small win accent.
+4. Faults:
+ - Clean: the stem stays fixed at the cube's corner; I see no gaps, cuts, or doubling.
+ - The sprig turns almost as one stiff piece; the leaves barely lag. Minor, not noticeable at game size.
+ - The swing is modest. At game size it is visible as a quick flick of the leaves, but the green leaves on a green cube lower the contrast.
+ - No violence, smoke, fire, or debris.
+5. No particles.
+6. To give the player a light, fresh little wave of victory when the J lands.

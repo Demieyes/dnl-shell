@@ -1,0 +1,12 @@
+s.webp
+size:488,868
+filter:Linear,Linear
+00_straps
+bounds:2,2,481,248
+01_body
+bounds:2,266,452,325
+02_head
+bounds:2,607,284,256
+03_front
+bounds:302,607,248,169
+rotate:90

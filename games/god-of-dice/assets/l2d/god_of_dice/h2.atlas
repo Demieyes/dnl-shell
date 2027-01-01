@@ -1,0 +1,14 @@
+h2.webp
+size:356,1432
+filter:Linear,Linear
+00_snakes_back
+bounds:2,2,498,351
+rotate:90
+01_body
+bounds:2,1030,281,294
+rotate:90
+02_snakes
+bounds:2,516,498,351
+rotate:90
+03_lids
+bounds:2,1327,207,102

@@ -1,0 +1,13 @@
+1. A blue die with a big gold letter K and a little curling wave with white bubbles at its lower right corner (a King card symbol with a sea theme). It idles.
+ - F0-F26: the die stretches up very slightly and its top leans a little to the left.
+ - F26-F48: settles down (lowest about F44-F48).
+ - F48-F84: top leans a little to the right (about F60-F64), then returns to the start; F84 matches F0.
+ - Meanwhile the wave rocks back and forth, about twice or more in the loop: it pushes up/right (about F4, F20, F40, F52-F56, F72-F76) and drops back (about F0, F14-F16, F30, F48, F62). The bubbles ride with it.
+ The K does not move on its own; the bottom left stays planted.
+2. Calm, buoyant, gentle.
+3. Idle loop of a card symbol resting on the reels.
+4. Small fault: the round bubbles get squashed into slanted ovals and back as the wave rocks. Flattest about F4, F36-F44 and F72-F80; tall ovals about F28-F32. Worst is the top bubble at F40 and F76. At 110-180 px that bubble is only some 6-9 px wide, so a player might just catch it as a soft wobble; it would not read as an error.
+ The wave is bent as one shape instead of flowing (no water running along it), which is a little stiff. Overall motion is small: the wave rocking is faintly visible at game size, the die's stretch and lean barely.
+ Nothing cut off or floating wrongly, loop closes. No violence, smoke, fire or debris.
+5. The white balls read as water droplets/foam bubbles next to the wave. They stay with the wave; none fly off.
+6. That the symbol is calmly alive, with a bit of sea in it.

@@ -1,0 +1,6 @@
+1. A pink one-eyed demon/ogre die with a horn, tusks, pointed ears and a gold hoop earring. Only the earring moves. F0-F3: it swings out to the right, furthest about F1-F3. F4-F7: it swings in to the left, furthest about F6. F8-F13: a smaller swing back to the right. F14-F17: settles. I can see no movement in the cube, horn, eye, ears or mouth.
+2. Grumpy and heavy, almost a statue; the earring adds a small light jingle.
+3. A small settle after the symbol lands, or a little idle accent.
+4. The hoop stays attached to the ear and there are no gaps or doubles. The main weakness is that the character itself is frozen: no blink, no bounce. At 110-180 px the earring travels about 4-7 px, so it is just noticeable if you look at it and easy to miss; at a glance the symbol may read as a still picture.
+5. None.
+6. A small touch of life and weight on a grumpy monster.

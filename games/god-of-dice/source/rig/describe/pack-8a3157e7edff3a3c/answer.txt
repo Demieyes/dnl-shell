@@ -1,0 +1,6 @@
+1. A blue die with a large gold letter K and a small curling wave with white droplets at the lower right corner. F0-F3: the cube squashes down and widens while the wave and drops swing up and out. F4-F8: the cube springs up tall, tallest about F7-F8, as the wave pulls back in and the drops dip closer to the crest. F9-F12: cube drops back and the drops bob up again. F13-F24: small settle, then still.
+2. Bouncy, fresh, solid.
+3. A card-rank symbol landing on the reel, or a short win.
+4. No gaps, cut-offs or doubles. The drops deform into ovals: tall at F5-F6, flattened at F8, tall again at about F11-F12. This is clear when zoomed in, hardly visible at game size, and passes as normal squash. The drops keep their places and never leave the wave, so it is a wobble of one picture and not a real splash. At 110-180 px the cube bounce is visible; the wave's own motion is small but can be seen around F2-F5.
+5. White drops and wave read as water and sea foam.
+6. A lively splash as the symbol lands.

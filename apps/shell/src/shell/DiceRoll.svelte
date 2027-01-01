@@ -95,6 +95,7 @@
 		amount = null;
 		leaving = false;
 		filmOn = start < FLASH;
+		diceStage.hand = filmOn;
 		clip = 'polygon(0 0,0 0,0 0)';
 		if (video && filmOn) {
 			video.currentTime = start / 1000;
@@ -291,6 +292,7 @@
 			once('slam', slam, () => audio.fx('multup', 1.1));
 			if (t >= FLASH && filmOn) {
 				filmOn = false;
+				diceStage.hand = false; // (the character, out of sight while the hand is up, comes back)
 				clip = 'none';
 				video?.pause();
 			}
@@ -311,6 +313,7 @@
 			video?.pause();
 			canvas?.getContext('2d')?.clearRect(0, 0, 9999, 9999);
 			filmOn = false;
+			diceStage.hand = false; // (the character, out of sight while the hand is up, comes back)
 			figure = null;
 			amount = null;
 			naming = 0;

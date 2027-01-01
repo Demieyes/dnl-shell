@@ -1,0 +1,15 @@
+h3-0.5x.webp
+size:356,208
+filter:Linear,Linear
+00_body
+bounds:2,2,208,191
+offsets:0,-0.5,208,190.5
+01_horn
+bounds:226,109,65,96
+offsets:0,-0.5,65,95.5
+02_ring
+bounds:307,109,45,57
+offsets:0,0,44.5,57
+03_lids
+bounds:226,2,123,91
+offsets:0,0,122.5,91

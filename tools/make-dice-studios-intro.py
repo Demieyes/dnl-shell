@@ -21,6 +21,13 @@ def big(n, w):
     soft = cv2.GaussianBlur(im, (0, 0), 4)
     return np.clip(im + 1.3 * (im - soft), 0, 255)
 
+def clean(n, w):
+    """his small GIF made smooth: dots of its 256 colours and jagged steps out first, then enlarged and its edges drawn tight again"""
+    im = cv2.imread(f'{tmp}/s{n:04d}.png'); im = cv2.bilateralFilter(im, 5, 28, 1.6)
+    im = cv2.resize(im, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC).astype(np.float32); im = cv2.GaussianBlur(im, (0, 0), 2.6)
+    im = np.clip(im + 1.9 * (im - cv2.GaussianBlur(im, (0, 0), 5)), 0, 255)
+    return cv2.resize(im, (w, round(im.shape[0] * w / im.shape[1])), interpolation=cv2.INTER_AREA)
+
 def words():
     im = Image.new('RGBA', (900, 150)); dr = ImageDraw.Draw(im); x = 60
     for c in 'STUDIOS':
@@ -33,12 +40,11 @@ W = words()
 def put(fr, im, cx, cy, s):
     im = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); h, w = im.shape[:2]; x, y = int(cx - w / 2), int(cy - h / 2)
     a = im[..., 3:] / 255; fr[y:y + h, x:x + w] = fr[y:y + h, x:x + w] * (1 - a) + im[..., :3] * a
-N = 135
+N = 135; SIZE = .56   # of the old, screen-filling size: enlarged 3.9 times it looked pixelated (Dylan, 1 Jan 2027)
 for i in range(N):
-    fr = np.zeros((1080, 1920, 3), np.float32); b = big(i + 6, 1920)
-    fr[:1040] = b[40:1080]                                  # up a little, clear of the shell's loading bar
+    fr = np.zeros((1080, 1920, 3), np.float32); w = round(1920 * SIZE); b = clean(i + 6, w); h = b.shape[0]; x0, y0 = (1920 - w) // 2, 560 - h // 2; fr[y0:y0 + h, x0:x0 + w] = b
     p = min(1, max(0, (i - 76) / 10))
-    if p: put(fr, W, 960, 870, max(.05, 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2))
+    if p: put(fr, W, 960, 760, SIZE * max(.05, 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2))
     fr *= 1 - max(0, (i - 122) / 12)
     cv2.imwrite(f'{tmp}/o{i:04d}.png', fr)
 os.makedirs(f'{d}/assets/titles', exist_ok=True)

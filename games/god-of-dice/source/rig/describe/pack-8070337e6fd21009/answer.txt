@@ -1,0 +1,6 @@
+1. A purple die with a large gold letter Q and two yellow lightning bolts, a larger one at the top left and a small one at the bottom right; looping. F0-F24: the cube slowly rises and leans a little left; the top left bolt grows sharply at about F11-F12, shrinks at F14-F16, and grows again at about F19-F20. F24-F44: slow sink. F39-F48: the small lower bolt grows slightly, much less obviously. F48-F72: lowest, leaning a little right. F72-F84: back to the start.
+2. Calm with a little electric twitch; charged.
+3. Idle of a card-rank symbol.
+4. No gaps, doubles or cut parts. The double jump of the upper bolt reads as an electric pulse; it is a change of size only, with no flash of light. A tiny black spur sticks out at the bottom tip of the lower bolt in every key frame examined, clearest at F39-F47; seen only zoomed in, not at game size. At 110-180 px the upper bolt's pulse is visible, the lower bolt's barely, and the cube's sway is only a few pixels.
+5. No particles; the bolts read as cartoon lightning.
+6. That the symbol is charged and ready to go off.

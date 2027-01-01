@@ -12,7 +12,7 @@ export default {
 	id: 'god-of-dice',
 	studio: 'dice-studios',
 	title: 'God of Dice',
-	version: '0.3.2',
+	version: '0.4.0',
 
 	questionnaire: {
 		character: 'The God of Dice: a tall man in a burnt orange coat with an ivory dice for a head, one glowing red pip for an eye, an amber dice floating over his palm',
@@ -38,21 +38,22 @@ export default {
 	},
 	glass: { color: '#260c24', alpha: 0.93 },
 	diceRoll: true,
-	board: { kind: 'tumble', bombs: { label: 'DICE' }, signUp: 0.2, signSize: 0.72, landBounce: 0.2, flyColor: 0xffb01e, winHold: 1600, shadows: true,
+	board: { kind: 'tumble', l2d: 'god_of_dice', l2dRest: true, bombs: { label: 'DICE' }, signUp: 0.2, signSize: 0.72, landBounce: 0.2, flyColor: 0xffb01e, winHold: 1600, shadows: true,
 		calmWin: { acts: true, ground: 'shock', blast: { H1: 'flame', H2: 'die', H3: 'die', H4: 'bolt', L1: 'flame', L2: 'drop', L3: 'bolt', L4: 'die', L5: 'die' }, below: 300, hold: 900, dim: 0.5, amount: 0.62, pop: { H1: 0xffb51f, H2: 0x1fc9a4, H3: 0xe83a8c, H4: 0xdfe6ff, L1: 0xf0402a, L2: 0x3aa0ff, L3: 0xa85cff, L4: 0x86d63a, L5: 0xb9b9c8, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
 		tease: true, teaseEarly: 1, symbolScale: { H1: 1.02, H2: 1.02, H3: 0.98, H4: 1.02, S: 1.08, L1: 0.96, L2: 0.96, L3: 0.96, L4: 0.94, L5: 0.94 } },
 
-	character: { side: 'right', scale: 1.02, shift: 0.05, canvas: [864, 1512], portrait: true, portraitScale: 1.25, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['boom', 'dance', 'idle2', 'idle3', 'idle4', 'grab', 'throw', 'whirl'], spinBeats: ['throw', 'idle4', 'whirl', 'idle3'], beatsInBonus: true, clipLengths: { bigwin: 4542, bonus: 4375, boom: 4000, dance: 4042, grab: 2000, idle: 4792, idle2: 4417, idle3: 1833, idle4: 2083, letdown: 4625, tease: 4667, throw: 2083, whirl: 2125, win: 3167 } },
+	character: { side: 'right', scale: 1.02, shift: 0.05, canvas: [864, 1512], portrait: true, portraitScale: 1.25, clipMs: 5167, tap: true, handOver: true, clipRest, cut: true, // six clips and never two of him at once, as Goat (1 Jan 2027)
+		 clipLengths: { idle: 8125, win: 3167, bigwin: 4500, bonus: 4292, letdown: 4625, tease: 4667 } },
 	titleScreen: { caps: 'symbol:S', signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 5 }, filmsTop: 68, heroScale: 0.92, films: true, filmsColumn: true, filmsWide: '21vw', filmsAspect: '5 / 4' },
 	tease: { style: 'blaze', clears: true, color: 0xff7a1a, fire: { src: 'decor/fire.webp', frames: 32, size: [192, 384], fps: 24 } },
 	bonusStart: { style: 'storm' },
-	cardScene: { glow: '#ff8a2e', bright: true, clips: { start: 'bonus', end: 'dance' } },
+	cardScene: { glow: '#ff8a2e', bright: true, clips: { start: 'bonus', end: 'bigwin' } },
 	wipe: { dice: true }, // into and out of the bonus: a giant dice rolls the next scene in (shell/DiceWipe.svelte)
 	entrance: { style: 'storm' },
 	digits: { width: 4679, height: 200, glyphs: { 0: [1, 22, 157, 150], 1: [170, 22, 107, 150], 2: [289, 22, 157, 150], 3: [458, 22, 149, 150], 4: [619, 22, 144, 150], 5: [775, 22, 147, 150], 6: [934, 22, 146, 150], 7: [1092, 22, 153, 150], 8: [1257, 22, 141, 150], 9: [1410, 22, 141, 150], '.': [1563, 121, 56, 51], ',': [1627, 127, 62, 72], x: [1697, 73, 141, 99], '+': [1850, 49, 114, 109], '$': [1976, 21, 154, 152], '€': [2142, 22, 171, 150], '£': [2325, 22, 150, 150], '¥': [2487, 22, 153, 150], A: [2652, 22, 165, 150], C: [2829, 22, 145, 150], X: [2986, 22, 215, 150], M: [3213, 22, 187, 150], R: [3412, 22, 159, 150], S: [3583, 22, 160, 150], G: [3755, 22, 165, 150], U: [3932, 22, 168, 150], D: [4112, 22, 176, 150], T: [4300, 22, 177, 150], B: [4489, 22, 175, 150] } },
 	hud: { plank: 'bar', accent: '#ffb51f', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'fate'], tones: ['#260c24', '#4a1a42', '#f0600c', '#ffb51f'], frame: ['#ffb51f', '#e07a10', '#ffe9b0'] } },
 	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, livingBoard: true, litCharacter: true, keepSpins: true },
-	winShow: { toss: ['S', 'H1', 'H2', 'H3', 'H4'], hero: ['bigwin', 'dance'], flat: ['#ff7a14', '#ffb51f'] },
+	winShow: { toss: ['S', 'H1', 'H2', 'H3', 'H4'], hero: ['bigwin', 'win'], flat: ['#ff7a14', '#ffb51f'] },
 	uiFont: 'racing-sans-one', // a slanted action face everywhere the shell writes Titan One (vite.config.js)
 	labelFont: 'Titan One',
 	skin: 'anime', // slashed shapes and split colours on the bar, the menu and the cards (shell/anime.css)

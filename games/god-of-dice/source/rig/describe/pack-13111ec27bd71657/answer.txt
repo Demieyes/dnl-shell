@@ -1,0 +1,12 @@
+1. A teal die with a fierce fanged face, yellow slit eyes and a head of green snakes: a Medusa die. A very quick, small one-shot.
+ - F0-F3: the snakes dip and lean to the left, the lower-left snake head pushing out furthest; the die barely moves (a hair shorter).
+ - F3-F7: the snakes swing back up and past their start to the right, the lower-left head tucking in toward the die; the die stretches a touch.
+ - F7-F13: they settle back; F13-F17 is practically still, ending as at F0.
+ The face does not change: no blink, no mouth or eye movement that I can see. The snakes do not open or shut their mouths.
+2. Light, quick, a little twitch; the look is menacing but the move is mild.
+3. The symbol landing on the reels (a small settle as the reel stops), or a brief acknowledgment.
+4. Motion is very small. The snakes shift only a few pixels, all in the same direction at nearly the same time; the left and lower-left snakes are the clearest. At 110-180 px it would read as a slight jiggle of the hair at most, and many players would not notice it.
+ Tiny fault: around F2-F5 the left snake's yellow neck slides down over the die's top-left edge and covers its white highlight and outline, leaving a small nick in the edge (worst F3). About 1-2 px; not visible at game size.
+ The lower-left snake head is a bit squeezed narrower at F7; not noticeable at game size. Nothing cut off, doubled or floating. Snakes with fangs are menacing but no violence, smoke, fire or debris.
+5. No particles.
+6. That a dangerous character has just dropped into place and is alert.

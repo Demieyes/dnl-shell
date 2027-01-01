@@ -1,0 +1,12 @@
+1. A red die with a big gold letter A and a crest of cartoon flames along its top-left edge (an Ace card symbol). One quick squash-and-stretch.
+ - F0-F3: the die squashes down; the flames lag and stay up, so they look taller and their base is uncovered.
+ - F4-F7: it springs up past normal height, tallest about F5-F8, the big flame tip reaching its highest.
+ - F8-F14: drops slightly under normal (F13-F14); F15-F19 recovers; F19-F24 practically still, ending as at F0.
+ The letter moves with the die. The bottom stays planted.
+2. Solid, punchy, energetic; a short thud with a flick of flame.
+3. The symbol landing on the reels at reel stop.
+4. Squash and rebound are visible but small at 110-180 px (a few pixels); the flame lag is subtle.
+ Tiny faults: at F2-F4 the uncovered base of the flames (under the big flame) shows a dull, streaky red-brown band that looks smeared; about 2-3 px, practically not visible at game size. The black outline where the flames meet the die is broken into small dashes in most frames, including F0; not visible at game size.
+ The flames do not flicker, they only bob and stretch as a shape: slightly stiff, acceptable in 0.8 s. The flames are plainly fire, but stylised decoration attached to the die; no smoke, debris or violence. Nothing cut off or floating.
+5. No loose particles; only the attached flame crest, which reads as cartoon fire.
+6. That a hot, valuable card has just slammed into place.

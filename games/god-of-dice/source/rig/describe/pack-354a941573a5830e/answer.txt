@@ -1,0 +1,6 @@
+1. A BONUS symbol: a cream die with a glowing red pip as the "head" in the upturned collar of an orange coat, with dark straps behind and a gold BONUS sign in front; looping. F0-F24: the die rises out of the collar and tips left, and the coat and sign tilt slightly with it. F28-F48: it sinks back. F52-F72: the die sits lowest in the collar and tips right. F76-F84: back to the start. The straps drift a little. The sign hardly moves. I cannot see the red pip clearly pulse.
+2. Mysterious, cool, calm, a bit playful, like a faceless figure tilting its head.
+3. Idle of a bonus/scatter symbol waiting on the reels.
+4. No open gap between die and collar: the collar covers the join at all pictured frames. Tiny black outline nubs stick out where the lower right strap meets the collar edge (all key frames, clearest F0, F43, F60); only visible zoomed in, not at game size. The motion is a slow even sway, slightly mechanical. At 110-180 px the die's rise and tilt is visible but gentle; strap and sign movement is barely visible. The red dot could look like a robot eye or a laser dot, not violent.
+5. No particles; only a steady soft red glow around the pip.
+6. Curiosity: something special is waiting here.

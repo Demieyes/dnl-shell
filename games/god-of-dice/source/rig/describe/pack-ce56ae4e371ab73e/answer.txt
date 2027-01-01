@@ -1,0 +1,10 @@
+1. A green die with a big gold letter J and a laurel / leafy sprig on the top left corner. Calm loop: it rises and leans left to about F20-F28, sinks and leans right to about F56-F72, back by F84. The sprig lifts upright (about F12-F24) and droops to the right, flatter over the die, about F56-F72. The J moves only with the die.
+2. Calm, fresh, gentle, unhurried.
+3. Idle of a card symbol between spins.
+4. Faults:
+ - The sprig turns almost as one piece from its stem; I cannot see leaves moving separately. At game size it is a visible soft nod (several px at the tip), plausible as a breeze.
+ - The body sway is a smooth, even rocking, slightly mechanical; fine for an idle.
+ - Green sprig on green die: low contrast, so its movement over the die shows mostly at the outline above the die.
+ No gaps, cut parts, doubles or flicker found. Loop ends match.
+5. No particles.
+6. A breath of calm nature that makes the player feel relaxed while waiting.

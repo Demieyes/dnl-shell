@@ -1,0 +1,12 @@
+l1-0.5x.webp
+size:400,252
+filter:Linear,Linear
+00_flame_back
+bounds:227,2,168,116
+offsets:0,0,167.5,116
+01_body
+bounds:2,2,209,209
+offsets:0,-0.5,208.5,208.5
+02_flame
+bounds:227,134,168,116
+offsets:0,0,167.5,116

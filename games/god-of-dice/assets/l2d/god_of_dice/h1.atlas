@@ -1,0 +1,11 @@
+h1.webp
+size:504,692
+filter:Linear,Linear
+00_crown
+bounds:2,2,498,349
+01_body
+bounds:2,367,322,324
+rotate:90
+02_lids
+bounds:342,367,231,124
+rotate:90

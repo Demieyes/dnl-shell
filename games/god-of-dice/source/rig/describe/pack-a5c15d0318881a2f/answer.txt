@@ -1,0 +1,11 @@
+1. A pink one-eyed monster die (cyclops) with a horn, two tusks, small ears and a gold earring. A calm loop: it rises and leans slightly left to about F24-F28, sinks and leans right to about F50-F56, then returns by F84. The gold ring swings on the ear (inward about F24-F32, out to the right about F48-F60). It blinks around F52: eye fully shut there, open at F48 and F56. Mouth never moves.
+2. Heavy, grumpy, calm; breathing and waiting.
+3. Idle on the reel between spins.
+4. Faults:
+ - At F52 the closed eye is one thick curved black line on a big plain pink lid, and it looks like a wide smiling mouth above the real mouth. Visible at game size, but only for a few frames; most would take it as a blink. The lid is flat and smoother than the faceted face around it.
+ - The strips show every 4th frame only, so I cannot judge how the lid closes and opens.
+ - The body sway is small and even (a few px at game size); slow breathing, a bit mechanical, but acceptable for an idle.
+ - Horn moves with the head; I cannot see any separate horn motion.
+ No gaps, doubles or cut parts found; ring stays threaded in the ear. Loop ends match.
+5. No particles.
+6. A grumpy brute is alive and watching, so the player feels the reels have character.

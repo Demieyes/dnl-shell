@@ -1,0 +1,10 @@
+1. A white die with a sly smirking blue-eyed face in a gold winged helmet with a blue gem (Hermes/Mercury). The wings dip outward F1-F3 (lowest F2), flick up and in F4-F7 (highest F6), dip slightly again about F9-F11, and are still from F13. Helmet, cube and face do not move at all.
+2. Light, quick, cocky.
+3. Landing on the reel, or a small acknowledgement.
+4. Faults:
+ - Each wing turns as one stiff piece; feathers do not fan or trail. The flap is clear at game size (big tip moves up to about 10 px); the stiffness is slightly visible.
+ - Face and helmet are frozen during the flap. Visible at game size as a slightly "stuck-on wings" feel.
+ - At F1-F3 the lowest small feather of the right wing slides over the cube's top right edge and covers a bit of the pink rim. 1-2 px: not visible at game size.
+ No gaps at the wing roots, no doubles, no flicker.
+5. No particles.
+6. One quick wing-flick gives the player a feeling of speed and cheeky confidence.

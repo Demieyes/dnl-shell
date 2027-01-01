@@ -1,0 +1,11 @@
+l3.webp
+size:472,648
+filter:Linear,Linear
+00_body
+bounds:2,2,467,473
+01_bolt_l
+bounds:2,491,152,223
+rotate:90
+02_bolt_r
+bounds:241,491,109,159
+rotate:90

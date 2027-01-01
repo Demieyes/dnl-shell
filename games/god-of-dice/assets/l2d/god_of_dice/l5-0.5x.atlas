@@ -1,0 +1,12 @@
+l5-0.5x.webp
+size:248,336
+filter:Linear,Linear
+00_moss_back
+bounds:2,264,113,68
+offsets:0,-0.5,113,67.5
+01_body
+bounds:2,2,241,246
+offsets:0,0,240.5,246
+02_moss
+bounds:131,264,113,68
+offsets:0,-0.5,113,67.5

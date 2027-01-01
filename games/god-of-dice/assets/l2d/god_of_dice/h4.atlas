@@ -1,0 +1,11 @@
+h4.webp
+size:732,404
+filter:Linear,Linear
+00_body
+bounds:2,2,363,389
+01_wing_l
+bounds:600,2,127,231
+02_wing_r
+bounds:381,2,203,288
+03_lids
+bounds:381,306,228,93
