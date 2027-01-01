@@ -27,7 +27,7 @@
 	const context = getContext();
 	const upright = $derived(['portrait', 'tablet'].includes(context.stateLayoutDerived.layoutType()));
 	const picture = $derived(assetUrl(`background.${lively && bonus ? 'bonus' : 'base'}${upright ? '.portrait' : ''}`));
-	const soft = $derived(softPicture(picture));
+	const soft = $derived(lively?.sharp ? undefined : softPicture(picture));
 	const motes = Array.from({ length: 14 }, (_, index) => ({
 		left: (index * 43 + 9) % 100,
 		top: (index * 67 + 13) % 100,
@@ -38,7 +38,7 @@
 </script>
 
 <div class="backdrop" aria-hidden="true">
-	{#if picture}<div class="picture" class:lively class:bright={lively?.bright} class:soft={Boolean(soft)} style:background-image="url({soft ?? picture})"></div>{/if}
+	{#if picture}<div class="picture" class:lively class:bright={lively?.bright} class:sharp={lively?.sharp} class:soft={Boolean(soft)} style:background-image="url({soft ?? picture})"></div>{/if}
 	{#if lively}<div class="vignette" class:bright={lively.bright} style:--glow={lively.glow}></div>{/if}
 	{#if clipUrl && noAlphaVideo}
 		<img class="figure film" class:left={lively?.left} class:upright src={clipUrl} alt="" draggable="false" />
@@ -75,6 +75,8 @@
 	.picture.soft.soft.soft { filter: none; }
 	.picture.lively { filter: blur(max(0.7vmin, 4px)) brightness(0.62) saturate(1.05); }
 	.picture.lively.bright { filter: blur(max(0.5vmin, 3px)) brightness(0.92) saturate(1.12); }
+	/* (game.cardScene.sharp: the scene as painted, only a little darker; Dylan does not want blurred scenes) */
+	.picture.lively.sharp { inset: 0; filter: brightness(0.8); }
 	.vignette.bright { opacity: 0.55; }
 	.vignette {
 		position: absolute;

@@ -468,3 +468,11 @@ spins; characters who act with their face. They also found that their own measur
 - **One win sound a spin** (`audio.oneWin`): none again as the round closes.
 - **Her clips on one canvas** (`character.film`, shell/CharacterFilm.svelte) in a new game: no gap or late start between two clips.
 - **Nothing is drawn or loaded for the first time in the middle of a spin** (numbers, pictures): `node tools/profile-spin.mjs` shows the stalls.
+
+## Rule 24: Full Service, harsh review (31 Dec 2026)
+
+- **No see-through fades between two full scenes**: the game's own thing carries the change across the screen (two pictures on top of each other read as a fault). `game.foam` gives the squeegee.
+- **Signs, screens and labels in the scene are never empty.**
+- **Things with a flat side do not tumble** (foam, clouds, smoke): they float upright.
+- **A card says each fact once**, and the info page wears the game's own colours (`game.hud.deck.tones`).
+- **The review looks at the free spins and a great win themselves** (`tools/review/capture.mjs` now plays past the start card and calls up a great win).

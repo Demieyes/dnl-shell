@@ -9,6 +9,7 @@
 	import { stateShellDerived, type Overlay } from './stateShell.svelte';
 	import { audio } from './audio';
 	import Backdrop from './Backdrop.svelte';
+	import Squeegee from './Squeegee.svelte';
 	import LogoArt from './LogoArt.svelte';
 
 	type Props = { overlay: Extract<Overlay, { type: 'title' }> };
@@ -32,6 +33,9 @@
 	const useLogo = $derived(props.overlay.name.trim().toLowerCase() === game.title.trim().toLowerCase() && Boolean(assetUrl('title.logo')));
 	const symbol = assetUrl(`symbol.${game.bonus.triggerSymbol}`);
 	const symbols = $derived(props.overlay.retrigger ? 0 : Math.min(props.overlay.symbols ?? 3, sauce ? 6 : 5));
+
+	// (the number of free spins stands large above it: the line does not say it again, and never breaks inside one of its parts)
+	const lineParts = $derived((props.overlay.line ?? '').split(' · ').filter((part) => !/^\d+ free spins$/i.test(part)));
 
 	// A short guard so the press that landed the bonus cannot also dismiss the card.
 	let ready = $state(false);
@@ -77,7 +81,8 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="start" class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} class:storm class:broadside class:blizzard class:sauce style:--drip={game.bonusStart?.drip} onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
+<Squeegee>
+<button class="start" class:still={Boolean(game.foam)} class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} class:storm class:broadside class:blizzard class:sauce style:--drip={game.bonusStart?.drip} onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
 	<Backdrop figure="start" bonus />
 	{#if look}<div class="wash" style:background={look.light} aria-hidden="true"></div>{/if}
 	{#if storm}
@@ -160,11 +165,12 @@
 			</div>
 		{/if}
 		<p class="count"><b class="spins">{props.overlay.retrigger ? '+' : ''}{props.overlay.spins}</b> {props.overlay.spinsLabel ?? 'free spins'}</p>
-		{#if props.overlay.line && !props.overlay.retrigger}<p class="line">{props.overlay.line}</p>{/if}
+		{#if props.overlay.line && !props.overlay.retrigger}<p class="line">{#each lineParts as part}<span>{part}</span>{' '}{/each}</p>{/if}
 	</div>
 	{/if}
 	<span class="tap" class:ready>Press to continue</span>
 </button>
+</Squeegee>
 
 <style>
 	.wash { position: absolute; inset: 0; animation: fade 420ms ease both; }
@@ -193,6 +199,7 @@
 	@media (orientation: landscape) { .road .big, .road .box, .road .tap { translate: -24vw 0; } .road .box { max-width: 46vw; --c: calc(min(44vw, 60vh, 560px) / 100); } }
 	@media (orientation: portrait) { .start.road .tap { left: 0; right: 0; width: auto; } }
 	@media (orientation: portrait) { .cast .big { --g: min(1.85vw, 1.6vh); } .cast .big, .cast .box { margin-top: -30vh; } .cast .opens { max-width: 82vw; box-sizing: border-box; text-align: center; text-wrap: balance; } .cast .tap { left: 5vw; right: auto; width: 38vw; bottom: 7vh; line-height: 1.3; z-index: 2; } }
+	.line span { display: block; }
 	.suds { position: absolute; left: -7%; right: -7%; top: calc(-13 * var(--c)); height: calc(20 * var(--c)); z-index: 1; display: flex; justify-content: space-between; }
 	.suds img { width: 26%; height: auto; align-self: flex-start; margin: 0 -3%; translate: 0 calc(var(--i) * var(--i) * 0.4% - var(--i) * 2%); animation: puff 620ms calc(120ms + var(--i) * 70ms) cubic-bezier(0.3, 1.7, 0.4, 1) both, heave 3.2s calc(700ms + var(--i) * -430ms) ease-in-out infinite alternate; }
 	@keyframes puff { from { transform: scale(0) rotate(-20deg); } }
@@ -545,4 +552,5 @@
 	@keyframes land {
 		from { transform: scale(0.5) translateY(4vh); opacity: 0; }
 	}
+	.still { animation: none; } /* (the squeegee brings it in: no fade) */
 </style>

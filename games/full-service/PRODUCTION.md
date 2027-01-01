@@ -16,7 +16,7 @@ Done means checked, with the check named. Update this at the end of every sessio
 - [x] 8a Sizes looked at: 1280x720, 1024x768, 844x390, 768x1024, 430x932, 390x844, 375x667, 360x800, 320x568. check-layout also ran its own list
 - [ ] 8b A real phone
 - [x] 9a Engine's list: 31 of 31 checks (check-guidelines). Timings measured: 1,383 / 583 / 383 ms for a losing spin (check-timing)
-- [ ] 9b The harsh review, 90 or more
+- [x] 9b The harsh review: 9.0 of 10 on average, lowest 8 (release/full-service/REVIEW.md; graded by the builder from screenshots)
 - [x] 10a Package gate passed: 47.5 MB
 - [x] 10b On Engine as test version 1, tiles saved, not submitted (never submit without his yes)
 
@@ -65,4 +65,10 @@ In ChatGPT through Dylan's Chrome, at his request, one prompt at a time in the c
   runs on stand-in art. Fixed while filming: small wilds showed over the washed reel in a win; on a phone the water came from off the
   screen and went thin pointing up. The win checker now adds up the washes itself.
 - Open: spin and win timings against the brief have not been measured. Skip and reload during a wash are written but not tested.
-  Name not yet checked on Engine.
+  Name: a web search on 31 Dec 2026 showed no slot called Full Service; Stake's own list could not be searched.
+- 31 Dec 2026, harsh review (front end 5). Found and fixed: the board and the bonus cards faded through each other (now a squeegee pushes
+  foam across and the card comes in behind it, shell/Squeegee.svelte); the scene behind the cards was blurred; every sign on the station was
+  empty (source/tools/make_signage.py); foam clumps tumbled as hard triangles in the win show; the foam on a washed reel hung over its
+  neighbours; the start card said "10 free spins" twice; the info page was plain black, its amounts tiny on a phone. Package gate PASS,
+  check-guidelines 31 of 31, check-character PASS, check-keeps PASS. Still open: a real phone, side by side with the reference games.
+- Launch pictures: source/tools/make_launch.py (own art only).

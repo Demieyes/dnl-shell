@@ -50,7 +50,10 @@ if (tease) {
 	await page.getByRole('button', { name: /spin/i }).first().click();
 	await burst(page, 'tease', 6, 700);
 	// it lands the bonus: the trigger, the transition and the bonus scene
-	await burst(page, 'bonus', 8, 1500);
+	await burst(page, 'bonus', 3, 1500);
+	// past the start card, so the free spins themselves are looked at too (31 Dec 2026: all eight pictures were of the card)
+	await page.keyboard.press('Space');
+	for (let i = 3; i < 11; i += 1) { await page.waitForTimeout(1500); await page.screenshot({ path: path.join(out, `bonus-${i}.png`) }); }
 	await page.close();
 }
 if (bigWin) {
@@ -59,14 +62,18 @@ if (bigWin) {
 	await page.waitForSelector('.hud .bar');
 	await page.waitForTimeout(1500);
 	await page.getByRole('button', { name: /spin/i }).first().click();
-	await burst(page, 'bigwin', 8, 900);
+	await burst(page, 'bigwin', 4, 900);
+	// the dev books' best win can be small: the great win's own show is called up
+	await page.waitForTimeout(3000);
+	await page.evaluate(() => void window.__dnl?.present({ type: 'banner', tier: 'epic', amount: 7200, per: 1 }));
+	for (let i = 4; i < 8; i += 1) { await page.waitForTimeout(1100); await page.screenshot({ path: path.join(out, `bigwin-${i}.png`) }); }
 	await page.close();
 }
 page = await open(390, 844);
 await page.screenshot({ path: path.join(out, 'phone-intro.png') });
 await page.locator('.intro').click();
 await page.waitForSelector('.hud .bar');
-await page.waitForTimeout(2500);
+await page.waitForTimeout(8000);
 await page.screenshot({ path: path.join(out, 'phone-idle.png') });
 await page.close();
 await browser.close();

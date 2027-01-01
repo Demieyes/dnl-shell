@@ -30,7 +30,8 @@ let failures = 0;
 const gameDef = await import(`../games/${process.argv[2]}/game.js`).then((m) => m.default).catch(() => null);
 for (const slot of manifest) {
 	const present = files.has(slot.path);
-	const required = (slot.required && !files.has(slot.path.replace('cards/feature-', 'cards/deck-'))) || (ship && (slot.kind === 'audio' || slot.id === 'character.idle' || slot.id === 'character.win'));
+	// (a filmed character, game.character.film, wins in film/bigwin, not in win.webm: the film folder's own clips are checked below)
+	const required = (slot.required && !files.has(slot.path.replace('cards/feature-', 'cards/deck-'))) || (ship && (slot.kind === 'audio' || slot.id === 'character.idle' || (slot.id === 'character.win' && !gameDef?.character?.film)));
 	let status = present ? 'filled' : required ? 'EMPTY (required)' : 'empty';
 	if (present && slot.kind === 'image' && slot.size) {
 		const meta = await sharp(path.join(assetsDir, slot.path)).metadata();
@@ -44,6 +45,11 @@ for (const slot of manifest) {
 	}
 	if (status.startsWith('EMPTY') || status.startsWith('WRONG')) failures += 1;
 	rows.push({ slot: slot.id, file: slot.path, status });
+}
+
+if (ship && gameDef?.character?.film) for (const clip of ['rest', 'smallwin', 'tease', 'bigwin']) for (const kind of ['mp4', 'webm']) {
+	const file = `character/film/${clip}.${kind}`;
+	if (!files.has(file)) { failures += 1; rows.push({ slot: 'character.film', file, status: 'EMPTY (required)' }); }
 }
 
 const known = new Set(manifest.flatMap((slot) => [slot.path, `mobile/${slot.path}`]));

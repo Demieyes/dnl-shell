@@ -184,11 +184,12 @@ export class WashShow {
 			this.drops.push({ x: b.x + Math.cos(a) * b.r, y: b.y + Math.sin(a) * b.r, vx: Math.cos(a) * b.r * 3, vy: Math.sin(a) * b.r * 3, g: this.s * 0.8, r: Math.max(1.2, b.r * 0.08), at: t, life: 0.5, colour: 3, round: true });
 		}
 	}
+	/** (a clump of foam has a flat underside: it floats upright. Tumbling, it read as a hard-edged triangle: harsh review, 31 Dec 2026) */
 	private toss(t: number, count: number, foam: boolean) {
 		for (let i = 0; i < count && this.things.length < 48; i += 1) {
 			const isFoam = foam && i % 3 !== 0;
 			const x = rand(0.05, 0.95) * this.w;
-			this.things.push({ pic: Math.floor(rand(0, 99)), x, y: this.h * 1.08, vx: (this.w / 2 - x) * rand(-0.2, 0.5), vy: -Math.sqrt(2 * 1.5 * this.s * this.h * rand(0.4, 1)), size: rand(0.09, 0.16) * this.s * (isFoam ? 1.5 : 1), turn: rand(0, TAU), spin: rand(-3, 3), at: t + rand(0, 0.35), foam: isFoam });
+			this.things.push({ pic: Math.floor(rand(0, 99)), x, y: this.h * 1.08, vx: (this.w / 2 - x) * rand(-0.2, 0.5), vy: -Math.sqrt(2 * 1.5 * this.s * this.h * rand(0.4, 1)), size: rand(0.09, 0.16) * this.s * (isFoam ? 1.5 : 1), turn: isFoam ? rand(-0.15, 0.15) : rand(0, TAU), spin: isFoam ? rand(-0.18, 0.18) : rand(-3, 3), at: t + rand(0, 0.35), foam: isFoam });
 		}
 	}
 	private salute(t: number, count: number) {
@@ -394,7 +395,7 @@ export class WashShow {
 				b.rotate(0.03 * Math.sin(t * 13) + 0.05);
 				b.drawImage(this.car, -size / 2, -size / 2, size, (size * this.car.height) / this.car.width);
 				b.restore();
-				if (this.foam.length && this.every('puff', 0.05, t)) this.things.push({ pic: Math.floor(rand(0, 9)), x: x + size * 0.42, y: y + size * 0.28, vx: s * rand(0.15, 0.4), vy: -s * rand(0.1, 0.45), size: size * rand(0.14, 0.3), turn: rand(0, TAU), spin: rand(-2, 2), at: t, foam: true });
+				if (this.foam.length && this.every('puff', 0.05, t)) this.things.push({ pic: Math.floor(rand(0, 9)), x: x + size * 0.42, y: y + size * 0.28, vx: s * rand(0.15, 0.4), vy: -s * rand(0.1, 0.45), size: size * rand(0.14, 0.3), turn: rand(-0.2, 0.2), spin: rand(-0.3, 0.3), at: t, foam: true });
 			}
 		}
 

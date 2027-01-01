@@ -207,6 +207,7 @@ export const washFx = {
 			panel.addChild(art, label);
 			const jet = new Graphics();
 			root.addChild(panel);
+			// (the clumps keep to their own reel and inside the frame: they hung over the reels beside it, harsh review, 31 Dec 2026)
 			const foam: Clump[] = [];
 			for (let i = 0; i < numRows * 7; i += 1) {
 				const row = Math.floor(i / 2) / (numRows * 3.5);
@@ -214,7 +215,7 @@ export const washFx = {
 				sprite.anchor.set(0.5);
 				sprite.visible = false;
 				root.addChild(sprite);
-				foam.push({ sprite, x: S * (i % 2 ? 0.73 : 0.27) + S * 0.16 * (noise(i) - 0.5), y: H * (row + 0.03) + S * 0.12 * (noise(i * 3) - 0.5), size: S * (0.74 + 0.24 * noise(i * 5)), at: 0.03 + row * 0.43, fall: 0.42 * (1 - row) * noise(i * 11) + 0.1 * row, drift: S * 0.5 * (noise(i * 13) - 0.5), spin: noise(i * 17) - 0.5 });
+				foam.push({ sprite, x: S * (i % 2 ? 0.66 : 0.34) + S * 0.08 * (noise(i) - 0.5), y: H * (0.06 + row * 0.95) + S * 0.1 * (noise(i * 3) - 0.5), size: S * (0.64 + 0.14 * noise(i * 5)), at: 0.03 + row * 0.43, fall: 0.42 * (1 - row) * noise(i * 11) + 0.1 * row, drift: S * 0.5 * (noise(i * 13) - 0.5), spin: noise(i * 17) - 0.5 });
 			}
 			root.addChild(jet);
 			layer.addChild(root);

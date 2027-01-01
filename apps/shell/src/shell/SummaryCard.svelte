@@ -4,6 +4,7 @@
 	import { stateShellDerived, type Overlay } from './stateShell.svelte';
 	import { formatMoney, bookAmountToMoney } from './format';
 	import Backdrop from './Backdrop.svelte';
+	import Squeegee from './Squeegee.svelte';
 	import PaintedNumber from './PaintedNumber.svelte';
 	import { audio } from './audio';
 	import WashShow from './WashShow.svelte';
@@ -32,7 +33,8 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="card" class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
+<Squeegee>
+<button class="card" class:still={Boolean(game.foam)} class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
 	<Backdrop figure="end" bonus />
 	{#if game.washShow}<WashShow tier="amazing" done={false} />{/if}
 	<div class="inner">
@@ -41,6 +43,7 @@
 	</div>
 	<span class="tap" class:ready>Press to continue</span>
 </button>
+</Squeegee>
 
 <style>
 	/* game.cardScene: she stands on the right (below, on a phone), and the win is as big as it deserves */
@@ -120,4 +123,5 @@
 		0%, 100% { opacity: 0.35; }
 		50% { opacity: 1; }
 	}
+	.still { animation: none; } /* (the squeegee brings it in: no fade) */
 </style>

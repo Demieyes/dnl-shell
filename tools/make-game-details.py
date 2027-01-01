@@ -107,7 +107,7 @@ Normal win = 1.2x to 3x the mode's cost (0.5x to 5x where none lies there); big 
 
 **Notes for testing**
 
-- The BONUS menu (button left of the bar) holds every mode. A mode is chosen, confirmed, then started with the spin button; nothing starts until spin is pressed. A bonus or a special spin is one round: when it ends the game is back on the normal bet. A chance booster stays on until it is switched off.
+- The BONUS menu (button left of the bar) holds every mode. A mode is chosen, confirmed, then started with the spin button; nothing starts until spin is pressed. Whatever is picked stays on, with its name and price on the bar, until it is switched off with the round button beside the bar; each press of spin plays it once more.
 - A press on the screen, the spin button or the space bar during a round """ + ("hurries the current drop or tumble only; the next tumble plays at normal speed" if tumble else "stops the reels and shortens the current animation") + """ (it never changes the outcome).
 - SKIP BONUS during free spins asks first, and warns when a big win is still to come.
 - Turbo switches off on the way into every bonus; autoplay stops when a bonus is spun in.

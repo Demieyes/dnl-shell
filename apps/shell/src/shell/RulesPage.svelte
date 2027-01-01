@@ -115,11 +115,12 @@
 		['SKIP', 'Shown during free spins. It asks first, and tells you if a big win is still to come so you can watch it.'],
 		['MENU', 'This page, and sound.'],
 	]);
+	const tones = game.hud?.deck?.tones;
 </script>
 
 <svelte:window onkeydown={(event) => event.key === 'Escape' && close()} />
 
-<section class="info" role="dialog" aria-modal="true" aria-label="Game info" use:socialText={social}>
+<section class="info" class:tinted={Boolean(tones)} style:--t0={tones?.[0]} style:--t1={tones?.[1]} role="dialog" aria-modal="true" aria-label="Game info" use:socialText={social}>
 	<header>
 		<h2>Info</h2>
 		<button class="close" aria-label="Close" onclick={close}>
@@ -280,13 +281,16 @@
 		z-index: 60;
 		display: flex;
 		flex-direction: column;
-		background: rgba(9, 7, 13, 0.96);
+		background: var(--t0, rgba(9, 7, 13, 0.96));
 		color: #d9d3e2;
 		font-family: 'Rubik', system-ui, sans-serif;
 		animation: rise 240ms ease both;
 		--accent: var(--secondary, #ffc531);
 	}
 
+	/* the page in the bonus menu's own colours (game.hud.deck.tones); it was the same black page in every game: harsh review, 31 Dec 2026 */
+	.tinted { --card: color-mix(in srgb, var(--t1) 62%, var(--t0)); }
+	.tinted h3 { color: var(--accent); }
 	header {
 		position: relative;
 		flex: none;
@@ -412,7 +416,7 @@
 	}
 
 	.wood {
-		background: #111;
+		background: var(--card, #111);
 		border-radius: 10px;
 	}
 
@@ -462,6 +466,7 @@
 	.pay dd {
 		margin: 0;
 		color: #fff;
+		font-size: 15px; /* (it took the shell's scaled size: 9 px on a phone, smaller than the coin beside it) */
 		font-weight: 800;
 		font-variant-numeric: tabular-nums;
 	}
@@ -572,7 +577,7 @@
 	.fade {
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(180deg, rgba(17, 17, 17, 0) 62%, #111 100%);
+		background: linear-gradient(180deg, transparent 62%, var(--card, #111) 100%);
 	}
 	.banner .title {
 		position: absolute;

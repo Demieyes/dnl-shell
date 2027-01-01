@@ -66,7 +66,7 @@ export type GameDefinition = {
 	/** a wild's multiplier on a bold round badge in its corner, in place of plain lettering across it */
 	wildBadge?: boolean;
 	/** the bonus's start and total cards show the bonus scene in full colour with the character in it (decor/card-start.webp, card-end.webp) */
-	cardScene?: { /** she stands on the left of the words and faces them */ left?: boolean; /** her clips on the two cards (character/<name>), so she acts there and does not stand still */ clips?: { start?: string; end?: string }; /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean; /** how far the character stands from the right edge, lying screens (default 3vw) */ figureRight?: string };
+	cardScene?: { /** the scene behind the cards is not blurred */ sharp?: boolean; /** she stands on the left of the words and faces them */ left?: boolean; /** her clips on the two cards (character/<name>), so she acts there and does not stand still */ clips?: { start?: string; end?: string }; /** colour of the light behind the words */ glow: string; /** a scene that is already dark: shown nearly at its full brightness */ bright?: boolean; /** how far the character stands from the right edge, lying screens (default 3vw) */ figureRight?: string };
 	bonusStart?: { style?: 'storm' | 'broadside' | 'blizzard' | 'sauce'; /** 'sauce': the colour of what runs over the card's top edge (hot sauce red unless set) */ drip?: string };
 	/** realistic effects: blast, a see-through cannon-blast clip (e.g. 'fx/cannon-blast', .webm with a .webp beside it), fire to the right,
 	 *  played in place of the drawn flash and smoke wherever a cannon fires */
