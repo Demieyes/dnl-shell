@@ -144,7 +144,10 @@
 	class:leaving={stateShell.sailing}
 	style:clip-path={stateShell.sailing ? `inset(0 0 0 ${seam}px)` : undefined}
 	onclick={start} aria-label="{game.title}: {replay ? 'play the replay' : 'tap to continue'}">
-	{#if scene}<img class="scene" src={scene} alt="" draggable="false" />{#if game.sceneLife?.title}<SceneLife src={scene} {portrait} title />{/if}{/if}
+	{#if scene && game.sceneLife?.title}
+		<!-- the still picture and the moving one over it share one slow drift, so they always lie exactly on each other -->
+		<div class="living"><img class="scene" src={scene} alt="" draggable="false" /><SceneLife src={scene} {portrait} title /></div>
+	{:else if scene}<img class="scene" src={scene} alt="" draggable="false" />{/if}
 	<div class="shade"></div>
 
 	<div class="tlogo"><LogoArt /></div>
@@ -354,6 +357,8 @@
 		object-fit: cover;
 		animation: drift 24s ease-in-out infinite alternate;
 	}
+	.living { position: absolute; inset: 0; animation: drift 24s ease-in-out infinite alternate; }
+	.living .scene { animation: none; }
 	@keyframes drift {
 		from { transform: scale(1.04) translateX(-0.6%); }
 		to { transform: scale(1.08) translateX(0.6%); }
