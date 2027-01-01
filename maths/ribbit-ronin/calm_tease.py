@@ -30,7 +30,7 @@ def main(folder, mode="base"):
                 slow.add(i)
             bonus = any(e["type"] == "freeSpinTrigger" for e in book["events"])
             kind[i] = "bonus" if bonus else "slow" if i in slow else "two" if count >= 2 else "calm"
-            move[i] = any(e["type"] == "slash" for e in book["events"])
+            move[i] = max((2 if "multis" in e else 1 for e in book["events"] if e["type"] == "slash"), default=0)
     groups = defaultdict(lambda: defaultdict(list))
     for i in weight:
         if kind[i] != "bonus":

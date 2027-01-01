@@ -27,7 +27,7 @@
 	});
 </script>
 
-<Container x={props.x} y={props.y} scale={(props.scale ?? 1) * unit} alpha={noMoney ? 0 : (props.alpha ?? 1)}>
+<Container x={props.x} y={props.y} scale={(props.scale ?? 1) * unit} alpha={noMoney && !props.text.startsWith('x') ? 0 : (props.alpha ?? 1)}>
 	{#each glyphs as glyph, i (i)}
 		{#if glyph.g && cut.made}<BaseSprite texture={cut.made[glyph.c]} x={glyph.at} y={glyph.g[1] - (map?.height ?? 0) / 2} />{/if}
 	{/each}

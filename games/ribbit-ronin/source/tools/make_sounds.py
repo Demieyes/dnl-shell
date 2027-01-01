@@ -28,6 +28,9 @@ def save(name, y, rate='96k'):
 # the sword: four different strikes, so no two cuts in a row sound the same (game.audio.fx.slash is a list)
 save('slash', level(cut(load('slash4'), b=.74, fade=.12), -13.5)); save('slash-2', level(cut(load('slash1'), a=.39, b=1.0, fade=.3), -14.5))
 save('slash-3', level(cut(load('slash3'), b=.75, fade=.35), -15)); save('slash-4', level(cut(load('slash1'), a=.035, b=.34, fade=.1), -14.5)); save('draw', level(cut(load('draw'), b=.6, fade=.35), -21))
+# the golden cut: the heaviest strike, lower, with the big win's ring opening behind it; then a knock and a bright chime for each multiplier
+save('slash-gold', level(mix((level(pitch(cut(load('slash4'), b=.74, fade=.3), .8), -13), 0, 1), (level(cut(load('wild'), a=0, b=1.3, fade=.8), -18), .1, 1)), -13))
+save('multi', level(mix((level(cut(load('win'), a=0, b=.75, fade=.5), -18), 0, 1), (level(cut(load('confirm'), a=.035, b=.2, fade=.1), -18), 0, 1)), -16))
 # the cut symbols come back: the tiles' own clacks, run together from his side
 t = load('turn2'); clack = [cut(t, a, a + .11, fade=.05) for a in (.77, .67, .53, .355, .28, .185)]; save('turn', level(mix(*[(c / np.abs(c).max(), i * .042, .5 + .1 * i) for i, c in enumerate(clack)]), -20))
 knock = cut(load('confirm'), a=.035, b=.2, fade=.1); save('sfx-click', level(cut(knock, a=0, b=.09, fade=.06), -25)); save('sfx-confirm', level(mix((knock, 0, .8), (pitch(knock, 1.26), .075, 1)), -20))

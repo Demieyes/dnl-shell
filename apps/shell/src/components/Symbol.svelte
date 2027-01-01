@@ -17,6 +17,7 @@
 	import { liveFrames, liveMs, liveScale } from '../game/liveSymbols';
 	import { stateGame } from '../game/stateGame.svelte';
 	import { coinLabel, COIN_TEXT } from '../game/coins';
+	import PaintedAmount, { canPaint, paintedWidth } from './PaintedAmount.svelte';
 
 	type Props = { state: SymbolState; rawSymbol: RawSymbol; oncomplete?: () => void };
 
@@ -233,6 +234,20 @@
 	/>
 {/if}
 
+<!-- Ribbit Ronin's Golden Cut: a symbol that carries a multiplier stands on a dark plate with a thick gold rim (always mounted, as above) -->
+{#if game.slash}
+	<Rectangle
+		alpha={props.rawSymbol.gold ? 1 : 0}
+		anchor={0.5}
+		width={SYMBOL_SIZE * 0.95}
+		height={SYMBOL_SIZE * 0.95}
+		borderRadius={SYMBOL_SIZE * 0.17}
+		backgroundColor={0x1c1230}
+		borderColor={0xffc62e}
+		borderWidth={SYMBOL_SIZE * 0.075}
+	/>
+{/if}
+
 <!-- a sticky thunder hammer keeps the plate it rode in on while the reels spun under it -->
 {#if props.rawSymbol.name === 'W' && stateGame.thunderMult}
 	<Rectangle
@@ -292,7 +307,11 @@
 		<!-- Captain Squawk: a gold coin shows what it is worth at this bet -->
 		<Text anchor={0.5} y={SYMBOL_SIZE * 0.3} text={coinLabel(props.rawSymbol.prize)} style={COIN_TEXT(SYMBOL_SIZE)} />
 	{/if}
-	{#if props.rawSymbol.multiplier && props.rawSymbol.multiplier > 1 && game.wildBadge}
+	{#if props.rawSymbol.gold && props.rawSymbol.multiplier && canPaint(`x${props.rawSymbol.multiplier}`)}
+		<!-- (in the lower right corner, whole inside its plate) -->
+		{@const label = `x${props.rawSymbol.multiplier}`}
+		<PaintedAmount text={label} x={SYMBOL_SIZE * (0.43 - paintedWidth(label) * 0.21)} y={SYMBOL_SIZE * 0.25} height={SYMBOL_SIZE * 0.42} />
+	{:else if props.rawSymbol.multiplier && props.rawSymbol.multiplier > 1 && game.wildBadge}
 		<!-- game.wildBadge: the number on a bold round badge in the corner, where the spots show theirs (SpotMark.svelte) -->
 		{@const m = props.rawSymbol.multiplier}
 		<Container x={SYMBOL_SIZE * (0.5 - WILD_BADGE / 2 - 0.01)} y={-SYMBOL_SIZE * (0.5 - WILD_BADGE / 2 - 0.01)} scale={1 + 0.3 * bump.current}>

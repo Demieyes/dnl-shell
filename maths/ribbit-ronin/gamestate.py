@@ -16,13 +16,14 @@ class GameState(GameStateOverride):
             self.reset_book()
             conditions = self.get_current_distribution_conditions()
             feature = self.config.feature_spins.get(self.betmode)
+            self.cut_multi = 1
             self.draw_board(emit_event=False)
             reveal_event(self)
             enter = not feature and self.check_fs_condition()
             if feature:
-                self.slash(get_random_outcome(feature["cuts"]), feature["turns"], full=conditions["force_wincap"])
+                self.slash(get_random_outcome(feature["cuts"]), feature["turns"], full=conditions["force_wincap"], gold=random.random() < self.config.golden[self.betmode])
             elif conditions["cut"]:
-                self.slash(get_random_outcome(self.config.base_cuts), "base")
+                self.slash(get_random_outcome(self.config.base_cuts), "base", gold=conditions["gold"])
             self.evaluate_ways_board()
             self.win_manager.update_gametype_wins(self.gametype)
             if enter and self.check_freespin_entry():
@@ -44,7 +45,7 @@ class GameState(GameStateOverride):
             self.update_freespin()
             self.draw_board(emit_event=False)
             reveal_event(self)
-            self.slash(get_random_outcome(tier["cuts"]), "bonus", full=self.fs == full)
+            self.slash(get_random_outcome(tier["cuts"]), "bonus", full=self.fs == full, gold=random.random() < self.config.golden[tier["name"]])
             self.evaluate_ways_board()
             self.win_manager.update_gametype_wins(self.gametype)
         self.end_freespin()

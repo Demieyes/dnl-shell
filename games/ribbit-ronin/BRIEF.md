@@ -10,9 +10,10 @@ sword and does his cuts on the symbols that it slices through on the board." and
 - **Board:** 6 reels x 5 rows, 15,625 ways, left to right, 50,000x.
 - **High symbols (on plates):** helmet, sword, fan, gourd. **Low symbols:** grumpy paper animals: fox, rabbit, crane, carp, turtle. **Wild:** golden frog medal. **Bonus:** torii gate.
 - **Mechanic, The Cut:** he slashes a straight line across all six reels and every symbol on it turns into the same symbol. One main-game spin in 14; every free spin.
-- **Bonuses:** Swamp Duel (10 spins), Double Edge (12), Ronin Rage (15, at least 1,000x). No bonus symbols land in them.
+- **The Golden Cut** (Dylan, 1 January 2027: "it never feels like there's a chance for a MASSIVE win on one spin. Can you add in a slice that adds multis too?"): the last cut of any spin can be golden; 1 to 6 of its symbols carry x2, x3, x5 or x10, and they multiply each other and the spin's win.
+- **Bonuses:** Swamp Duel (10 spins), Double Edge (12), Ronin Rage (15, at least 1,000x and never under twice the price paid). No bonus symbols land in them.
 - **Win numbers:** painted, yellow over orange with a cut through them, as is every name and win title.
 - **Opening and crossings:** two painted doors with his seal shut, and he cuts them in half.
 - **Sound:** our own recorded-instrument score: flute, zither and plucked cello for the village; erhu, strings and drums with a tune of their own for the duel. No voices. The effects are ElevenLabs takes made through Layer (Dylan, 1 January 2027: our own kit's effects all sounded the same).
 - **Background:** the paintings move: clouds, pine and bamboo, water, hanging lanterns, lit windows, fireflies in the swamp.
-- **Not in it:** fire, camera pushes, multipliers, screen shake.
+- **Not in it:** fire, camera pushes, screen shake.

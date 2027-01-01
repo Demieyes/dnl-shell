@@ -24,6 +24,8 @@ export type RawSymbol = {
 	sliced?: boolean;
 	/** Set by the shell: the symbol pops up in its cell. */
 	popIn?: boolean;
+	/** Ribbit Ronin's Golden Cut: this symbol carries its multiplier on a gold plate. */
+	gold?: boolean;
 	/** Set by the shell while the goat's lightning burns this symbol away. */
 	crisp?: boolean;
 };

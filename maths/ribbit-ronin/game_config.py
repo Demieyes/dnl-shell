@@ -1,5 +1,7 @@
 """Ribbit Ronin: 6x5, 15,625 ways. The Cut: the frog slashes a straight line across the board and every symbol on the line turns
-into the same symbol. In the free spins he cuts on every spin. No multipliers anywhere. The DNL nine-feature ladder, ten modes."""
+into the same symbol. In the free spins he cuts on every spin. The Golden Cut (Dylan, 1 Jan 2027: "can you add in a slice that adds multis too?"):
+one cut of a spin may be golden, and then some of the symbols on it carry a multiplier. They multiply each other, and the total multiplies all
+the spin wins. The DNL nine-feature ladder, ten modes."""
 
 import os
 from src.config.config import Config
@@ -15,6 +17,11 @@ TURNS = {
 }
 # A regular spin with a cut: how many.
 BASE_CUTS = {1: 96, 2: 4}
+
+# The Golden Cut: how many of its symbols carry a multiplier (never two on one reel), and what each one is.
+MULTIS = {"count": {1: 50, 2: 29, 3: 14, 4: 5, 5: 1.6, 6: 0.4}, "value": {2: 56, 3: 27, 5: 13, 10: 4}}
+# The chance that the last cut of a spin is golden. (Main game: a group of its own, "gold", weighed in weigh.py.)
+GOLDEN = {"swarm": 0.05, "super": 0.06, "royal": 0.10, "attack": 0.14, "spins": 0.12, "maxh": 0.10}
 
 # The three bonus sizes, by number of bonus symbols: free spins, and how many cuts he makes on each of them.
 BONUS_TIERS = {
@@ -76,6 +83,8 @@ class GameConfig(Config):
         self.base_cuts = BASE_CUTS
         self.bonus_tiers = BONUS_TIERS
         self.feature_spins = FEATURE_SPINS
+        self.multis = MULTIS
+        self.golden = GOLDEN
         self.royal_floor = 1000  # the least the five-symbol bonus pays, in bets (gamestate.run_spin)
         self.freespin_triggers = {
             self.basegame_type: {**{count: tier["spins"] for count, tier in BONUS_TIERS.items()}, 6: BONUS_TIERS[5]["spins"]},
@@ -93,7 +102,7 @@ class GameConfig(Config):
         def group(criteria, quota, win=None, **conditions):
             extra = {} if win is None else {"win_criteria": win}
             return Distribution(criteria=criteria, quota=quota, **extra,
-                                conditions={"reel_weights": reels, "force_wincap": False, "force_freegame": False, "cut": False, **conditions})
+                                conditions={"reel_weights": reels, "force_wincap": False, "force_freegame": False, "cut": False, "gold": False, **conditions})
 
         def bonus(criteria, quota, scatters):
             return group(criteria, quota, force_freegame=True, scatter_triggers={scatters: 1})
@@ -102,7 +111,7 @@ class GameConfig(Config):
             # a bonus in which one free spin is cut five times, every cell, into helmets
             return group("wincap", quota, win=self.wincap, force_wincap=True, force_freegame=True, scatter_triggers={5: 1})
 
-        zero, plain, cut = group("0", 0.15, win=0.0), group("basegame", 0.45), group("cut", 0.25, cut=True)
+        zero, plain, cut, gold = group("0", 0.12, win=0.0), group("basegame", 0.33), group("cut", 0.2, cut=True), group("gold", 0.2, cut=True, gold=True)
 
         def mode(name, cost, distributions, feature=True, buy=False):
             return BetMode(name=name, cost=cost, rtp=self.rtp, max_win=self.wincap, auto_close_disabled=False,
@@ -114,11 +123,11 @@ class GameConfig(Config):
                                      group("special", 0.999, reel_weights=strips)], feature=False, buy=True)
 
         self.bet_modes = [
-            mode("base", 1.0, [wincap(0.001), bonus("royal", 0.02, 5), bonus("super", 0.05, 4), bonus("freegame", 0.1, 3), cut, zero, plain]),
+            mode("base", 1.0, [wincap(0.001), bonus("royal", 0.02, 5), bonus("super", 0.05, 4), bonus("freegame", 0.1, 3), cut, gold, zero, plain]),
             # ladder slots 1-3: chance features
-            mode("boost", 3.0, [wincap(0.001), bonus("royal", 0.03, 5), bonus("super", 0.07, 4), bonus("freegame", 0.2, 3), cut, zero, plain]),
-            mode("blood", 6.0, [wincap(0.001), bonus("royal", 0.05, 5), bonus("super", 0.25, 4), cut, zero, plain]),
-            mode("crown", 20.0, [wincap(0.002), bonus("royal", 0.3, 5), cut, zero, plain]),
+            mode("boost", 3.0, [wincap(0.001), bonus("royal", 0.03, 5), bonus("super", 0.07, 4), bonus("freegame", 0.2, 3), cut, gold, zero, plain]),
+            mode("blood", 6.0, [wincap(0.001), bonus("royal", 0.05, 5), bonus("super", 0.25, 4), cut, gold, zero, plain]),
+            mode("crown", 20.0, [wincap(0.002), bonus("royal", 0.3, 5), cut, gold, zero, plain]),
             # ladder slots 4-6: one-spin features
             spin_mode("attack", 250.0),
             spin_mode("spins", 1000.0),

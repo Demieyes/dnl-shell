@@ -136,6 +136,8 @@ export const stateGame = $state({
 	gameType: 'basegame' as GameType,
 	flyingBats: [] as FlyingBat[],
 	/** Goat of Valhalla: the goat's lightning bolts striking cells (rows count the padding row). */
+	/** Ribbit Ronin's Golden Cut: what its multipliers come to so far, big in the middle of the board, just before the spin pays */
+	cutMulti: null as null | { total: number; last: boolean },
 	zapBolts: [] as { id: string; reel: number; row: number }[],
 	/** Goat of Valhalla: the Thunder multiplier on this spin (all hammer charges added), or null. */
 	thunderMult: null as number | null,

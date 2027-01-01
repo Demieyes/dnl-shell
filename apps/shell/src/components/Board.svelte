@@ -27,6 +27,7 @@
 	import SnowFx from './SnowFx.svelte';
 	import WashFx from './WashFx.svelte';
 	import SlashFx from './SlashFx.svelte';
+	import CutMulti from './CutMulti.svelte';
 	import PaintedAmount, { canPaint, paintedWidth } from './PaintedAmount.svelte';
 	import SauceBlast from './SauceBlast.svelte';
 	import { burstBits, preloadBlasts } from '../game/sauceBlast';
@@ -169,6 +170,7 @@
 		{@render symbols()}
 		{#if game.wash}<WashFx />{/if}
 		{#if game.slash}<SlashFx />{/if}
+		{#if context.stateGame.cutMulti}<CutMulti {...context.stateGame.cutMulti} x={layout.width / 2} y={layout.height / 2} />{/if}
 		{#if context.stateGame.showingWin && context.stateGame.winAmount}
 			{@const money = formatMoney(bookAmountToMoney(context.stateGame.winAmount))}
 			{#if canPaint(money)}

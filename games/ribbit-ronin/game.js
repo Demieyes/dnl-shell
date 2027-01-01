@@ -12,7 +12,7 @@ export default {
 		character: 'A cocky bullfrog samurai: torn straw hat, navy robe, red shoulder armour, orange sash, a long sword on his shoulder',
 		setting: 'A stilt-house river village at sunset; the free spins are at a mossy shrine in a bamboo swamp by moonlight',
 		mathsModel: '6x5, 15,625 ways, left to right',
-		twist: 'The Cut: he slashes a line across the board and every symbol on it turns into the same symbol',
+		twist: 'The Cut: he slashes a line across the board and every symbol on it turns into the same symbol. A golden cut puts multipliers on them, and they multiply each other',
 		maxWin: 50000,
 	},
 
@@ -29,7 +29,7 @@ export default {
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: 'The Cut', line: 'Every symbol he slices turns into the same one', featureSlot: 4, video: 'cards/intro-1.mp4' },
+			{ title: 'The Cut', line: 'Every symbol he slices turns into the same one. A golden cut adds multis that multiply each other', featureSlot: 4, video: 'cards/intro-1.mp4' },
 			{ title: 'Swamp Duel', line: 'He cuts on every free spin', featureSlot: 7, video: 'cards/intro-2.mp4' },
 		],
 	},
@@ -80,11 +80,11 @@ export default {
 	// the songs are our own recorded-instrument score (source/tools/import_llmdb.py), the effects ElevenLabs through Layer (source/tools/make_sounds.py):
 	// one win or bonus sound at a time, over a lowered song
 	audio: {
-		fx: { slash: ['audio/slash', 'audio/slash-2', 'audio/slash-3', 'audio/slash-4'], draw: 'audio/draw', turn: 'audio/turn', tease: 'audio/tease', transitionOut: 'audio/transition-out', bonusEnd: 'audio/bonus-end',
+		fx: { slash: ['audio/slash', 'audio/slash-2', 'audio/slash-3', 'audio/slash-4'], goldslash: 'audio/slash-gold', multi: 'audio/multi', draw: 'audio/draw', turn: 'audio/turn', tease: 'audio/tease', transitionOut: 'audio/transition-out', bonusEnd: 'audio/bonus-end',
 			winlow: 'audio/winlow', winover: 'audio/winover', countup: 'audio/countup', countupEnd: 'audio/countup-end',
 			'tier-nice': 'audio/tier-1', 'tier-amazing': 'audio/tier-2', 'tier-epic': 'audio/tier-3', 'tier-mega': 'audio/stinger-bigwin', 'tier-insane': 'audio/tier-5', 'tier-max': 'audio/stinger-maxwin' },
 		lane: ['sfx.win', 'sfx.wildland', 'winlow', 'winover', 'sfx.bonusland', 'sfx.bonustrigger', 'sfx.transition', 'transitionOut', 'bonusEnd', 'tier-nice', 'tier-amazing', 'tier-epic', 'tier-mega', 'tier-insane', 'tier-max'],
-		duck: { 'sfx.bonusland': 0.6, 'sfx.bonustrigger': 0.2, 'sfx.transition': 0.25, transitionOut: 0.25, slash: 0.6, tease: 0.35, bonusEnd: 0.1, winover: 0.6, 'tier-nice': 0.12, 'tier-amazing': 0.12, 'tier-epic': 0.12, 'tier-mega': 0.1, 'tier-insane': 0.1, 'tier-max': 0.1 },
+		duck: { 'sfx.bonusland': 0.6, 'sfx.bonustrigger': 0.2, 'sfx.transition': 0.25, transitionOut: 0.25, slash: 0.6, goldslash: 0.45, multi: 0.55, tease: 0.35, bonusEnd: 0.1, winover: 0.6, 'tier-nice': 0.12, 'tier-amazing': 0.12, 'tier-epic': 0.12, 'tier-mega': 0.1, 'tier-insane': 0.1, 'tier-max': 0.1 },
 		limiter: true, oneWin: true,
 		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },
 		musicVolume: 0.5,
@@ -94,12 +94,12 @@ export default {
 		{ slot: 1, mode: 'boost', name: 'Lucky Lily', line: 'Free spins land about four times as often.', rating: 2 },
 		{ slot: 2, mode: 'blood', name: 'Moonlit Hunt', line: 'Every bonus that lands is Double Edge or Ronin Rage.', rating: 3 },
 		{ slot: 3, mode: 'crown', name: 'Rage Hunt', line: 'Every bonus that lands is Ronin Rage. He cuts more often too.', rating: 4 },
-		{ slot: 4, mode: 'attack', name: 'Triple Cut', line: 'One spin with 3 cuts, sometimes 4.', rating: 4 },
-		{ slot: 5, mode: 'spins', name: 'Five Blades', line: 'One spin with 5 cuts.', rating: 5 },
-		{ slot: 6, mode: 'maxh', name: 'Max Ribbit', line: 'One spin of high symbols only, with 3 or 4 cuts.', rating: 5 },
+		{ slot: 4, mode: 'attack', name: 'Triple Cut', line: 'One spin with 3 cuts, sometimes 4. The last one can be golden.', rating: 4 },
+		{ slot: 5, mode: 'spins', name: 'Five Blades', line: 'One spin with 5 cuts. The last one can be golden.', rating: 5 },
+		{ slot: 6, mode: 'maxh', name: 'Max Ribbit', line: 'One spin of high symbols only, with 3 or 4 cuts. The last one can be golden.', rating: 5 },
 		{ slot: 7, mode: 'swarm', name: 'Swamp Duel', line: '10 free spins. At least 1 cut on every spin.', rating: 3 },
 		{ slot: 8, mode: 'super', name: 'Double Edge', line: '12 free spins. At least 1 cut on every spin, and 2 or more far more often.', rating: 4 },
-		{ slot: 9, mode: 'mystery', name: 'Mystery Scroll', line: 'Always a bonus: Swamp Duel, Double Edge or Ronin Rage.', rating: 5, chances: [['Swamp Duel', 43.0], ['Double Edge', 40.0], ['Ronin Rage', 17.0]] },
+		{ slot: 9, mode: 'mystery', name: 'Mystery Scroll', line: 'Always a bonus: Swamp Duel, Double Edge or Ronin Rage.', rating: 5, chances: [['Swamp Duel', 44.0], ['Double Edge', 40.0], ['Ronin Rage', 16.0]] },
 	],
 	strictLadder: true,
 
@@ -121,10 +121,11 @@ export default {
 		'The golden frog is wild: it substitutes for every symbol except the bonus symbol. It lands on reels 2 to 5.',
 		'The Cut: on any regular spin the frog may slash the board once or twice. A cut is a straight line across all six reels, and every symbol it runs through turns into the same symbol, picked at random. The wins are counted after the cuts.',
 		'When a spin has more than one cut, every cut symbol turns into the same symbol. Wilds on the line stay wild. A cut never runs through a bonus symbol.',
+		'The Golden Cut: in every mode, the last cut of a spin can be golden. Then 1 to 6 of the symbols on it also carry a multiplier of x2, x3, x5 or x10, never two on the same reel. The multipliers on the board multiply each other, and the total multiplies everything that spin wins.',
 		'3 bonus symbols start Swamp Duel with 10 free spins, 4 start Double Edge with 12, and 5 or 6 start Ronin Rage with 15.',
 		'In the free spins he cuts on every spin: 1 to 3 cuts in Swamp Duel, 1 to 4 in Double Edge and 2 to 4 in Ronin Rage. A new symbol is picked on every spin. Bonus symbols do not land in the free spins.',
-		'A free spin or one-spin feature can also be cut five times from edge to edge, turning the whole board into helmets. That pays the most the game can pay.',
-		'Ronin Rage always pays at least 1,000x the bet.',
+		'A free spin or one-spin feature can also be cut five times from edge to edge, turning the whole board into helmets. That pays the most the game can pay. Golden cuts can reach it too.',
+		'Ronin Rage always pays at least 1,000x the bet. In Mystery Scroll that is twice its price.',
 		'Triple Cut is one spin with 3 or 4 cuts, Five Blades is one spin with 5 cuts, and Max Ribbit is one spin of high symbols only with 3 or 4 cuts. They do not start free spins.',
 		'The most a round can pay is 50,000x the bet. The round ends if that is reached.',
 	],

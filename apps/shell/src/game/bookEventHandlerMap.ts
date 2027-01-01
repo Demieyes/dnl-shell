@@ -231,7 +231,10 @@ const own = next < 0 ? after : after.slice(0, next);
 		const washing = own.some((event) => event.type === 'pressureWash' && event.washes.length > 0);
 		if (game.character?.calm) stateShell.idleRush = bonusSpin || washing || own.some((event) => event.type === 'slash');
 		stateShell.slashing = false;
-		if (game.slash) slashFx.clear();
+		if (game.slash) {
+			slashFx.clear();
+			stateGame.cutMulti = null;
+		}
 		stateShell.spraying = false;
 		stateShell.sprayDue = washing && !bonusSpin && !stateShell.skipping;
 		if (game.wash) {
@@ -731,12 +734,16 @@ const own = next < 0 ? after : after.slice(0, next);
 		// and comes back as the spin's one symbol; then the spin pays. (The reveal before it showed the board as it landed.)
 		const cellOf = (cell: Position) => stateGame.board[cell.reel]?.reelState.symbols[cell.row];
 		const raw = { name: bookEvent.symbol } as RawSymbol;
-		const turn = (cell: Position, popIn = false) => {
+		const multiAt = new Map((bookEvent.multis ?? []).map((m) => [`${m.reel}:${m.row}`, m.multiplier]));
+		const turn = (cell: Position, popIn = false, golden = true) => {
 			const reelSymbol = cellOf(cell);
 			if (!reelSymbol) return;
-			reelSymbol.rawSymbol = { ...raw, popIn };
+			// (a golden cut's multipliers come with the golden cut, not with a plain one that crosses the same cell first)
+			const multiplier = golden ? multiAt.get(`${cell.reel}:${cell.row}`) : undefined;
+			const now = (multiplier ? { ...raw, multiplier, gold: true } : raw) as RawSymbol;
+			reelSymbol.rawSymbol = { ...now, popIn };
 			// (once: the symbol is drawn afresh as it wins, and must not pop up again there)
-			if (popIn) setTimeout(() => { if (reelSymbol.rawSymbol.popIn) reelSymbol.rawSymbol = { ...raw }; }, 200);
+			if (popIn) setTimeout(() => { if (reelSymbol.rawSymbol.popIn) reelSymbol.rawSymbol = { ...now }; }, 200);
 			reelSymbol.symbolState = 'static';
 		};
 		const all = bookEvent.cuts.flatMap((cut) => cut.cells);
@@ -757,11 +764,14 @@ const own = next < 0 ? after : after.slice(0, next);
 		for (const [n, cut] of bookEvent.cuts.entries()) {
 			if (stateShell.skipping) break;
 			const line = slashLine(cut.left, cut.right, stateGame.board.length);
-			slashFx.cut(line, CUT);
-			if (!audio.fx('slash', 0.94 + 0.05 * n)) audio.play('sfx.wildland', 0.94 + 0.05 * n);
+			const golden = Boolean(cut.gold);
+			if (golden && n) await waitForTimeout(240 * pace); // the last one is held back a beat
+			if (golden && stateShell.skipping) break;
+			slashFx.cut(line, golden ? CUT * 1.35 : CUT, golden);
+			if (!(golden && audio.fx('goldslash')) && !audio.fx('slash', 0.94 + 0.05 * n)) audio.play('sfx.wildland', 0.94 + 0.05 * n);
 			for (const cell of cut.cells) {
 				const id = `${cell.reel}:${cell.row}`;
-				if (done.has(id)) continue;
+				if (done.has(id) && !(golden && multiAt.has(id))) continue;
 				done.add(id);
 				coming.push((async () => {
 					// each one as the line gets to it, from his side
@@ -773,7 +783,7 @@ const own = next < 0 ? after : after.slice(0, next);
 						reelSymbol.rawSymbol = { ...reelSymbol.rawSymbol, sliced: true };
 						await waitForTimeout(FALL * 0.82);
 					}
-					turn(cell, true);
+					turn(cell, true, golden);
 				})());
 			}
 			if (n < last) await waitForTimeout(210 * pace);
@@ -784,6 +794,18 @@ const own = next < 0 ? after : after.slice(0, next);
 		stateShell.slashing = false;
 		audio.fx('turn');
 		await waitForTimeout(300 * pace); // the new board is seen before it pays
+		// the golden cut's multipliers, one after the other from the left, each multiplying what is there
+		const multis = [...(bookEvent.multis ?? [])].sort((a, b) => a.reel - b.reel);
+		let total = 1;
+		for (const [n, multi] of multis.entries()) {
+			if (stateShell.skipping) break;
+			total *= multi.multiplier;
+			const last = n === multis.length - 1;
+			stateGame.cutMulti = { total, last };
+			audio.fx('multi', 1 + 0.12 * n);
+			await waitForTimeout((last ? 850 : 380) * Math.max(0.6, pace));
+		}
+		stateGame.cutMulti = null;
 	},
 	pressureWash: async (bookEvent: BookEventOfType<'pressureWash'>) => {
 		// Full Service: she hoses each reel a washer landed on, left to right (game/washFx.ts); its cells turn wild under the foam, and

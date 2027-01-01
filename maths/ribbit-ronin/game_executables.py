@@ -31,10 +31,11 @@ FLAT = [(a, a) for a in MIDS]  # five flat cuts take in every cell of the board
 
 class GameExecutables(GameCalculations):
 
-    def slash(self, count: int, turns: str, full: bool = False) -> None:
+    def slash(self, count: int, turns: str, full: bool = False, gold: bool = False) -> None:
         """He makes `count` different cuts. Every cut symbol turns into one symbol, picked once for the spin. A wild on the line
         stays wild (it counts as that symbol anyway). He never cuts through a bonus symbol: he picks a line that misses them all, so a cut
-        always runs through all six reels and always pays."""
+        always runs through all six reels and always pays. With `gold` the last cut is golden: some of its symbols carry a multiplier."""
+        self.cut_multi = 1
         if full:
             lines, symbol = random.sample(FLAT, len(FLAT)), "H1"
         else:
@@ -53,10 +54,18 @@ class GameExecutables(GameCalculations):
                     self.board[reel][row] = self.create_symbol(symbol)
                     done.add((reel, row))
             cuts.append({"left": left, "right": right, "cells": cells})
-        slash_event(self, cuts, symbol)
+        multis = []
+        if gold and not full and cuts and cuts[-1]["cells"]:
+            cuts[-1]["gold"] = True
+            reels = sorted({x for x, _ in cuts[-1]["cells"]})
+            for reel in sorted(random.sample(reels, min(len(reels), get_random_outcome(self.config.multis["count"])))):
+                row = random.choice([y for x, y in cuts[-1]["cells"] if x == reel])
+                multis.append((reel, row, get_random_outcome(self.config.multis["value"])))
+                self.cut_multi *= multis[-1][2]
+        slash_event(self, cuts, symbol, multis, self.cut_multi)
 
     def evaluate_ways_board(self):
-        self.win_data = Ways.get_ways_data(self.config, self.board)
+        self.win_data = Ways.get_ways_data(self.config, self.board, global_multiplier=self.cut_multi, multiplier_strategy="global")
         if self.win_data["totalWin"] > 0:
             Ways.record_ways_wins(self)
             self.win_manager.update_spinwin(self.win_data["totalWin"])

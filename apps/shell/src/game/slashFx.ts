@@ -11,7 +11,7 @@ type Point = [number, number];
 type Line = { a: Point; b: Point };
 type Half = { root: Container; nx: number; ny: number };
 type Piece = { halves: Half[]; t: number; ms: number };
-type Streak = { line: Line; g: Graphics; t: number; ms: number };
+type Streak = { line: Line; g: Graphics; t: number; ms: number; gold?: boolean };
 
 const INK = 0x14202a;
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
@@ -89,12 +89,13 @@ const tick = (ticker: Ticker) => {
 		const { a, b } = s.line;
 		// it crosses in the first third, stands for a moment and closes to nothing along its whole length
 		const head = clamp(k / 0.3);
-		const wide = S * 0.19 * (1 - out((k - 0.38) / 0.62));
+		const wide = S * (s.gold ? 0.3 : 0.19) * (1 - out((k - 0.38) / 0.62));
 		s.g.clear();
 		if (wide > 0.6) {
 			const to: Point = [a[0] + (b[0] - a[0]) * head, a[1] + (b[1] - a[1]) * head];
 			blade(s.g, a, to, wide + S * 0.045, INK);
-			blade(s.g, a, to, wide, 0xffffff);
+			blade(s.g, a, to, wide, s.gold ? 0xf6b021 : 0xffffff);
+			if (s.gold) blade(s.g, a, to, wide * 0.42, 0xfff6cf);
 		}
 	}
 	for (const p of pieces) {
@@ -137,13 +138,13 @@ export const slashLine = (left: number, right: number, reels: number): Line => (
 export const slashFx = {
 	ready: () => Boolean(layer) && !calm,
 	/** the line itself */
-	cut: (line: Line, ms: number) => {
+	cut: (line: Line, ms: number, gold = false) => {
 		if (!layer || calm) return;
 		const g = new Graphics();
 		over.addChild(g);
 		// (a little past the symbols at both ends, onto the frame's inner edge)
 		const [dx, dy] = [line.b[0] - line.a[0], line.b[1] - line.a[1]];
-		streaks.push({ line: { a: [line.a[0] - dx * 0.018, line.a[1] - dy * 0.018], b: [line.b[0] + dx * 0.018, line.b[1] + dy * 0.018] }, g, t: 0, ms });
+		streaks.push({ line: { a: [line.a[0] - dx * 0.018, line.a[1] - dy * 0.018], b: [line.b[0] + dx * 0.018, line.b[1] + dy * 0.018] }, g, t: 0, ms, gold });
 	},
 	/** a symbol in a cell (its middle at x, y) falls in two along the line */
 	split: (name: string, x: number, y: number, line: Line, ms: number) => {
