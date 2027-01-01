@@ -69,3 +69,11 @@ picture, a win move for every symbol, and the replay card at every size. Any FAI
 - **Gradient fills:** panels, buttons and lettering in flat tones with hard edges. The menu wears the game board's own frame (`ui/deck-frame.webp`).
 
 Our own score does not predict theirs: Hot Mess got 8.8 on this sheet and failed.
+
+## The builder's own grades do not predict Engine's reviewers (1 Jan 2027)
+
+Full Service was graded 9.0 by the session that built it and failed the same night: Low quality assets x2, Poor animations x2.
+- The looked-at grades are a list of faults to fix, never a reason to submit. Never quote them to Dylan as a sign that a game will pass.
+- Measured against the games that passed (Goat, Trash Alley, Vampire Husband), its symbols' travel (12% of their height), shape change (45%)
+  and fine detail were all inside the passing range. Those measures do not tell a pass from a fail either.
+- Before a submit, someone who did not build it looks first (Engine points studios to its Discord community for this).

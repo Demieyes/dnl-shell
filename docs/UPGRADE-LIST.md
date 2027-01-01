@@ -11,3 +11,7 @@ The standard is in `docs/STUDIO-RULES.md`; `python3 tools/check-art.py <game>` s
 | Gear Jammer | truck crossing and entrance, own bonus song | redraw symbols in flat colour; menu frame; sounds take turns; raised words; star symbol |
 | Published games (Snowball Brawl, Trash Alley, Vampire Husband) | passed review as they are | only when Dylan asks for an update; the check lists what each would need |
 | Goat of Valhalla | frozen | never touched |
+
+- Full Service: failed 31 Dec 2026 (assets x2, animations x2). Best guess, not proven: every picture has the glossy rendered look of AI art; the
+  games that passed are bolder cartoons with plates, runes or matching sets on the reels. Against the guess: Hot Mess and Captain Squawk are
+  cartoons and failed as well. Open from 3 Jan, 23:32.

@@ -76,3 +76,5 @@ In ChatGPT through Dylan's Chrome, at his request, one prompt at a time in the c
   next spin, and the daylight board flashed for 0.4 s between the start card and the foam. Both fixed, both now in tools/check-keeps.mjs.
 - 31 Dec 2026, 22:45: SUBMITTED for approval on Dylan's yes (front v6, maths v2, Stake only, 7.5% Guaranteed; he accepted the terms).
   Engine's AI review checklist worked through first, nothing to fix. Not played on a real phone before it went in.
+- 31 Dec 2026, 23:32: FAILED review (front v6, maths v2). Reviewer feedback: Low quality assets x2, Poor animations x2. No guideline or
+  issue was raised. Resubmission opens 3 Jan 2027, 23:32, with new reviewers. The builder's own 9.0 did not predict this.
