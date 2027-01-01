@@ -170,7 +170,7 @@
 {/each}
 {/snippet}
 
-<div class="ambient" class:wide aria-hidden="true" bind:clientWidth={width} bind:clientHeight={height}>
+<div class="ambient" class:wide class:behind={back} aria-hidden="true" bind:clientWidth={width} bind:clientHeight={height}>
 	<div class="clip" style:mask-image={skyMask ? `url(${skyMask})` : undefined} style:-webkit-mask-image={skyMask ? `url(${skyMask})` : undefined} style:mask-size={maskBox.size} style:-webkit-mask-size={maskBox.size} style:mask-position={maskBox.at} style:-webkit-mask-position={maskBox.at}>
 		{#each clouds as cloud}
 			<span class="cloud" style:top="{cloud.top}%" style:width="{cloud.size}vmax" style:animation-duration="{cloud.time}s" style:animation-delay="{cloud.delay}s" style:opacity={cloud.dim}><i></i><i></i><i></i></span>
@@ -183,13 +183,8 @@
 	</div>
 	<!-- natural birds belong to the sky: behind the board and the character (they flew over the reels, Dec 2026) -->
 	{#if back === (game.ambient?.flocks === 'natural')}{@render birds()}{/if}
-	{#if !back}
-	{#each rays as ray}
-		<span class="ray" style:left="{ray.left}%" style:animation-duration="{ray.pulse}s" style:animation-delay="{ray.delay}s"></span>
-	{/each}
-	{#each candles as candle}
-		<span class="warm" style:left="{candle.left}px" style:top="{candle.top}px"></span>
-	{/each}
+	<!-- (game.ambient.petalsBehind: behind the board and him, so nothing crosses the symbols) -->
+	{#if back === Boolean(game.ambient?.petalsBehind)}
 	{#each petals as petal}
 		<span
 			class="petal"
@@ -198,7 +193,7 @@
 			style:animation-duration="{petal.fall.toFixed(1)}s"
 			style:animation-delay="{petal.delay.toFixed(1)}s"
 			style:opacity={petal.dim}
-			style:filter={petal.blur ? `blur(${petal.blur}px)` : undefined}
+			style:filter={petal.blur && !game.ambient?.petalsBehind ? `blur(${petal.blur}px)` : undefined}
 			style:z-index={petal.depth}
 		>
 			<span class="sway" style:animation-duration="{petal.sway.toFixed(1)}s" style:--swing="{petal.swing.toFixed(1)}vw">
@@ -227,6 +222,14 @@
 			</span>
 		</span>
 	{/each}
+	{/if}
+	{#if !back}
+	{#each rays as ray}
+		<span class="ray" style:left="{ray.left}%" style:animation-duration="{ray.pulse}s" style:animation-delay="{ray.delay}s"></span>
+	{/each}
+	{#each candles as candle}
+		<span class="warm" style:left="{candle.left}px" style:top="{candle.top}px"></span>
+	{/each}
 
 	{#if garland && wide}
 		<img class="garland" src={garland} alt="" draggable="false" />
@@ -245,6 +248,8 @@
 		overflow: hidden;
 		pointer-events: none;
 	}
+
+	.behind { isolation: isolate; } /* (its petals have depths of their own: kept inside this layer, under the board) */
 
 	.ray {
 		position: absolute;

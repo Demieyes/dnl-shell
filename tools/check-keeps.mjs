@@ -27,7 +27,7 @@ if (game.wash) {
 	await p.evaluate(() => { window.__dnl.stateShell.gauge = null; });
 }
 // a bonus's card holds until the change of scene has covered it: no glimpse of the other scene between the two (Full Service, 31 Dec 2026)
-if (game.foam) {
+if (game.foam || game.wipe?.doors) {
 	const q = await b.newPage({ viewport: { width: 1280, height: 720 } });
 	const book = JSON.parse(fs.readFileSync(`games/${game.id}/dev-books/base.json`, 'utf8')).find((x) => x.events.some((e) => e.type === 'freeSpinTrigger'));
 	await q.goto(`http://localhost:3001/?rgs_url=local&sessionID=dev&book=${book.id}`); await q.waitForSelector('.title .tap.on', { timeout: 120000 }); await q.waitForTimeout(2000);
@@ -37,7 +37,7 @@ if (game.foam) {
 	await q.evaluate(() => { const s = window.__dnl.stateShell; window.__bare = 0; window.__left = 0; const t0 = performance.now(); const t = setInterval(() => { if (!s.overlay && s.scene !== 'bonus') window.__bare += 1; if (!s.overlay && !window.__left) window.__left = performance.now() - t0; }, 15); setTimeout(() => clearInterval(t), 4000); });
 	await q.keyboard.press('Space'); await q.waitForTimeout(4500);
 	const { bare, left } = await q.evaluate(() => ({ bare: window.__bare, left: Math.round(window.__left) }));
-	say(bare === 0 && left > 300, `the start card stays until the foam is down (gone after ${left} ms, other board seen ${bare} times)`); await q.close();
+	say(bare === 0 && left > 300, `the start card stays until the change of scene has covered it (gone after ${left} ms, other board seen ${bare} times)`); await q.close();
 }
 if (game.character?.film) { await p.waitForTimeout(9000); const at = await p.locator('.character').boundingBox(); let name; for (let i = 0; i < 12; i++) { name = await p.evaluate(() => window.__dnl.characterFilm.name()); if (name.startsWith('rest')) break; await p.waitForTimeout(700); } await p.mouse.click(at.x + at.width * .5, at.y + at.height * .4); await p.waitForTimeout(120); say((await p.evaluate(() => window.__dnl.characterFilm.name())).replace('small', '') === 'win', 'a tap on her is answered within 0.12 s'); }
 await b.close(); process.exit(bad ? 1 : 0);

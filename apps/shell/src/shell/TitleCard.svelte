@@ -83,7 +83,7 @@
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
 <Squeegee>
-<button class="start" class:still={Boolean(game.foam)} class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} class:storm class:broadside class:blizzard class:sauce style:--drip={game.bonusStart?.drip} onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
+<button class="start" class:still={Boolean(game.foam || game.slash)} class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} class:storm class:broadside class:blizzard class:sauce style:--drip={game.bonusStart?.drip} onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
 	<Backdrop figure="start" bonus />
 	{#if look}<div class="wash" style:background={look.light} aria-hidden="true"></div>{/if}
 	{#if storm}

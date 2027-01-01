@@ -53,7 +53,7 @@ export default {
 	digits: { width: 3804, height: 200, glyphs: { 0: [4, 12, 154, 176], 1: [162, 12, 111, 176], 2: [277, 12, 135, 176], 3: [416, 12, 133, 176], 4: [553, 12, 136, 176], 5: [693, 12, 133, 176], 6: [830, 12, 150, 176], 7: [984, 12, 142, 176], 8: [1130, 12, 155, 176], 9: [1289, 12, 143, 176], '.': [1436, 117, 73, 71], ',': [1513, 116, 73, 83], '$': [1590, 12, 135, 176], '€': [1729, 12, 152, 176], '£': [1885, 12, 146, 176], '¥': [2035, 12, 158, 176], x: [2197, 21, 142, 158], '+': [2343, 21, 142, 158], A: [2489, 12, 128, 176], C: [2621, 12, 128, 176], M: [2753, 12, 128, 176], R: [2885, 12, 128, 176], S: [3017, 12, 123, 176], G: [3144, 12, 128, 176], U: [3276, 12, 128, 176], D: [3408, 12, 128, 176], T: [3540, 12, 128, 176], B: [3672, 12, 128, 176] } },
 	plates: { symbols: ['H1', 'H2', 'H3', 'H4'], fill: 0x4a1418, rim: 0xf0b43a, glow: 0x7a4310, size: 0.93 },
 	hud: { skin: 'viking', accent: '#f6b83a', buyCoin: true, skipAside: true, skipCoin: true, skipFace: 'ui/skip.webp' },
-	titleScreen: { caps: 'symbol:W', films: true, filmsColumn: true, signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], drop: 11 } },
+	titleScreen: { stand: 'decor/pad.webp', caps: 'symbol:W', films: true, filmsColumn: true, signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], drop: 11 } },
 	cardScene: { glow: '#f6b83a', bright: true, sharp: true, clips: { start: 'win', end: 'win' } },
 	// two painted doors shut, and he cuts them open: out of the title, into the free spins and back
 	wipe: { doors: 'decor/doors.webp', flyers: false },
@@ -74,7 +74,7 @@ export default {
 		bonusWide: { glow: true, drift: true, water: 0.64, flies: 12, lights: [[0.089, 0.665, 0.14], [0.28, 0.53, 0.11], [0.935, 0.545, 0.15]] },
 		bonusTall: { glow: true, drift: true, water: 0.69, flies: 9, lights: [[0.035, 0.718, 0.07], [0.275, 0.656, 0.05], [0.97, 0.67, 0.07]] },
 	},
-	ambient: { petals: 16, petalColor: '#ffb7a0' },
+	ambient: { petals: 22, petalsBehind: true },
 	spin: { normal: { reelPaddingMultiplierNormal: 0.28, reelSpinDelay: 80, reelPreSpinSpeed: 3.4, reelSpinSpeed: 4.5 }, turbo: { reelPreSpinSpeed: 3.4, reelSpinSpeed: 3.4 }, super: { reelPreSpinSpeed: 2.8, reelSpinSpeed: 2.8 } },
 
 	// the songs are our own recorded-instrument score (source/tools/import_llmdb.py), the effects ElevenLabs through Layer (source/tools/make_sounds.py):

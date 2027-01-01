@@ -161,6 +161,7 @@
 
 	{#if idle || poster}
 		<div class="hero" class:left={game.character?.side === 'left'} class:gutter={Boolean(game.character?.fitGutter)} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:driving class:flip={Boolean(game.character?.flip)}>
+			{#if portrait && game.titleScreen?.stand}<img class="stand" src={fileUrl(game.titleScreen.stand)} alt="" draggable="false" />{/if}
 			{#if picture}
 				<img src={picture} alt="" draggable="false" />
 			{:else if idle}
@@ -437,6 +438,7 @@
 		width: 100%;
 		height: auto;
 	}
+	.hero .stand { left: 50%; width: 92%; bottom: -5.5%; translate: -50% 0; }
 	.portrait .hero { right: -10vw; bottom: 14vh; height: 60vh; }
 
 	.bar {

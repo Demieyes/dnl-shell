@@ -90,6 +90,7 @@ export type GameDefinition = {
 		/** show the intro films (intro.callouts[].video) as two small framed cards on the title screen */
 		films?: boolean;
 		/** on a phone, stand the two films in a column at the left so they never cover the character's face */
+		/** upright screens: what he stands on (e.g. a lily pad, decor/pad.webp), under his feet on the title */ stand?: string;
 		filmsColumn?: boolean;
 		/** how the title screen gives way to the board: 'sail', a ship (decor/ship.png, bow to the right, main mast
 		 *  at mastAt of its width) crosses the screen and the board shows behind it. Without it the screen cuts. */
@@ -267,6 +268,7 @@ export type GameDefinition = {
 	/** Scene life: how many petals (or leaves, embers, snow) drift down, and their colour. */
 	ambient?: {
 		petals?: number;
+		/** they fall behind the board and him, sharp at every depth: nothing crosses the symbols */ petalsBehind?: boolean;
 		petalColor?: string;
 		/** Slanted beams of light across the scene. */
 		rays?: number;

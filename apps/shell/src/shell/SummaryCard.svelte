@@ -35,7 +35,7 @@
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
 <Squeegee>
-<button class="card" class:still={Boolean(game.foam)} class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
+<button class="card" class:still={Boolean(game.foam || game.slash)} class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} onclick={proceed} aria-label="Total win {formatMoney(bookAmountToMoney(props.overlay.amount))}: press to continue">
 	<Backdrop figure="end" bonus />
 	{#if game.washShow}<WashShow tier="amazing" done={false} />{/if}
 	<div class="inner">

@@ -1,16 +1,23 @@
 <script lang="ts">
 	// Round the bonus's two cards. game.foam: a big brass squeegee wipes the card in from the left, foam pushed along in front of it. The card
 	// is cut to the blade's own slant: a slanted window slides across while the card in it slides back just as far, so it stands still
-	// (two moves the graphics chip does alone; cutting with clip-path repaints the whole card on every frame). Other games: the card as it is.
+	// (two moves the graphics chip does alone; cutting with clip-path repaints the whole card on every frame). game.slash (Ribbit Ronin): his blade
+	// crosses the screen and the card opens along the cut, from the line outwards, with the lines of DoorCut.svelte. Other games: the card as it is.
 	// (harsh review, 31 Dec 2026: the board and the card faded through one another, two ghosts on one screen)
 	import type { Snippet } from 'svelte';
 	import { game } from '../game/gameConfig';
 	import { fileUrl } from '../game/assets';
 	const { children }: { children: Snippet } = $props();
+	const fall = typeof window === 'undefined' ? 0 : window.innerHeight * 0.6;
+	const angle = typeof window === 'undefined' ? 0 : (Math.atan2(fall, -window.innerWidth) * 180) / Math.PI;
+	const long = typeof window === 'undefined' ? 0 : Math.hypot(window.innerWidth, fall);
 	const clumps = Array.from({ length: 13 }, (_, i) => ({ pic: fileUrl(`decor/foam-${1 + ((i * 2) % 3)}.png`), y: i * 8.4 - 4, x: (i * 37) % 9, size: 19 + ((i * 29) % 9), lag: -((i * 170) % 620) }));
 </script>
 
-{#if !game.foam}
+{#if game.slash}
+<div class="opening">{@render children()}</div>
+<div class="edge" aria-hidden="true" style:width="{long}px" style:transform="rotate({angle}deg)"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 20 Q500 -8 1000 20 Q500 48 0 20Z" fill="#14202a" /><path d="M0 20 Q500 0 1000 20 Q500 40 0 20Z" fill="#fff" /></svg></div>
+{:else if !game.foam}
 {@render children()}
 {:else}
 <div class="window"><div class="back"><div class="screen">{@render children()}</div></div></div>
@@ -25,6 +32,15 @@
 {/if}
 
 <style>
+	/* the cut runs from high on his side (20% down, right) to low on the left (80%): first the line, then the card opens from it both ways */
+	.opening { position: absolute; inset: 0; z-index: 30; animation: open 560ms cubic-bezier(0.5, 0, 0.2, 1) both; }
+	@keyframes open {
+		0%, 26% { clip-path: polygon(0 80%, 100% 20%, 100% 20%, 0 80%); }
+		100% { clip-path: polygon(0 -60%, 100% -120%, 100% 160%, 0 220%); }
+	}
+	.edge { position: absolute; left: 100%; top: 20%; height: 0; z-index: 31; transform-origin: 0 0; pointer-events: none; }
+	.edge svg { position: absolute; left: 0; top: -1.6vmin; width: 100%; height: 3.2vmin; transform-origin: 0 50%; animation: edge 560ms linear both; }
+	@keyframes edge { 0% { transform: scale(0, 1); } 24%, 34% { transform: none; } 62%, 100% { transform: scale(1, 0); } }
 	/* the blade's middle runs from a tenth of the screen before its left edge to well past the right one, in step with the window's right edge */
 	.squeegee { position: absolute; top: 0; bottom: 0; left: 0; width: 0; z-index: 31; pointer-events: none; animation: cross 860ms cubic-bezier(0.45, 0.05, 0.4, 1) both; }
 	@keyframes cross { from { transform: translate3d(-22vw, 0, 0); } to { transform: translate3d(132vw, 0, 0); } }

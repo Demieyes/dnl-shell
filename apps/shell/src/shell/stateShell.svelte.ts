@@ -135,7 +135,7 @@ const clearCard = () => {
 
 const dismissOverlay = () => {
 	const shown = stateShell.overlay;
-	if (game.foam && resolveOverlay && (shown?.type === 'summary' || (shown?.type === 'title' && !shown.retrigger))) {
+	if ((game.foam || game.wipe?.doors) && resolveOverlay && (shown?.type === 'summary' || (shown?.type === 'title' && !shown.retrigger))) {
 		cardWaits = true;
 		const before = stateShell.wipe;
 		setTimeout(() => stateShell.wipe === before && clearCard(), 400); // (no change of scene follows: it goes by itself)

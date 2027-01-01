@@ -191,7 +191,7 @@
 	<div class="stage" class:zoom={stateShell.zoom && !game.polish?.stillCamera} onclick={hurry}>
 		<Scene />
 		{#if game.road && stateShell.screen === 'game'}<Road {rect} />{/if}
-		{#if stateShell.screen === 'game' && (game.ambient?.clouds || game.ambient?.glints)}<Ambient back avoid={rect} />{/if}
+		{#if stateShell.screen === 'game' && (game.ambient?.clouds || game.ambient?.glints || game.ambient?.petalsBehind)}<Ambient back avoid={rect} />{/if}
 
 		{#if game.bonus.looks}<BonusLook layer="back" {rect} />{/if}
 

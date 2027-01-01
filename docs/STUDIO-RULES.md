@@ -498,5 +498,12 @@ spins; characters who act with their face. They also found that their own measur
 - **It never costs the reels:** the background draws 25 times a second, coarser on a slow device, and goes back to the still picture if that is not enough.
 - `tools/check-art.py` fails a new game whose background stands still.
 
+## Rule 27: Ribbit Ronin's last review (1 January 2027)
+
+- **Falling petals, leaves and snow go behind the board and are as sharp as the rest of the art** (`game.ambient.petalsBehind`, a painted `decor/petals.png`). Soft pink smudges crossed the symbols in a flat-drawn game.
+- **He stands on something on every screen**, the upright title and the tile pictures too (`game.titleScreen.stand`): he stood on open water.
+- **A bonus's card comes in with the game's own move** (here the cut opens it, shell/Squeegee.svelte) and stays until the doors have shut over it; `tools/check-keeps.mjs` checks every game with doors or foam.
+- **Engine's Media page asks for 12 things** (4 needed): thumbnail and cover through its tile editor, then background, character, moving thumbnail, logo, square tile, promo banner, buy art, symbols, trailer, vertical clip. Made from the game's own art and films: `make_launch.py`, `make_trailer.py` in the game's source/tools, `tools/film-game.mjs` with `SOUND`, `tools/film-sound.py`.
+
 ## Sounds, 1 January 2027
 - **Dylan on our own sound kit's effects: they all sound the same.** Effects are made with ElevenLabs Sound Effects through Layer (price first, his yes for the amount), cut and levelled by the game's `make_sounds.py`; a sound heard often (a sword cut) has several takes, and the same one never plays twice running.
