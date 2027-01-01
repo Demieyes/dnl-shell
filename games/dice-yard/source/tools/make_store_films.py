@@ -27,7 +27,7 @@ def build(out,parts,size,crf,sounds=None,music=None,rate='6M'):
     cmd=['ffmpeg','-v','error','-y',*inp,'-filter_complex',';'.join(fc),'-map',f'[{last}]']+(['-map','[aud]','-c:a','aac','-b:a','160k'] if music else ['-an'])+['-c:v','libx264','-preset','medium','-crf',str(crf),'-maxrate',rate,'-bufsize','12M','-pix_fmt','yuv420p','-r',str(F),'-movflags','+faststart',out]
     subprocess.run(cmd,check=True); print(out,round(total,2),[round(s,2) for s in starts])
 B='music-base.mp3';N='music-bonus.mp3'
-build('Dice-Yard-Trailer.mp4',[('../film/card.png',0,44),('st',36,252),('bonus',70,392),('pay',0,308),('crop',0,456),('../film/card.png',0,64)],'1920:1080',19,
+build('Dice-Yard-Trailer.mp4',[('../film5/card.png',0,44),('st',36,252),('bonus',70,392),('pay',0,308),('crop',0,456),('../film/card.png',0,64)],'1920:1080',19,
   [('stinger-bigwin.mp3',1,166,.8),('sfx-bonustrigger.mp3',2,122,.8),('sfx-transition.mp3',2,192,.8),('stinger-bigwin.mp3',3,250,.8),('barrow.mp3',4,0,.9),('stinger-bigwin.mp3',4,322,.9)],[(B,0,1),(N,2,3),(B,4,5)],'3400k')
-build('Dice-Yard-Vertical.mp4',[('vert',0,408),('../film/cardv.png',0,52)],'1080:1920',19,[('barrow.mp3',0,0,.9),('stinger-bigwin.mp3',0,320,.9)],[(B,0,1)],'4M')
+build('Dice-Yard-Vertical.mp4',[('vert',0,408),('../film5/cardv.png',0,52)],'1080:1920',19,[('barrow.mp3',0,0,.9),('stinger-bigwin.mp3',0,320,.9)],[(B,0,1)],'4M')
 build('Dice-Yard-Animated-Thumbnail.mp4',[('st',36,244)],'1920:1080',19,rate='5M')

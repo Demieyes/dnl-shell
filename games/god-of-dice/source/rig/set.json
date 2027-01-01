@@ -1,0 +1,160 @@
+{
+	"name": "god_of_dice",
+	"about": "God of Dice (Dice Studios): ten symbols in layers, rigged: rest, landing, small win. Big wins are the filmed sheets.",
+	"tiers": [
+		1,
+		0.5
+	],
+	"entries": [
+		{
+			"id": "h1",
+			"kind": "symbol",
+			"about": "golden sun god dice with a crown of spikes",
+			"rig": {
+				"build": "subjects/god-of-dice/build.ts",
+				"file": "subjects/god-of-dice/H1/rig/h1.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "h2",
+			"kind": "symbol",
+			"about": "teal Medusa dice with green snakes for hair",
+			"rig": {
+				"build": "subjects/god-of-dice/build.ts",
+				"file": "subjects/god-of-dice/H2/rig/h2.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "h3",
+			"kind": "symbol",
+			"about": "pink one-eyed cyclops dice with a horn and a gold earring",
+			"rig": {
+				"build": "subjects/god-of-dice/build.ts",
+				"file": "subjects/god-of-dice/H3/rig/h3.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "h4",
+			"kind": "symbol",
+			"about": "white Hermes dice in a gold helmet with two wings",
+			"rig": {
+				"build": "subjects/god-of-dice/build.ts",
+				"file": "subjects/god-of-dice/H4/rig/h4.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "s",
+			"kind": "symbol",
+			"about": "dice head in an orange coat collar behind a BONUS sign",
+			"rig": {
+				"build": "subjects/god-of-dice/build.ts",
+				"file": "subjects/god-of-dice/S/rig/s.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "l1",
+			"kind": "symbol",
+			"about": "red dice with a gold letter A and flames along its top edge",
+			"rig": {
+				"build": "subjects/god-of-dice/build.ts",
+				"file": "subjects/god-of-dice/L1/rig/l1.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "l2",
+			"kind": "symbol",
+			"about": "blue dice with a gold letter K and a splash of water at its corner",
+			"rig": {
+				"build": "subjects/god-of-dice/build.ts",
+				"file": "subjects/god-of-dice/L2/rig/l2.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "l3",
+			"kind": "symbol",
+			"about": "purple dice with a gold letter Q and two lightning bolts",
+			"rig": {
+				"build": "subjects/god-of-dice/build.ts",
+				"file": "subjects/god-of-dice/L3/rig/l3.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "l4",
+			"kind": "symbol",
+			"about": "green dice with a gold letter J and a sprig of laurel on its corner",
+			"rig": {
+				"build": "subjects/god-of-dice/build.ts",
+				"file": "subjects/god-of-dice/L4/rig/l4.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		},
+		{
+			"id": "l5",
+			"kind": "symbol",
+			"about": "grey stone dice with a gold number 10 and moss on its top",
+			"rig": {
+				"build": "subjects/god-of-dice/build.ts",
+				"file": "subjects/god-of-dice/L5/rig/l5.l2db"
+			},
+			"clips": [
+				"static",
+				"land",
+				"idle",
+				"calm"
+			]
+		}
+	]
+}
