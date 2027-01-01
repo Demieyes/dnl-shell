@@ -11,6 +11,8 @@
 	import { stateShell } from './stateShell.svelte';
 	import { formatMoney, bookAmountToMoney } from './format';
 	import { audio } from './audio';
+	import { game } from '../game/gameConfig';
+	import { drawBolt, makeBolt, type Bolt } from '../game/lightning';
 	import PaintedNumber from './PaintedNumber.svelte';
 
 	const { rect }: { rect: { left: number; top: number; width: number; height: number } } = $props();
@@ -78,6 +80,16 @@
 		const spot = (i: number) => {
 			const row = i < rows[0] ? 0 : 1;
 			return { x: ((row ? i - rows[0] : i) - (rows[row] - 1) / 2) * apart, y: rows.length === 1 ? 0.33 : row ? 0.47 : 0.17 };
+		};
+		// game.lightning: every dice is struck down onto the board by a bolt out of the sky, and a big total by two more
+		const struck = new Map<number, Bolt>();
+		const strike = (ctx: CanvasRenderingContext2D, id: number, at: number, from: [number, number], to: [number, number], size: number, power = 1) => {
+			if (game.lightning !== 'gold' || still || t < at - 75 || t > at + 700) return;
+			if (!struck.has(id)) struck.set(id, makeBolt({ x: from[0], y: from[1] }, { x: to[0], y: to[1] }, size, { power }));
+			const before = ctx.globalAlpha;
+			ctx.globalAlpha = before * 0.95;
+			drawBolt(ctx, struck.get(id)!, t - at + 75);
+			ctx.globalAlpha = before;
 		};
 		let t = start;
 		let last = performance.now();
@@ -184,9 +196,11 @@
 			ctx.fill('evenodd');
 			ctx.translate(jolt * Math.sin(t / 9), jolt * Math.cos(t / 11));
 			const size = bw * unit;
+			if (roll.total >= 15 || roll.final) for (const side of [-1, 1]) strike(ctx, 50 + side, slam + (side > 0 ? 90 : 0), [bx + bw * (0.5 + side * 0.3), -12], [bx + bw * (0.5 + side * 0.34), by + bh * 0.9], bw * 0.017, 1.1);
 			for (let i = 0; i < n; i += 1) {
 				const x = bx + bw * (0.5 + spot(i).x);
 				const cy = by + bh * spot(i).y;
+				strike(ctx, i, land[i], [x + bw * 0.14 * Math.sin(i * 2.4 + 1), -12], [x, cy + size * 0.48], size * 0.066, 0.9);
 				const f = (t - land[i] + 330) / 330;
 				if (f <= 0) continue;
 				if (f < 1) {

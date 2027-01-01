@@ -10,6 +10,7 @@
 	import { audio } from './audio';
 	import Backdrop from './Backdrop.svelte';
 	import LogoArt from './LogoArt.svelte';
+	import GodStorm from './GodStorm.svelte';
 
 	type Props = { overlay: Extract<Overlay, { type: 'title' }> };
 	const props: Props = $props();
@@ -43,6 +44,8 @@
 	// game.bonusStart 'storm': the bonus opens with lightning striking across the screen and a white
 	// flash, then the card lands bigger, in a gold-rimmed panel (the top games sweep a themed transition in)
 	const storm = game.bonusStart?.style === 'storm';
+	const gold = game.lightning === 'gold';
+	const strikes = [[0.12, 0], [0.97, 170], [0.5, 340]].map(([x, at]) => ({ at, from: [x + (Math.random() - 0.5) * 0.2, -0.03] as [number, number], to: [x + (Math.random() - 0.5) * 0.06, 0.88] as [number, number], size: x === 0.5 ? 1.9 : 1.3 }));
 	const jag = (x0: number, x1: number) => {
 		const points: string[] = [];
 		const steps = 9;
@@ -77,10 +80,12 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="start" class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} class:storm class:broadside class:blizzard class:sauce style:--drip={game.bonusStart?.drip} onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
+<button class="start" class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} class:storm class:gold class:broadside class:blizzard class:sauce style:--drip={game.bonusStart?.drip} onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
 	<Backdrop figure="start" bonus />
 	{#if look && !game.cardScene?.clips}<div class="wash" style:background={look.light} aria-hidden="true"></div>{/if}
-	{#if storm}
+	{#if storm && gold}
+		<GodStorm {strikes} />
+	{:else if storm}
 		<svg class="strikes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
 			{#each bolts as bolt, index}
 				<polyline points={bolt} class="glow" style:animation-delay="{index * 90}ms" />
@@ -328,6 +333,10 @@
 		background: radial-gradient(ellipse at 50% 35%, rgba(60, 110, 190, 0.55), rgba(10, 16, 34, 0.88) 70%);
 		box-shadow: 0 0 0 calc(0.8 * var(--c)) #2a1608, 0 0 0 calc(1.6 * var(--c)) #f2b53a, 0 0 calc(10 * var(--c)) rgba(90, 170, 255, 0.55), inset 0 0 calc(8 * var(--c)) rgba(120, 190, 255, 0.35);
 		animation: land 520ms 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	}
+	.storm.gold .box {
+		background: radial-gradient(ellipse at 50% 35%, rgba(190, 84, 16, 0.5), rgba(26, 7, 26, 0.9) 70%);
+		box-shadow: 0 0 0 calc(0.8 * var(--c)) #2a0a24, 0 0 0 calc(1.6 * var(--c)) #ffb51f, 0 0 calc(10 * var(--c)) rgba(255, 170, 40, 0.6), inset 0 0 calc(8 * var(--c)) rgba(255, 190, 80, 0.32);
 	}
 	.storm .count { font-size: calc(11 * var(--c)); }
 	.storm .line { font-size: calc(4.8 * var(--c)); max-width: calc(84 * var(--c)); }

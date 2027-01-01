@@ -211,7 +211,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 				else if (game.board?.roll) hush = audio.fxLoop('tease');
 				else audio.fx('tease');
 			}
-			if (game.tease?.style === 'frost' || game.tease?.style === 'blaze') stateTumble.frost = columns.filter((reel) => order.get(reel)! > teaseFrom);
+			if (['frost', 'blaze', 'aura'].includes(game.tease?.style ?? '')) stateTumble.frost = columns.filter((reel) => order.get(reel)! > teaseFrom);
 			stateShellDerived.react('tease');
 		}
 		for (const cell of cells) {

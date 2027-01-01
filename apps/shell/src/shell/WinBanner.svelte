@@ -7,6 +7,7 @@
 
 	import { assetUrl } from '../game/assets';
 	import Bolts from './Bolts.svelte';
+	import GodStorm from './GodStorm.svelte';
 	import type { WinTier } from '../game/gameTypes';
 	import { stateShellDerived, type Overlay } from './stateShell.svelte';
 	import { formatMoney, bookAmountToMoney, bookAmountToMultiple } from './format';
@@ -90,6 +91,9 @@
 		life: 1500 + ((index * 211) % 900),
 		size: 30 + ((index * 23) % 26),
 	}));
+	// game.lightning: from Epic up every new title is struck in, one bolt either side of it, a third for Insane and Max
+	const struck = $derived(game.lightning && hit && ['epic', 'mega', 'insane', 'max'].includes(shownTier) ? shownTier : '');
+	const strikes = $derived([[0.1, 0], [0.69, 130], ...(['insane', 'max'].includes(struck) ? [[0.27, 260]] : [])].map(([x, at]) => ({ at, from: [x + (Math.random() - 0.5) * 0.24, -0.03] as [number, number], to: [x, 0.8] as [number, number], size: 1.2 })));
 	const rich = $derived(['epic', 'mega', 'insane', 'max'].includes(tier));
 
 	// board.winFx 'snow' (vfx/big-win): a blizzard blows across behind the lettering, heavier from Epic up, and
@@ -208,6 +212,7 @@
 	{/if}
 
 	{#if game.road && isMax && done}<div class="blast" aria-hidden="true"></div>{/if}
+	{#if struck}{#key struck}<GodStorm {strikes} />{/key}{/if}
 	<div class="inner" class:show={Boolean(game.winShow || game.washShow)} class:loud={game.polish?.bigWins} class:max={(isMax || stepped) && !game.washShow} class:wash={Boolean(game.washShow)} class:beside={game.washShow && ['insane', 'max'].includes(shownTier)} class:under={(isMax || stepped) && game.winShow?.raised} class:waiting={!hit}>
 		{#key `${shownTier}${hit}`}
 			{#if lettering}

@@ -15,6 +15,7 @@
 	import BoardContainer from './BoardContainer.svelte';
 	import TeaseFrost from './TeaseFrost.svelte';
 	import TeaseFire from './TeaseFire.svelte';
+	import TeaseAura from './TeaseAura.svelte';
 	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 	import * as l2d from '../l2d';
 	import type { SkeletonData, ExportedSet } from '../l2d';
@@ -416,7 +417,7 @@
 	<Rectangle width={layout.width} height={layout.height} backgroundColor={0x05030c} backgroundAlpha={0.66 * stateTumble.dim} />
 	<!-- game.tease.style 'frost' / 'blaze': the slow tease freezes (TeaseFrost) or sets fire to (TeaseFire) the waiting columns -->
 	{#if stateTumble.frost?.length}
-		{@const Tease = game.tease?.style === 'blaze' ? TeaseFire : TeaseFrost}
+		{@const Tease = game.tease?.style === 'aura' ? TeaseAura : game.tease?.style === 'blaze' ? TeaseFire : TeaseFrost}
 		<Tease
 			reels={stateTumble.frost}
 			height={layout.height}

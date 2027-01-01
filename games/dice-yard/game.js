@@ -12,7 +12,7 @@ export default {
 	id: 'dice-yard',
 	studio: 'dice-studios',
 	title: 'Dice Yard',
-	version: '0.8.3',
+	version: '0.9.0',
 
 	questionnaire: {
 		character: 'Farm Dad: a dad with a big white dice for a head, an orange jacket, a cream vest and a grumpy brown hen under his arm',
@@ -45,19 +45,20 @@ export default {
 	// the egg bonus (shell game/yard.svelte.ts and shell/Yard.svelte)
 	yard: true,
 
+	// six clips, as Goat (1 Jan 2027, Dylan): his rest is four quiet ones in a row (he breathes, polishes the egg, breathes, yawns)
 	// his clips: MiniMax H3 through Layer, keyed by source/tools/keyvid.py; every one starts and ends in the same pose
-	character: { side: 'right', scale: 0.84, gapFit: 2.15, shift: 0.01, canvas: [768, 1344], portrait: true, portraitScale: 1.36, portraitIn: 2.5, cut: true, clipMs: 5167, clipLengths: { anticipate: 2833, bigwin: 4375, bonus: 4083, dance: 4583, 'hero-cardstart': 4333, 'hero-cardwin': 4958, 'hero-maxwin': 4458, idle: 3833, idle2: 4250, idle3: 3500, idle4: 4000, idle5: 4667, letdown: 4500, smallwin: 4208, tease: 4750, win: 4375 }, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, smallwin: 1.1875, bonus: 1.1875, dance: 1.1875, idle2: 1.1875, idle3: 1.1875, 'hero-cardstart': 1.1875, 'hero-cardwin': 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484, 'hero-maxwin': 1.484 } },
+	character: { side: 'right', scale: 0.84, gapFit: 2.15, shift: 0.01, canvas: [768, 1344], portrait: true, portraitScale: 1.36, portraitIn: 2.5, cut: true, clipMs: 5167, clipLengths: { bigwin: 4375, bonus: 4083, idle: 16333, letdown: 4500, tease: 4750, win: 4375 }, tap: true, handOver: true, clipRest, fullWinFrom: 500, clipZoom: { bonus: 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484 } },
 	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, filmsWide: '21vw', filmsAspect: '5 / 4', heroRight: '-4vw', heroScale: 0.88 },
 	entrance: { style: 'barrow', barrow: 'decor/barrow.webp' },
-	cardScene: { filmHeight: '101vh', uprightHeight: '43vh', glow: '#ffb347', bright: true, crisp: true, sign: 'decor/win-sign.webp', clips: { start: 'hero-cardstart', end: 'hero-cardwin' }, uprightRight: '1vw' },
+	cardScene: { filmHeight: '101vh', uprightHeight: '43vh', glow: '#ffb347', bright: true, crisp: true, sign: 'decor/win-sign.webp', clips: { start: 'bonus', end: 'bigwin' }, uprightRight: '1vw' },
 	wipe: { stampede: { wall: 'decor/straw-wall.webp', hens: 'yard/hens.webp' } },
 	// 4 of the 6 eggs down with a reel to come (a reel can bring 4): about 1 spin in 31, 1 in 8 of them a bonus (tools/check-teases.py)
 	tease: { style: 'hay', long: 11, teaseAt: { base: 4, boost: 4 } },
-	winShow: { size: 0.7, lift: '12vh', sizeUp: 0.86, toss: ['S', 'H1', 'L1', 'L2', 'L4', 'H3'], hero: ['hero-maxwin', 'hero-cardwin'], step: { from: 'epic', clips: ['bigwin', 'dance'] }, raised: true, flat: ['#ff8a1e', '#ffb53c'], bits: 'straw' },
+	winShow: { size: 0.7, lift: '12vh', sizeUp: 0.86, toss: ['S', 'H1', 'L1', 'L2', 'L4', 'H3'], hero: ['bigwin', 'win'], step: { from: 'epic', clips: ['bigwin'] }, raised: true, flat: ['#ff8a1e', '#ffb53c'], bits: 'straw' },
 	// the painted win numbers (tools/make-digits.py)
 	digits: { width: 2470, height: 150, glyphs: { 0: [4, 26, 90, 103], 1: [98, 26, 62, 102], 2: [164, 25, 78, 103], 3: [246, 26, 78, 103], 4: [328, 27, 80, 101], 5: [412, 26, 78, 103], 6: [494, 25, 83, 104], 7: [581, 25, 74, 103], 8: [659, 26, 82, 103], 9: [745, 25, 83, 104], '.': [832, 76, 43, 49], ',': [879, 76, 43, 64], x: [926, 36, 90, 88], '+': [1020, 45, 72, 80], '$': [1096, 20, 83, 115], '€': [1183, 27, 81, 102], '£': [1268, 19, 78, 109], '¥': [1350, 26, 90, 102], A: [1444, 27, 94, 101], C: [1542, 26, 82, 103], X: [1628, 26, 93, 102], M: [1725, 26, 106, 103], R: [1835, 25, 90, 103], S: [1929, 26, 83, 103], G: [2016, 25, 85, 104], U: [2105, 26, 89, 103], D: [2198, 27, 89, 101], T: [2291, 26, 84, 102], B: [2379, 25, 87, 103] } },
 	hud: { plank: 'bar', accent: '#ffd23a', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'eggs'], tones: ['#2a120c', '#5a2a16', '#f0700c', '#ffd23a'] } },
-	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, litCharacter: true, bigWins: true, keepSpins: true, restless: true },
+	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, litCharacter: true, bigWins: true, keepSpins: true },
 	labelFont: 'Titan One',
 
 	// Soundza AI takes (source/tools/import_sounds.py, source/SOUNDS.md) and a few made here (source/tools/make_sounds.py). Main song: Dylan's pick (29 Dec 2026)

@@ -198,7 +198,7 @@ const setScene = (scene: 'base' | 'bonus') => {
 //      fade between them showed him double, as a ghost);
 //   4. a small reaction that would run into a move about to come is not started.
 /** Where the clip on screen is, in ms, read off its own clock (set by Character.svelte). */
-export const clipClock: { now?: () => number | undefined; canHold?: boolean; /** straightens up out of the lean, then calls back; false when it cannot */ straighten?: (done: () => void) => boolean } = {};
+export const clipClock: { now?: () => number | undefined; canHold?: boolean; /** straightens up out of the lean, then calls back; false when it cannot */ straighten?: (done: () => void) => boolean; /** how fast his rest plays (1 unless he is hurrying out of it) */ restRate?: (rate: number) => void } = {};
 const REST_STEP = 1000 / 12;
 /** How far the clip is from the clips' common pose `ahead` ms from now (0 = the same). */
 const gapAt = (ahead = 0) => {
@@ -216,6 +216,28 @@ const show = (clip: CharacterClip) => {
 	if (gap > 18) stateShell.clipSquash += 1;
 	stateShell.clipRush = 0;
 	stateShell.characterClip = clip;
+};
+/** A rest that really moves (God of Dice bounces on his knees, 1 Jan 2027) is left at the top of a bounce, where he stands as every other clip starts: with
+ *  straight cuts he would snap up out of a crouch. The rest of the bounce goes twice as fast, so a reaction waits a third of a second at the very most. */
+let springing: { clip: CharacterClip; timer: ReturnType<typeof setTimeout> } | undefined;
+const springInto = (clip: CharacterClip) => {
+	if (springing) {
+		if (CLIP_RANK[clip] >= CLIP_RANK[springing.clip]) springing.clip = clip;
+		return true;
+	}
+	const gap = gapAt();
+	if (!game.character?.cut || !clipClock.canHold || !clipClock.restRate || stateShell.skipping || stateShell.characterClip !== 'idle' || gap === undefined || gap <= 8) return false;
+	let best = 0;
+	for (let ahead = 40; ahead <= 680 && (gapAt(best) ?? 0) > 5; ahead += 40) if ((gapAt(ahead) ?? 99) < (gapAt(best) ?? 99)) best = ahead;
+	if (!best) return false;
+	clipClock.restRate(2);
+	springing = { clip, timer: setTimeout(() => {
+		const next = springing?.clip;
+		springing = undefined;
+		clipClock.restRate?.(1);
+		if (next && stateShell.characterClip === 'idle') show(next);
+	}, best / 2) };
+	return true;
 };
 /** He leans in through a tease, a pose of its own: with straight cuts (character.cut) he used to snap upright out of it. Now the clip goes to its own way
  *  back up (a quarter of a second), and what comes next follows from there (Dylan, 29 Dec 2026: "on transitions of animation"). */
@@ -299,6 +321,8 @@ const react = (asked: Exclude<CharacterClip, 'idle'>) => {
 	if (asked === 'tease' && now === 'sayone') return;
 	const clip = spokenFor(asked);
 	teasing = asked === 'tease';
+	// (his look-up is the start of the same film: the tease goes on from there. It used to be dropped, and he stood up again in the middle of it)
+	if (asked === 'tease' && now === 'anticipate' && game.character?.handOver && !game.character.extras?.includes('anticipate')) return void (stateShell.characterClip = 'tease');
 	if (game.character?.handOver) {
 		// his clips all start and end in the same pose: one is played to its end and the next then follows on, so he never
 		// jumps out of a movement half-way (Dylan, Dec 2026). Only a move cuts in, as the board waits for it.
@@ -311,6 +335,7 @@ const react = (asked: Exclude<CharacterClip, 'idle'>) => {
 			held = false;
 			holdFor = 0;
 			if (now === 'tease' && riseFrom(clip)) return;
+			if (now === 'idle' && springInto(clip)) return;
 			show(clip);
 		} else if (((clip !== 'tease' && clip !== 'sayone') || PASTIMES.includes(now) || (game.yard && now === 'smallwin' && waiting?.clip !== 'tease')) && !PASTIMES.includes(clip) && (!waiting || CLIP_RANK[clip] >= CLIP_RANK[waiting.clip])) {
 			waiting = { clip, at: performance.now() };
@@ -327,6 +352,11 @@ const react = (asked: Exclude<CharacterClip, 'idle'>) => {
 /** The tease is over and nothing took its place: back to idle. */
 const endTeaseClip = () => {
 	teasing = false;
+	if (springing?.clip === 'tease') {
+		clearTimeout(springing.timer);
+		springing = undefined;
+		clipClock.restRate?.(1);
+	}
 	if (waiting?.clip === 'tease' || waiting?.clip === 'sayone') waiting = undefined;
 	if (riseFrom()) return;
 	if (stateShell.characterClip === 'tease') stateShell.characterClip = 'idle';

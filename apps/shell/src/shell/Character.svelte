@@ -79,8 +79,11 @@
 	let moveVideos = $state<Partial<Record<string, HTMLVideoElement>>>({});
 	let idleVideo = $state<HTMLVideoElement>();
 	moveClock.ready = (id) => (moveVideos[id] ? moveVideos[id]!.readyState >= 3 || Boolean(moveVideos[id]!.error) : undefined);
+	let lastId = '';
 	$effect(() => {
 		const id = clipFor(stateShell.characterClip);
+		const goesOn = id === lastId; // (a look-up that turns into the tease: one film, played on)
+		lastId = id;
 		const video = waitingClips.includes(id) ? moveVideos[id] : undefined;
 		if (video?.error && handOver) {
 			// a clip that will not play must not hold up the ones after it
@@ -91,7 +94,7 @@
 		const isMove = moveIds.includes(id as MoveClip);
 		video.playbackRate = !isMove || isSpoken(id as typeof stateShell.characterClip) ? 1 : handOver ? (untrack(() => stateShell.turbo) ? 1 / 0.85 : 1) : Math.min(3, 1 / Math.max(0.35, untrack(() => stateShellDerived.pace())));
 		// (a waiting clip has already been wound back to its first frame, so it starts without a seek)
-		if (video.currentTime > 0.02) video.currentTime = 0;
+		if (video.currentTime > 0.02 && !goesOn) video.currentTime = 0;
 		video.play().catch(() => undefined);
 		const hurrying = handOver && untrack(() => hurry(video, isMove ? (game.moves?.[id]?.windMs ?? 0) : 0));
 		if (!isMove)
@@ -107,6 +110,19 @@
 			if (hurrying) hurrying();
 			windBack(id, video);
 		};
+	});
+	// game.character.teaseHold: as long as the tease lasts he stays in the middle of its film (two frames of it that match, s), and only gets up out of it at the end
+	$effect(() => {
+		const [from, to] = game.character?.teaseHold ?? [];
+		const video = to && stateShell.characterClip === 'tease' ? moveVideos.tease : undefined;
+		if (!video || video.error || from === undefined) return;
+		let frame = 0;
+		const step = () => {
+			frame = requestAnimationFrame(step);
+			if (video.loop && video.currentTime >= to && video.currentTime < to + 0.2) video.currentTime = from;
+		};
+		frame = requestAnimationFrame(step);
+		return () => cancelAnimationFrame(frame);
 	});
 	// Full Service (game.nozzle): she keeps spraying for as long as there is water. The middle of the clip starts and ends in the same
 	// place, so it goes round; with the water off she goes straight on to stepping back.
@@ -192,10 +208,11 @@
 		const video = moving ? moveVideos[clipFor(stateShell.characterClip)] : idleVideo;
 		return video && !video.error ? video.currentTime * 1000 : undefined;
 	};
+	clipClock.restRate = (rate) => { if (idleVideo) idleVideo.playbackRate = rate; };
 	const leanRest = game.character.clipRest?.tease ?? [];
 	clipClock.straighten = (done) => {
 		const video = moveVideos.tease;
-		const last = leanRest.findLastIndex((gap) => gap > 30);
+		const last = leanRest.findLastIndex((gap) => gap > Math.min(30, 0.8 * Math.max(...leanRest)));
 		if (!video || video.error || last < 0) return false;
 		const step = 1000 / 12;
 		const upright = leanRest.findIndex((gap, i) => i > last && gap <= 10) * step;

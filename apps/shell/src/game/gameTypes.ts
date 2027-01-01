@@ -81,6 +81,8 @@ export type GameDefinition = {
 	washShow?: boolean;
 	/** God of Dice: the god's hand throws dice over a winning board (shell/DiceRoll.svelte, dice/*) */
 	diceRoll?: boolean;
+	/** 'gold': the storm entrance, the bonus card, the dice landing, the big win titles and the bonus sky strike with a god's forked gold bolts (game/lightning.ts) */
+	lightning?: 'gold';
 	/** a fontsource package drawn wherever the shell says 'Titan One' (vite.config.js) */
 	uiFont?: string;
 	/** 'anime': slashed shapes and split colours on the bar, the bonus menu and the cards (shell/anime.css) */
@@ -119,7 +121,7 @@ export type GameDefinition = {
 	/** style: the look of the tease. teaseAt: for a bought mode where fewer bonus symbols can never give a bonus,
 	 *  how many bonus symbols must be down before the slow spin and the lean-in start (by mode key, lower case);
 	 *  the usual start is one short of bonus.triggerCount. */
-	tease?: { /** how long a waiting reel spins on (5 when unset, about a second; 11 is two) */ long?: number; /** 'blaze': a column's fire goes out as its symbols land, so it never hides them */ clears?: boolean; style?: 'glow' | /** hay pours down the waiting reels, each in a thumping frame (shell/TeaseHay.svelte) */ 'hay' | 'storm' | 'frost' | 'blaze' | /** the brew boils up the waiting reels (TeaseBrew); tones: foam, light, mid, deep */ 'brew'; color?: number; /** 'blaze': bright edges, embers, outer ring, its shine */ tones?: [number, number, number, number]; /** 'blaze': realistic fire strip climbing the waiting columns */ fire?: Strip; teaseAt?: Record<string, number> };
+	tease?: { /** how long a waiting reel spins on (5 when unset, about a second; 11 is two) */ long?: number; /** 'blaze': a column's fire goes out as its symbols land, so it never hides them */ clears?: boolean; style?: 'glow' | /** an anime power-up: flat inked flames, speed lines and gold bolts up the waiting columns (TeaseAura, tumbling boards) */ 'aura' | /** hay pours down the waiting reels, each in a thumping frame (shell/TeaseHay.svelte) */ 'hay' | 'storm' | 'frost' | 'blaze' | /** the brew boils up the waiting reels (TeaseBrew); tones: foam, light, mid, deep */ 'brew'; color?: number; /** 'blaze': bright edges, embers, outer ring, its shine */ tones?: [number, number, number, number]; /** 'blaze': realistic fire strip climbing the waiting columns */ fire?: Strip; teaseAt?: Record<string, number> };
 	character: {
 		/** all his clips start and end in the same pose: each is played to its end and the next follows on, all kept loaded */
 		handOver?: boolean;
@@ -132,6 +134,8 @@ export type GameDefinition = {
 		spinBeats?: string[];
 		/** he does them in the bonus too (a character without moves of his own stood still through the free spins) */
 		beatsInBonus?: boolean;
+		/** he holds the middle of his tease for as long as it lasts: from and to in its film, s (shell/Character.svelte) */
+		teaseHold?: [number, number];
 		extras?: ('grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'smallwin' | 'anticipate' | /* Full Service: she fires the pressure washer */ 'spray' | /* his lines, each with its voice in audio.fx under the same name */ 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax')[];
 		/** a clip's own length in ms when it is not clipMs long (the moves' clips too) (the iPhone pictures are sent back to idle after it) */
 		/** how far each frame of each clip is from their common pose (tools/make-clip-rest.py), for the hand-over */ clipRest?: Record<string, number[]>; clipLengths?: Record<string, number>; /** on a phone: this much further in from the right edge, in vw */ portraitIn?: number; /** his height is at most this many times the room between the board's frame and the screen's edge */ gapFit?: number;

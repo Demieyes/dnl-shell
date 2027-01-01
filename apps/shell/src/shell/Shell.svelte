@@ -49,6 +49,7 @@
 	import WinPunch from './WinPunch.svelte';
 	import './anime.css';
 	import DiceRoll from './DiceRoll.svelte';
+	import GodStorm from './GodStorm.svelte';
 	import Yard from './Yard.svelte';
 	import TeaseHay from './TeaseHay.svelte';
 	import EntranceBarrow from './EntranceBarrow.svelte';
@@ -197,6 +198,7 @@
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div class="stage" bind:this={stageBox} class:zoom={stateShell.zoom && !game.polish?.stillCamera} onclick={hurry}>
 		<Scene />
+		{#if game.lightning && stateShell.screen === 'game' && stateShell.scene === 'bonus'}<GodStorm every={5200} dim={0.9} />{/if}
 		{#if game.road && stateShell.screen === 'game'}<Road {rect} />{/if}
 		{#if stateShell.screen === 'game' && (game.ambient?.clouds || game.ambient?.glints)}<Ambient back avoid={rect} />{/if}
 

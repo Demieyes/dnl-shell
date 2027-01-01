@@ -9,6 +9,7 @@
 	import { game } from '../game/gameConfig';
 	import { stateShell } from './stateShell.svelte';
 	import { audio } from './audio';
+	import GodStorm from './GodStorm.svelte';
 
 	type Props = { portrait: boolean };
 	const props: Props = $props();
@@ -26,6 +27,10 @@
 	const sky = [jag(20 + Math.random() * 8), jag(48 + Math.random() * 6), jag(74 + Math.random() * 8)];
 	const hero = $derived(jag(heroX));
 
+	// game.lightning 'gold': three gold bolts down to the temple floor, the biggest one where he stands
+	const gold = game.lightning === 'gold';
+	const strikes = $derived([[0.2, 180], [0.52, 520], [0.76, 860]].map(([x, at]) => ({ at, from: [x + (Math.random() - 0.5) * 0.22, -0.03] as [number, number], to: [x, props.portrait ? 0.74 : 0.82] as [number, number], size: 1 })).concat([{ at: 2340, from: [heroX / 100 - 0.06, -0.03], to: [heroX / 100, props.portrait ? 0.84 : 0.9], size: 1.7 }]));
+
 	onMount(() => {
 		const timers = [
 			setTimeout(() => audio.play('sfx.wildland'), 250),
@@ -36,8 +41,9 @@
 	});
 </script>
 
-<div class="entrance" aria-hidden="true">
+<div class="entrance" class:gold aria-hidden="true">
 	<div class="night"></div>
+	{#if gold}<GodStorm {strikes} />{:else}
 	<svg viewBox="0 0 100 100" preserveAspectRatio="none">
 		{#each sky as bolt, index}
 			<polyline class="glow sky" points={bolt} style:animation-delay="{200 + index * 260}ms" />
@@ -48,6 +54,7 @@
 	</svg>
 	<div class="flash one"></div>
 	<div class="flash two" style:--x="{heroX}%"></div>
+	{/if}
 </div>
 
 <style>
@@ -64,6 +71,7 @@
 		background: radial-gradient(ellipse at 50% 30%, rgba(10, 20, 50, 0.55), rgba(2, 4, 14, 0.85));
 		animation: night 2000ms ease-in both;
 	}
+	.gold .night { background: radial-gradient(ellipse at 50% 30%, rgba(60, 14, 52, 0.6), rgba(14, 3, 18, 0.88)); }
 	@keyframes night {
 		0% { opacity: 0; }
 		12% { opacity: 1; }
