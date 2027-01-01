@@ -49,7 +49,7 @@ save('stinger-bigwin', level(cut(load('tier1'), a=0, b=3.4, fade=.9), -15.5)); #
 m = load('max'); e = np.sqrt(np.convolve((m ** 2).mean(1), np.ones(4800) / 4800, 'same')); late = int(13 * SR) + np.argmax(e[int(13 * SR):] > e.max() * .25)
 save('stinger-maxwin', level(mix((cut(m, b=6.7, fade=.5), 0, 1), (m[late - 480:int(20.6 * SR)] * np.minimum(1, np.linspace(6, 0, int(20.6 * SR) - late + 480))[:, None], 5.5, 1)), -13.6), '112k')
 save('ambience', level(load('ambience'), -33), '64k')
-a, b = (sys.argv[2:4] + ['a1', 'b1'])[:2] if len(sys.argv) > 3 else ('a1', 'b1')
+a, b = (sys.argv[2:4] + ['a1', 'b2'])[:2] if len(sys.argv) > 3 else ('a1', 'b2')   # his choice, 31 Dec 2026: main A, bonus B
 # (each take opens with the bass alone: the loop starts where the whole band is in, so it never drops out as it comes round)
 CUTS = {'a1': (105, 20, .05 + 4 * 240 / 105), 'a2': (105, 24, .17), 'b1': (120, 20, .03 + 16), 'b2': (120, 24, .11 + 8)}
 song('music-base', a, *CUTS[a]); song('music-bonus', b, *CUTS[b])

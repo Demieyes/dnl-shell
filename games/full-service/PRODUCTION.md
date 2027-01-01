@@ -31,6 +31,8 @@ In ChatGPT through Dylan's Chrome, at his request, one prompt at a time in the c
 
 ## Log
 
+- 31 Dec 2026, night: his songs are chosen: main A, bonus B (b2). Test version 4 is version 3 with that one song changed.
+
 - 31 Dec 2026, third version (front only), after Dylan's look at test version 2:
   - The reels' tease never drew: its two pictures were never made and the check only asked for a name. Made (`make_suds.py`), and the check asks for them now.
   - She crosses her fingers in a tease (one more Kling take, 19.8 credits: 196.8 of the 200 he approved).
