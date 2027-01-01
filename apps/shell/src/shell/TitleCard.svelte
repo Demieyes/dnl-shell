@@ -74,6 +74,7 @@
 
 	const proceed = () => {
 		if (!ready) return;
+		ready = false;
 		audio.play('sfx.confirm');
 		stateShellDerived.dismissOverlay();
 	};

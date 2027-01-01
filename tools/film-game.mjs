@@ -48,13 +48,14 @@ await page.clock.pauseAt(now + 1500);
 await page.evaluate(() => window.__hold());
 await page.locator('.spin').first().click();
 fs.mkdirSync(out, { recursive: true });
-const DT = 1000 / +(process.env.STEP ?? 24); let k = 0; let t = 0;
+const DT = 1000 / +(process.env.STEP ?? 24); let k = 0; let t = 0; let cardFor = 0;
 const last = +from + +seconds;
 while (t < last) {
 	await page.clock.runFor(DT);
 	await page.evaluate((dt) => window.__tick(dt), DT);
 	const card = page.locator('.start .tap.ready');
-	if (await card.count()) { await page.mouse.click(+W / 2, +H * 0.3); await page.clock.runFor(DT); continue; }
+	// CARD=<s>: the bonus's start card is filmed that long before it is pressed away (a launch film shows it; an intro film does not)
+	if (await card.count() && (cardFor += DT / 1000) >= +(process.env.CARD ?? 0)) { await page.mouse.click(+W / 2, +H * 0.3); await page.clock.runFor(DT); continue; }
 	t += DT / 1000;
 	if (process.env.EVERY && t >= +from && Math.round(t * 24) % +process.env.EVERY === 0) await page.screenshot({ path: `${out}/look-${t.toFixed(2).padStart(6, '0')}.jpg`, type: 'jpeg', quality: 70 });
 	if (!process.env.EVERY && t >= +from) { await page.screenshot({ path: `${out}/${String(k++).padStart(4, '0')}.png`, clip: { x: +x, y: +y, width: +w, height: +h } }); }

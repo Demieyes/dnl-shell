@@ -476,3 +476,5 @@ spins; characters who act with their face. They also found that their own measur
 - **Things with a flat side do not tumble** (foam, clouds, smoke): they float upright.
 - **A card says each fact once**, and the info page wears the game's own colours (`game.hud.deck.tones`).
 - **The review looks at the free spins and a great win themselves** (`tools/review/capture.mjs` now plays past the start card and calls up a great win).
+- **A bonus's card stays up until the change of scene has covered it**, and a free-spins meter leaves with the free spins (`tools/check-keeps.mjs` watches both).
+- **One whole bonus is played on Engine and filmed** after the review, not only looked at in stills: stills missed both of these.

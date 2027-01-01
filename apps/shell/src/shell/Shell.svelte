@@ -200,7 +200,8 @@
 			{#if game.moves}<Moves {rect} portrait={layoutType === 'portrait'} />{/if}
 			{#if stateShell.power}<PowerMeter {rect} />{/if}
 			{#if stateShell.cover && game.coverUp}<CoverMeter {rect} portrait={layoutType === 'portrait'} />{/if}
-			{#if stateShell.gauge && game.wash}<GaugeMeter {rect} portrait={layoutType === 'portrait'} />{/if}
+			<!-- (only in the free spins: it hung over the normal board until the next spin, seen on Engine, 31 Dec 2026) -->
+			{#if stateShell.gauge && game.wash && stateShell.scene === 'bonus'}<GaugeMeter {rect} portrait={layoutType === 'portrait'} />{/if}
 			<Logo />
 			<Ambient />
 			<Life layer="front" />

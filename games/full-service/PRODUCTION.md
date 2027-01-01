@@ -72,3 +72,5 @@ In ChatGPT through Dylan's Chrome, at his request, one prompt at a time in the c
   neighbours; the start card said "10 free spins" twice; the info page was plain black, its amounts tiny on a phone. Package gate PASS,
   check-guidelines 31 of 31, check-character PASS, check-keeps PASS. Still open: a real phone, side by side with the reference games.
 - Launch pictures: source/tools/make_launch.py (own art only).
+- 31 Dec 2026, front end 6. Playing and filming front end 5 showed two more: the gauge stayed over the normal board after the bonus until the
+  next spin, and the daylight board flashed for 0.4 s between the start card and the foam. Both fixed, both now in tools/check-keeps.mjs.

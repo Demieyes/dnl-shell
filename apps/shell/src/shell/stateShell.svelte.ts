@@ -122,8 +122,22 @@ const present = (overlay: Overlay) =>
 		resolveOverlay = resolve;
 	});
 
-const dismissOverlay = () => {
+// game.foam: a bonus's card stays up until the foam has covered the screen. Taken away at once it showed the other scene's board for
+// four tenths of a second, a flash of daylight between two night pictures (filmed, 31 Dec 2026).
+let cardWaits = false;
+const clearCard = () => {
+	if (!cardWaits) return;
+	cardWaits = false;
 	stateShell.overlay = null;
+};
+
+const dismissOverlay = () => {
+	const shown = stateShell.overlay;
+	if (game.foam && resolveOverlay && (shown?.type === 'summary' || (shown?.type === 'title' && !shown.retrigger))) {
+		cardWaits = true;
+		const before = stateShell.wipe;
+		setTimeout(() => stateShell.wipe === before && clearCard(), 400); // (no change of scene follows: it goes by itself)
+	} else if (!cardWaits) stateShell.overlay = null;
 	const resolve = resolveOverlay;
 	resolveOverlay = undefined;
 	resolve?.();
@@ -182,6 +196,7 @@ const wipe = async (mid: () => void, quiet = false) => {
 	// out of a bonus a game can have its own falling version of the sound
 	if (!quiet && !(stateShell.scene === 'bonus' && audio.fx('transitionOut'))) audio.play('sfx.transition');
 	await wait(WIPE_MS / 2);
+	clearCard();
 	mid();
 	await wait(WIPE_MS / 2);
 	stateShell.wipe = 0;
