@@ -12,7 +12,8 @@
 	import BoardFrame from './BoardFrame.svelte';
 	import Board from './Board.svelte';
 	import TumbleBoard from './TumbleBoard.svelte';
-	import { game } from '../game/gameConfig';
+	import { game, features, staysOn } from '../game/gameConfig';
+	import { stateBet, stateUrlDerived } from 'state-shared';
 	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 	import { preloadLiveSymbols } from '../game/liveSymbols';
 
@@ -47,10 +48,18 @@
 	// (Authenticate.svelte), and after a bought bonus the next plain $1.00 spin was charged as another $100.00 bonus
 	// (seen on Engine, God of Dice, 31 Dec 2026).
 	const asShown = () => stateShellDerived.arm(stateShell.armedMode);
+	// A special spin or an enhancer stays on until the player switches it off (Dylan, 31 Dec 2026), also when he left in the middle
+	// of one and comes back: it is on again and the bar shows its price. A bought bonus is one buy, one round.
+	const stillOn = () => {
+		const round = stateBet.betToResume as { active?: boolean; mode?: string } | null;
+		if (stateUrlDerived.replay() || !round?.active) return;
+		const feature = features.find((each) => each.mode === round.mode?.toLowerCase());
+		if (feature && staysOn(feature)) stateShellDerived.arm(feature.mode);
+	};
 	context.eventEmitter.subscribeOnMount({
 		bet: () => (asShown(), gameActor.send({ type: 'BET' })),
 		autoBet: () => (asShown(), gameActor.send({ type: 'AUTO_BET' })),
-		resumeBet: () => gameActor.send({ type: 'RESUME_BET' }),
+		resumeBet: () => (stillOn(), gameActor.send({ type: 'RESUME_BET' })),
 	});
 </script>
 
