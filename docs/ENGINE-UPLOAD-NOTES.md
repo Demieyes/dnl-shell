@@ -201,3 +201,8 @@ stop before Publish / Start Approval for Dylan to confirm.
 - 1 Jan 2027 uploads for testing, one spin each, paid right: **God of Dice front v8 (0.3.3: layered symbols)**, **front v9 (0.4.0)**, maths v1; **Dice Yard front v11 (0.8.3: new intro)**, maths v3. Not submitted.
   The uploader script compares with the file list of the page it stands on: open the game's own Files page first (on the wrong page it says "same 0").
 - 1 Jan 2027: God of Dice store films recorded again from 0.4.0 (`-V2.mp4`), old ones deleted.
+- 1 Jan 2027, afternoon (Dylan): **God of Dice 0.5.0, front v10, maths v1** and **Dice Yard 0.9.0, front v12, maths v3** uploaded for testing; one spin each, paid right. Not submitted.
+  God of Dice: `game.lightning: 'gold'` (game/lightning.ts: forked, tapering bolts with a shockwave and sparks; the old storm was a thin blue line) at the entrance, the bonus card and sky, every dice that lands and the big win titles; the painted pink bolts turned gold by
+  `source/tools/gold_bolts.py`; tease style `'aura'` (TeaseAura.svelte: inked flat flames, speed lines, bolts) in place of the filmed fire; his rest bounces on his knees (`bob` in key_dad.py, 3% of his height: a filmed bounce of 7% was "to much" and pulled the chain off its pendant);
+  his tease is a filmed power-up, held for as long as the tease lasts (`character.teaseHold`). A rest that moves is left at the top of a bounce (`springInto`). About 7 Layer credits.
+  Dice Yard: six clips; the rest is four quiet ones in a row. 38.7 MB from 58.6.
