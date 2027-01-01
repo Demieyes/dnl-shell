@@ -478,3 +478,13 @@ spins; characters who act with their face. They also found that their own measur
 - **The review looks at the free spins and a great win themselves** (`tools/review/capture.mjs` now plays past the start card and calls up a great win).
 - **A bonus's card stays up until the change of scene has covered it**, and a free-spins meter leaves with the free spins (`tools/check-keeps.mjs` watches both).
 - **One whole bonus is played on Engine and filmed** after the review, not only looked at in stills: stills missed both of these.
+
+## Rule 25: Ribbit Ronin, Goat's recipe again (Dylan, 1 January 2027)
+
+- **Start from a game that passed** and change the character, the world and the one mechanic; keep its layout, pace and calm animations ("remember the same minimal animations goat has").
+- **Clean effects.** No fire, glow or shake unless the theme is fire: one white blade line with a dark edge, the symbols fall in two halves, the new ones pop in.
+- **What the character does is what the board does:** he swings, and the line he cuts is the line that changes. He never swings for show.
+- **Slim frame, big symbols** (about 100 px on a 1280 x 720 screen): a thick frame costs a fifth of every symbol.
+- **The running bonus or feature is named on the frame in its own painted lettering** (`game.frameName`, shell/FrameName.svelte).
+- **His rest has to be seen**: 3.5% of his height or more (Goat 5%, this game's raw take 2.2% until he was given a breath).
+- **Every sound that lasts is in `audio.lane`**, the count-up's end and the wild's landing too: both rang over the next one.
