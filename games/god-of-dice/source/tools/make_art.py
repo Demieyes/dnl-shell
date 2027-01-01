@@ -20,8 +20,8 @@ def grid(f,cols,rows,names,**k):
 def on(p,w,h,fill=.98,cy=.5):
     k=min(w*fill/p.width,h*fill/p.height); q=p.resize((max(1,round(p.width*k)),max(1,round(p.height*k))),L); o=Image.new('RGBA',(w,h)); o.paste(q,((w-q.width)//2,round((h-q.height)*cy))); return o
 def save(p,path,**k): p.save(A+path,**({'quality':93} if path.endswith('webp') else {'quality':92} if path.endswith('jpg') else {})|k)
-# symbols
-for n,p in (grid('highs',2,2,['H1','H2','H3','H4'])|grid('lows',3,2,['L1','L2','L3','L4','L5','S'])).items(): save(on(p,512,512,.97),f'symbols/{n}.png')
+# symbols (the low ones are A K Q J 10 dice, DiceDad's wish, 31 Dec 2026; the faces they had before are in lows.png)
+for n,p in (grid('highs',2,2,['H1','H2','H3','H4'])|grid('royals',3,2,['L1','L2','L3','L4','L5'],grow=14)|grid('lows',3,2,[None]*5+['S'])).items(): save(on(p,512,512,.97),f'symbols/{n}.png')
 for n,p in grid('amber',3,2,['d1','d2','d3','d4','d5','d6']).items(): save(p.resize((320,round(p.height*320/p.width)),L),f'dice/{n}.webp')
 # scenes
 for a,b in (('scene','base'),('night','bonus'),('tall','base.portrait'),('nighttall','bonus.portrait')): save(op(a).convert('RGB'),f'backgrounds/{b}.jpg')

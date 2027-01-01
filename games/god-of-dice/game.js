@@ -1,7 +1,7 @@
 // God of Dice on the DNL shell (31 Dec 2026): Dice Studios' second game, for DiceDad (his idea, his character). Anime throughout: every
 // picture is drawn from his own character. Brief: BRIEF.md. Maths: maths/god-of-dice. Art: source/tools/make_art.py.
 //
-// Symbols: H1 Sun God, H2 Medusa, H3 Cyclops, H4 Hermes, L1 Fire, L2 Sea, L3 Storm, L4 Forest, L5 Titan, S his own dice head (bonus).
+// Symbols: H1 Sun God, H2 Medusa, H3 Cyclops, H4 Hermes, L1 to L5 the A, K, Q, J and 10 dice (fire, sea, storm, forest, stone; DiceDad, 31 Dec), S his own dice head (bonus).
 // The multiplier is not a symbol: his hand rolls 2 to 6 dice at random over a main game win (shell/DiceRoll.svelte). In the bonus each S
 // that lands is a dice he collects and one more spin, and one roll of them all at the end multiplies the whole win.
 
@@ -12,7 +12,7 @@ export default {
 	id: 'god-of-dice',
 	studio: 'dice-studios',
 	title: 'God of Dice',
-	version: '0.2.3',
+	version: '0.2.4',
 
 	questionnaire: {
 		character: 'The God of Dice: a tall man in a burnt orange coat with an ivory dice for a head, one glowing red pip for an eye, an amber dice floating over his palm',
