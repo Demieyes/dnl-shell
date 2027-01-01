@@ -16,7 +16,7 @@ ORDER = {
     'bigwin': ('bigwin', R(0, 42) + [46, 56, 57] + R(58, 123)),
     # his juggling had eggs hanging in the air and no hand on the hen: the hen lays three bursts of eggs instead
     'bonus': ('bonus', R(0, 47) + R(28, 47) + R(28, 51) + R(97, 123)),
-    'hero-cardstart': ('cardstart', ALL), 'win': ('win', ALL), 'idle2': ('idle2', ALL), 'dance': ('dance', ALL), 'hero-maxwin': ('maxwin', ALL), 'letdown': ('letdown', ALL),
+    'hero-cardstart': ('cardstart', R(0, 21) + [23] + R(23, 123)), 'win': ('win', ALL), 'idle2': ('idle2', ALL), 'dance': ('dance', ALL), 'hero-maxwin': ('maxwin', ALL), 'letdown': ('letdown', ALL),
     # (his film is already recut: recut_sneeze.py) the head comes back down through the pose it went up by
     'idle3': ('idle3', R(0, 69) + [35] + R(70, 88)),
 }

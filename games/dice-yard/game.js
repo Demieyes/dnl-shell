@@ -12,7 +12,7 @@ export default {
 	id: 'dice-yard',
 	studio: 'dice-studios',
 	title: 'Dice Yard',
-	version: '0.8.1',
+	version: '0.8.2',
 
 	questionnaire: {
 		character: 'Farm Dad: a dad with a big white dice for a head, an orange jacket, a cream vest and a grumpy brown hen under his arm',
@@ -46,7 +46,7 @@ export default {
 	yard: true,
 
 	// his clips: MiniMax H3 through Layer, keyed by source/tools/keyvid.py; every one starts and ends in the same pose
-	character: { side: 'right', scale: 0.84, gapFit: 2.15, shift: 0.01, canvas: [768, 1344], portrait: true, portraitScale: 1.36, portraitIn: 2.5, cut: true, clipMs: 5167, clipLengths: { 'idle3': 3750, 'bigwin': 4667, 'bonus': 4958 }, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, smallwin: 1.1875, bonus: 1.1875, dance: 1.1875, idle2: 1.1875, idle3: 1.1875, 'hero-cardstart': 1.1875, 'hero-cardwin': 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484, 'hero-maxwin': 1.484 } },
+	character: { side: 'right', scale: 0.84, gapFit: 2.15, shift: 0.01, canvas: [768, 1344], portrait: true, portraitScale: 1.36, portraitIn: 2.5, cut: true, clipMs: 5167, clipLengths: { anticipate: 2833, bigwin: 4375, bonus: 4083, dance: 4583, 'hero-cardstart': 4333, 'hero-cardwin': 4958, 'hero-maxwin': 4458, idle: 3833, idle2: 4250, idle3: 3500, idle4: 4000, idle5: 4667, letdown: 4500, smallwin: 4208, tease: 4750, win: 4375 }, tap: true, handOver: true, clipRest, extras: ['smallwin', 'anticipate', 'dance', 'idle2', 'idle3', 'idle4', 'idle5'], fullWinFrom: 500, clipZoom: { anticipate: 1.087, smallwin: 1.1875, bonus: 1.1875, dance: 1.1875, idle2: 1.1875, idle3: 1.1875, 'hero-cardstart': 1.1875, 'hero-cardwin': 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484, 'hero-maxwin': 1.484 } },
 	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, filmsWide: '21vw', filmsAspect: '5 / 4', heroRight: '-4vw', heroScale: 0.88 },
 	entrance: { style: 'barrow', barrow: 'decor/barrow.webp' },
 	cardScene: { filmHeight: '101vh', uprightHeight: '43vh', glow: '#ffb347', bright: true, crisp: true, sign: 'decor/win-sign.webp', clips: { start: 'hero-cardstart', end: 'hero-cardwin' }, uprightRight: '1vw' },
@@ -73,7 +73,7 @@ export default {
 	// every dice is a 3D figure drawn in ink and three hard tones (source/tools/dice3d, free): its own win move, and what it does while it waits
 	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: {
 		H1: { frames: 36, ms: 1700, anchorY: 0.57 }, H2: { frames: 36, ms: 1550, anchorY: 0.57 }, H3: { frames: 36, ms: 1500, anchorY: 0.57 }, H4: { frames: 36, ms: 1700, anchorY: 0.57 }, L1: { frames: 36, ms: 1600, anchorY: 0.57 }, L2: { frames: 36, ms: 1800, anchorY: 0.57 }, L3: { frames: 36, ms: 1700, anchorY: 0.57 }, L4: { frames: 36, ms: 1500, anchorY: 0.57 }, L5: { frames: 36, ms: 1500, anchorY: 0.57 }, S: { frames: 36, ms: 1900, anchorY: 0.57 }, W: { frames: 36, ms: 1600, anchorY: 0.57 },
-		H12: { frames: 36, ms: 2600, frame: 232, scale: 720 / 560 }, H22: { frames: 36, ms: 2400, frame: 232, scale: 720 / 560 }, H32: { frames: 36, ms: 2600, frame: 232, scale: 720 / 560 }, H42: { frames: 36, ms: 2800, frame: 232, scale: 720 / 560 }, L12: { frames: 36, ms: 2300, frame: 232, scale: 720 / 560 }, L22: { frames: 36, ms: 2400, frame: 232, scale: 720 / 560 }, L32: { frames: 36, ms: 2800, frame: 232, scale: 720 / 560 }, L42: { frames: 36, ms: 2500, frame: 232, scale: 720 / 560 }, L52: { frames: 36, ms: 2300, frame: 232, scale: 720 / 560 }, S2: { frames: 36, ms: 2500, frame: 232, scale: 720 / 560 }, W2: { frames: 36, ms: 2000, frame: 232, scale: 720 / 560 } } },
+		H12: { frames: 48, ms: 2150, frame: 232, scale: 720 / 560 }, H22: { frames: 48, ms: 2050, frame: 232, scale: 720 / 560 }, H32: { frames: 48, ms: 2150, frame: 232, scale: 720 / 560 }, H42: { frames: 48, ms: 2150, frame: 232, scale: 720 / 560 }, L12: { frames: 48, ms: 2000, frame: 232, scale: 720 / 560 }, L22: { frames: 48, ms: 2050, frame: 232, scale: 720 / 560 }, L32: { frames: 48, ms: 2150, frame: 232, scale: 720 / 560 }, L42: { frames: 48, ms: 2150, frame: 232, scale: 720 / 560 }, L52: { frames: 48, ms: 2000, frame: 232, scale: 720 / 560 }, S2: { frames: 48, ms: 2150, frame: 232, scale: 720 / 560 }, W2: { frames: 48, ms: 1700, frame: 232, scale: 720 / 560 } } },
 	liveIdle: true,
 	landing: { H1: 'strut', H2: 'clank', H3: 'flop', H4: 'rattle', W: 'party', S: 'wobble', L1: 'stomp', L2: 'blub', L3: 'reel', L4: 'swagger', L5: 'gasp' },
 	react: { H1: 'jump', H2: 'swing', H3: 'hop', H4: 'nod', L1: 'sizzle', L2: 'slap', L3: 'roll', L4: 'flip', L5: 'pop', W: 'flare', S: 'unfold' },

@@ -12,7 +12,7 @@ export default {
 	id: 'god-of-dice',
 	studio: 'dice-studios',
 	title: 'God of Dice',
-	version: '0.3.1',
+	version: '0.3.2',
 
 	questionnaire: {
 		character: 'The God of Dice: a tall man in a burnt orange coat with an ivory dice for a head, one glowing red pip for an eye, an amber dice floating over his palm',
@@ -42,7 +42,7 @@ export default {
 		calmWin: { acts: true, ground: 'shock', blast: { H1: 'flame', H2: 'die', H3: 'die', H4: 'bolt', L1: 'flame', L2: 'drop', L3: 'bolt', L4: 'die', L5: 'die' }, below: 300, hold: 900, dim: 0.5, amount: 0.62, pop: { H1: 0xffb51f, H2: 0x1fc9a4, H3: 0xe83a8c, H4: 0xdfe6ff, L1: 0xf0402a, L2: 0x3aa0ff, L3: 0xa85cff, L4: 0x86d63a, L5: 0xb9b9c8, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
 		tease: true, teaseEarly: 1, symbolScale: { H1: 1.02, H2: 1.02, H3: 0.98, H4: 1.02, S: 1.08, L1: 0.96, L2: 0.96, L3: 0.96, L4: 0.94, L5: 0.94 } },
 
-	character: { side: 'right', scale: 1.02, shift: 0.05, canvas: [864, 1512], portrait: true, portraitScale: 1.25, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['boom', 'dance', 'idle2', 'idle3', 'idle4', 'grab', 'throw', 'whirl'], spinBeats: ['throw', 'idle4', 'whirl', 'idle3'], beatsInBonus: true, clipLengths: { idle: 4792, boom: 4583, idle3: 1917, idle4: 2333, grab: 2083, throw: 2083, whirl: 2125 } },
+	character: { side: 'right', scale: 1.02, shift: 0.05, canvas: [864, 1512], portrait: true, portraitScale: 1.25, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['boom', 'dance', 'idle2', 'idle3', 'idle4', 'grab', 'throw', 'whirl'], spinBeats: ['throw', 'idle4', 'whirl', 'idle3'], beatsInBonus: true, clipLengths: { bigwin: 4542, bonus: 4375, boom: 4000, dance: 4042, grab: 2000, idle: 4792, idle2: 4417, idle3: 1833, idle4: 2083, letdown: 4625, tease: 4667, throw: 2083, whirl: 2125, win: 3167 } },
 	titleScreen: { caps: 'symbol:S', signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 5 }, filmsTop: 68, heroScale: 0.92, films: true, filmsColumn: true, filmsWide: '21vw', filmsAspect: '5 / 4' },
 	tease: { style: 'blaze', clears: true, color: 0xff7a1a, fire: { src: 'decor/fire.webp', frames: 32, size: [192, 384], fps: 24 } },
 	bonusStart: { style: 'storm' },
@@ -77,7 +77,7 @@ export default {
 	},
 
 	// filmed for each symbol (MiniMax H3 Max through Layer, first and last frame its own picture; source/live, tools/make-live-symbols.py)
-	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: {H1: {frames: 36, ms: 1700, front: true}, H2: {frames: 36, ms: 1700, front: true}, H3: {frames: 36, ms: 1700, front: true}, H4: {frames: 36, ms: 1700, front: true}, L1: {frames: 36, ms: 1700, front: true}, L2: {frames: 36, ms: 1700, front: true}, L3: {frames: 36, ms: 1700, front: true}, L4: {frames: 36, ms: 1700, front: true}, L5: {frames: 36, ms: 1700, front: true}, S: {frames: 36, ms: 1700, front: true}} },
+	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: {H1: {frames: 36, ms: 1500, front: true}, H2: {frames: 36, ms: 1500, front: true}, H3: {frames: 36, ms: 1500, front: true}, H4: {frames: 36, ms: 1500, front: true}, L1: {frames: 36, ms: 1500, front: true}, L2: {frames: 36, ms: 1500, front: true}, L3: {frames: 36, ms: 1500, front: true}, L4: {frames: 36, ms: 1500, front: true}, L5: {frames: 36, ms: 1500, front: true}, S: {frames: 36, ms: 1500, front: true}} },
 	react: { H1: 'swing', H2: 'nod', H3: 'hop', H4: 'pop', S: 'jump', L1: 'swing', L2: 'nod', L3: 'pop', L4: 'nod', L5: 'pop' },
 	landing: { H1: 'party', H2: 'reel', H3: 'stomp', H4: 'swagger', S: 'wobble', L1: 'rattle', L2: 'blub', L3: 'clank', L4: 'strut', L5: 'flop' },
 	idle: { H1: 'laugh', H2: 'woozy', H3: 'rage', H4: 'swagger', S: 'hatch', L1: 'boil', L2: 'sob', L3: 'startle', L4: 'strut', L5: 'munch' },

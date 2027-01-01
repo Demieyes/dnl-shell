@@ -28,11 +28,34 @@ def crisp(im,want):
         best=np.clip(im+d*k,0,255); best[...,3]=im[...,3]; best[...,:3]=np.minimum(best[...,:3],best[...,3:])
         if fine(best)>=want: break
     return best
+# ON EVERY FRAME (1 Jan 2027, Dylan: "a ton of lag between animations"): ten of his films hold each drawing for two frames, 12 moves a second against the
+# 24 of his rest clip, and stand still for up to 1.8 s before and after the move. tools/between.py draws the frame between two drawings (RIFE, free) in
+# place of the held one; where that one smears (score .25 and up) the held frame is left out, so the move snaps. The still ends go.
+import json
+SCORE=json.load(open(G+'source/between/scores.json')); SMEAR=.25; EDGE=2.2
+def flow(name,F,idx):
+    mid={i:s for i,_,s in SCORE.get(name,[])}; out=[]; M={}
+    if mid:
+        cap=cv2.VideoCapture(f'{G}source/between/{name}.mkv'); order=sorted(mid)
+        for i in order: ok,m=cap.read(); assert ok; M[i]=m
+    for i in idx:
+        if i not in mid: out.append(F[i])
+        elif mid[i]<SMEAR: out.append(M[i])
+    if name=='idle' or name in ('throw','whirl'): return out
+    # still = the picture (blurred, so film grain does not count) has not left his first pose yet, or is back in his last one
+    small=[cv2.GaussianBlur(cv2.resize(f,(192,336),interpolation=cv2.INTER_AREA),(0,0),2).astype(np.float32) for f in out]; on=(np.abs(small[0]-np.float32([0,240,0])).sum(2)>90).mean()
+    if '--all' in sys.argv: print(name,'d1',' '.join(f'{np.abs(f-small[-1]).mean()/on:.1f}' for f in small[-46:]),'d0',' '.join(f'{np.abs(f-small[0]).mean()/on:.1f}' for f in small[:14]))
+    far=lambda p: np.array([np.abs(f-p).mean()/on for f in small]); d0,d1=far(small[0]),far(small[-1]); a=next(k for k in range(len(out)) if d0[k]>EDGE); b=next(k for k in range(len(out)-1,-1,-1) if d1[k]>4.2)
+    # he stands as good as still from b on, then settles the last hair over the last few frames: the stand goes, the settling stays
+    end=out[b+1:] if len(out)-b<=8 else out[b+1:b+4]+out[-4:]; a=max(0,a-1)
+    print(name,'start',round(a/24,2),'end',round((len(out)-1-b-len(end))/24,2),'s cut',flush=True)
+    return out[a:b+1]+end
 def run(name):
     global WANT
     rd=subprocess.run(['ffmpeg','-v','error','-i',f'{G}source/film/{name}.mp4','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE).stdout
     F=np.frombuffer(rd,np.uint8).reshape(-1,H,W,3); idx=KEEP.get(name,lambda n:list(range(n)))(len(F))
     if name=='idle': idx=idx[:-1]
+    F=flow(name,F,idx); idx=range(len(F))
     wr=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgra','-s',f'{OW}x{OH}','-r','24','-i','-','-c:v','libvpx-vp9','-pix_fmt','yuva420p','-b:v','0','-crf','23' if name=='idle' else '26','-deadline','good','-cpu-used','4','-row-mt','1','-auto-alt-ref','0','-an',f'{G}assets/character/{name}.webm'],stdin=subprocess.PIPE)
     k=1.25 if name in ROOM else 1; small=[]
     for j,i in enumerate(idx):
@@ -46,5 +69,9 @@ def run(name):
         if j%2==0: small.append(Image.fromarray(cv2.cvtColor(cv2.resize(q,(OW//2,OH//2),interpolation=cv2.INTER_AREA),cv2.COLOR_BGRA2RGBA)))
     wr.stdin.close(); wr.wait(); small[0].save(f'{G}assets/character/{name}.webp',save_all=True,append_images=small[1:],duration=83,loop=0,quality=72,method=2)
     ms=round(len(idx)/24*1000); print(name,len(idx),ms,'edge',flush=True); return ms
+if '--ends' in sys.argv:
+    for n in SCORE:
+        rd=subprocess.run(['ffmpeg','-v','error','-i',f'{G}source/film/{n}.mp4','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE).stdout; F=np.frombuffer(rd,np.uint8).reshape(-1,H,W,3); print(len(flow(n,F,KEEP.get(n,lambda n:list(range(n)))(len(F)))))
+    sys.exit()
 names=['idle']+[n for n in sys.argv[1:] if n!='idle'] if sys.argv[1:] else ['idle']+[f[:-4] for f in sorted(os.listdir(G+'source/film')) if f.endswith('.mp4') and f not in('hand.mp4','idle-calm.mp4','idle.mp4')]
 L={n:run(n) for n in names}; print('clipLengths',L)

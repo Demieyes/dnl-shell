@@ -72,6 +72,8 @@
 		};
 	});
 	/** the waiting clip for a reaction (a small win is his win, a look-up his lean-in) */
+	// (only the tease itself goes round. A look-up played on the tease's film never ended: he stayed in it for good and answered to
+	// nothing any more. Measured on Engine, God of Dice front v6, 1 Jan 2027; tools/check-stuck.mjs)
 	const clipFor = (clip: string) => (!handOver || (extras as string[]).includes(clip) ? clip : clip === 'smallwin' ? 'win' : clip === 'anticipate' ? 'tease' : clip);
 	let moveVideos = $state<Partial<Record<string, HTMLVideoElement>>>({});
 	let idleVideo = $state<HTMLVideoElement>();
@@ -596,7 +598,7 @@
 	{/if}
 	{#if !usePictures && !llm2d && !inOutfit}
 		{#each waitingClips as id (id)}
-			<video class="throwclip" class:handover={handOver} class:on={clipFor(stateShell.characterClip) === id} loop={id === 'tease'} style={`${game.character.clipZoom?.[id] ? `scale:${game.character.clipZoom[id]};transform-origin:50% 100%;` : ''}${game.character.clipShift?.[id] ? `translate:${game.character.clipShift[id] * 100}% 0` : ''}` || undefined} bind:this={moveVideos[id]} src={moveClips[id as MoveClip] ?? baseClips[id as 'win']} muted playsinline preload="none" onloadeddata={() => (arrived[id] = true)} onended={() => clipFor(stateShell.characterClip) === id && backToIdle()}></video>
+			<video class="throwclip" class:handover={handOver} class:on={clipFor(stateShell.characterClip) === id} loop={id === 'tease' && stateShell.characterClip === 'tease'} style={`${game.character.clipZoom?.[id] ? `scale:${game.character.clipZoom[id]};transform-origin:50% 100%;` : ''}${game.character.clipShift?.[id] ? `translate:${game.character.clipShift[id] * 100}% 0` : ''}` || undefined} bind:this={moveVideos[id]} src={moveClips[id as MoveClip] ?? baseClips[id as 'win']} muted playsinline preload="none" onloadeddata={() => (arrived[id] = true)} onended={() => clipFor(stateShell.characterClip) === id && backToIdle()}></video>
 		{/each}
 	{/if}
 	{#if throwSrc && !usePictures && !llm2d && !inOutfit}

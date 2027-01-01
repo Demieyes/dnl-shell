@@ -35,6 +35,7 @@ if (!process.argv.includes('--unchecked')) run('node', [path.join(root, 'tools',
 // the faults Engine's community named in Captain Squawk (29 Dec 2026): blurry clips, cut frame art, static or cut-off symbols
 if (!process.argv.includes('--unchecked')) run('python3', [path.join(root, 'tools', 'check-crisp.py'), id]);
 if (!process.argv.includes('--unchecked')) run('python3', [path.join(root, 'tools', 'check-joins.py'), id]);
+if (!process.argv.includes('--unchecked')) run('python3', [path.join(root, 'tools', 'check-flow.py'), id]);
 run('pnpm', ['build'], { cwd: root, env: { ...process.env, DNL_GAME: id, VITE_DNL_DEMO: '' } });
 const build = path.join(root, 'apps', 'shell', 'build', id);
 const index = path.join(build, 'index.html');

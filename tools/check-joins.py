@@ -33,6 +33,6 @@ for name, p in films.items():
     for i in range(1, len(d) - 1):
         near = max(d[i - 1], d[i + 1])
         if d[i] > 7 and d[i] > 3 * near: cuts.append((i + 1, round(float(d[i]), 1)))
-    join = max(ends) > 2.6; wrong = bool(cuts) or (join and cfg.get('cut')); bad += wrong
+    join = max(ends) > 2.6; wrong = bool(cuts) or bool(join and cfg.get("cut")); bad += wrong
     print('FAIL' if wrong else 'warn' if join else 'ok  ', f'{name:16} joins {ends[0]:.1f} {ends[1]:.1f}  biggest step {d.max():.1f}', f'cut at frame {cuts}' if cuts else '')
 print('JOINS ' + ('FAIL' if bad else 'PASS')); sys.exit(1 if bad else 0)

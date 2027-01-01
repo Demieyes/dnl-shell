@@ -5,7 +5,7 @@ from PIL import Image
 from cel import light, clean
 src=sys.argv[1]; A=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../assets/character/')
 # frames the video model turned to mush: the clean pose beside them is held instead
-HOLD={'hero-cardstart':{22:23}}
+HOLD={}  # (done on the film now: recut_smears.py)
 names=sys.argv[2:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(src+'/*.webm'))
 def crisp(im):
     im=cv2.resize(im,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA); a=cv2.erode((im[...,3]>200).astype(np.uint8),np.ones((5,5)))>0; x=cv2.cvtColor(im[...,:3],cv2.COLOR_BGR2GRAY).astype(np.float32); return np.percentile(np.hypot(cv2.Sobel(x,5,1,0),cv2.Sobel(x,5,0,1))[a],96)
