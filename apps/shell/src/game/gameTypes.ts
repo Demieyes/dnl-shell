@@ -83,7 +83,7 @@ export type GameDefinition = {
 	 *  feature-card intro; maxWin false hides the "win up to" line under the logo */
 	titleScreen?: {
 		/** painted labels in place of outlined pills: the "win up to" sign and one for each film (tools: the game's own make_signs.py); the films wear ui/deck-frame.webp */
-		signs?: { max: string; films: string[] };
+		signs?: { max: string; films: string[]; /** how much lower the sign hangs, for a taller logo */ drop?: number };
 		/** the loading bar's ends: round shields unless 'bubble' (glossy potion bubbles) */
 		caps?: 'bubble' | `symbol:${string}`;
 		maxWin?: boolean;
@@ -99,7 +99,7 @@ export type GameDefinition = {
 	 *  the character in with lightning and raises the controls; 'rise' (a sea game) brings the board up out of the
 	 *  water with spray, fires a cannon, swings the logo down on its ropes and slides the character in; 'snowball' (a snow game) throws snowballs that
 	 *  splat on the screen, drops the board in and pops the character up out of a burst of snow; 'sauce' (a hot sauce game) floods the screen with sauce that drains away */
-	entrance?: { /** he swings in on a rope (shell/HeroSwing.svelte): his picture in his clips' canvas, where his fist is in it, the clip he goes into as he lands */ hero?: { art: string; grip: [number, number]; flourish?: 'dance' | 'win' | 'bigwin' | 'max' }; style?: 'storm' | 'rise' | 'snowball' | 'blaze' | 'bats' | 'move' | 'sauce'; /** 'sauce': the liquid's six colours, back sheet then front sheet (dark, mid, light); ink for Bad Ink */ tones?: string[]; /** 'move': the board rises, he strolls in and plays this named move of his with its effect and sound (Wicker Husband burps) */ move?: string; /** 'bats': a flapping bat strip (frames in one row) for the swarm and the burst */ bat?: Strip; /** 'blaze': realistic fire strip for the flare-ups */ fire?: Strip; /** 'blaze': fireball strip played once where the character appears */ burst?: Strip & { ms?: number } }; /* 'blaze' (a fire game): flare-ups and embers, the character pops out of a fireball */
+	entrance?: { /** he swings in on a rope (shell/HeroSwing.svelte): his picture in his clips' canvas, where his fist is in it, the clip he goes into as he lands */ hero?: { art: string; grip: [number, number]; flourish?: 'dance' | 'win' | 'bigwin' | 'max' }; style?: 'storm' | 'rise' | 'snowball' | 'blaze' | 'bats' | 'move' | 'cut' | 'sauce'; /** 'sauce': the liquid's six colours, back sheet then front sheet (dark, mid, light); ink for Bad Ink */ tones?: string[]; /** 'move': the board rises, he strolls in and plays this named move of his with its effect and sound (Wicker Husband burps) */ move?: string; /** 'bats': a flapping bat strip (frames in one row) for the swarm and the burst */ bat?: Strip; /** 'blaze': realistic fire strip for the flare-ups */ fire?: Strip; /** 'blaze': fireball strip played once where the character appears */ burst?: Strip & { ms?: number } }; /* 'blaze' (a fire game): flare-ups and embers, the character pops out of a fireball */
 	/** every symbol drawn at this share of its cell (1 = the whole cell); below 1 leaves room for frame corners */
 	symbolScale?: number;
 	/** draw the frame art over the spinning symbols (for frames whose bars reach into the window) */
@@ -107,7 +107,7 @@ export type GameDefinition = {
 	/** style: the look of the tease. teaseAt: for a bought mode where fewer bonus symbols can never give a bonus,
 	 *  how many bonus symbols must be down before the slow spin and the lean-in start (by mode key, lower case);
 	 *  the usual start is one short of bonus.triggerCount. */
-	tease?: { /** 'blaze': a column's fire goes out as its symbols land, so it never hides them */ clears?: boolean; style?: 'glow' | 'storm' | 'frost' | 'blaze' | /** the brew boils up the waiting reels (TeaseBrew); tones: foam, light, mid, deep */ 'brew'; color?: number; /** 'blaze': bright edges, embers, outer ring, its shine */ tones?: [number, number, number, number]; /** 'blaze': realistic fire strip climbing the waiting columns */ fire?: Strip; teaseAt?: Record<string, number> };
+	tease?: { /** 'blaze': a column's fire goes out as its symbols land, so it never hides them */ clears?: boolean; style?: 'glow' | 'storm' | 'frost' | /** drawn blades either side of the waiting reel (TeaseBlade) */ 'blade' | 'blaze' | /** the brew boils up the waiting reels (TeaseBrew); tones: foam, light, mid, deep */ 'brew'; color?: number; /** 'blaze': bright edges, embers, outer ring, its shine */ tones?: [number, number, number, number]; /** 'blaze': realistic fire strip climbing the waiting columns */ fire?: Strip; teaseAt?: Record<string, number> };
 	character: {
 		/** all his clips start and end in the same pose: each is played to its end and the next follows on, all kept loaded */
 		handOver?: boolean;
@@ -118,7 +118,7 @@ export type GameDefinition = {
 		/** short clips (named in extras) he plays as a spin starts, one each spin in turn, so he is never just standing while the
 		 *  reels turn. Each should be about a spin long (1.4 to 1.8 s); a win or a move hurries him out of one. */
 		spinBeats?: string[];
-		extras?: ('grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'smallwin' | 'anticipate' | /* Full Service: she fires the pressure washer */ 'spray' | /* his lines, each with its voice in audio.fx under the same name */ 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax')[];
+		extras?: ('grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'smallwin' | 'anticipate' | /* Full Service: she fires the pressure washer */ 'spray' | 'slash' | /* his lines, each with its voice in audio.fx under the same name */ 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax')[];
 		/** a clip's own length in ms when it is not clipMs long (the moves' clips too) (the iPhone pictures are sent back to idle after it) */
 		/** how far each frame of each clip is from their common pose (tools/make-clip-rest.py), for the hand-over */ clipRest?: Record<string, number[]>; clipLengths?: Record<string, number>;
 		/** a clip filmed with him smaller in the picture (room for wide arms): how much to grow it, about his feet, to his usual size */
@@ -139,6 +139,8 @@ export type GameDefinition = {
 		calm?: boolean;
 		/** her clips are played on one canvas from assets/character/film (shell/CharacterFilm.svelte); the see-through videos are the fallback */
 		film?: boolean;
+		/** calm: what he plays when the game asks for a reaction, over the usual calm set (null: nothing) */
+		calmPlays?: Partial<Record<'win' | 'bonus' | 'bigwin' | 'max' | 'letdown' | 'tease' | 'smallwin', string | null>>;
 		/** calm: how much of the resting clip, from its start, is only breathing; she stays in it when something is coming for her to do */
 		quietMs?: number;
 		/** the empty share of his picture on each side (clips shrunk inside it): that much may pass the screen edge */
@@ -204,6 +206,8 @@ export type GameDefinition = {
 		windMs?: number;
 		/** where on that clip's picture it comes from (his mouth, his cup), as fractions of its width and height */
 		source?: [number, number] }>;
+	/** the name of the bonus or feature that is running, in its painted lettering, on the frame (shell/FrameName.svelte) */
+	frameName?: boolean;
 	/** Where the board sits and how big it is, per layout, over the standard placement (game/constants.ts) */
 	placement?: Partial<Record<'desktop' | 'landscape' | 'tablet' | 'portrait', Partial<{ x: number; y: number; scale: number }>>>;
 	/** Gear Jammer: the running highway behind the board with the cab driving at the player (shell/Road.svelte), in place of a
@@ -280,7 +284,7 @@ export type GameDefinition = {
 	// extra sound (files without extension; .webm and .mp3 of each): effects with variants, music in levels, ambience
 	audio?: { /** win and bonus sounds that take turns: a new one fades out the last (names of slots or fx) */ lane?: string[]; fx?: Record<string, string | string[]>; levels?: { base?: string[]; bonus?: string[] }; ambience?: string; ambienceVolume?: number; musicVolume?: number; volumes?: Record<string, number>; silence?: string[]; /** the tease sound ends as the last column lands: it starts as far from its own end as the tease is long */ teaseEnds?: boolean; /** holds the whole mix under full level */ limiter?: boolean; /** one win sound a spin: with the first win, and none as the round closes */ oneWin?: boolean; /** a sound that, as it starts, fades out what still rings of others (e.g. the trigger cuts the bonus landing) */ cuts?: Record<string, string[]>; /** the lowest music level each piece plays at (0 = muffled) */ levelFloor?: { base?: number; bonus?: number }; /** effects that dip the music and ambience while they play: effect name -> share of full level kept (e.g. 0.3) */ duck?: Record<string, number> };
 	// the bonus wipe as a fire wave: a 6-frame flame strip and the symbols tossed up in it
-	wipe?: { flame?: string; debris?: string[]; /** false: no swarm of decor/flyer.png in the wipe (the fade alone) */ flyers?: boolean; /** a picture of a ship: the sea rises with it over the screen (shell/Tide.svelte) */ tide?: string; /** the tide's rider filmed: a see-through clip that goes round, and the same as moving WebP for Safari */ rider?: { clip: string; still: string }; /** painted waves (shaded, no outline) for a game in painted art */ painted?: boolean; /** the liquid's colours, main scene and bonus */ tones?: { back: string; mid: string; front: string; dark: string; ink: string; foam?: string }[] };
+	wipe?: { /** painted sliding doors that shut over the screen and are cut in two (shell/DoorCut.svelte): the wide picture; the upright one is <name>.portrait.webp */ doors?: string; flame?: string; debris?: string[]; /** false: no swarm of decor/flyer.png in the wipe (the fade alone) */ flyers?: boolean; /** a picture of a ship: the sea rises with it over the screen (shell/Tide.svelte) */ tide?: string; /** the tide's rider filmed: a see-through clip that goes round, and the same as moving WebP for Safari */ rider?: { clip: string; still: string }; /** painted waves (shaded, no outline) for a game in painted art */ painted?: boolean; /** the liquid's colours, main scene and bonus */ tones?: { back: string; mid: string; front: string; dark: string; ink: string; foam?: string }[] };
 	life?: {
 		/** a horizontal strip of six fire frames, played as a flipbook */
 		flame?: string;
@@ -327,6 +331,9 @@ export type GameDefinition = {
 	/** Full Service's Pressure Wash (game/washFx.ts, shell/GaugeMeter.svelte): the gauge's multipliers, how many washes lift it a step,
 	 *  and what she plays as she hoses (default 'win') */
 	wash?: { gauge: number[]; perStep: number; clip?: 'win' | 'bonus' | 'bigwin' | 'spray' };
+	/** Ribbit Ronin's Cut (game/slashFx.ts): ms into his clip (character/slash) at which the blade strikes, and where he stands while there are cuts
+	 *  still to make */
+	slash?: { hit: number; hold: number };
 	/** symbols that play their living clip as they land */
 	liveOnLand?: string[];
 	/** symbols that play their living clip at each grab (stateGame.coinShine), with the coins: the parrot */

@@ -28,7 +28,7 @@
 	// A cell is hidden only while a flying bat (or zombie, hammer) stands in for it. Once none is up, it shows again:
 	// skipping a bonus mid-flight left those cells empty on the board after it (Dylan, Vampire Husband, Dec 2026).
 	const hidden = $derived(Boolean(props.reelSymbol.rawSymbol.hidden) && (stateGame.flyingBats?.length ?? 0) > 0);
-	const show = $derived(boardContext.animate === winning && inFrame && !hidden);
+	const show = $derived(boardContext.animate === winning && inFrame && !hidden && !props.reelSymbol.rawSymbol.sliced);
 
 	// Every symbol gives as its reel lands: a squash as the reel hits its stop, a stretch as it bounces back, then still.
 	// The reel itself already ran on and bounced back, but the pictures on it stayed rigid tiles (Dylan, 29 Dec 2026:

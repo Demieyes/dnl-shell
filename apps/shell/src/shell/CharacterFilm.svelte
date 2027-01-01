@@ -17,14 +17,16 @@
 	const context = getContext();
 	const W = 720;
 	const H = 1280;
-	type Name = 'rest' | 'rest2' | 'hair' | 'smallwin' | 'spray' | 'tease' | 'teaseout' | 'bigwin';
-	const ORDER: Name[] = ['rest', 'spray', 'smallwin', 'tease', 'teaseout', 'rest2', 'bigwin', 'hair'];
+	type Name = 'rest' | 'rest2' | 'hair' | 'smallwin' | 'spray' | 'tease' | 'teaseout' | 'bigwin' | 'win' | 'letdown' | 'slash';
+	/** the films this game has, the ones wanted first at the front */
+	const has = (name: Name) => Boolean(fileUrl(`character/film/${name === 'rest2' ? 'rest' : name}.mp4`) ?? fileUrl(`character/film/${name === 'rest2' ? 'rest' : name}.webm`));
+	const ORDER = (['rest', 'spray', 'slash', 'smallwin', 'tease', 'teaseout', 'rest2', 'win', 'letdown', 'bigwin', 'hair'] as Name[]).filter(has);
 	/** left alone this long at rest, she looks about */
 	const ALONE = 5200;
 
 	let host: HTMLDivElement;
 	let canvas: HTMLCanvasElement;
-	let put: ((name: Name, fade?: number) => void) | undefined;
+	let put: ((name: Name, fade?: number, from?: number) => void) | undefined;
 	let now: Name = 'rest';
 	let asked = '';
 
@@ -90,12 +92,12 @@
 		if (films.rest.video.readyState >= 3) next();
 		else films.rest.video.addEventListener('canplaythrough', next, { once: true });
 
-		const ready = (name: Name) => films[name].video.readyState >= 2;
+		const ready = (name: Name) => Boolean(films[name]) && films[name].video.readyState >= 2;
 		let was: Name | undefined;
 		let fadeFrom = 0;
 		let fadeFor = 0;
 		let restSince = performance.now();
-		put = (name, fade = 100) => {
+		put = (name, fade = 100, from = 0) => {
 			if (name === 'rest' && now === 'rest') name = 'rest2';
 			if (!ready(name) || name === now) return;
 			// (one still fading out from the swap before this one goes at once)
@@ -106,6 +108,7 @@
 			fadeFrom = 0;
 			fadeFor = fade;
 			films[name].video.playbackRate = 1;
+			if (from && from < films[name].video.duration - 0.2) films[name].video.currentTime = from;
 			void films[name].video.play().catch(() => undefined);
 		};
 		/** wound back out of sight, so it stands on its first frame for the next time */
@@ -140,7 +143,7 @@
 		moveClock.ready = (id) => (id in films ? ready(id as Name) : undefined);
 		clipClock.canHold = false;
 		clipClock.now = () => films[now].video.currentTime * 1000;
-		sprayClock.now = () => (now === 'spray' ? films.spray.video.currentTime : 0);
+		sprayClock.now = () => (now === 'spray' || now === 'slash' ? films[now].video.currentTime : 0);
 
 		let frame = 0;
 		let first = true;
@@ -160,7 +163,14 @@
 					if (video.paused) void video.play().catch(() => undefined);
 					rate(video, stateShell.spraying ? pace : Math.max(1.35, pace));
 				}
-			} else if (now === 'bigwin' || now === 'teaseout') rate(video, stateShell.clipRush ? 1.6 : 1);
+			} else if (now === 'slash') {
+				// he stands in his strike for as long as there are cuts to make
+				if (stateShell.slashing && video.currentTime * 1000 >= (game.slash?.hold ?? 0)) { if (!video.paused) video.pause(); }
+				else {
+					if (video.paused) void video.play().catch(() => undefined);
+					rate(video, stateShell.slashing ? 1 / Math.max(0.55, stateShellDerived.pace()) : busy ? 1.25 : 1);
+				}
+			} else if (now === 'bigwin' || now === 'win' || now === 'letdown' || now === 'teaseout') rate(video, stateShell.clipRush ? 1.6 : 1);
 			else rate(video, 1);
 			const over = video.ended || (video.duration > 0 && left() < 0.03);
 			if (over) {
@@ -169,7 +179,7 @@
 				else if (now === 'tease') put!('teaseout');
 				else {
 					stateShellDerived.clipEnded();
-					if (now === 'smallwin' || now === 'spray' || now === 'bigwin') put!('rest');
+					if (!now.startsWith('rest')) put!('rest');
 				}
 			}
 			// ---- the picture ----
@@ -216,6 +226,16 @@
 		};
 	});
 
+	/** Starts a clip, or waits up to a second for one that is still on its way and joins it where it would be by then. One that never comes is
+	 *  given up, so he is not left waiting for it (Ribbit Ronin, 1 Jan 2027: asked for as the game opened, he stood still for good). */
+	const begin = (clip: Name, since: number) => {
+		if (stateShell.characterClip !== clip || !put) return;
+		const late = performance.now() - since;
+		put(clip, characterFilm.away?.() ? 80 : 110, late > 60 ? late / 1000 : 0);
+		if (now === clip) return;
+		if (late < 1000) requestAnimationFrame(() => begin(clip, since));
+		else stateShellDerived.clipEnded();
+	};
 	// what the game asks for (stateShell calmly)
 	$effect(() => {
 		const clip = stateShell.characterClip;
@@ -226,7 +246,7 @@
 		if (clip === 'idle') {
 			if (before === 'tease' && now === 'tease') put('teaseout', 110);
 			else if (now === before) put('rest', 110);
-		} else put(clip as Name, characterFilm.away?.() ? 80 : 110);
+		} else begin(clip as Name, performance.now());
 	});
 </script>
 

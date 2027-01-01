@@ -4,7 +4,7 @@
 	// gives the painting depth without frame-by-frame animation.
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
-	import { cubicOut, sineInOut } from 'svelte/easing';
+	import { backOut, cubicOut, sineInOut } from 'svelte/easing';
 	import { BaseSprite, Circle, Container, Sprite, Text, Rectangle } from 'pixi-svelte';
 
 	import { hasAsset } from '../game/assets';
@@ -152,6 +152,10 @@
 		if (props.state === 'land') props.oncomplete?.();
 	};
 
+	// a symbol that takes a cut one's place pops up in its cell (Ribbit Ronin)
+	const grown = new Tween(props.rawSymbol.popIn ? 0.25 : 1, { duration: 0 });
+	if (props.rawSymbol.popIn) grown.set(1, { duration: 260 * stateShellDerived.pace(), easing: backOut });
+
 	// Burnt to a crisp by the goat's lightning: the symbol chars, shakes, shrinks and crumbles in embers.
 	const crisp = new Tween(0);
 	$effect(() => {
@@ -199,6 +203,7 @@
 	{/each}
 {/if}
 
+<Container scale={grown.current}>
 <!-- the high symbols sit on a gold-rimmed plate so they out-rank the lows (game.plates); lows may have their own (game.plates.sets) -->
 <!-- always mounted, shown or hidden: a plate block mounted later (a bat or bonus cell turning into a high or low)
      was added on top of the symbol, so the symbol only showed faintly through it (Dylan, Vampire Husband, Dec 2026) -->
@@ -308,6 +313,8 @@
 			}}
 		/>
 	{/if}
+</Container>
+
 </Container>
 
 {#each bits as bit}

@@ -39,7 +39,7 @@
 	<Backdrop figure="end" bonus />
 	{#if game.washShow}<WashShow tier="amazing" done={false} />{/if}
 	<div class="inner">
-		{#if game.washShow}<img class="painted" src={assetUrl('title.totalwin')} alt="Total win" draggable="false" />{:else if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}
+		{#if game.washShow || game.slash}<img class="painted" src={assetUrl('title.totalwin')} alt="Total win" draggable="false" />{:else if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}
 		<strong class="amount"><PaintedNumber text={amount} height="calc({game.washShow ? Math.min(38, 170 / amount.length) : game.digits ? 23 : Math.min(34, 184 / amount.length)} * var(--c))" /></strong>
 	</div>
 	<span class="tap" class:ready>Press to continue</span>

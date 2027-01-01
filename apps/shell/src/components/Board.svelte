@@ -26,6 +26,7 @@
 	import SpotMark from './SpotMark.svelte';
 	import SnowFx from './SnowFx.svelte';
 	import WashFx from './WashFx.svelte';
+	import SlashFx from './SlashFx.svelte';
 	import PaintedAmount, { canPaint, paintedWidth } from './PaintedAmount.svelte';
 	import SauceBlast from './SauceBlast.svelte';
 	import { burstBits, preloadBlasts } from '../game/sauceBlast';
@@ -33,6 +34,7 @@
 	import GrabPop from './GrabPop.svelte';
 	import TeaseStorm from './TeaseStorm.svelte';
 	import TeaseFire from './TeaseFire.svelte';
+	import TeaseBlade from './TeaseBlade.svelte';
 	import TeaseBrew from './TeaseBrew.svelte';
 	import BoardFrame from './BoardFrame.svelte';
 	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
@@ -122,7 +124,7 @@
 
 	/** where the bonus symbols already down lie, for the brew tease */
 	const landed = $derived(
-		context.stateGame.teaseFrom === null || game.tease?.style !== 'brew' ? [] : context.stateGame.board.slice(0, context.stateGame.teaseFrom).flatMap((reel, reelIndex) =>
+		context.stateGame.teaseFrom === null || !['brew', 'blade'].includes(game.tease?.style ?? '') ? [] : context.stateGame.board.slice(0, context.stateGame.teaseFrom).flatMap((reel, reelIndex) =>
 			reel.reelState.symbols.flatMap((symbol, row) => (row > 0 && row <= numRows && symbol.rawSymbol.scatter ? [{ x: (reelIndex + 0.5) * SYMBOL_SIZE, y: (row - 0.5) * SYMBOL_SIZE }] : [])),
 		),
 	);
@@ -166,6 +168,7 @@
 		{#if burst}<SauceBlast splats />{/if}
 		{@render symbols()}
 		{#if game.wash}<WashFx />{/if}
+		{#if game.slash}<SlashFx />{/if}
 		{#if context.stateGame.showingWin && context.stateGame.winAmount}
 			{@const money = formatMoney(bookAmountToMoney(context.stateGame.winAmount))}
 			{#if canPaint(money)}
@@ -199,6 +202,8 @@
 			{@const from = context.stateGame.teaseFrom}
 			{#if game.tease?.style === 'storm'}
 				<TeaseStorm {from} height={layout.height} color={game.tease.color} />
+			{:else if game.tease?.style === 'blade'}
+				<TeaseBlade {from} height={layout.height} color={game.tease.color} bonus={landed} />
 			{:else if game.tease?.style === 'brew'}
 				<TeaseBrew
 					part="front"

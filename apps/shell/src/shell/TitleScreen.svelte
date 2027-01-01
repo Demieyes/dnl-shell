@@ -117,6 +117,10 @@
 			stateRoad.cab = { left: cab.left, top: cab.top, width: cab.width, height: cab.height };
 			driving = true;
 			void stateShellDerived.wipe(enter, true);
+		} else if (game.wipe?.doors && !replay && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			// Ribbit Ronin: the doors shut over the title and he cuts them open on the game
+			driving = true;
+			void stateShellDerived.wipe(enter);
 		} else enter();
 	};
 	/** the title's truck is on its way at the player */
@@ -145,7 +149,7 @@
 	<div class="tlogo"><LogoArt /></div>
 	{#if game.titleScreen?.maxWin !== false}
 		{#if signs}
-			<div class="sign"><img src={fileUrl(signs.max)} alt="Win up to {maxWin.toLocaleString('en-US')}x" draggable="false" /></div>
+			<div class="sign" style:--drop={signs.drop ?? 0}><img src={fileUrl(signs.max)} alt="Win up to {maxWin.toLocaleString('en-US')}x" draggable="false" /></div>
 		{:else}
 			<div class="max">WIN UP TO <b>{maxWin.toLocaleString('en-US')}x</b></div>
 		{/if}
@@ -384,7 +388,7 @@
 		animation: pop 700ms 150ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 	}
 	/* a board on two ropes: it hangs from behind the logo and swings a little */
-	.sign { position: absolute; left: 50%; top: calc(3vh + 35.6 * var(--t)); width: calc(48 * var(--t)); margin-left: calc(-24 * var(--t)); animation: pop 700ms 150ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+	.sign { position: absolute; left: 50%; top: calc(3vh + (35.6 + var(--drop, 0)) * var(--t)); width: calc(48 * var(--t)); margin-left: calc(-24 * var(--t)); animation: pop 700ms 150ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 	.sign img { display: block; width: 100%; height: auto; transform-origin: 50% -30%; animation: swing 4.6s ease-in-out infinite; filter: drop-shadow(0 calc(0.8 * var(--t)) calc(1 * var(--t)) rgba(10, 2, 14, 0.55)); }
 	.tlogo { z-index: 1; }
 	@keyframes swing { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.1deg); } }

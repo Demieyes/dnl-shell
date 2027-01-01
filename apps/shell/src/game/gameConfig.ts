@@ -20,6 +20,10 @@ export type RawSymbol = {
 	wild?: boolean;
 	/** Set by the shell while a walking wild has lifted off this cell. */
 	hidden?: boolean;
+	/** Set by the shell while this cell's cut symbol falls away (slashFx.ts): the cell is empty until its new symbol comes in. */
+	sliced?: boolean;
+	/** Set by the shell: the symbol pops up in its cell. */
+	popIn?: boolean;
 	/** Set by the shell while the goat's lightning burns this symbol away. */
 	crisp?: boolean;
 };

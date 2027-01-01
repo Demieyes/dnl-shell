@@ -47,7 +47,7 @@ for (const slot of manifest) {
 	rows.push({ slot: slot.id, file: slot.path, status });
 }
 
-if (ship && gameDef?.character?.film) for (const clip of ['rest', 'smallwin', 'tease', 'bigwin']) for (const kind of ['mp4', 'webm']) {
+if (ship && gameDef?.character?.film) for (const clip of (gameDef.character.calmPlays ? [...new Set(['rest', ...Object.values(gameDef.character.calmPlays)])] : ['rest', 'smallwin', 'tease', 'bigwin'])) for (const kind of ['mp4', 'webm']) {
 	const file = `character/film/${clip}.${kind}`;
 	if (!files.has(file)) { failures += 1; rows.push({ slot: 'character.film', file, status: 'EMPTY (required)' }); }
 }

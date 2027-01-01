@@ -35,6 +35,7 @@ import { audio } from '../shell/audio';
 import { stateRoad } from './road.svelte';
 import { potionFx, fxPalette } from './snowFx';
 import { washFx, type Jet } from './washFx';
+import { slashFx, slashLine } from './slashFx';
 import { getSymbolX } from './utils';
 import { SYMBOL_SIZE } from './constants';
 /** Cauldron Queen: where a cell's middle is on the board, its row counting the padding row as the reels do */
@@ -228,7 +229,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 const own = next < 0 ? after : after.slice(0, next);
 		bonusSpin = own.some((event) => event.type === 'freeSpinTrigger');
 		const washing = own.some((event) => event.type === 'pressureWash' && event.washes.length > 0);
-		if (game.character?.calm) stateShell.idleRush = bonusSpin || washing;
+		if (game.character?.calm) stateShell.idleRush = bonusSpin || washing || own.some((event) => event.type === 'slash');
+		stateShell.slashing = false;
+		if (game.slash) slashFx.clear();
 		stateShell.spraying = false;
 		stateShell.sprayDue = washing && !bonusSpin && !stateShell.skipping;
 		if (game.wash) {
@@ -722,6 +725,65 @@ const own = next < 0 ? after : after.slice(0, next);
 	spots: async (bookEvent: BookEventOfType<'spots'>) => {
 		// Cauldron Queen: the wilds of this spin leave their multipliers in their spots (components/SpotMark.svelte)
 		stateGame.spots = bookEvent.spots;
+	},
+	slash: async (bookEvent: BookEventOfType<'slash'>) => {
+		// Ribbit Ronin: he swings once, and the cuts cross the board from his side one after another. What a line runs through falls in two
+		// and comes back as the spin's one symbol; then the spin pays. (The reveal before it showed the board as it landed.)
+		const cellOf = (cell: Position) => stateGame.board[cell.reel]?.reelState.symbols[cell.row];
+		const raw = { name: bookEvent.symbol } as RawSymbol;
+		const turn = (cell: Position, popIn = false) => {
+			const reelSymbol = cellOf(cell);
+			if (!reelSymbol) return;
+			reelSymbol.rawSymbol = { ...raw, popIn };
+			// (once: the symbol is drawn afresh as it wins, and must not pop up again there)
+			if (popIn) setTimeout(() => { if (reelSymbol.rawSymbol.popIn) reelSymbol.rawSymbol = { ...raw }; }, 200);
+			reelSymbol.symbolState = 'static';
+		};
+		const all = bookEvent.cuts.flatMap((cut) => cut.cells);
+		if (stateShell.skipping) return void all.forEach((cell) => turn(cell));
+		const pace = Math.max(0.55, stateShellDerived.pace());
+		stateShell.slashing = true;
+		stateShellDerived.react('slash');
+		// the blade is where he strikes, read off his own film; a clock only where there is no film
+		const hit = game.slash?.hit ?? 450;
+		audio.fx('draw', Math.min(1.5, 1 / pace));
+		const until = performance.now() + hit * pace + (characterFilm.on ? 450 : 0);
+		while (performance.now() < until && !stateShell.skipping && !(characterFilm.on && (sprayClock.now?.() ?? 0) * 1000 >= hit)) await waitForTimeout(12);
+		const CUT = 430 * pace; // one line, from his side to gone
+		const FALL = 430 * pace; // one symbol, from cut to empty
+		const done = new Set<string>();
+		const coming: Promise<void>[] = [];
+		const last = bookEvent.cuts.length - 1;
+		for (const [n, cut] of bookEvent.cuts.entries()) {
+			if (stateShell.skipping) break;
+			const line = slashLine(cut.left, cut.right, stateGame.board.length);
+			slashFx.cut(line, CUT);
+			if (!audio.fx('slash', 0.94 + 0.05 * n)) audio.play('sfx.wildland', 0.94 + 0.05 * n);
+			for (const cell of cut.cells) {
+				const id = `${cell.reel}:${cell.row}`;
+				if (done.has(id)) continue;
+				done.add(id);
+				coming.push((async () => {
+					// each one as the line gets to it, from his side
+					await waitForTimeout(CUT * 0.3 * (1 - (cell.reel + 0.5) / stateGame.board.length));
+					const reelSymbol = cellOf(cell);
+					if (!reelSymbol || stateShell.skipping) return;
+					if (slashFx.ready()) {
+						slashFx.split(reelSymbol.rawSymbol.name, ...cellAt(cell), line, FALL);
+						reelSymbol.rawSymbol = { ...reelSymbol.rawSymbol, sliced: true };
+						await waitForTimeout(FALL * 0.82);
+					}
+					turn(cell, true);
+				})());
+			}
+			if (n < last) await waitForTimeout(210 * pace);
+		}
+		setTimeout(() => (stateShell.slashing = false), 260 * pace);
+		await Promise.all(coming);
+		if (stateShell.skipping) all.forEach((cell) => turn(cell));
+		stateShell.slashing = false;
+		audio.fx('turn');
+		await waitForTimeout(300 * pace); // the new board is seen before it pays
 	},
 	pressureWash: async (bookEvent: BookEventOfType<'pressureWash'>) => {
 		// Full Service: she hoses each reel a washer landed on, left to right (game/washFx.ts); its cells turn wild under the foam, and

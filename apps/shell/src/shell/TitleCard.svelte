@@ -146,7 +146,7 @@
 			<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M 0 20 V 9 q 5 -9 11 -2 t 12 0 t 13 -1 t 12 1 t 13 -1 t 12 1 t 13 -1 t 14 2 V 20 Z" /></svg>
 		</div>
 	{/if}
-	<div class="box" style:--n={symbols || 1}>
+	<div class="box" class:roomy={Boolean(game.slash)} style:--n={symbols || 1}>
 		{#if game.foam}
 			<!-- the game's own painted foam lies over the card's top edge -->
 			<div class="suds" aria-hidden="true">{#each [2, 1, 3, 2, 1] as n, i}<img src={fileUrl(`decor/foam-${n}.png`)} alt="" draggable="false" style:--i={i} />{/each}</div>
@@ -241,6 +241,10 @@
 		filter: drop-shadow(0 calc(1 * var(--c)) calc(2 * var(--c)) rgba(0, 0, 0, 0.7));
 		animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 	}
+
+	/* Ribbit Ronin: the painted name at its full size, and air between the signs */
+	.roomy .lettering { width: min(150%, 84vw); }
+	.roomy .row { gap: calc(3 * var(--c)); }
 
 	.logo {
 		width: 78%;

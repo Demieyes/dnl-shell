@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Every DNL screen, layered around the Pixi canvas:
 	//   scene (HTML) < reels (Pixi) < character, logo < control bar < banners and cards < panels < intro < loading
+	import FrameName from './FrameName.svelte';
 	import './theme.css';
 
 	import { getContext } from '../game/context';
@@ -38,6 +39,7 @@
 	import { washShow } from './washShow';
 	import Entrance from './Entrance.svelte';
 	import EntranceMove from './EntranceMove.svelte';
+	import EntranceCut from './EntranceCut.svelte';
 	import EntranceRise from './EntranceRise.svelte';
 	import EntranceSnow from './EntranceSnow.svelte';
 	import EntranceFire from './EntranceFire.svelte';
@@ -156,6 +158,12 @@
 		const opening = clip && ((noAlphaVideo && fileUrl(`${clip}.webp`)) || fileUrl(`${clip}.webm`));
 		if (opening && stateShell.screen === 'intro') fetch(opening).catch(() => undefined);
 	});
+	// (a character on the film player who opens the game himself: his standing and his swing wait behind the title screen)
+	$effect(() => {
+		if (!game.character?.film || game.entrance?.style !== 'cut' || stateShell.screen !== 'intro') return;
+		const kind = document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"') ? 'mp4' : 'webm';
+		for (const name of ['rest', 'slash']) { const url = fileUrl(`character/film/${name}.${kind}`); if (url) fetch(url).then((file) => file.blob()).catch(() => undefined); }
+	});
 	// the moves' effects are built while the title screen is up (moveFx.ts), so the first one never stalls the game
 	$effect(() => {
 		if (game.moves && stateShell.screen !== 'loading') moveFx(moveEffects);
@@ -202,11 +210,12 @@
 			{#if stateShell.cover && game.coverUp}<CoverMeter {rect} portrait={layoutType === 'portrait'} />{/if}
 			<!-- (only in the free spins: it hung over the normal board until the next spin, seen on Engine, 31 Dec 2026) -->
 			{#if stateShell.gauge && game.wash && stateShell.scene === 'bonus'}<GaugeMeter {rect} portrait={layoutType === 'portrait'} />{/if}
+			{#if game.frameName}<FrameName {rect} upright={layoutType === 'portrait' || layoutType === 'tablet'} />{/if}
 			<Logo />
 			<Ambient />
 			<Life layer="front" />
 			{#if stateShell.entering}
-				{#if game.entrance?.style === 'move'}<EntranceMove />{:else if game.entrance?.style === 'rise'}<EntranceRise portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'snowball'}<EntranceSnow portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'blaze'}<EntranceFire portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'sauce'}<EntranceSauce portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'bats'}<EntranceBats portrait={layoutType === 'portrait'} />{:else}<Entrance portrait={layoutType === 'portrait'} />{/if}
+				{#if game.entrance?.style === 'move'}<EntranceMove />{:else if game.entrance?.style === 'cut'}<EntranceCut />{:else if game.entrance?.style === 'rise'}<EntranceRise portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'snowball'}<EntranceSnow portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'blaze'}<EntranceFire portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'sauce'}<EntranceSauce portrait={layoutType === 'portrait'} />{:else if game.entrance?.style === 'bats'}<EntranceBats portrait={layoutType === 'portrait'} />{:else}<Entrance portrait={layoutType === 'portrait'} />{/if}
 			{/if}
 		{/if}
 	</div>
@@ -494,6 +503,10 @@
 	}
 	.entering[data-entrance='move'] :global(.character) { animation: dnl-hero-slide 620ms 250ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 	.entering[data-entrance='move'] :global(.hud) { animation: dnl-hud-rise 600ms 900ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+	/* the cut doors (game.entrance 'cut'): board and hero stand behind them; the logo and the controls arrive as they fall */
+	.entering[data-entrance='cut'] .canvas, .entering[data-entrance='cut'] .stage, .entering[data-entrance='cut'] :global(.character) { animation: none; }
+	.entering[data-entrance='cut'] .stage :global(.logo) { transform-origin: 50% 0; animation: dnl-logo-swing 1000ms 800ms cubic-bezier(0.3, 1.2, 0.5, 1) both; }
+	.entering[data-entrance='cut'] :global(.hud) { animation: dnl-hud-rise 600ms 1050ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 	/* ---------- the snow entrance (game.entrance 'snowball'; EntranceSnow.svelte draws the snowballs and the burst) ---------- */
 	/* the board drops and thuds as in the storm; he pops up out of a burst of snow instead of a lightning flash */
 	.entering[data-entrance='snowball'] :global(.character),

@@ -15,7 +15,7 @@ export type TurboLevel = 0 | 1 | 2;
 
 export type CharacterClip = 'idle' | 'win' | 'smallwin' | 'anticipate' | 'bonus' | 'bigwin' | 'letdown' | 'tease' | 'throw' | ExtraClip | MoveClip;
 /** Clips only some games have (game.character.extras): his own grab, his max-win dance, and what he does to pass the time. */
-export type ExtraClip = 'spray' | 'grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax';
+export type ExtraClip = 'spray' | 'slash' | 'grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax';
 export const moveClock: { /** true once the clip for this move can play through (undefined: no such video) */ ready?: (id: string) => boolean | undefined; /** ms into the move clip he is playing, or undefined where pictures stand in for video */ now?: () => number | undefined; /** which move that clock belongs to: the last one's clip may still be fading out */ id?: string } = {};
 /** Full Service: seconds into her spraying clip, for the water that comes out of it (Character.svelte) */
 export const sprayClock: { now?: () => number } = {};
@@ -26,7 +26,7 @@ export type MoveClip = 'M1' | 'M2' | 'M3' | 'M4' | 'M5';
 
 /** Which reaction wins when one is asked for while another is still playing: a bigger moment takes over
  *  (a big win cuts in on a win), a smaller one waits its turn and is dropped (a win never cuts a bonus short). */
-const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, idle2: 0, idle3: 0, idle4: 0, idle5: 0, idle6: 0, idle7: 0, sayhi: 1, sayone: 3, sayshucks: 1, saymore: 2, saybonus: 4, saybig: 4, saymax: 6, boom: 3, dance: 3, grab: 3, honk: 3, spray: 5, max: 6, letdown: 1, smallwin: 2, anticipate: 2, win: 2, throw: 2, tease: 3, bonus: 4, bigwin: 4, M1: 5, M2: 5, M3: 5, M4: 5, M5: 5 };
+const CLIP_RANK: Record<CharacterClip, number> = { idle: 0, idle2: 0, idle3: 0, idle4: 0, idle5: 0, idle6: 0, idle7: 0, sayhi: 1, sayone: 3, sayshucks: 1, saymore: 2, saybonus: 4, saybig: 4, saymax: 6, boom: 3, dance: 3, grab: 3, honk: 3, spray: 5, slash: 5, max: 6, letdown: 1, smallwin: 2, anticipate: 2, win: 2, throw: 2, tease: 3, bonus: 4, bigwin: 4, M1: 5, M2: 5, M3: 5, M4: 5, M5: 5 };
 
 export const stateShell = $state({
 	screen: 'loading' as 'loading' | 'intro' | 'game',
@@ -71,6 +71,8 @@ export const stateShell = $state({
 	/** the move the character is playing (game.moves): 'name' the card is up, 'wind' the camera is on him, 'hit' it strikes */
 	/** Cauldron Queen's bonus: how strong her next spell is, 1 to 5 */
 	power: null as null | { now: number; was: number; key: number },
+	/** Ribbit Ronin: there are cuts still to make, so he holds his strike */
+	slashing: false,
 	/** Full Service: a washer is coming down on this spin and she will spray it (not on a spin that starts a bonus) */
 	sprayDue: false,
 	/** Full Service: there is water on: her spraying clip goes round its middle until it is off, then she steps back */
@@ -186,7 +188,7 @@ const tierForMultiple = (multiple: number): WinTier | null => {
 };
 
 /** How long the wipe takes; the scene changes under it at the half-way point. */
-export const WIPE_MS = game.wipe?.rider ? 2500 : game.wipe?.tide ? 2700 : 1900;
+export const WIPE_MS = game.wipe?.rider ? 2500 : game.wipe?.tide ? 2700 : game.wipe?.doors ? 2200 : 1900;
 let wipes = 0;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const wipe = async (mid: () => void, quiet = false) => {
@@ -198,6 +200,8 @@ const wipe = async (mid: () => void, quiet = false) => {
 	await wait(WIPE_MS / 2);
 	clearCard();
 	mid();
+	// (Ribbit Ronin: he cuts the doors open himself; his blade strikes as the line crosses them)
+	if (game.wipe?.doors && game.slash) setTimeout(() => { if (!stateShell.skipping) show('slash'); }, Math.max(0, WIPE_MS * 0.19 - game.slash.hit));
 	await wait(WIPE_MS / 2);
 	stateShell.wipe = 0;
 };
@@ -318,13 +322,14 @@ const rested = async (ms: number) => {
 };
 const calmly = async (asked: CharacterClip) => {
 	// (she leans in for a tease where she has the clip for it: Dylan, the same evening, "No tease animation for her")
-	const clip = asked === 'tease' && characterFilm.on ? 'tease' : CALM[asked] === undefined ? asked : CALM[asked];
+	const own = game.character.calmPlays as typeof CALM | undefined;
+	const clip = own && asked in own ? own[asked] : asked === 'tease' && characterFilm.on ? 'tease' : CALM[asked] === undefined ? asked : CALM[asked];
 	// (one still on its way over a slow line is left out rather than shown half loaded)
 	if (!clip || moveClock.ready?.(clip) === false) return;
 	if (clip === 'smallwin') return void (atRest() && stateShell.characterClip === 'idle' && show(clip));
 	const mine = (turn += 1);
 	// (on the one canvas her resting clip never leaves her standing pose while a spin is on, so what she does for the board is never late)
-	await rested(characterFilm.on ? (clip === 'spray' ? 120 : clip === 'tease' ? 200 : 1500) : clip === 'spray' ? 900 : 2600);
+	await rested(characterFilm.on ? (clip === 'spray' || clip === 'slash' ? 120 : clip === 'tease' ? 200 : 1500) : clip === 'spray' || clip === 'slash' ? 900 : 2600);
 	if (mine === turn && stateShell.characterClip !== clip) show(clip);
 };
 

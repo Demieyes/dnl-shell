@@ -39,5 +39,5 @@ if (game.foam) {
 	const { bare, left } = await q.evaluate(() => ({ bare: window.__bare, left: Math.round(window.__left) }));
 	say(bare === 0 && left > 300, `the start card stays until the foam is down (gone after ${left} ms, other board seen ${bare} times)`); await q.close();
 }
-if (game.character?.film) { await p.waitForTimeout(9000); const at = await p.locator('.character').boundingBox(); let name; for (let i = 0; i < 12; i++) { name = await p.evaluate(() => window.__dnl.characterFilm.name()); if (name.startsWith('rest')) break; await p.waitForTimeout(700); } await p.mouse.click(at.x + at.width * .5, at.y + at.height * .4); await p.waitForTimeout(120); say((await p.evaluate(() => window.__dnl.characterFilm.name())) === 'smallwin', 'a tap on her is answered within 0.12 s'); }
+if (game.character?.film) { await p.waitForTimeout(9000); const at = await p.locator('.character').boundingBox(); let name; for (let i = 0; i < 12; i++) { name = await p.evaluate(() => window.__dnl.characterFilm.name()); if (name.startsWith('rest')) break; await p.waitForTimeout(700); } await p.mouse.click(at.x + at.width * .5, at.y + at.height * .4); await p.waitForTimeout(120); say((await p.evaluate(() => window.__dnl.characterFilm.name())).replace('small', '') === 'win', 'a tap on her is answered within 0.12 s'); }
 await b.close(); process.exit(bad ? 1 : 0);
