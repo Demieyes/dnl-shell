@@ -13,5 +13,6 @@ sword and does his cuts on the symbols that it slices through on the board." and
 - **Bonuses:** Swamp Duel (10 spins), Double Edge (12), Ronin Rage (15, at least 1,000x). No bonus symbols land in them.
 - **Win numbers:** painted, yellow over orange with a cut through them, as is every name and win title.
 - **Opening and crossings:** two painted doors with his seal shut, and he cuts them in half.
-- **Sound:** our own recorded-instrument score: flute, zither and plucked cello for the village; erhu, strings and drums with a tune of their own for the duel. No voices.
+- **Sound:** our own recorded-instrument score: flute, zither and plucked cello for the village; erhu, strings and drums with a tune of their own for the duel. No voices. The effects are ElevenLabs takes made through Layer (Dylan, 1 January 2027: our own kit's effects all sounded the same).
+- **Background:** the paintings move: clouds, pine and bamboo, water, hanging lanterns, lit windows, fireflies in the swamp.
 - **Not in it:** fire, camera pushes, multipliers, screen shake.

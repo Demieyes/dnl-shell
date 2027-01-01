@@ -33,6 +33,7 @@ let music: SoundId | undefined;
 const cfg = game.audio;
 const srcs = (base: string) => [`${base}.webm`, `${base}.mp3`].map((path) => fileUrl(path)).filter((url): url is string => Boolean(url));
 const extras = new Map<string, Howl[]>();
+const lastTake = new Map<string, number>();
 const extra = (name: string) => {
 	if (extras.has(name)) return extras.get(name)!;
 	const entry = cfg?.fx?.[name];
@@ -227,7 +228,10 @@ export const audio = {
 	fx: (name: string, rate = 1, volume = 1) => {
 		const list = extra(name);
 		if (!list.length) return false;
-		const howl = list[Math.floor(Math.random() * list.length)];
+		// (of several takes, never the same one twice running)
+		const pick = list.length < 2 ? 0 : (((lastTake.get(name) ?? Math.floor(Math.random() * list.length)) + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length);
+		lastTake.set(name, pick);
+		const howl = list[pick];
 		const playing = howl.play();
 		takeLane(name, howl, playing);
 		// game.audio.duck: the music and the street dip under this effect while it plays, so the two never fight

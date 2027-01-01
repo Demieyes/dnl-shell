@@ -78,6 +78,11 @@ print('PASS ' if not late else 'LOOK ', 'intro films, menu cards and buy coin ar
 wipe = re.search(r"^\t(?:wipe: \{[^\n]*(?:flame|tide|doors):|road: \{|foam: true)", src, re.M) or (list((A / 'decor').glob('flyer*')) and 'flyers: false' not in src)
 say(bool(wipe), 'the change from game to bonus is its own moving scene, not a plain fade (game.wipe or decor/flyer)')
 say(bool(re.search(r"^\tentrance: \{[^\n]*(?:hero:|move:|style: '(?:storm|sauce|bats|snowball|blaze|cut)')|^\troad: \{", src, re.M)), 'he makes an entrance of his own, he does not only slide in (game.entrance: hero, move or a themed style)')
+# (Dylan, 1 Jan 2027: small movements and lighting in the background, in every game from now on; the games from before it are only told)
+BEFORE = {'bad-ink', 'captain-squawk', 'cauldron-queen', 'dumpster-fire', 'full-service', 'gear-jammer', 'goat-of-valhalla', 'hot-mess', 'jade-dragon', 'sample-scatter', 'snowball-brawl', 'vampire-husband', 'wicker-husband', 'zombie-bride'}
+moving = bool(re.search(r'^\tsceneLife: \{|^\troad: \{', src, re.M)) and (bool(list((A / 'backgrounds').glob('life*.png'))) or 'road: {' in src)
+if moving or game not in BEFORE: say(moving, 'the background moves: clouds, leaves, water, lights (game.sceneLife; tools/make-scene-life.py, then tools/film-scene.mjs to look)')
+else: print('LOOK ', 'the background hardly moves (an older game): tools/make-scene-life.py gives it clouds, leaves, water and lights')
 say(bool(re.search(r'^\t\tlane: \[', src, re.M)) and bool(re.search(r'^\t\tduck: \{', src, re.M)), 'win and bonus sounds take turns over a lowered song (audio.lane, audio.duck; then tools/check-sound-overlap.mjs)')
 def tune(p):
     x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(p), '-t', '45', '-ac', '1', '-ar', '22050', '-f', 'f32le', '-'], capture_output=True).stdout, np.float32); n = 8192

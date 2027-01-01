@@ -29,6 +29,7 @@
 	const social = Boolean(stateShellDerived.jurisdiction().socialCasino);
 	const times = (value: number) => `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}x`;
 	import { stateRoad } from '../game/road.svelte';
+	import SceneLife from './SceneLife.svelte';
 	import { audio } from './audio';
 	import LogoArt from './LogoArt.svelte';
 	import { noAlphaVideo, openLater } from './preload';
@@ -143,7 +144,7 @@
 	class:leaving={stateShell.sailing}
 	style:clip-path={stateShell.sailing ? `inset(0 0 0 ${seam}px)` : undefined}
 	onclick={start} aria-label="{game.title}: {replay ? 'play the replay' : 'tap to continue'}">
-	{#if scene}<img class="scene" src={scene} alt="" draggable="false" />{/if}
+	{#if scene}<img class="scene" src={scene} alt="" draggable="false" />{#if game.sceneLife?.title}<SceneLife src={scene} {portrait} title />{/if}{/if}
 	<div class="shade"></div>
 
 	<div class="tlogo"><LogoArt /></div>

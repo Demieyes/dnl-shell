@@ -8,7 +8,8 @@
 
 	// `bonus`: the bonus scene's own picture (with its own life map, backgrounds/life-bonus*.png, if it has one). It is put on
 	// the graphics card behind the title screen, so the change of scene is only a fade and never a stall.
-	const { src, bonus, portrait }: { src: string; bonus?: string; portrait: boolean } = $props();
+	// `title`: the one behind the title screen; until it goes, the game's own holds its first frame under it
+	const { src, bonus, portrait, title = false }: { src: string; bonus?: string; portrait: boolean; title?: boolean } = $props();
 	const look = $derived(portrait ? game.sceneLife?.tall : game.sceneLife?.wide);
 	const bonusLook = $derived((portrait ? game.sceneLife?.bonusTall : game.sceneLife?.bonusWide) ?? look);
 	const map = $derived(fileUrl(portrait ? 'backgrounds/life.portrait.png' : 'backgrounds/life.png'));
@@ -77,6 +78,7 @@
 			if (time - last < 40) return; // 25 a second is plenty behind the board
 			// while a move plays, the scene is dark behind it: hold its last frame and leave the graphics card to the move
 			if (drawer.ready && shown && (stateShell.move?.phase === 'hit' || (game.winShow && stateShell.overlay?.type === 'banner'))) return;
+			if (!title && game.sceneLife?.title && drawer.ready && shown && stateShell.screen === 'intro') return;
 			last = time;
 			const since = (time - struck) / 1000;
 			const flare = since < 0.05 ? since / 0.05 : Math.max(0, 1 - since / 2.2);

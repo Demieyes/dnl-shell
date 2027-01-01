@@ -52,6 +52,7 @@ here is already decided for every DNL game (see `docs/STUDIO-RULES.md`) and is n
 ## The show (the Captain Squawk standard, docs/STUDIO-RULES.md; must be answered before any is drawn)
 
 - What does the character do to enter (a rope swing, a jump, a drive-by), and what does he land into?
+- What moves in the background of each scene (clouds, plants, water, lamps), and what lives in the bonus scene (fireflies, embers)?
 - What crosses the screen between the game and the bonus (a ship on a wave, a swarm, a fire)? Which one picture is it made of?
 - Which symbol is the star, what piece of the theme does it sit in, and what does it do when it acts?
 - What do the wild and the bonus symbol look like with their raised words on them?

@@ -63,10 +63,12 @@ else definition = definition
 	// every new game opens the way Goat of Valhalla does (studio standard since 15 Dec 2026): one full-scene title
 	// screen, then an animated entrance. Pick the entrance that fits the theme: 'storm' (the board drops out of a
 	// lightning sky) or 'rise' (it comes up out of the sea with a cannon shot). The skip button sits aside.
-	.replace("\tcharacter: { side: 'right' },", "\tcharacter: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true },\n\t// the Goat intro: a full-scene title screen, then the entrance (storm: from the sky; rise: from the sea)\n\ttitleScreen: {},\n\tentrance: { style: 'storm' },\n\thud: { skipAside: true },");
+	.replace("\tcharacter: { side: 'right' },", "\tcharacter: { side: 'right', scale: 0.88, canvas: [900, 1600], portrait: true },\n\t// the Goat intro: a full-scene title screen, then the entrance (storm: from the sky; rise: from the sea)\n\ttitleScreen: {},\n\tentrance: { style: 'storm' },\n\thud: { skipAside: true },\n\t// the painting moves (docs/STUDIO-RULES.md rule 26): source/scene-life.json -> tools/make-scene-life.py; say here where the water starts and the lights hang\n\tsceneLife: { title: true, wide: { glow: true, drift: true }, tall: { glow: true, drift: true }, bonusWide: { glow: true, drift: true, flies: 10 }, bonusTall: { glow: true, drift: true, flies: 8 } },");
 // each symbol's own move when it wins (game/react.ts): stand-ins, picked again once the symbols are drawn
 if (!/\n\treact: /.test(definition)) definition = definition.replace(/\n\tidle: /, "\n\t// STAND-IN: how each symbol moves when it wins (apps/shell/src/game/react.ts); pick what suits the art\n\treact: { H1: 'nod', H2: 'pop', H3: 'hop', H4: 'swing', L1: 'flip', L2: 'roll', L3: 'hop', L4: 'swing', L5: 'pop', W: 'flare', S: 'jump' },\n\tidle: ");
 fs.writeFileSync(path.join(to, 'game.js'), definition);
+fs.mkdirSync(path.join(to, 'source'), { recursive: true });
+fs.writeFileSync(path.join(to, 'source', 'scene-life.json'), '{\n "base": {"sky_to": 0.5, "still": [], "glow": []},\n "base.portrait": {"sky_to": 0.5, "still": [], "glow": []},\n "bonus": {"sky_to": 0.5, "still": [], "glow": []},\n "bonus.portrait": {"sky_to": 0.5, "still": [], "glow": []}\n}\n');
 fs.copyFileSync(path.join(root, 'docs', 'NEW-GAME-BRIEF.md'), path.join(to, 'BRIEF.md'));
 
 // 2. stand-in maths so the shell plays

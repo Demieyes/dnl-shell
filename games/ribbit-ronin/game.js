@@ -66,15 +66,24 @@ export default {
 	liveRest: [2600, 7500],
 	liveAtRest: ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5', 'S', 'W'],
 	react: { H1: 'nod', H2: 'swing', H3: 'swing', H4: 'pop', L1: 'hop', L2: 'flip', L3: 'roll', L4: 'hop', L5: 'pop', W: 'flare', S: 'jump' },
+	// the painting moves (tools/make-scene-life.py makes its life maps from source/scene-life.json): clouds, leaves, water, lanterns, and fireflies in the swamp
+	sceneLife: {
+		title: true,
+		wide: { glow: true, drift: true, water: 0.69, lights: [[0.052, 0.275, 0.17], [0.14, 0.36, 0.13], [0.215, 0.52, 0.09], [0.288, 0.646, 0.06], [0.247, 0.637, 0.07], [0.04, 0.375, 0.12]], swings: [[0.052, 0.195, 0.066, 0.165], [0.14, 0.3, 0.052, 0.12], [0.215, 0.485, 0.034, 0.066]] },
+		tall: { glow: true, drift: true, water: 0.69, lights: [[0.01, 0.435, 0.07], [0.122, 0.481, 0.06], [0.2, 0.578, 0.04], [0.291, 0.651, 0.03], [0.142, 0.598, 0.045]], swings: [[0.122, 0.452, 0.027, 0.058], [0.2, 0.561, 0.016, 0.034]] },
+		bonusWide: { glow: true, drift: true, water: 0.64, flies: 12, lights: [[0.089, 0.665, 0.14], [0.28, 0.53, 0.11], [0.935, 0.545, 0.15]] },
+		bonusTall: { glow: true, drift: true, water: 0.69, flies: 9, lights: [[0.035, 0.718, 0.07], [0.275, 0.656, 0.05], [0.97, 0.67, 0.07]] },
+	},
 	ambient: { petals: 16, petalColor: '#ffb7a0' },
 	spin: { normal: { reelPaddingMultiplierNormal: 0.28, reelSpinDelay: 80, reelPreSpinSpeed: 3.4, reelSpinSpeed: 4.5 }, turbo: { reelPreSpinSpeed: 3.4, reelSpinSpeed: 3.4 }, super: { reelPreSpinSpeed: 2.8, reelSpinSpeed: 2.8 } },
 
-	// our own recorded-instrument score (source/tools/import_llmdb.py): one win or bonus sound at a time, over a lowered song
+	// the songs are our own recorded-instrument score (source/tools/import_llmdb.py), the effects ElevenLabs through Layer (source/tools/make_sounds.py):
+	// one win or bonus sound at a time, over a lowered song
 	audio: {
-		fx: { slash: 'audio/slash', draw: 'audio/draw', turn: 'audio/turn', tease: 'audio/tease', transitionOut: 'audio/transition-out', bonusEnd: 'audio/bonus-end',
+		fx: { slash: ['audio/slash', 'audio/slash-2', 'audio/slash-3', 'audio/slash-4'], draw: 'audio/draw', turn: 'audio/turn', tease: 'audio/tease', transitionOut: 'audio/transition-out', bonusEnd: 'audio/bonus-end',
 			winlow: 'audio/winlow', winover: 'audio/winover', countup: 'audio/countup', countupEnd: 'audio/countup-end',
-			'tier-nice': 'audio/tier-1', 'tier-amazing': 'audio/tier-2', 'tier-epic': 'audio/tier-3', 'tier-mega': 'audio/stinger-bigwin', 'tier-insane': 'audio/stinger-bigwin', 'tier-max': 'audio/stinger-maxwin' },
-		lane: ['sfx.win', 'sfx.wildland', 'winlow', 'winover', 'countupEnd', 'sfx.bonusland', 'sfx.bonustrigger', 'sfx.transition', 'transitionOut', 'bonusEnd', 'tier-nice', 'tier-amazing', 'tier-epic', 'tier-mega', 'tier-insane', 'tier-max'],
+			'tier-nice': 'audio/tier-1', 'tier-amazing': 'audio/tier-2', 'tier-epic': 'audio/tier-3', 'tier-mega': 'audio/stinger-bigwin', 'tier-insane': 'audio/tier-5', 'tier-max': 'audio/stinger-maxwin' },
+		lane: ['sfx.win', 'sfx.wildland', 'winlow', 'winover', 'sfx.bonusland', 'sfx.bonustrigger', 'sfx.transition', 'transitionOut', 'bonusEnd', 'tier-nice', 'tier-amazing', 'tier-epic', 'tier-mega', 'tier-insane', 'tier-max'],
 		duck: { 'sfx.bonusland': 0.6, 'sfx.bonustrigger': 0.2, 'sfx.transition': 0.25, transitionOut: 0.25, slash: 0.6, tease: 0.35, bonusEnd: 0.1, winover: 0.6, 'tier-nice': 0.12, 'tier-amazing': 0.12, 'tier-epic': 0.12, 'tier-mega': 0.1, 'tier-insane': 0.1, 'tier-max': 0.1 },
 		limiter: true, oneWin: true,
 		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },

@@ -16,15 +16,27 @@ export type LifeLook = {
 	glow?: boolean;
 	/** the green of the life map hangs weightless: it bobs slowly instead of blowing in the wind */
 	float?: boolean;
+	/** where the water starts (share of the height): below it the life map's red .35 is water, and it ripples and carries the lights' reflections */
+	water?: number;
+	/** the clouds are pushed slowly back and forth where they are painted, for a flat, inked sky: nothing fades, nothing is drawn twice */
+	drift?: boolean;
+	/** lanterns and lamps: [x, y, size] of soft light round each (size in shares of the height), breathing and now and then guttering */
+	lights?: [number, number, number][];
+	/** things that hang and swing: [x, y of the hook, half the width, length] as shares of the picture's width, height, height and height */
+	swings?: [number, number, number, number][];
+	/** fireflies that wander and blink, this many (up to 12) */
+	flies?: number;
 };
 const FIRES = 3;
+const LIGHTS = 8;
+const SWINGS = 3;
 
 const VERT = `#version 300 es
 in vec2 a; out vec2 v; void main(){ v = a*.5+.5; gl_Position = vec4(a,0.,1.); }`;
 const FRAG = `#version 300 es
 precision highp float;
 in vec2 v; out vec4 o;
-uniform sampler2D uPic, uMap; uniform vec2 uFit; uniform float uT, uAsp, uFlare, uPollen, uSoft; uniform vec3 uSmoke, uFire[${FIRES}], uFireCol, uBub, uBubCol; uniform float uGlow, uFloat;
+uniform sampler2D uPic, uMap; uniform vec2 uFit; uniform float uT, uAsp, uFlare, uPollen, uSoft; uniform vec3 uSmoke, uFire[${FIRES}], uFireCol, uBub, uBubCol; uniform float uGlow, uFloat, uWater, uDrift, uFlies; uniform vec3 uLight[${LIGHTS}]; uniform vec4 uSwing[${SWINGS}];
 float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 const mat2 R=mat2(.8,.6,-.6,.8);
@@ -35,17 +47,23 @@ void main(){
   float gust=.45+.75*n(vec2(q.x*1.6-t*.42,q.y*1.1+t*.05)); float ph=n(q*7.)*6.28;
   vec2 sway=vec2(sin(t*1.15+q.x*5.+ph*.35)*.0030+sin(t*3.7+ph)*.0009, cos(t*1.6+q.y*8.+ph*.5)*.0011+sin(t*4.3+ph*1.7)*.0006)*gust*m.g*1.35;
   if(uFloat>.5){ float a=n(q*2.3+3.)*9.+q.x*2.; sway=vec2(sin(t*.55+a)*.0045,sin(t*.83+a*1.7)*.0105)*m.g; } // drifting in the air
+  if(uDrift>.5&&m.r>.5){ float k=smoothstep(.5,1.,m.r); sway+=vec2(sin(t*.10+q.y*9.)*.020+sin(t*.043+q.y*3.)*.014, sin(t*.13+q.x*4.)*.0035)*k; } // each band of the sky at its own pace
+  if(uWater>0.&&u.y>uWater){ float w=smoothstep(.2,.34,m.r)*(1.-smoothstep(.42,.5,m.r)), deep=(u.y-uWater)/(1.-uWater); float f=mix(190.,60.,deep); // ripples, closer together far away
+    sway+=vec2(sin(q.y*f-t*1.5+2.2*n(vec2(q.x*5.,q.y*16.-t*.3)))*mix(.0012,.0034,deep)+(n(vec2(q.x*2.5+t*.11,q.y*26.))-.5)*.0100, sin(q.x*16.+t*1.1+q.y*40.)*.0009)*w; }
+  for(int i=0;i<${SWINGS};i++){ vec4 s=uSwing[i]; if(s.w<=0.) continue; vec2 d=vec2((u.x-s.x)*uAsp,u.y-s.y); float in2=(1.-smoothstep(.75,1.25,abs(d.x)/s.z))*smoothstep(-.03,.12,d.y/s.w)*(1.-smoothstep(1.,1.18,d.y/s.w)); sway.x+=d.y*in2*(sin(t*1.25+float(i)*1.9)*.042+sin(t*.53+float(i))*.022)*(.6+.5*gust); }
   float lit=0.; for(int i=0;i<${FIRES};i++){ if(uFire[i].z<=0.) continue; vec2 s=vec2((u.x-uFire[i].x)*uAsp,uFire[i].y-u.y)/uFire[i].z; // painted flames lick upwards
     float in1=smoothstep(1.25,.45,length(vec2(s.x*.95,(s.y-.45)*1.05))); float up=clamp(s.y,0.,1.); vec2 w=vec2(fbm(vec2(s.x*3.,s.y*2.4-t*2.6)),fbm(vec2(s.x*3.+9.,s.y*2.4-t*3.1)))-.47;
     sway+=w*vec2(.075,.11)*uFire[i].z*in1*(.25+up); float fl=.62*n(vec2(t*5.5,float(i)*7.))+.38*n(vec2(t*13.,3.+float(i))); lit+=exp(-dot(s,s)*.085)*(fl-.42); }
   vec3 c=texture(uPic,u+vec2(sway.x/uAsp,sway.y),uSoft).rgb;
   c*=1.+lit*uFireCol*.62;
   c*=1.+m.g*(gust-.75)*.13*(1.-uFloat); // the light moves over them with the gust
-  if(m.r>.02){ // clouds drift for ever: two copies of the slide, each fading out before it has to jump back
+  if(uDrift<.5&&uWater<=0.&&m.r>.02){ // clouds drift for ever: two copies of the slide, each fading out before it has to jump back
     float a=fract(t*.022), b=fract(a+.5), w=abs(1.-2.*a); vec2 d=vec2(-.060,0.);
     vec2 ua=u-d*(a-.5), ub=u-d*(b-.5); float oa=smoothstep(.55,.95,texture(uMap,ua).r), ob=smoothstep(.55,.95,texture(uMap,ub).r);
     vec3 ca=mix(c,texture(uPic,ua,uSoft).rgb,oa), cb=mix(c,texture(uPic,ub,uSoft).rgb,ob); c=mix(c,mix(ca,cb,w),smoothstep(.5,.95,m.r)); }
   float id=h(floor(vec2(u.x*46.,3.))); float tw=.5+.5*sin(t*(1.1+id*2.2)+id*40.); if(uGlow>.5) c+=c*m.b*(sin(t*1.15+n(q*5.)*14.)*.30+.10); else c+=vec3(1.,.72,.30)*m.b*(tw*.75-.22);
+  for(int i=0;i<${LIGHTS};i++){ vec3 s=uLight[i]; if(s.z<=0.) continue; vec2 d=vec2((u.x-s.x)*uAsp,u.y-s.y)/s.z; float f=float(i); float b=.78+.16*sin(t*(1.1+.23*f)+f*2.4)+.20*(n(vec2(t*3.1,f*9.))-.5); b*=1.-.55*smoothstep(.90,.97,n(vec2(t*1.7+f*31.,f))); c+=vec3(1.,.60,.20)*exp(-dot(d,d)*2.6)*b*.30; }
+  if(uFlies>0.) for(int i=0;i<12;i++){ float f=float(i); if(f>=uFlies) break; float a=h(vec2(f,1.))*6.28; vec2 z=vec2(h(vec2(f,2.))+.060*sin(t*(.21+.07*h(vec2(f,3.)))+a)+.022*sin(t*.71+a*2.), .38+.55*h(vec2(f,4.))+.050*sin(t*(.27+.05*h(vec2(f,5.)))+a*3.)+.014*sin(t*.93+a)); float k=smoothstep(.15,.75,.5+.5*sin(t*(.8+.7*h(vec2(f,6.)))+a*5.)); vec2 d=(u-z)*vec2(uAsp,1.); float e=dot(d,d); c=mix(c,vec3(1.,.96,.45),k*smoothstep(.0000150,.0000080,e)); c=mix(c,vec3(1.,.86,.22),k*.55*exp(-e*3400.)); }
   if(uBub.z>0.) for(int i=0;i<11;i++){ float f=float(i); float sp=.10+.09*h(vec2(f,2.)), g=fract(t*sp+h(vec2(f,5.))), k=floor(t*sp+h(vec2(f,5.))); float rr=(.10+.20*h(vec2(f,k)))*(.55+.45*g); // bubbles off the brew
     vec2 z=vec2((h(vec2(k,f))-.5)*1.7+.16*sin(t*1.7+f*4.),g*4.6), s=vec2((u.x-uBub.x)*uAsp,uBub.y-u.y)/uBub.z-z; float d=length(s)/rr; if(d<1.12){ float e=smoothstep(0.,.10,g)*(1.-smoothstep(.82,.98,g)); float rim=smoothstep(.62,.97,d)*smoothstep(1.12,.99,d); c=mix(c,uBubCol*(.45+.55*smoothstep(.9,-.6,s.y/rr)),e*(.20*step(d,1.)+.62*rim)); c+=vec3(1.)*e*.85*smoothstep(.26,.10,length(s/rr-vec2(-.38,.40))); } }
   if(uSmoke.z>0.){ vec2 s=vec2((u.x-uSmoke.x)*uAsp,uSmoke.y-u.y)/uSmoke.z; float y=s.y; // y climbs from the lid
@@ -96,7 +114,7 @@ export class SceneLife {
 		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 		gl.enableVertexAttribArray(0);
 		gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-		for (const name of ['uPic', 'uMap', 'uFit', 'uT', 'uAsp', 'uFlare', 'uPollen', 'uSoft', 'uSmoke', 'uFire', 'uFireCol', 'uBub', 'uBubCol', 'uGlow', 'uFloat']) this.at[name] = gl.getUniformLocation(program, name);
+		for (const name of ['uPic', 'uMap', 'uFit', 'uT', 'uAsp', 'uFlare', 'uPollen', 'uSoft', 'uSmoke', 'uFire', 'uFireCol', 'uBub', 'uBubCol', 'uGlow', 'uFloat', 'uWater', 'uDrift', 'uFlies', 'uLight', 'uSwing']) this.at[name] = gl.getUniformLocation(program, name);
 	}
 
 	/** Puts a picture and its life map on the graphics card. `set` 0 is the main scene, 1 the bonus scene. */
@@ -167,6 +185,11 @@ export class SceneLife {
 		gl.uniform3f(this.at.uBubCol, ...(look.bubbles?.color ?? ([1, 1, 1] as [number, number, number])));
 		gl.uniform1f(this.at.uGlow, look.glow ? 1 : 0);
 		gl.uniform1f(this.at.uFloat, look.float ? 1 : 0);
+		gl.uniform1f(this.at.uWater, look.water ?? 0);
+		gl.uniform1f(this.at.uDrift, look.drift ? 1 : 0);
+		gl.uniform1f(this.at.uFlies, look.flies ?? 0);
+		gl.uniform3fv(this.at.uLight, Array.from({ length: LIGHTS }, (_, i) => look.lights?.[i] ?? [0, 0, 0]).flat());
+		gl.uniform4fv(this.at.uSwing, Array.from({ length: SWINGS }, (_, i) => look.swings?.[i] ?? [0, 0, 0, 0]).flat());
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 	}
 

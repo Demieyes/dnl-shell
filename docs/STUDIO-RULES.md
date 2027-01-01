@@ -488,3 +488,15 @@ spins; characters who act with their face. They also found that their own measur
 - **The running bonus or feature is named on the frame in its own painted lettering** (`game.frameName`, shell/FrameName.svelte).
 - **His rest has to be seen**: 3.5% of his height or more (Goat 5%, this game's raw take 2.2% until he was given a breath).
 - **Every sound that lasts is in `audio.lane`**, the count-up's end and the wild's landing too: both rang over the next one.
+
+## Rule 26: the background moves, in every new game (Dylan, 1 January 2027: "add some animation to the background, small little movements or lighting effects. Then incorporate that into all the future games")
+
+- **The painting itself moves**, nothing is pasted on it: clouds drift, leaves and grass sway in gusts, water ripples and carries the lights, lanterns hang and swing, windows and lamps breathe with light, and the bonus scene has something alive of its own (fireflies, embers, bubbles, pollen).
+- **Small.** A few pixels, slow, each part at its own pace. Houses, stones, mountains, the moon and the board's surroundings stand still. Nothing fades into a second copy of itself, and nothing crosses the board.
+- **How:** list what is where in `source/scene-life.json`, run `python3 tools/make-scene-life.py <id>` and look at `release/<id>/scene-life.jpg` (red sky and water, green leaves, blue lights); set `game.sceneLife` (`title: true`, one look for each of the four pictures); then `node tools/film-scene.mjs <out>` films it from the game's own code, and is looked at.
+- **Paint for it:** ask for a scene with something to move in it (sky with a few clouds, plants in front, water or lamps), with closed ink lines round each thing.
+- **It never costs the reels:** the background draws 25 times a second, coarser on a slow device, and goes back to the still picture if that is not enough.
+- `tools/check-art.py` fails a new game whose background stands still.
+
+## Sounds, 1 January 2027
+- **Dylan on our own sound kit's effects: they all sound the same.** Effects are made with ElevenLabs Sound Effects through Layer (price first, his yes for the amount), cut and levelled by the game's `make_sounds.py`; a sound heard often (a sword cut) has several takes, and the same one never plays twice running.
