@@ -74,7 +74,7 @@ export default {
 		fx: { slash: 'audio/slash', draw: 'audio/draw', turn: 'audio/turn', tease: 'audio/tease', transitionOut: 'audio/transition-out', bonusEnd: 'audio/bonus-end',
 			winlow: 'audio/winlow', winover: 'audio/winover', countup: 'audio/countup', countupEnd: 'audio/countup-end',
 			'tier-nice': 'audio/tier-1', 'tier-amazing': 'audio/tier-2', 'tier-epic': 'audio/tier-3', 'tier-mega': 'audio/stinger-bigwin', 'tier-insane': 'audio/stinger-bigwin', 'tier-max': 'audio/stinger-maxwin' },
-		lane: ['sfx.win', 'winlow', 'winover', 'sfx.bonusland', 'sfx.bonustrigger', 'sfx.transition', 'transitionOut', 'bonusEnd', 'tier-nice', 'tier-amazing', 'tier-epic', 'tier-mega', 'tier-insane', 'tier-max'],
+		lane: ['sfx.win', 'sfx.wildland', 'winlow', 'winover', 'countupEnd', 'sfx.bonusland', 'sfx.bonustrigger', 'sfx.transition', 'transitionOut', 'bonusEnd', 'tier-nice', 'tier-amazing', 'tier-epic', 'tier-mega', 'tier-insane', 'tier-max'],
 		duck: { 'sfx.bonusland': 0.6, 'sfx.bonustrigger': 0.2, 'sfx.transition': 0.25, transitionOut: 0.25, slash: 0.6, tease: 0.35, bonusEnd: 0.1, winover: 0.6, 'tier-nice': 0.12, 'tier-amazing': 0.12, 'tier-epic': 0.12, 'tier-mega': 0.1, 'tier-insane': 0.1, 'tier-max': 0.1 },
 		limiter: true, oneWin: true,
 		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },
