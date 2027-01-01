@@ -698,7 +698,7 @@ const blowUp = async (winners: Cell[], bits: NonNullable<NonNullable<NonNullable
 			// the pop sound goes with the first one
 			if (!popped) audio.fx('pop');
 			popped = true;
-			explode(cell.symbol.name, bits[cell.symbol.name] ?? 'drop', colors[cell.symbol.name] ?? 0xffffff, cellX(cell.reel), y0.get(cell.id)!, SYMBOL_SIZE, SYMBOL_SIZE * (game.board?.symbolScale?.[cell.symbol.name] ?? 1) * 1.15, busy, pace(), game.board?.winBlast?.ground);
+			explode(cell.symbol.name, bits[cell.symbol.name] ?? 'drop', colors[cell.symbol.name] ?? 0xffffff, cellX(cell.reel), y0.get(cell.id)!, SYMBOL_SIZE, SYMBOL_SIZE * (game.board?.symbolScale?.[cell.symbol.name] ?? 1) * 1.15, busy, pace(), game.board?.calmWin?.ground ?? game.board?.winBlast?.ground);
 		}
 		stateTumble.shake = now < FUSE ? 0 : jolt * (1 - (now - FUSE) / (total - FUSE));
 	});

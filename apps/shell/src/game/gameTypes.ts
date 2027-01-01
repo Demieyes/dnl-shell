@@ -234,7 +234,7 @@ export type GameDefinition = {
 		 *  character sits out wins under 1x. (Hot Mess: Dylan found full effects on every win overwhelming, Dec 2026) */
 		/** a soft shadow under every symbol, thrown on the board (made from its own picture) */ shadows?: boolean;
 		signLines?: string[];
-		calmWin?: { /** the winners blow up instead of puffing away (game/sauceBlast.ts): symbol name -> the bits it throws */ blast?: Record<string, import('./sauceBlast').Bit>; below: number; hold: number; dim?: number; amount?: number; pop?: Record<string, number>;
+		calmWin?: { /** the winners blow up instead of puffing away (game/sauceBlast.ts): symbol name -> the bits it throws */ blast?: Record<string, import('./sauceBlast').Bit>; /** the winners play their filmed act (liveSymbols) instead of the shell's jump */ acts?: boolean; /** what the burst leaves behind it: 'sauce' (default), 'smoke', or 'shock', an anime impact of streaks and a ring */ ground?: 'sauce' | 'smoke' | 'shock'; below: number; hold: number; dim?: number; amount?: number; pop?: Record<string, number>;
 			/** the wins from `below` up, and the bonus symbols of a trigger, make the same jump again and again (every `beat` seconds)
 			 *  over bigger light, instead of a filmed clip */
 			strong?: { hold: number; beat: number; dim?: number; trigger?: number } };

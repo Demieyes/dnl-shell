@@ -12,7 +12,7 @@ export default {
 	id: 'god-of-dice',
 	studio: 'dice-studios',
 	title: 'God of Dice',
-	version: '0.2.4',
+	version: '0.3.0',
 
 	questionnaire: {
 		character: 'The God of Dice: a tall man in a burnt orange coat with an ivory dice for a head, one glowing red pip for an eye, an amber dice floating over his palm',
@@ -30,10 +30,16 @@ export default {
 		tablet: { x: 600, y: 548, scale: 0.94 },
 		portrait: { x: 450, y: 720, scale: 0.85 },
 	},
+	// the scene is alive (source/tools/make_life.py): clouds drift, the torn banners blow, the giant dice and the temple hang and bob,
+	// the halo glows; in the bonus the black sun, the cracks and the lightning pulse
+	sceneLife: {
+		wide: { glow: true, pollen: true, bobs: [[0.219, 0.127, 0.093, 0.150, 0.0065], [0.723, 0.069, 0.042, 0.079, 0.011], [0.635, 0.142, 0.021, 0.041, 0.014], [0.211, 0.341, 0.022, 0.037, 0.014], [0.781, 0.240, 0.135, 0.221, 0.0032]] },
+		tall: { glow: true, pollen: true, bobs: [[0.167, 0.084, 0.140, 0.079, 0.005], [0.783, 0.039, 0.063, 0.036, 0.008], [0.693, 0.082, 0.033, 0.019, 0.009], [0.173, 0.187, 0.040, 0.021, 0.009], [0.740, 0.172, 0.207, 0.090, 0.0028]] },
+	},
 	glass: { color: '#260c24', alpha: 0.93 },
 	diceRoll: true,
 	board: { kind: 'tumble', bombs: { label: 'DICE' }, signUp: 0.2, signSize: 0.72, landBounce: 0.2, flyColor: 0xffb01e, winHold: 1600, shadows: true,
-		calmWin: { blast: { H1: 'flame', H2: 'drop', H3: 'drop', H4: 'crumb', L1: 'flame', L2: 'drop', L3: 'bolt', L4: 'crumb', L5: 'crumb' }, below: 300, hold: 640, dim: 0.5, amount: 0.62, pop: { H1: 0xffb51f, H2: 0x1fc9a4, H3: 0xe83a8c, H4: 0xdfe6ff, L1: 0xf0402a, L2: 0x3aa0ff, L3: 0xa85cff, L4: 0x86d63a, L5: 0xb9b9c8, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
+		calmWin: { acts: true, ground: 'shock', blast: { H1: 'flame', H2: 'die', H3: 'die', H4: 'bolt', L1: 'flame', L2: 'drop', L3: 'bolt', L4: 'die', L5: 'die' }, below: 300, hold: 900, dim: 0.5, amount: 0.62, pop: { H1: 0xffb51f, H2: 0x1fc9a4, H3: 0xe83a8c, H4: 0xdfe6ff, L1: 0xf0402a, L2: 0x3aa0ff, L3: 0xa85cff, L4: 0x86d63a, L5: 0xb9b9c8, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
 		tease: true, teaseEarly: 1, symbolScale: { H1: 1.02, H2: 1.02, H3: 0.98, H4: 1.02, S: 1.08, L1: 0.96, L2: 0.96, L3: 0.96, L4: 0.94, L5: 0.94 } },
 
 	character: { side: 'right', scale: 1.02, shift: 0.05, canvas: [864, 1512], portrait: true, portraitScale: 1.25, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['boom', 'dance', 'idle2', 'idle3', 'idle4', 'grab'], spinBeats: ['idle3', 'idle4'], clipLengths: { idle: 4792, boom: 4583, idle3: 1917, idle4: 2333, grab: 2083 } },

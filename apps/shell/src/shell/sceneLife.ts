@@ -16,7 +16,10 @@ export type LifeLook = {
 	glow?: boolean;
 	/** the green of the life map hangs weightless: it bobs slowly instead of blowing in the wind */
 	float?: boolean;
+	/** things hanging in the air that bob and tip as one piece: [x, y, half width, half height] as shares of the picture, and how far (share of its height) */
+	bobs?: [number, number, number, number, number][];
 };
+const BOBS = 5;
 const FIRES = 3;
 
 const VERT = `#version 300 es
@@ -24,7 +27,7 @@ in vec2 a; out vec2 v; void main(){ v = a*.5+.5; gl_Position = vec4(a,0.,1.); }`
 const FRAG = `#version 300 es
 precision highp float;
 in vec2 v; out vec4 o;
-uniform sampler2D uPic, uMap; uniform vec2 uFit; uniform float uT, uAsp, uFlare, uPollen, uSoft; uniform vec3 uSmoke, uFire[${FIRES}], uFireCol, uBub, uBubCol; uniform float uGlow, uFloat;
+uniform sampler2D uPic, uMap; uniform vec2 uFit; uniform float uT, uAsp, uFlare, uPollen, uSoft; uniform vec3 uSmoke, uFire[${FIRES}], uFireCol, uBub, uBubCol; uniform vec4 uBob[${BOBS}]; uniform float uBobA[${BOBS}]; uniform float uGlow, uFloat;
 float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 const mat2 R=mat2(.8,.6,-.6,.8);
@@ -35,6 +38,8 @@ void main(){
   float gust=.45+.75*n(vec2(q.x*1.6-t*.42,q.y*1.1+t*.05)); float ph=n(q*7.)*6.28;
   vec2 sway=vec2(sin(t*1.15+q.x*5.+ph*.35)*.0030+sin(t*3.7+ph)*.0009, cos(t*1.6+q.y*8.+ph*.5)*.0011+sin(t*4.3+ph*1.7)*.0006)*gust*m.g*1.35;
   if(uFloat>.5){ float a=n(q*2.3+3.)*9.+q.x*2.; sway=vec2(sin(t*.55+a)*.0045,sin(t*.83+a*1.7)*.0105)*m.g; } // drifting in the air
+  for(int i=0;i<${BOBS};i++){ if(uBob[i].z<=0.) continue; vec2 d=(u-uBob[i].xy)/uBob[i].zw; float w=smoothstep(1.35,1.,length(d)); if(w<=0.) continue; float f=float(i); float a=sin(t*(.52+.09*f)+f*2.1)*.045*min(1.,uBobA[i]*70.); // whole things bob and tip
+    vec2 r=vec2((u.x-uBob[i].x)*uAsp,u.y-uBob[i].y); sway+=w*(vec2(sin(t*.41+f*1.7)*uBobA[i]*.5,sin(t*(.78+.07*f)+f*1.3)*uBobA[i])+vec2(-r.y,r.x)*a); }
   float lit=0.; for(int i=0;i<${FIRES};i++){ if(uFire[i].z<=0.) continue; vec2 s=vec2((u.x-uFire[i].x)*uAsp,uFire[i].y-u.y)/uFire[i].z; // painted flames lick upwards
     float in1=smoothstep(1.25,.45,length(vec2(s.x*.95,(s.y-.45)*1.05))); float up=clamp(s.y,0.,1.); vec2 w=vec2(fbm(vec2(s.x*3.,s.y*2.4-t*2.6)),fbm(vec2(s.x*3.+9.,s.y*2.4-t*3.1)))-.47;
     sway+=w*vec2(.075,.11)*uFire[i].z*in1*(.25+up); float fl=.62*n(vec2(t*5.5,float(i)*7.))+.38*n(vec2(t*13.,3.+float(i))); lit+=exp(-dot(s,s)*.085)*(fl-.42); }
@@ -96,7 +101,7 @@ export class SceneLife {
 		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 		gl.enableVertexAttribArray(0);
 		gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-		for (const name of ['uPic', 'uMap', 'uFit', 'uT', 'uAsp', 'uFlare', 'uPollen', 'uSoft', 'uSmoke', 'uFire', 'uFireCol', 'uBub', 'uBubCol', 'uGlow', 'uFloat']) this.at[name] = gl.getUniformLocation(program, name);
+		for (const name of ['uPic', 'uMap', 'uFit', 'uT', 'uAsp', 'uFlare', 'uPollen', 'uSoft', 'uSmoke', 'uFire', 'uFireCol', 'uBub', 'uBubCol', 'uGlow', 'uFloat', 'uBob', 'uBobA']) this.at[name] = gl.getUniformLocation(program, name);
 	}
 
 	/** Puts a picture and its life map on the graphics card. `set` 0 is the main scene, 1 the bonus scene. */
@@ -165,6 +170,9 @@ export class SceneLife {
 		gl.uniform3f(this.at.uFireCol, ...(look.fireColor ?? ([1, 0.62, 0.3] as [number, number, number])));
 		gl.uniform3f(this.at.uBub, ...(look.bubbles?.at ?? ([0, 0, 0] as [number, number, number])));
 		gl.uniform3f(this.at.uBubCol, ...(look.bubbles?.color ?? ([1, 1, 1] as [number, number, number])));
+		const bobs = Array.from({ length: BOBS }, (_, i) => look.bobs?.[i] ?? [0, 0, 0, 0, 0]);
+		gl.uniform4fv(this.at.uBob, bobs.flatMap((bob) => bob.slice(0, 4)));
+		gl.uniform1fv(this.at.uBobA, bobs.map((bob) => bob[4]));
 		gl.uniform1f(this.at.uGlow, look.glow ? 1 : 0);
 		gl.uniform1f(this.at.uFloat, look.float ? 1 : 0);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);

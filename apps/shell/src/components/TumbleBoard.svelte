@@ -132,7 +132,13 @@
 	// Living symbols (game.liveSymbols, made by tools/make-live-symbols.py) on a board without animated skeletons:
 	// a symbol plays its own clip as it wins, as a bonus symbol triggers, and as a bomb or can goes off.
 	let liveReady = $state(false);
-	const LIVE_CLIPS = ['win', 'trigger', 'boost', 'glance'];
+	// board.calmWin.acts: a small win plays the symbol's filmed act too, over the same light (without it a game whose wins are all
+	// 'calm' never shows its films: God of Dice failed review with "Poor animations" that way, 31 Dec 2026)
+	const acts = Boolean(game.board?.calmWin?.acts);
+	const LIVE_CLIPS = ['win', 'trigger', 'boost', 'glance', ...(acts ? ['calm'] : [])];
+	const filmed = (cell: Cell) => acts && liveReady && cell.clip === 'calm' && Boolean(liveFrames(cell.symbol.name));
+	/** the act has its own squash and jump: the shell only lifts it a little */
+	const actPose = (t: number) => { const k = 1 + 0.1 * Math.min(1, Math.max(0, t) / 0.14); return { x: 0, y: 0, rotation: 0, scaleX: k, scaleY: k }; };
 	// which symbol draws over which, in games whose clips reach out of their cell (anchorY). Fire standing over a symbol
 	// never hides the one above it: lower rows go behind. Something that climbs out of its symbol (clip.front: the ghost, a
 	// blast) is over every neighbour, winning or not, lower rows in front.
@@ -241,7 +247,8 @@
 	};
 	/** a win is over in well under a second on a tumbling board, so its clip plays faster to finish before the burst */
 	const liveSpeed = (cell: Cell, frames: number) => {
-		const ms = cell.clip === 'win' ? 380 + (game.board?.winHold ?? 520) : liveMs(cell.symbol.name) || 1800;
+		const quiet = game.board?.calmWin;
+		const ms = cell.clip === 'calm' && quiet ? 180 + (stateTumble.strong ? (quiet.strong?.hold ?? quiet.hold) : quiet.hold) : cell.clip === 'win' ? 380 + (game.board?.winHold ?? 520) : liveMs(cell.symbol.name) || 1800;
 		return frames / ((ms / 1000) * 60) / (stateShell.hurry ? stateShellDerived.pace() : 1);
 	};
 
@@ -269,7 +276,7 @@
 {#snippet cellView(cell: Cell)}
 	<!-- at rest each symbol makes its own small movement (game.idle), out of step with its neighbours, as on Goat's reels -->
 	<!-- a winner without a clip or a rig of its own makes its own move (game.react) -->
-	{@const move = cell.clip === 'calm' && cell.wonAt ? snapPose(sinceWin(cell), cell.id % 2 ? 1 : -1) : reactPose(cell.wonAt && ((cell.clip === 'win' && !skeletonOf(cell) && !liveFrames(cell.symbol.name))) ? game.react?.[cell.symbol.name] : undefined, (idleClock.now - (cell.wonAt ?? 0)) / 0.6)}
+	{@const move = filmed(cell) ? actPose(sinceWin(cell)) : cell.clip === 'calm' && cell.wonAt ? snapPose(sinceWin(cell), cell.id % 2 ? 1 : -1) : reactPose(cell.wonAt && ((cell.clip === 'win' && !skeletonOf(cell) && !liveFrames(cell.symbol.name))) ? game.react?.[cell.symbol.name] : undefined, (idleClock.now - (cell.wonAt ?? 0)) / 0.6)}
 	{@const calmPose = softer(idlePose(!cell.lit && (cell.clip === 'idle' || cell.clip === 'land') ? game.idle?.[cell.symbol.name] : undefined, idleClock.now + cell.id * 1.37), game.idleGain)}
 	<!-- game.landing: how this one arrives, weight first and then something only it would do -->
 	{@const thud = landPose(cell.landAt ? game.landing?.[cell.symbol.name] : undefined, ((idleClock.now - (cell.landAt ?? 0)) * 1000) / LAND_MS)}
