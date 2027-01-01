@@ -212,3 +212,5 @@ stop before Publish / Start Approval for Dylan to confirm.
   The store films of both games are still from 0.4.0 and 0.8.2: record them again once Dylan is happy with the look, before a submission (about an hour).
 - 1 Jan 2027, Dylan: "Dont tease unless its 3 bonus symbols on the board and a 4th can land". God of Dice 0.5.2: `teaseEarly` gone, `tease.rare` (1 first drop in 140, 1 in 2.5 of them the bonus). It also teases on a refill with 3 down (1 spin in 111; the 4th came in on 1 such refill in 56).
   Uploaded for testing as front v12, maths v1; one spin, paid right. Not submitted.
+- 1 Jan 2027, Dylan on God of Dice's Free Spins card on his phone: "He shouldn't be there". `cardScene.startAlone` (upright: no character, the card in the middle; check-polish.mjs asks for nobody there); Dice Yard's stands smaller on that card (`uprightStart`), clear of the words.
+  Uploaded for testing, one spin each, paid right: **God of Dice 0.5.3, front v13, maths v1**; **Dice Yard 0.9.2, front v14, maths v3**. Not submitted.

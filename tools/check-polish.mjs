@@ -96,7 +96,10 @@ const start = async (page, feature, book) => {
 const acts = async (page, card, label) => {
 	await page.waitForTimeout(2500);
 	const look = () => page.evaluate(() => { const v = document.querySelector('.backdrop video'); const i = document.querySelector('.backdrop img.film'); const r = (v ?? i)?.getBoundingClientRect(); return { time: v?.currentTime, picture: Boolean(i), h: r?.height ?? 0 }; });
-	const a = await look(); sheet.push(await page.screenshot({ type: 'png' })); await page.waitForTimeout(900); const b = await look(); sheet.push(await page.screenshot({ type: 'png' }));
+	const a = await look();
+	// (game.cardScene.startAlone: the owner wants the upright Free Spins card without the character. Then there must really be nobody)
+	if (game.cardScene?.startAlone && card === 'Free Spins' && page.viewportSize().height > page.viewportSize().width) { sheet.push(await page.screenshot({ type: 'png' })); return check(`${label}: nobody on the ${card} card, as asked`, a.time === undefined && !a.picture, a.time === undefined && !a.picture ? 'it stands alone' : 'the character is still there'); }
+	sheet.push(await page.screenshot({ type: 'png' })); await page.waitForTimeout(900); const b = await look(); sheet.push(await page.screenshot({ type: 'png' }));
 	check(`${label}: she moves on the ${card} card`, a.picture || (a.time !== undefined && a.time !== b.time), a.time === undefined && !a.picture ? 'no film on it' : `film at ${a.time?.toFixed(1)} s, then ${b.time?.toFixed(1)} s`);
 	return b.h;
 };
