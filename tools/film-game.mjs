@@ -30,6 +30,8 @@ await page.addInitScript(() => {
 		}
 	};
 });
+// while it skips to the good part nothing is drawn, which is most of the work
+await page.addInitScript(() => { for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const f = C?.prototype[n]; if (f) C.prototype[n] = function (...a) { if (!window.__blind) return f.apply(this, a); }; } });
 await page.clock.install();
 await page.goto(`http://localhost:3001/?rgs_url=local&sessionID=dev${book === '-' ? '' : `&book=${book}`}`);
 await page.waitForSelector('.title .tap.on, .intro:not(.title)', { timeout: 120000 });
@@ -51,11 +53,12 @@ fs.mkdirSync(out, { recursive: true });
 // WAIT_FOR: a selector; the film starts `from` seconds after it first shows (a wheel that turns up in the middle of a bonus)
 let base = process.env.WAIT_FOR ? null : 0;
 // SKIP: steps this many times longer until the film starts (4 = quick to the good part)
-const DT0 = 1000 / +(process.env.STEP ?? 24); let k = 0; let t = 0;
+const DT0 = 1000 / +(process.env.STEP ?? 24); let k = 0; let t = 0; let wasBlind = false;
 while (base === null || t < base + +from + +seconds) {
 	const DT = base === null || t < base + +from - 0.5 ? DT0 * +(process.env.SKIP ?? 1) : DT0;
 	if (base === null && t > 200) throw new Error('never showed: ' + process.env.WAIT_FOR);
 	if (base === null && (await page.locator(process.env.WAIT_FOR).count())) base = t;
+	const blind = base === null; if (blind !== wasBlind) { wasBlind = blind; await page.evaluate((b) => (window.__blind = b), blind); }
 	await page.clock.runFor(DT);
 	await page.evaluate((dt) => window.__tick(dt), DT);
 	const card = page.locator('.start .tap.ready');
