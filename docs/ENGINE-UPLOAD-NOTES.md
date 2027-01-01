@@ -214,3 +214,6 @@ stop before Publish / Start Approval for Dylan to confirm.
   Uploaded for testing as front v12, maths v1; one spin, paid right. Not submitted.
 - 1 Jan 2027, Dylan on God of Dice's Free Spins card on his phone: "He shouldn't be there". `cardScene.startAlone` (upright: no character, the card in the middle; check-polish.mjs asks for nobody there); Dice Yard's stands smaller on that card (`uprightStart`), clear of the words.
   Uploaded for testing, one spin each, paid right: **God of Dice 0.5.3, front v13, maths v1**; **Dice Yard 0.9.2, front v14, maths v3**. Not submitted.
+- 1 Jan 2027, Dylan on Dice Yard: "The eggs and coins being tossed in the air ... Looks bad" and "eggs being spinning in a single reel at a time and actually slow tease the eggs dropping in if they are actually going to land". 0.10.0: `polish.throwCoins: false` (no WinPunch); the bonus turns one reel after another (`turnReels` in game/yard.svelte.ts):
+  0.43 s for a reel with nothing, 1.5 s (2.1 on the last spin, at least three quarters of it in turbo) for one with an egg that stays, its frame gold. Uploaded for testing as front v15, maths v3: one spin and one bought bonus, paid right ($40.00). Not submitted.
+  Dylan also confirmed God of Dice's tease on refills: as long as a 4th can come.
