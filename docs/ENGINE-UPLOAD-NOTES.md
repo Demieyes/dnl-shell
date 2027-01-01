@@ -160,3 +160,6 @@ stop before Publish / Start Approval for Dylan to confirm.
 - Maths (553 MB) and front end (260 files) went up together from one page script, each from its own helper: about three minutes. Maths takes half a minute longer than the front end to publish.
 - A minimized File Explorer window cannot be used in the background: full-screen control for one click on the taskbar, then background again.
 - Played on Engine with test money: title, one spin, a bought Swamp Duel into the free spins.
+
+## 1 January 2027, later: Ribbit Ronin front v4 and maths v2 (the Golden Cut), not submitted
+- Maths went up after the front end from the same page script (20 files, about two and a half minutes). Both ticked in Publish.
