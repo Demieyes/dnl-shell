@@ -176,3 +176,5 @@ stop before Publish / Start Approval for Dylan to confirm.
 - The test wallet starts at the link's balance again at every launch, so a balance does not add up across a resumed round there.
 - God of Dice front v4 (0.2.3): on phones the "win up to" sign sat under the title films (Dylan's phone, 31 Dec 2026). Look at the title screen at 360x606 too:
   Engine's own pane on a phone is that short.
+- God of Dice front v5 (0.2.4) uploaded 31 Dec 2026 with maths v1: low symbols are A, K, Q, J, 10 dice, title films refilmed. 26 files changed, 209 unchanged. One spin: $0.50 won, adds up. Not submitted.
+- Dice Yard front v9 (0.8.1) uploaded 31 Dec 2026 with maths v3: the spin after a resumed bought bonus is charged as a plain spin. 5 files changed, 290 unchanged. One spin: $0.30 won, adds up. Not submitted.
