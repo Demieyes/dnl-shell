@@ -130,6 +130,8 @@ export type GameDefinition = {
 		/** short clips (named in extras) he plays as a spin starts, one each spin in turn, so he is never just standing while the
 		 *  reels turn. Each should be about a spin long (1.4 to 1.8 s); a win or a move hurries him out of one. */
 		spinBeats?: string[];
+		/** he does them in the bonus too (a character without moves of his own stood still through the free spins) */
+		beatsInBonus?: boolean;
 		extras?: ('grab' | 'max' | 'idle2' | 'idle3' | 'idle4' | 'idle5' | 'idle6' | 'honk' | 'boom' | 'dance' | 'smallwin' | 'anticipate' | /* Full Service: she fires the pressure washer */ 'spray' | /* his lines, each with its voice in audio.fx under the same name */ 'idle7' | 'sayhi' | 'sayone' | 'sayshucks' | 'saybonus' | 'saybig' | 'saymore' | 'saymax')[];
 		/** a clip's own length in ms when it is not clipMs long (the moves' clips too) (the iPhone pictures are sent back to idle after it) */
 		/** how far each frame of each clip is from their common pose (tools/make-clip-rest.py), for the hand-over */ clipRest?: Record<string, number[]>; clipLengths?: Record<string, number>; /** on a phone: this much further in from the right edge, in vw */ portraitIn?: number; /** his height is at most this many times the room between the board's frame and the screen's edge */ gapFit?: number;

@@ -12,7 +12,7 @@ export default {
 	id: 'god-of-dice',
 	studio: 'dice-studios',
 	title: 'God of Dice',
-	version: '0.3.0',
+	version: '0.3.1',
 
 	questionnaire: {
 		character: 'The God of Dice: a tall man in a burnt orange coat with an ivory dice for a head, one glowing red pip for an eye, an amber dice floating over his palm',
@@ -42,7 +42,7 @@ export default {
 		calmWin: { acts: true, ground: 'shock', blast: { H1: 'flame', H2: 'die', H3: 'die', H4: 'bolt', L1: 'flame', L2: 'drop', L3: 'bolt', L4: 'die', L5: 'die' }, below: 300, hold: 900, dim: 0.5, amount: 0.62, pop: { H1: 0xffb51f, H2: 0x1fc9a4, H3: 0xe83a8c, H4: 0xdfe6ff, L1: 0xf0402a, L2: 0x3aa0ff, L3: 0xa85cff, L4: 0x86d63a, L5: 0xb9b9c8, S: 0xffb02a }, strong: { hold: 1500, beat: 0.74, dim: 0.8, trigger: 1700 } },
 		tease: true, teaseEarly: 1, symbolScale: { H1: 1.02, H2: 1.02, H3: 0.98, H4: 1.02, S: 1.08, L1: 0.96, L2: 0.96, L3: 0.96, L4: 0.94, L5: 0.94 } },
 
-	character: { side: 'right', scale: 1.02, shift: 0.05, canvas: [864, 1512], portrait: true, portraitScale: 1.25, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['boom', 'dance', 'idle2', 'idle3', 'idle4', 'grab'], spinBeats: ['idle3', 'idle4'], clipLengths: { idle: 4792, boom: 4583, idle3: 1917, idle4: 2333, grab: 2083 } },
+	character: { side: 'right', scale: 1.02, shift: 0.05, canvas: [864, 1512], portrait: true, portraitScale: 1.25, clipMs: 5167, tap: true, handOver: true, clipRest, extras: ['boom', 'dance', 'idle2', 'idle3', 'idle4', 'grab', 'throw', 'whirl'], spinBeats: ['throw', 'idle4', 'whirl', 'idle3'], beatsInBonus: true, clipLengths: { idle: 4792, boom: 4583, idle3: 1917, idle4: 2333, grab: 2083, throw: 1833, whirl: 1792 } },
 	titleScreen: { caps: 'symbol:S', signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 5 }, filmsTop: 68, heroScale: 0.92, films: true, filmsColumn: true, filmsWide: '21vw', filmsAspect: '5 / 4' },
 	tease: { style: 'blaze', clears: true, color: 0xff7a1a, fire: { src: 'decor/fire.webp', frames: 32, size: [192, 384], fps: 24 } },
 	bonusStart: { style: 'storm' },

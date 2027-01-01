@@ -3,9 +3,9 @@ Clips filmed from art/dad_room.png (he is 80% as tall there, room for a raised a
   python3 games/god-of-dice/source/tools/key_dad.py [name...]"""
 import subprocess, sys, numpy as np, cv2, os
 from PIL import Image
-G='games/god-of-dice/'; W,H=768,1344; OW,OH=864,1512; WANT=None; ROOM={'boom','bigwin','dance','bonus'}
+G='games/god-of-dice/'; W,H=768,1344; OW,OH=864,1512; WANT=None; ROOM={'boom','bigwin','dance','bonus','throw','whirl'}
 # frames kept: the arm goes up twice as fast (the board waits for it)
-KEEP={'boom':lambda n:list(range(0,28,2))+list(range(28,n)),'idle':lambda n:list(range(0,116)),'grab':lambda n:list(range(0,12,3))+list(range(12,58)),'idle3':lambda n:list(range(0,46)),'idle4':lambda n:list(range(0,56))}
+KEEP={'throw':lambda n:list(range(10,48,2))+list(range(48,62))+list(range(62,84,2)),'whirl':lambda n:list(range(6,30,2))+list(range(30,50))+list(range(50,72,2)),'boom':lambda n:list(range(0,28,2))+list(range(28,n)),'idle':lambda n:list(range(0,116)),'grab':lambda n:list(range(0,12,3))+list(range(12,58)),'idle3':lambda n:list(range(0,46)),'idle4':lambda n:list(range(0,56))}
 # his straps blow past the film's right edge: there they run out to a point of nothing instead of a straight cut
 RUNOUT=np.ones((H,W),np.float32); RUNOUT[:,-34:]=np.linspace(1,0,34)**.8
 os.makedirs(G+'assets/character',exist_ok=True)
@@ -37,6 +37,8 @@ def run(name):
     k=1.25 if name in ROOM else 1; small=[]
     for j,i in enumerate(idx):
         o=key(F[i]); q=cv2.warpAffine(o,np.float32([[k,0,(OW-W*k)/2],[0,k,OH-H*k]]),(OW,OH),flags=cv2.INTER_CUBIC).clip(0,255)
+        if name=='whirl': # his coat flares past the canvas: it runs out there too
+            e=np.ones(OW,np.float32); e[-40:]=np.linspace(1,0,40)**.8; e[:40]=np.linspace(0,1,40)**.8; q=q*e[None,:,None]
         if WANT is None: WANT=fine(q.astype(np.float32))
         q=crisp(q,WANT); al=q[...,3:]/255
         q=np.dstack([np.where(al>.004,q[...,:3]/np.maximum(al,.004),0),q[...,3]]).clip(0,255).astype(np.uint8); wr.stdin.write(q.tobytes())

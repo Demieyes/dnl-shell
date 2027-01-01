@@ -2,7 +2,8 @@
 	// God of Dice (game.diceRoll): the roll. A slash opens over the board, the giant fist powers up and throws the dice at the
 	// player, they land on the board one after the other, their faces are added up as they land, and the total multiplies the win.
 	// 2 to 6 dice in the main game, up to 10 in the last roll of a bonus (two rows from five on).
-	// The hand is one short film (dice/hand.mp4, 2.2 s); the dice and the number are drawn here, so any roll fits it.
+	// The hand is a short film (dice/hand.mp4, 2.2 s), or its second one where the game has it (dice/hand-up.mp4, the same clock: the
+	// last roll of a bonus always has that one, the others take turns); the dice and the number are drawn here, so any roll fits it.
 	// Turbo starts at the strike, super turbo and a press go straight to the dice landing.
 	import { untrack } from 'svelte';
 	import { diceStage, rollOver } from '../game/diceStage.svelte';
@@ -16,7 +17,10 @@
 	const show = $derived(diceStage.show);
 
 	const noMoney = import.meta.env.DEV && '__noMoney' in window; // filming intro clips
-	const film = fileUrl('dice/hand.mp4');
+	const second = fileUrl('dice/hand-up.mp4');
+	const films = [fileUrl('dice/hand.mp4'), ...(second ? [second] : [])].filter(Boolean) as string[];
+	const film = films[0];
+	let take = $state(films.length > 1 ? 1 : 0);
 	const words = fileUrl('dice/final-roll.webp');
 	const faces = [1, 2, 3, 4, 5, 6].map((n) => {
 		const image = new Image();
@@ -30,10 +34,12 @@
 	const FLASH = 2090;
 	const LAND = 2470;
 	/** where the palm is in the film, as parts of its picture */
-	const PALM = [0.46, 0.58];
+	const PALMS = [[0.46, 0.58], [0.49, 0.39]];
+	const PALM = $derived(PALMS[take]);
 
 	let canvas = $state<HTMLCanvasElement>();
-	let video = $state<HTMLVideoElement>();
+	const reels = $state<HTMLVideoElement[]>([]);
+	const video = $derived(reels[take] as HTMLVideoElement | undefined);
 	let w = $state(0);
 	let h = $state(0);
 	let filmOn = $state(false);
@@ -53,6 +59,7 @@
 
 	const play = (roll: NonNullable<typeof show>) => {
 		const n = roll.dice.length;
+		if (films.length > 1) take = roll.final ? 1 : 1 - take;
 		const turbo = roll.final ? 0 : stateShell.turbo;
 		const skipFilm = turbo === 2 || stateShell.hurry || still || !film;
 		// turbo comes in as the hand strikes; the last roll of a bonus always has the whole show
@@ -328,7 +335,7 @@
 </script>
 
 <div class="roll" class:on={Boolean(show)} bind:clientWidth={w} bind:clientHeight={h} aria-hidden="true">
-	{#if film}<div class="film" class:seen={filmOn} style:clip-path={clip}><video bind:this={video} src={film} muted playsinline preload="auto" style:top="{panel.top - (panel.film - panel.height) / 2}px" style:height="{panel.film}px"></video></div>{/if}
+	{#if film}<div class="film" class:seen={filmOn} style:clip-path={clip}>{#each films as src, i (src)}<video bind:this={reels[i]} {src} class:off={i !== take} style:object-position="{PALMS[i][0] * 100}% 50%" muted playsinline preload="auto" style:top="{panel.top - (panel.film - panel.height) / 2}px" style:height="{panel.film}px"></video>{/each}</div>{/if}
 	<canvas bind:this={canvas}></canvas>
 	{#if show?.final && words && naming}<img class="words" class:leaving={naming === 2} src={words} alt="Final roll" style:left="{rect.left + rect.width / 2}px" style:top="{rect.top + rect.height * 0.5}px" style:width="{rect.width * 0.94}px" />{/if}
 	{#if show && (figure || amount !== null)}
@@ -343,7 +350,8 @@
 	.roll { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
 	.film { position: absolute; inset: 0; visibility: hidden; }
 	.film.seen { visibility: visible; }
-	video { position: absolute; left: 0; width: 100%; object-fit: cover; object-position: 46% 50%; }
+	video { position: absolute; left: 0; width: 100%; object-fit: cover; }
+	.off { visibility: hidden; }
 	canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 	.over { position: absolute; }
 	.over > * { position: absolute; left: 50%; translate: -50% -50%; }

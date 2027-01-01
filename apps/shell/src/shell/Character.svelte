@@ -536,7 +536,7 @@
 		if (spins === spinsSeen) return;
 		spinsSeen = spins;
 		untrack(() => {
-			if (!beats.length || stateShell.turbo || stateShell.characterClip !== 'idle' || stateShell.overlay || stateShell.scene === 'bonus' || performance.now() < beatOver) return;
+			if (!beats.length || stateShell.turbo || stateShell.characterClip !== 'idle' || stateShell.overlay || (stateShell.scene === 'bonus' && !game.character.beatsInBonus) || performance.now() < beatOver) return;
 			// (one that has not loaded yet is left for a later spin: asked for early it showed him twice, the beat over his rest
 			// clip. The other one goes in its place if it is there.)
 			// (a character whose clips are not kept waiting, no handOver, loads a beat as he does any reaction)
