@@ -228,6 +228,8 @@
 	const coinMark = game.hud?.buyMark && !game.hud?.buyFace ? fileUrl(game.hud.buyMark) : undefined;
 	// game.hud.buyFace: the whole coin face is the studio crest (a round picture with its own rim); the label sits on a
 	// dark ribbon across its lower part and the game's skin draws the outer rim
+	// game.hud.skipFace: the skip button is the game's own painted picture, word and all (Ribbit Ronin)
+	const skipFace = game.hud?.skipFace ? fileUrl(game.hud.skipFace) : undefined;
 	const coinFace = game.hud?.buyFace ? fileUrl(game.hud.buyFace) : undefined;
 	// game.hud.wheel: a realistic ship's wheel picture round the spin button (Captain Squawk, Dec 2026)
 	const wheelArt = game.hud?.wheel ? fileUrl(game.hud.wheel) : undefined;
@@ -281,9 +283,8 @@
 		{#if game.hud?.skipCoin && stateShell.freeSpins && stateShell.scene === 'bonus'}
 			<!-- game.hud.skipCoin (Dylan, Dec 2026: the skip button kept lying over the bar or the board): the buy coin
 			     cannot be used during a bonus, so SKIP BONUS takes its place -->
-			<button type="button" class="bonus-btn buy coin skip" aria-label="Skip bonus" disabled={stateShell.overlay !== null || stateShell.skipping} onclick={() => { click(); stateShell.askSkip = true; }}>
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5v13l8.5-6.5z M12 5.5v13l8.5-6.5z" /></svg>
-				<span class="coinlabel ribbon">SKIP BONUS</span>
+			<button type="button" class="bonus-btn buy coin skip" class:painted={Boolean(skipFace)} style:--face={skipFace ? `url("${skipFace}")` : undefined} aria-label="Skip bonus" disabled={stateShell.overlay !== null || stateShell.skipping} onclick={() => { click(); stateShell.askSkip = true; }}>
+				{#if skipFace}<span class="skipart"></span>{:else}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5v13l8.5-6.5z M12 5.5v13l8.5-6.5z" /></svg><span class="coinlabel ribbon">SKIP BONUS</span>{/if}
 			</button>
 		{:else if hasFeatures && !replay}
 			<button
@@ -782,6 +783,17 @@
 	.bonus-btn.coin.skip { animation: none; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--cta) 70%, #ffc27a), var(--cta) 52%, color-mix(in srgb, var(--cta) 60%, #000)); }
 	.bonus-btn.coin.skip svg { width: 62%; height: 62%; margin-top: -14%; fill: #fff; stroke: #2a0806; stroke-width: 1.6; stroke-linejoin: round; paint-order: stroke; }
 	.bonus-btn.coin.skip:hover:not(:disabled) { filter: brightness(1.1); }
+	/* game.hud.skipFace: the painted button, a little larger than the coin it stands for; it drops in, a glint of steel crosses it now
+	   and then, and it dips under the finger */
+	.bonus-btn.coin.skip.painted { background: none; box-shadow: none; overflow: visible; }
+	.bonus-btn.coin.skip.painted:disabled { filter: saturate(0.6) brightness(0.7); }
+	.skipart { position: absolute; inset: -9%; background: var(--face) center / contain no-repeat; filter: drop-shadow(0 calc(var(--u) * 5) calc(var(--u) * 5) rgba(0, 0, 0, 0.5)); transition: transform 110ms ease-out; animation: skip-in 420ms cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+	.skipart::after { content: ''; position: absolute; inset: 0; -webkit-mask: var(--face) center / contain no-repeat; mask: var(--face) center / contain no-repeat; background: linear-gradient(115deg, transparent 0 46%, rgba(255, 255, 255, 0.75) 46% 49%, transparent 49% 51%, rgba(255, 255, 255, 0.5) 51% 52%, transparent 52%) 130% 0 / 320% 100% no-repeat; animation: skip-glint 4.6s 1.2s linear infinite; }
+	.skip.painted:hover:not(:disabled) .skipart { transform: scale(1.06); }
+	.skip.painted:active:not(:disabled) .skipart { transform: scale(0.92) translateY(3%); }
+	@keyframes skip-in { from { scale: 0.3; rotate: -40deg; opacity: 0; } }
+	@keyframes skip-glint { 0% { background-position: 130% 0; } 12%, 100% { background-position: -30% 0; } }
+	@media (prefers-reduced-motion: reduce) { .skipart, .skipart::after { animation: none; } }
 
 	/* the studio mark struck into the coin, dark bronze with a light rim, the label tucked under it */
 	.bonus-btn.coin:has(.coinmark) { flex-direction: column; gap: 0; }

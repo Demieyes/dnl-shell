@@ -46,6 +46,9 @@ def signs():
     f = cv2.imread(G + 'frame/reels.png', -1); H, W = f.shape[:2]; S = 200; o = np.zeros((400, 400, 4), np.uint8); c = lambda x, y, w=S, h=S, W2=150, H2=150: cv2.resize(f[y:y + h, x:x + w], (W2, H2), interpolation=cv2.INTER_AREA)
     o[:150, :150] = c(0, 0); o[:150, 250:] = c(W - S, 0); o[250:, :150] = c(0, H - S); o[250:, 250:] = c(0, H - S)[:, ::-1]; o[:150, 150:250] = c(S, 0, 133, S, 100, 150); o[250:, 150:250] = c(S, H - S, 133, S, 100, 150); o[150:250, :150] = c(0, S, S, 133, 150, 100); o[150:250, 250:] = c(W - S, S, S, 133, 150, 100)
     cv2.imwrite(G + 'ui/deck-frame.webp', o, [cv2.IMWRITE_WEBP_QUALITY, 95])
+def skip():
+    p = trim(rd('ribbit-skip.png')); n = max(p.shape[:2]); o = np.zeros((n, n, 4), np.uint8); y, x = (n - p.shape[0]) // 2, (n - p.shape[1]) // 2; o[y:y + p.shape[0], x:x + p.shape[1]] = p
+    cv2.imwrite(G + 'ui/skip.webp', cv2.resize(o, (480, 480), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 95]); print('ui/skip.webp')
 def names():
     got = dict(zip(('swamp', 'double', 'rage', 'lily', 'moon', 'hunt', 'triple', 'five'), rows('ribbit-names-1.png', 4) + rows('ribbit-names-2.png', 4))); got['max'], got['scroll'] = rows('ribbit-names-3.png', 2)
     for n, k in {1: 'lily', 2: 'moon', 3: 'hunt', 4: 'triple', 5: 'five', 6: 'max', 7: 'swamp', 8: 'double', 9: 'scroll'}.items(): wr(f'titles/feature-{n}.png', fit(got[k], 1000, 300))
@@ -64,4 +67,4 @@ def digits():
     for c, a, t in out: s[t:t + c.shape[0], a:a + c.shape[1]] = c
     wr('ui/digits.png', s); line = f"\tdigits: {{ width: {x}, height: {H}, glyphs: {{ " + ', '.join(f"{k if k.isalnum() else repr(k)}: {v}" for k, v in cuts.items()) + ' } },\n'; p = 'games/ribbit-ronin/game.js'; t = open(p).read(); t, n = re.subn(r'\tdigits: \{ width.*\n', lambda _: line, t); assert n == 1; open(p, 'w').write(t)
 if __name__ == '__main__':
-    for n in sys.argv[2:] or ('scenes', 'symbols', 'frame', 'titles', 'names', 'digits', 'signs'): globals()[n]()
+    for n in sys.argv[2:] or ('scenes', 'symbols', 'frame', 'titles', 'names', 'digits', 'signs', 'skip'): globals()[n]()
