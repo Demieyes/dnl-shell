@@ -17,7 +17,7 @@ def build(out,parts,size,crf,sounds=(),music=(),rate='4M'):
         inp+=['-i',A+s+'.mp3']; fc.append(f'[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={v},adelay={int((st[p]+(f-parts[p][1])/F)*1000)}:all=1[a{k}]'); mix.append(f'[a{k}]'); k+=1
     if mix: fc.append(''.join(mix)+f'amix=inputs={len(mix)}:normalize=0,alimiter=limit=0.85,atrim=0:{total:.3f},afade=t=out:st={total-1.2:.3f}:d=1.2[aud]')
     subprocess.run(['ffmpeg','-v','error','-y',*inp,'-filter_complex',';'.join(fc),'-map',f'[{last}]']+(['-map','[aud]','-c:a','aac','-b:a','160k'] if mix else ['-an'])+['-c:v','libx264','-preset','medium','-crf',str(crf),'-maxrate',rate,'-bufsize','10M','-pix_fmt','yuv420p','-r',str(F),'-movflags','+faststart',out],check=True); print(out,round(total,2))
-R=int(sys.argv[1]) # the frame of hb and vb where the hand comes down (0.3.1: 151)
+R=int(sys.argv[1]) # the frame of hb and vb where the hand comes down (0.3.1: 151, 0.4.0: 142)
 def hand(p,r,dice): return [('power',p,r,.9),('strike',p,r+23,.9),('throw',p,r+36,.9)]+[('dieland',p,f,.8) for f in dice]
 H=hand(1,R,[R+62+5*i for i in range(6)])+[('multup',1,R+98,1),('pop',1,75,.7),('pop',1,125,.7),('stinger-bigwin',1,R+137,.9)]
 V=[(s,0,f,v) for s,_,f,v in H]

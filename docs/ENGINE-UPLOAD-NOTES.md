@@ -200,3 +200,4 @@ stop before Publish / Start Approval for Dylan to confirm.
 - 1 Jan 2027: studio intro (Dice Studios): his GIF is 498 px wide and was enlarged 3.9 times; now 56% of the size and smoothed (`tools/make-dice-studios-intro.py`). Each game has its own copy in assets/titles: copy it over after a change.
 - 1 Jan 2027 uploads for testing, one spin each, paid right: **God of Dice front v8 (0.3.3: layered symbols)**, **front v9 (0.4.0)**, maths v1; **Dice Yard front v11 (0.8.3: new intro)**, maths v3. Not submitted.
   The uploader script compares with the file list of the page it stands on: open the game's own Files page first (on the wrong page it says "same 0").
+- 1 Jan 2027: God of Dice store films recorded again from 0.4.0 (`-V2.mp4`), old ones deleted.
