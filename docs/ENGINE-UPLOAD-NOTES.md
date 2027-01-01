@@ -206,3 +206,7 @@ stop before Publish / Start Approval for Dylan to confirm.
   `source/tools/gold_bolts.py`; tease style `'aura'` (TeaseAura.svelte: inked flat flames, speed lines, bolts) in place of the filmed fire; his rest bounces on his knees (`bob` in key_dad.py, 3% of his height: a filmed bounce of 7% was "to much" and pulled the chain off its pendant);
   his tease is a filmed power-up, held for as long as the tease lasts (`character.teaseHold`). A rest that moves is left at the top of a bounce (`springInto`). About 7 Layer credits.
   Dice Yard: six clips; the rest is four quiet ones in a row. 38.7 MB from 58.6.
+- 1 Jan 2027, teases (Dylan: "Game should only tease if theres a chance to get the bonus and force the spins even on turbo to slow down and show the tease"): **God of Dice 0.5.1, front v11** and **Dice Yard 0.9.1, front v13** uploaded for testing, one spin each, paid right. Not submitted.
+  A tumbling board's tease starts once the bonus symbol that makes it possible is down, runs at its own speed in every turbo, and ends the moment it is decided (won, or no longer possible); no look-up on the tease's film; a character still busy hurries out of it and joins in. Check: `tools/check-tease-live.mjs`.
+  Uploading only what changed: give Engine's uploader the changed files alone, then take every name but the truly gone ones out of `UP.deleted` before `UP.sync()` (3 files instead of 272).
+  The store films of both games are still from 0.4.0 and 0.8.2: record them again once Dylan is happy with the look, before a submission (about an hour).
