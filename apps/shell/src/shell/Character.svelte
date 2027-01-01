@@ -115,7 +115,7 @@
 	$effect(() => {
 		const [from, to] = game.character?.teaseHold ?? [];
 		const video = to && stateShell.characterClip === 'tease' ? moveVideos.tease : undefined;
-		if (!video || video.error || from === undefined) return;
+		if (!video || video.error || from === undefined || to === undefined) return;
 		let frame = 0;
 		const step = () => {
 			frame = requestAnimationFrame(step);

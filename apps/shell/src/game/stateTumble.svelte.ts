@@ -92,13 +92,13 @@ export const boardMarks = { multAt: { ...MULT_AT }, cab: { x: (SYMBOL_SIZE * num
 const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
 const pace = () => stateShellDerived.pace();
 /** Runs `step(t)` with t from 0 to 1 over `ms` at the pace in force (a press mid-way speeds up what is left). */
-const animate = async (ms: number, step: (t: number) => void) => {
+const animate = async (ms: number, step: (t: number) => void, speed: () => number = pace) => {
 	let t = 0;
 	let last = performance.now();
 	if (ms <= 0) return step(1);
 	while (t < 1) {
 		const now = await frame();
-		t = Math.min(1, t + (now - last) / (ms * pace()));
+		t = Math.min(1, t + (now - last) / (ms * speed()));
 		last = now;
 		step(t);
 	}
@@ -145,6 +145,10 @@ const heldFor = (count: number, left: number) => {
 	return (gap === 1 && left >= 1) || (early !== undefined && gap === 2 && left >= 2 + early);
 };
 
+/** A look-up two bonus symbols short: only for a character with a clip of its own for it. Without one it is his tease clip, and he teased a bonus that could
+ *  not come any more (Dylan, 1 Jan 2027: "Game should only tease if theres a chance to get the bonus"). */
+const looksUp = Boolean(game.polish?.anticipation) && (!game.character?.cut || Boolean(game.character.extras?.includes('anticipate')));
+
 /** Falls each cell from where it is to its row, column by column, with a squash on landing. */
 const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new Set()) => {
 	const starts = new Map(cells.map((cell) => [cell.id, cell.y]));
@@ -167,13 +171,19 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 			if (teaseFrom < 0) {
 				if (heldFor(count, columns.length - 1 - index)) teaseFrom = index;
 				else if (count >= game.bonus.triggerCount) break;
+			} else if (count >= game.bonus.triggerCount) {
+				// (it is there: nothing more to wait for)
+				teaseUntil = index;
+				break;
 			} else if (count < game.bonus.triggerCount && game.bonus.triggerCount - count > columns.length - 1 - index) {
 				teaseUntil = index;
 				break;
 			}
 		}
 	}
-	const extra = (reel: number) => (teaseFrom < 0 ? 0 : Math.max(0, Math.min(order.get(reel)!, teaseUntil) - teaseFrom) * teaseGap);
+	// (the first one waits half a second longer: the tease starts once the bonus symbol that made it possible is down)
+	const held = teaseFrom < 0 ? 0 : (teaseUntil - teaseFrom) * teaseGap + 500;
+	const extra = (reel: number) => (teaseFrom < 0 || order.get(reel)! <= teaseFrom ? 0 : (Math.min(order.get(reel)!, teaseUntil) - teaseFrom) * teaseGap + 500);
 	// what he throws becomes its symbol (game.character.throw): a bomb that falls in is hidden until his snowball hits
 	// Nothing gives it away: until the snowball hits, the cell shows an ordinary low symbol (the one least seen on the
 	// board, so it never looks like part of a win), and the hit splats it away into the bomb (Dylan, Dec 2026).
@@ -192,22 +202,35 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 	const bounce = game.board?.landBounce ?? 0;
 	// a bonus symbol needs room to finish its pop after the last one lands
 	const total =
-		260 + columnDelay * columns.length + longest * 0.12 + (cells.some(isBonus) ? 380 : bounce ? 130 : 0) + (teaseFrom < 0 ? 0 : (teaseUntil - teaseFrom) * teaseGap);
-	const teaseAt = teaseFrom < 0 ? 2 : (teaseFrom * columnDelay + 260) / total;
+		260 + columnDelay * columns.length + longest * 0.12 + (cells.some(isBonus) ? 380 : bounce ? 130 : 0) + held;
 	let teasing = false;
 	let hush: (() => void) | undefined;
+	// a tease always plays at its own speed, in turbo and super turbo too (Dylan: "force the spins even on turbo to slow down and show the tease");
+	// a press during it still hurries it
+	let slow = false;
+	const ended = () => {
+		slow = false;
+		hush?.();
+		hush = undefined;
+		if (!stateTumble.frost) return;
+		// (TeaseAura lets its last flames sink away: gone in one frame was a cut)
+		const over: number[] = [];
+		stateTumble.frost = over;
+		setTimeout(() => stateTumble.frost?.length === 0 && (stateTumble.frost = null), 420);
+	};
 	const landedAt = new Map<number, number>();
 	const landedCols = new Set<number>();
 	let bombAt = -1000;
 	await animate(total, (t) => {
 		let shake = 0;
-		if (!teasing && t >= teaseAt) {
-			teasing = true;
+		if (!teasing && teaseFrom >= 0 && cells.every((cell) => cell.reel !== columns[teaseFrom] || cell.clip !== 'static')) {
+			teasing = slow = true;
+			stateShell.hurry = false; // (pressed before it began)
 			stateShell.zoom = true;
 			// the game's tease sound (game.audio.fx.tease), if it has one
 			// (a game with rolling reels stops it as the last column lands)
 			if (!stateShell.skipping) {
-				if (game.audio?.teaseEnds) hush = audio.fxEnding('tease', (1 - t) * total);
+				if (game.audio?.teaseEnds) hush = audio.fxEnding('tease', (teaseUntil - teaseFrom) * teaseGap + 500);
 				else if (game.board?.roll) hush = audio.fxLoop('tease');
 				else audio.fx('tease');
 			}
@@ -218,7 +241,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 			const from = starts.get(cell.id)!;
 			const to = cellY(cell.row);
 			const delay = (order.get(cell.reel)! * columnDelay + extra(cell.reel) + (numRows - cell.row) * 14) / total;
-			const span = Math.max(0.2, (200 + (to - from) * 0.12) / total);
+			const span = Math.max(0.2 * (total - held), 200 + (to - from) * 0.12) / total; // (held for a tease they fall no slower than ever)
 			const local = Math.min(1, Math.max(0, (t - delay) / span));
 			cell.y = from + (to - from) * easeIn(local);
 			if (bounce && local >= 1) {
@@ -245,7 +268,7 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 					// each bonus symbol lands bigger, a step higher in pitch, with a jolt of the board
 					landedAt.set(cell.id, t);
 					// game.polish.anticipation: two short of the trigger, he looks round in surprise (one short, the tease takes over)
-					if (game.polish?.anticipation && !collecting && !teasing && !stateShell.skipping) {
+					if (looksUp && !collecting && !teasing && !stateShell.skipping) {
 						const onBoard = stateTumble.cells.filter((each) => isBonus(each) && (!cells.includes(each) || landedAt.has(each.id))).length;
 						if (onBoard === game.bonus.triggerCount - 2) stateShellDerived.react('anticipate');
 					}
@@ -273,10 +296,19 @@ const fall = async (cells: Cell[], columnDelay: number, moved: Set<number> = new
 			cell.scaleY = 1 - squash;
 		}
 		stateTumble.shake = shake;
-	});
+		// decided: the bonus is there, or the columns still to come can no longer bring it. The tease ends there and then, and the rest drop as usual
+		if (slow && cells.every((cell) => cell.reel !== columns[teaseUntil] || cell.clip !== 'static')) {
+			ended();
+			if (stateTumble.cells.filter((cell) => isBonus(cell) && (!cells.includes(cell) || landedAt.has(cell.id))).length < game.bonus.triggerCount) {
+				stateShell.zoom = false;
+				stateShellDerived.endTeaseClip();
+			}
+		}
+	}, () => (slow && !stateShell.hurry ? 1 : pace()));
+	if (slow) ended();
 	hush?.();
 	stateTumble.shake = 0;
-	stateTumble.frost = null;
+	if (stateTumble.frost?.length) stateTumble.frost = null;
 	for (const cell of cells) Object.assign(cell, { y: cellY(cell.row), scaleX: 1, scaleY: 1 });
 	// a tease that ended in the bonus hands straight on to the trigger (it keeps the zoom and gives his clip to the
 	// bonus reaction); dropping back to idle first made him switch clips twice and showed two of him mid-fade
@@ -534,7 +566,7 @@ const land = async (board: RawSymbol[][]) => {
 		if (bonus.length && !stateShell.skipping) {
 			if (!audio.fxAt('scatter', now)) audio.play('sfx.bonusland', 1 + 0.12 * (now - 1));
 			if (now === game.bonus.triggerCount - 1) audio.fx('anticipation');
-			if (game.polish?.anticipation && !teasing && now === game.bonus.triggerCount - 2) stateShellDerived.react('anticipate');
+			if (looksUp && !teasing && now === game.bonus.triggerCount - 2) stateShellDerived.react('anticipate');
 		}
 		// loaded wilds clank down as they land (one clank a column)
 		if (!bonus.length && !stateShell.skipping && roll.placed.some((cell) => cell.symbol.name === 'W')) audio.play('sfx.wildland', 0.96 + Math.random() * 0.08);

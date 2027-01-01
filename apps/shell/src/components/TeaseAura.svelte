@@ -29,6 +29,13 @@
 	});
 	// it bursts up at once, then keeps climbing for two seconds
 	const build = $derived(0.55 * Math.min(1, time / 0.16) + 0.45 * Math.min(1, time / 2));
+	// over (no column waits any more): the dark, the bursts and the flames sink away in a third of a second
+	let over = 0;
+	const on = $derived.by(() => {
+		if (props.reels.length) over = 0;
+		else if (!over) over = time || 0.001;
+		return over ? Math.max(0, 1 - (time - over) / 0.34) : 1;
+	});
 	const seen = new Map<number, number>();
 	const charged = $derived.by(() => {
 		for (const reel of props.reels) seen.set(reel, time);
@@ -99,7 +106,7 @@
 		for (let reel = 0; reel < numReels; reel += 1)
 			for (let row = 0; row < Math.round(props.height / S); row += 1)
 				if (!waits.has(reel) && !props.bonus.some((cell) => Math.floor(cell.x / S) === reel && Math.floor(cell.y / S) === row)) g.rect(reel * S, row * S, S, S);
-		g.fill({ color: INK, alpha: 0.56 * Math.min(1, time / 0.3) });
+		g.fill({ color: INK, alpha: 0.56 * Math.min(1, time / 0.3) * on });
 	}}
 />
 
@@ -170,6 +177,7 @@
 
 <!-- each bonus symbol already down: a ring of spikes bursting out round it, and a shock ring that runs out again and again -->
 <Graphics
+	alpha={on * Math.min(1, time / 0.14)}
 	draw={(g) => {
 		const t = time;
 		for (const cell of props.bonus) {

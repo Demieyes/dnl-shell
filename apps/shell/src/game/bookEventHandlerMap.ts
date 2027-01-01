@@ -11,7 +11,7 @@ const slowSpinFrom = (board: RawSymbol[][], from: number) => {
 	let landed = 0;
 	let step = 0;
 	return board.map((reel) => {
-		const value = landed >= from ? ++step : 0;
+		const value = landed >= from && !(game.yard && landed >= game.bonus.triggerCount) ? ++step : 0; // (Dice Yard: with the bonus won there is nothing left to wait for)
 		landed += reel.slice(1, -1).filter((symbol) => symbol?.scatter).length;
 		return value;
 	});

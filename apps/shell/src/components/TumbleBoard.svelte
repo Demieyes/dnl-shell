@@ -416,7 +416,7 @@
 	<!-- always mounted, so it sits under the lit symbols that are added after it -->
 	<Rectangle width={layout.width} height={layout.height} backgroundColor={0x05030c} backgroundAlpha={0.66 * stateTumble.dim} />
 	<!-- game.tease.style 'frost' / 'blaze': the slow tease freezes (TeaseFrost) or sets fire to (TeaseFire) the waiting columns -->
-	{#if stateTumble.frost?.length}
+	{#if stateTumble.frost && (stateTumble.frost.length || game.tease?.style === 'aura')}
 		{@const Tease = game.tease?.style === 'aura' ? TeaseAura : game.tease?.style === 'blaze' ? TeaseFire : TeaseFrost}
 		<Tease
 			reels={stateTumble.frost}

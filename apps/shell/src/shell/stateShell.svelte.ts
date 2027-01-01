@@ -337,6 +337,11 @@ const react = (asked: Exclude<CharacterClip, 'idle'>) => {
 			if (now === 'tease' && riseFrom(clip)) return;
 			if (now === 'idle' && springInto(clip)) return;
 			show(clip);
+		} else if (clip === 'tease' && (game.character?.teaseHold || game.yard)) {
+			// still busy with something: he hurries out of it for half a second at most, then powers up (the tease used to be dropped, and he did nothing)
+			waiting = { clip, at: performance.now() };
+			stateShell.clipRush = performance.now() + 420;
+			setTimeout(() => teasing && stateShell.characterClip === now && waiting?.clip === 'tease' && ((waiting = undefined), show('tease')), 460);
 		} else if (((clip !== 'tease' && clip !== 'sayone') || PASTIMES.includes(now) || (game.yard && now === 'smallwin' && waiting?.clip !== 'tease')) && !PASTIMES.includes(clip) && (!waiting || CLIP_RANK[clip] >= CLIP_RANK[waiting.clip])) {
 			waiting = { clip, at: performance.now() };
 			// the bigger the moment waiting, the sooner he is done with this one
