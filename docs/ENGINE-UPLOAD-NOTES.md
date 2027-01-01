@@ -163,3 +163,8 @@ stop before Publish / Start Approval for Dylan to confirm.
 
 ## 1 January 2027, later: Ribbit Ronin front v4 and maths v2 (the Golden Cut), not submitted
 - Maths went up after the front end from the same page script (20 files, about two and a half minutes). Both ticked in Publish.
+
+## 1 January 2027, evening: Ribbit Ronin front v5 and all the media, not submitted
+- The Media page has a "Requested art" panel: 12 kinds, 4 needed. Each row's hidden file input follows its button ("Upload Background" ...); several files at once are taken
+  (bonus buy art, symbols). Engine tags them by the row they came in by. Thumbnail and cover are made in the tile editor and Save puts them on the game at once.
+- Every item says "In review" until Engine has looked at it, and the panel's count went back to "4 needed, 0 of 12 added" with all 31 files in it: it may count only what has been reviewed.
