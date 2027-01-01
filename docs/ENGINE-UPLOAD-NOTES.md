@@ -174,3 +174,5 @@ stop before Publish / Start Approval for Dylan to confirm.
   components/Game.svelte (every spin is sent as the bar shows it); `tools/check-resume-mode.mjs` fails without the fix. Seen right on Engine in v3: $1.00.
   EVERY game on this shell has it: Dice Yard front v8 on Engine still does (fix it before resubmitting), and the DNL games on main.
 - The test wallet starts at the link's balance again at every launch, so a balance does not add up across a resumed round there.
+- God of Dice front v4 (0.2.3): on phones the "win up to" sign sat under the title films (Dylan's phone, 31 Dec 2026). Look at the title screen at 360x606 too:
+  Engine's own pane on a phone is that short.

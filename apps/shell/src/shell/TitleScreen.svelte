@@ -164,7 +164,7 @@
 	{/if}
 
 	{#if films.length}
-		<div class="films" class:column={game.titleScreen?.filmsColumn} class:wide={game.titleScreen?.filmsWide} style:--wide={game.titleScreen?.filmsWide} style:--shape={game.titleScreen?.filmsAspect}>
+		<div class="films" class:column={game.titleScreen?.filmsColumn} class:wide={game.titleScreen?.filmsWide} style:--wide={game.titleScreen?.filmsWide} style:--shape={game.titleScreen?.filmsAspect} style:--films-top={game.titleScreen?.filmsTop}>
 			{#each films as film, i}
 				<figure class="film" class:carved={Boolean(signs)}>
 					<div class="screen">
@@ -398,7 +398,7 @@
 	.films:has(.carved) { gap: 2.6vh; top: 23vh; left: 3vw; }
 	/* game.titleScreen.filmsWide: on a wide screen the films are big enough to see what happens in them */
 	.title:not(.portrait) .films.wide { width: min(var(--wide), 36vh); top: 13vh; gap: 2vh; }
-	.portrait .films.column:has(.carved) { gap: 1.4vh; top: max(31vh, calc(3vh + 59 * var(--t))); }
+	.portrait .films.column:has(.carved) { gap: 1.4vh; top: max(31vh, calc(3vh + var(--films-top, 59) * var(--t))); }
 	.portrait .carved .wood { --w: 2.4vmin; }
 	@media (prefers-reduced-motion: reduce) { .sign img, .tag { animation: none; } }
 	.max b { font-weight: 400; color: #ffd24a; }

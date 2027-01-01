@@ -98,7 +98,7 @@ export type GameDefinition = {
 		/** show the intro films (intro.callouts[].video) as two small framed cards on the title screen */
 		films?: boolean;
 		/** on a phone, stand the two films in a column at the left so they never cover the character's face */
-		/** the films' shape, '16 / 10' when unset: Dice Yard's show the square of nests alone */ filmsAspect?: string; /** their width on a wide screen, e.g. '21vw' */ filmsWide?: string; filmsColumn?: boolean;
+		/** the films' shape, '16 / 10' when unset: Dice Yard's show the square of nests alone */ filmsAspect?: string; /** their width on a wide screen, e.g. '21vw' */ filmsWide?: string; filmsColumn?: boolean; /** on a phone: how far down the column starts, in title units (59 as usual): clear of the "win up to" sign */ filmsTop?: number;
 		/** on upright screens: how far he stands from the right edge */
 		heroRight?: string;
 		/** on upright screens: his size, 1 as usual, so the films clear his face */
