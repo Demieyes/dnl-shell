@@ -34,18 +34,21 @@ class GameState(GameStateOverride):
             # landed in. A round that falls short is drawn again.
             if not self.repeat and self.criteria == "royal":
                 self.repeat = self.final_win < max(self.config.royal_floor, 2 * self.get_current_betmode().get_cost())
+            if not self.repeat and self.criteria in self.config.least:
+                self.repeat = self.final_win < self.config.least[self.criteria]
         self.imprint_wins()
 
     def run_freespin(self) -> None:
         """He cuts on every free spin. No bonus symbols land here."""
         self.reset_fs_spin()
+        self.bonus_multi = 1
         tier = self.config.bonus_tiers[min(max(self.count_special_symbols("scatter"), 3), 5)]
         full = random.randint(3, self.tot_fs) if self.get_current_distribution_conditions()["force_wincap"] else 0
         while self.fs < self.tot_fs and not self.wincap_triggered:
             self.update_freespin()
             self.draw_board(emit_event=False)
             reveal_event(self)
-            self.slash(get_random_outcome(tier["cuts"]), "bonus", full=self.fs == full, gold=random.random() < self.config.golden[tier["name"]])
+            self.slash(get_random_outcome(tier["cuts"]), "free", full=self.fs == full, free=True, gold=random.random() < self.config.golden[tier["name"]])
             self.evaluate_ways_board()
             self.win_manager.update_gametype_wins(self.gametype)
         self.end_freespin()

@@ -2,6 +2,7 @@
 	// Every DNL screen, layered around the Pixi canvas:
 	//   scene (HTML) < reels (Pixi) < character, logo < control bar < banners and cards < panels < intro < loading
 	import FrameName from './FrameName.svelte';
+	import CutMeter from './CutMeter.svelte';
 	import './theme.css';
 
 	import { getContext } from '../game/context';
@@ -210,6 +211,7 @@
 			{#if stateShell.cover && game.coverUp}<CoverMeter {rect} portrait={layoutType === 'portrait'} />{/if}
 			<!-- (only in the free spins: it hung over the normal board until the next spin, seen on Engine, 31 Dec 2026) -->
 			{#if stateShell.gauge && game.wash && stateShell.scene === 'bonus'}<GaugeMeter {rect} portrait={layoutType === 'portrait'} />{/if}
+			{#if stateShell.cutMeter && game.slash?.meter && stateShell.scene === 'bonus'}<CutMeter {rect} upright={layoutType === 'portrait' || layoutType === 'tablet'} />{/if}
 			{#if game.frameName}<FrameName {rect} upright={layoutType === 'portrait' || layoutType === 'tablet'} />{/if}
 			<Logo />
 			<Ambient />

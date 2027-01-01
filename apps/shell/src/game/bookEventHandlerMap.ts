@@ -370,6 +370,9 @@ const own = next < 0 ? after : after.slice(0, next);
 			return;
 		}
 		if (stateShell.skipping) return;
+		// a few cents on the spin that starts a bonus do not hold the bonus up (they still count: Ribbit Ronin, 1 Jan 2027)
+		if (bonusSpin && game.slash && bookEvent.totalWin < 500) return;
+		if (stateShell.cutMeter && stateShell.cutMeter.value > 1) stateShell.cutMeter.beat += 1;
 		// a reel game with a small-win clip of his own: it plays from 1x the bet, his full win from character.fullWinFrom,
 		// and four winning spins in a row make him dance (a banner's own reaction, in setWin, still goes first)
 		const moves = game.character?.extras ?? [];
@@ -381,7 +384,8 @@ const own = next < 0 ? after : after.slice(0, next);
 		} else if (moves.includes('smallwin') && bookEvent.totalWin >= 100) stateShellDerived.react(bookEvent.totalWin >= (game.character?.fullWinFrom ?? 500) ? 'win' : 'smallwin');
 		// One or two wins are shown one after the other. More than that (usual on a ways game
 		// with wilds) are shown together, so a spin never takes many seconds to pay.
-		if (bookEvent.wins.length <= 2) {
+		// (The Cut: under 5x they go together too, or two cent wins held the board for almost four seconds)
+		if (bookEvent.wins.length <= 2 && !(game.slash && bookEvent.totalWin < 500)) {
 			await sequence(bookEvent.wins, async (win) => {
 				// (game.audio.oneWin: one win sound a spin, with the first of them; the round does not close with another)
 				if (!game.audio?.oneWin || win === bookEvent.wins[0]) audio.play('sfx.win');
@@ -452,7 +456,7 @@ const own = next < 0 ? after : after.slice(0, next);
 			stateShellDerived.react(['nice', 'amazing'].includes(tier) ? 'win' : 'bigwin'); // (calm: 'win' is her nod)
 			await stateShellDerived.present({ type: 'banner', tier, amount: bookEvent.amount, per });
 		} else {
-			await waitForTimeout(450 * (stateShell.special ? 1 : stateShellDerived.pace()));
+			if (!(bonusSpin && game.slash && bookEvent.amount < 500)) await waitForTimeout(450 * (stateShell.special ? 1 : stateShellDerived.pace()));
 		}
 	},
 	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
@@ -511,6 +515,7 @@ const own = next < 0 ? after : after.slice(0, next);
 			stateShellDerived.setScene('bonus');
 			clearBonusSymbols();
 			stateShell.freeSpins = { current: 0, total: bookEvent.totalFs };
+			if (game.slash?.meter) stateShell.cutMeter = { value: 1, add: 0, key: 0, beat: 0 };
 			showGrab();
 		});
 		await waitForTimeout(300);
@@ -555,6 +560,7 @@ const own = next < 0 ? after : after.slice(0, next);
 		await stateShellDerived.wipe(() => {
 			stateGame.gameType = 'basegame';
 			stateShell.freeSpins = null;
+			stateShell.cutMeter = null;
 			// back in the main game the WIN box holds what the whole bonus paid, not its last spin (26 Dec 2026)
 			stateShell.spinWin = paid;
 			// the main game's fire multiplier starts again at x1: the bonus's never carries over
@@ -747,7 +753,12 @@ const own = next < 0 ? after : after.slice(0, next);
 			reelSymbol.symbolState = 'static';
 		};
 		const all = bookEvent.cuts.flatMap((cut) => cut.cells);
-		if (stateShell.skipping) return void all.forEach((cell) => turn(cell));
+		const grown = bookEvent.bonus ?? 0;
+		const hang = (add: number) => { if (grown) stateShell.cutMeter = { value: grown, add, key: bookEvent.index + 1, beat: 0 }; };
+		if (stateShell.skipping) {
+			hang(0);
+			return void all.forEach((cell) => turn(cell));
+		}
 		const pace = Math.max(0.55, stateShellDerived.pace());
 		stateShell.slashing = true;
 		stateShellDerived.react('slash');
@@ -806,6 +817,11 @@ const own = next < 0 ? after : after.slice(0, next);
 			await waitForTimeout((last ? 850 : 380) * Math.max(0.6, pace));
 		}
 		stateGame.cutMulti = null;
+		// in the free spins it flies to the sign and is added to what hangs there, and that is what the spin pays by
+		if (grown && multis.length) {
+			hang(stateShell.skipping ? 0 : total);
+			if (!stateShell.skipping) await waitForTimeout(760 * Math.max(0.6, pace));
+		}
 	},
 	pressureWash: async (bookEvent: BookEventOfType<'pressureWash'>) => {
 		// Full Service: she hoses each reel a washer landed on, left to right (game/washFx.ts); its cells turn wild under the foam, and
@@ -1131,6 +1147,8 @@ const own = next < 0 ? after : after.slice(0, next);
 			pourPotions = brewed.potions.map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
 			stateShell.freeSpins = { current: 0, total: brewed.totalFs, label: 'POURING' };
 		}
+		// Ribbit Ronin: what his golden cuts had added up to hangs on its sign again
+		if (game.slash?.meter && trigger) stateShell.cutMeter = { value: bookEvents.reduce((last, event) => (event.type === 'slash' && (event as BookEventOfType<'slash'>).bonus) || last, 1), add: 0, key: 0, beat: 0 };
 		const strength = findLast('power');
 		const washed = findLast('pressureWash');
 		if (washed?.gauge && trigger) await playBookEvent({ ...washed, washes: [], start: true }, { bookEvents });

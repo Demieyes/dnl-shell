@@ -505,5 +505,14 @@ spins; characters who act with their face. They also found that their own measur
 - **A bonus's card comes in with the game's own move** (here the cut opens it, shell/Squeegee.svelte) and stays until the doors have shut over it; `tools/check-keeps.mjs` checks every game with doors or foam.
 - **Engine's Media page asks for 12 things** (4 needed): thumbnail and cover through its tile editor, then background, character, moving thumbnail, logo, square tile, promo banner, buy art, symbols, trailer, vertical clip. Made from the game's own art and films: `make_launch.py`, `make_trailer.py` in the game's source/tools, `tools/film-game.mjs` with `SOUND`, `tools/film-sound.py`.
 
+## Rule 28: a bonus that builds, and a character without a fault (Dylan, 1 January 2027: "check the animations, do there's fluctuations or blurring, breaking of animation, cut offs")
+
+- **The bonus builds.** Something the player can see grows and stays until the free spins end (a multiplier, a meter); a bonus of equal spins feels flat.
+- **The special move is always worth watching:** it comes often (about 1 spin in 14) and never pays less than the bet. A few cents never hold up a bonus that is starting.
+- **Never mix two poses of a character.** A fade between them shows him double. From his rest he is bent into the clip's first pose (`film/home.webp`, `home()` in the game's make_films.py); clips end in the pose the next one starts in; anything else is a plain cut.
+- **No jump inside a clip.** A filmed take leaves pictures out at its fast moments and holds others twice. `inbetween.py` (RIFE on this computer, free) makes the ones between; each is looked at, and a sword, hand or hat it loses is put back (`lay`) or the picture is left out. Fast clips run at 48 pictures a second.
+- **Nothing he holds leaves his picture.** A blade that fades out at the edge of the film gets its point back inside it.
+- `python3 tools/check-clips.py <id>` measures all of it; then the swing and the hand-over are filmed at 48 pictures a second and looked at.
+
 ## Sounds, 1 January 2027
 - **Dylan on our own sound kit's effects: they all sound the same.** Effects are made with ElevenLabs Sound Effects through Layer (price first, his yes for the amount), cut and levelled by the game's `make_sounds.py`; a sound heard often (a sword cut) has several takes, and the same one never plays twice running.

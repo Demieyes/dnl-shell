@@ -31,11 +31,11 @@ FLAT = [(a, a) for a in MIDS]  # five flat cuts take in every cell of the board
 
 class GameExecutables(GameCalculations):
 
-    def slash(self, count: int, turns: str, full: bool = False, gold: bool = False) -> None:
+    def slash(self, count: int, turns: str, full: bool = False, gold: bool = False, free: bool = False) -> None:
         """He makes `count` different cuts. Every cut symbol turns into one symbol, picked once for the spin. A wild on the line
         stays wild (it counts as that symbol anyway). He never cuts through a bonus symbol: he picks a line that misses them all, so a cut
         always runs through all six reels and always pays. With `gold` the last cut is golden: some of its symbols carry a multiplier."""
-        self.cut_multi = 1
+        table, self.cut_multi = self.config.bonus_multis if free else self.config.multis, 1
         if full:
             lines, symbol = random.sample(FLAT, len(FLAT)), "H1"
         else:
@@ -58,11 +58,17 @@ class GameExecutables(GameCalculations):
         if gold and not full and cuts and cuts[-1]["cells"]:
             cuts[-1]["gold"] = True
             reels = sorted({x for x, _ in cuts[-1]["cells"]})
-            for reel in sorted(random.sample(reels, min(len(reels), get_random_outcome(self.config.multis["count"])))):
+            for reel in sorted(random.sample(reels, min(len(reels), get_random_outcome(table["count"])))):
                 row = random.choice([y for x, y in cuts[-1]["cells"] if x == reel])
-                multis.append((reel, row, get_random_outcome(self.config.multis["value"])))
+                multis.append((reel, row, get_random_outcome(table["value"])))
                 self.cut_multi *= multis[-1][2]
-        slash_event(self, cuts, symbol, multis, self.cut_multi)
+        total = self.cut_multi
+        if free:
+            # the bonus's multiplier starts at x1 and every golden cut is added to it (the first takes its place)
+            if multis:
+                self.bonus_multi = total if self.bonus_multi == 1 else self.bonus_multi + total
+            self.cut_multi = self.bonus_multi
+        slash_event(self, cuts, symbol, multis, total, self.bonus_multi if free else 0)
 
     def evaluate_ways_board(self):
         self.win_data = Ways.get_ways_data(self.config, self.board, global_multiplier=self.cut_multi, multiplier_strategy="global")

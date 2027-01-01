@@ -21,16 +21,16 @@ export default {
 	// He stands on the right and looks at the board. His clips are four filmed takes from one picture (source/tools/make_films.py)
 	character: { side: 'right', handOver: true, calm: true, film: true, calmPlays: { win: 'win', bonus: 'win', bigwin: 'bigwin', max: 'bigwin', letdown: 'letdown', tease: 'tease' }, scale: 1, shift: 0.1, canvas: [900, 1600], portrait: true, portraitScale: 1.9, portraitRise: 0.3, clipMs: 2458, tap: true,
 		extras: ['slash'],
-		clipLengths: { idle: 5000, slash: 1792, win: 2458, bonus: 2458, bigwin: 4208, letdown: 5042, tease: 5042 } },
+		clipLengths: { idle: 5000, slash: 1125, win: 2979, bonus: 2979, bigwin: 4729, letdown: 5042, tease: 5042 } },
 
 	// The Cut (game/slashFx.ts): the blade strikes 458 ms into his clip; he stands in the strike from 750 ms while there are cuts to make
-	slash: { hit: 458, hold: 750 },
+	slash: { hit: 458, hold: 750, meter: 'ui/sign-multi.webp' },
 
 	intro: {
 		volatility: 4,
 		callouts: [
 			{ title: 'The Cut', line: 'Every symbol he slices turns into the same one. A golden cut adds multis that multiply each other', featureSlot: 4, video: 'cards/intro-1.mp4' },
-			{ title: 'Swamp Duel', line: 'He cuts on every free spin', featureSlot: 7, video: 'cards/intro-2.mp4' },
+			{ title: 'Swamp Duel', line: 'He cuts on every free spin, and the golden multis stay and grow', featureSlot: 7, video: 'cards/intro-2.mp4' },
 		],
 	},
 
@@ -75,7 +75,7 @@ export default {
 		bonusTall: { glow: true, drift: true, water: 0.69, flies: 9, lights: [[0.035, 0.718, 0.07], [0.275, 0.656, 0.05], [0.97, 0.67, 0.07]] },
 	},
 	ambient: { petals: 22, petalsBehind: true },
-	spin: { normal: { reelPaddingMultiplierNormal: 0.28, reelSpinDelay: 80, reelPreSpinSpeed: 3.4, reelSpinSpeed: 4.5 }, turbo: { reelPreSpinSpeed: 3.4, reelSpinSpeed: 3.4 }, super: { reelPreSpinSpeed: 2.8, reelSpinSpeed: 2.8 } },
+	spin: { normal: { reelPaddingMultiplierNormal: 0.16, reelSpinDelay: 58, reelPreSpinSpeed: 3.6, reelSpinSpeed: 4.8 }, turbo: { reelPreSpinSpeed: 3.6, reelSpinSpeed: 3.4 }, super: { reelPreSpinSpeed: 2.8, reelSpinSpeed: 2.8 } },
 
 	// the songs are our own recorded-instrument score (source/tools/import_llmdb.py), the effects ElevenLabs through Layer (source/tools/make_sounds.py):
 	// one win or bonus sound at a time, over a lowered song
@@ -97,8 +97,8 @@ export default {
 		{ slot: 4, mode: 'attack', name: 'Triple Cut', line: 'One spin with 3 cuts, sometimes 4. The last one can be golden.', rating: 4 },
 		{ slot: 5, mode: 'spins', name: 'Five Blades', line: 'One spin with 5 cuts. The last one can be golden.', rating: 5 },
 		{ slot: 6, mode: 'maxh', name: 'Max Ribbit', line: 'One spin of high symbols only, with 3 or 4 cuts. The last one can be golden.', rating: 5 },
-		{ slot: 7, mode: 'swarm', name: 'Swamp Duel', line: '10 free spins. At least 1 cut on every spin.', rating: 3 },
-		{ slot: 8, mode: 'super', name: 'Double Edge', line: '12 free spins. At least 1 cut on every spin, and 2 or more far more often.', rating: 4 },
+		{ slot: 7, mode: 'swarm', name: 'Swamp Duel', line: '10 free spins, a cut on every one. Golden cuts build a multiplier that stays.', rating: 3 },
+		{ slot: 8, mode: 'super', name: 'Double Edge', line: '12 free spins with more cuts and more golden ones. The multiplier stays and grows.', rating: 4 },
 		{ slot: 9, mode: 'mystery', name: 'Mystery Scroll', line: 'Always a bonus: Swamp Duel, Double Edge or Ronin Rage.', rating: 5, chances: [['Swamp Duel', 44.0], ['Double Edge', 40.0], ['Ronin Rage', 16.0]] },
 	],
 	strictLadder: true,
@@ -110,9 +110,9 @@ export default {
 		tiers: { 3: 'Swamp Duel', 4: 'Double Edge', 5: 'Ronin Rage' },
 		tierSlots: { 3: 7, 4: 8, 5: 3 },
 		tierLines: {
-			3: '10 free spins · He cuts on every spin',
-			4: '12 free spins · He cuts on every spin, often twice',
-			5: '15 free spins · At least 2 cuts on every spin · Pays at least 1,000x',
+			3: '10 free spins · He cuts on every spin · Golden multis stay and grow',
+			4: '12 free spins · He cuts on every spin, often twice · Golden multis stay and grow',
+			5: '15 free spins · At least 2 cuts on every spin · Golden multis stay and grow · Pays at least 1,000x',
 		},
 	},
 
@@ -121,7 +121,8 @@ export default {
 		'The golden frog is wild: it substitutes for every symbol except the bonus symbol. It lands on reels 2 to 5.',
 		'The Cut: on any regular spin the frog may slash the board once or twice. A cut is a straight line across all six reels, and every symbol it runs through turns into the same symbol, picked at random. The wins are counted after the cuts.',
 		'When a spin has more than one cut, every cut symbol turns into the same symbol. Wilds on the line stay wild. A cut never runs through a bonus symbol.',
-		'The Golden Cut: in every mode, the last cut of a spin can be golden. Then 1 to 6 of the symbols on it also carry a multiplier of x2, x3, x5 or x10, never two on the same reel. The multipliers on the board multiply each other, and the total multiplies everything that spin wins.',
+		'The Golden Cut: in every mode, the last cut of a spin can be golden. Then 1 to 6 of the symbols on it (1 to 3 in the free spins) also carry a multiplier of x2, x3, x5 or x10, never two on the same reel. The multipliers on the board multiply each other, and the total multiplies everything that spin wins.',
+		'The bonus multiplier: the free spins start at x1. The first golden cut sets the bonus multiplier to its total, and every later golden cut adds its total to it. It multiplies every win from then on, including the spin it grows on, and it stays until the free spins end.',
 		'3 bonus symbols start Swamp Duel with 10 free spins, 4 start Double Edge with 12, and 5 or 6 start Ronin Rage with 15.',
 		'In the free spins he cuts on every spin: 1 to 3 cuts in Swamp Duel, 1 to 4 in Double Edge and 2 to 4 in Ronin Rage. A new symbol is picked on every spin. Bonus symbols do not land in the free spins.',
 		'A free spin or one-spin feature can also be cut five times from edge to edge, turning the whole board into helmets. That pays the most the game can pay. Golden cuts can reach it too.',

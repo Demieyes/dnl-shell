@@ -8,7 +8,7 @@
 	import { assetUrl } from '../game/assets';
 	import Bolts from './Bolts.svelte';
 	import type { WinTier } from '../game/gameTypes';
-	import { stateShellDerived, type Overlay } from './stateShell.svelte';
+	import { stateShell, stateShellDerived, type Overlay } from './stateShell.svelte';
 	import { formatMoney, bookAmountToMoney, bookAmountToMultiple } from './format';
 	import { audio } from './audio';
 	import PaintedNumber from './PaintedNumber.svelte';
@@ -113,7 +113,8 @@
 		counted = target;
 		done = true;
 		audio.fx('cheer'); // the character's own cheer as the total lands, if the game has one
-		holdTimeout = setTimeout(() => stateShellDerived.dismissOverlay(), HOLD_MS);
+		// (in free spins that build, the smallest banner goes sooner: the next spin is what they wait for)
+		holdTimeout = setTimeout(() => stateShellDerived.dismissOverlay(), stateShell.cutMeter && props.overlay.tier === 'nice' ? Math.min(900, HOLD_MS) : HOLD_MS);
 	};
 
 	const press = () => {

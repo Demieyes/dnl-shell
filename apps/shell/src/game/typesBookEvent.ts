@@ -122,7 +122,7 @@ type PressureWash = { index: number; type: 'pressureWash'; washes: (Position & {
 // Ribbit Ronin: he cuts the board; `left` and `right` are where the line meets its edges, in rows from the top of the window; every cell on
 // a line turns into `symbol`
 // Ribbit Ronin: a golden cut (always the spin's last) leaves multipliers on some of its symbols; `total` is all of them multiplied together
-type Slash = { index: number; type: 'slash'; symbol: string; cuts: { left: number; right: number; cells: Position[]; gold?: boolean }[]; multis?: (Position & { multiplier: number })[]; total?: number };
+type Slash = { index: number; type: 'slash'; symbol: string; cuts: { left: number; right: number; cells: Position[]; gold?: boolean }[]; multis?: (Position & { multiplier: number })[]; total?: number; /** free spins: what the bonus's own multiplier has grown to */ bonus?: number };
 type CoverUp = { index: number; type: 'coverUp'; covered: string[]; new: string[]; changes: (Position & { symbol: string })[]; multiplier: number; start: boolean };
 // Cauldron Queen's bonus: the multiplier every spot remembers; the next wild that lands there adds to it
 type Spots = { index: number; type: 'spots'; spots: (Position & { multiplier: number })[] };

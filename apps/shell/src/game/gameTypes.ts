@@ -335,7 +335,7 @@ export type GameDefinition = {
 	wash?: { gauge: number[]; perStep: number; clip?: 'win' | 'bonus' | 'bigwin' | 'spray' };
 	/** Ribbit Ronin's Cut (game/slashFx.ts): ms into his clip (character/slash) at which the blade strikes, and where he stands while there are cuts
 	 *  still to make */
-	slash?: { hit: number; hold: number };
+	slash?: { hit: number; hold: number; /** the sign the free spins' multiplier hangs on (ui/sign-multi.webp), when golden cuts add up there */ meter?: string };
 	/** symbols that play their living clip as they land */
 	liveOnLand?: string[];
 	/** symbols that play their living clip at each grab (stateGame.coinShine), with the coins: the parrot */

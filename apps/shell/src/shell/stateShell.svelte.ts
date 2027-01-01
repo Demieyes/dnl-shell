@@ -73,6 +73,8 @@ export const stateShell = $state({
 	power: null as null | { now: number; was: number; key: number },
 	/** Ribbit Ronin: there are cuts still to make, so he holds his strike */
 	slashing: false,
+	/** Ribbit Ronin's free spins: the multiplier golden cuts add to, which stays until they end (shell/CutMeter.svelte). `add`: what is flying in; `beat` counts the wins it multiplied */
+	cutMeter: null as null | { value: number; add: number; key: number; beat: number },
 	/** Full Service: a washer is coming down on this spin and she will spray it (not on a spin that starts a bonus) */
 	sprayDue: false,
 	/** Full Service: there is water on: her spraying clip goes round its middle until it is off, then she steps back */

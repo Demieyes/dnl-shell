@@ -23,3 +23,12 @@ def petal(wide, bend, tone):
 for i, (w, b, turn) in enumerate(((.3, .02, 20), (.25, -.04, 75), (.19, .04, 130), (.31, 0, 190), (.22, -.04, 250), (.27, .03, 310))):
     q = petal(w, b, (((255, 190, 190), (244, 148, 156)) if i % 2 else ((255, 206, 198), (248, 164, 164)))).rotate(turn, Image.BICUBIC).resize((256, 256), Image.LANCZOS); sheet.alpha_composite(q, (i % 3 * 256, i // 3 * 256))
 sheet.save(G + 'decor/petals.png'); print('petals', sheet.size)
+# the sign the bonus multiplier hangs on: the two ends of "WIN UP TO", ropes and all, put together with its lettering painted out in the board's own red
+s = Image.open(G + 'ui/sign-max.webp').convert('RGBA'); w, E, W2 = s.width, 205, 600; a = np.array(s); red = (150, 9, 18); blank = Image.new('RGBA', (W2, s.height))
+for x in range(E, W2 - E): blank.paste(s.crop((E + 6, 0, E + 7, s.height)), (x, 0))   # its beam, plain, between the two ends
+blank.paste(s.crop((0, 0, E, s.height)), (0, 0)); blank.paste(s.crop((w - E, 0, w, s.height)), (W2 - E, 0)); d = ImageDraw.Draw(blank)
+d.polygon([(112, 93), (W2 - 112, 93), (W2 - 96, 112), (W2 - 96, 212), (W2 - 112, 234), (112, 234), (96, 212), (96, 112)], fill=(*red, 255))
+for x, y, n in ((130, 112, 90), (300, 104, 120), (420, 128, 70), (150, 210, 130), (360, 218, 110), (230, 160, 60), (110, 150, 40), (450, 180, 44)): d.polygon([(x, y), (x + n * .5, y - 2), (x + n, y), (x + n * .5, y + 2)], fill=(104, 6, 13, 255))
+rope = s.crop((240, 0, 304, 92))
+for x in (150, W2 - 150): blank.paste(rope, (x - 32, 0), rope)
+blank.save(G + 'ui/sign-multi.webp', quality=92); print('sign', blank.size)

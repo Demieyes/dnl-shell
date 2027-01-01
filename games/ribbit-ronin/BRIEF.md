@@ -11,6 +11,7 @@ sword and does his cuts on the symbols that it slices through on the board." and
 - **High symbols (on plates):** helmet, sword, fan, gourd. **Low symbols:** grumpy paper animals: fox, rabbit, crane, carp, turtle. **Wild:** golden frog medal. **Bonus:** torii gate.
 - **Mechanic, The Cut:** he slashes a straight line across all six reels and every symbol on it turns into the same symbol. One main-game spin in 14; every free spin.
 - **The Golden Cut** (Dylan, 1 January 2027: "it never feels like there's a chance for a MASSIVE win on one spin. Can you add in a slice that adds multis too?"): the last cut of any spin can be golden; 1 to 6 of its symbols carry x2, x3, x5 or x10, and they multiply each other and the spin's win.
+- **The multis stay in the free spins** (1 January 2027, Dylan: "Do all of that"): the bonus starts at x1, every golden cut adds to the multiplier on the sign beside the board, and it multiplies every win until the free spins end.
 - **Bonuses:** Swamp Duel (10 spins), Double Edge (12), Ronin Rage (15, at least 1,000x and never under twice the price paid). No bonus symbols land in them.
 - **Win numbers:** painted, yellow over orange with a cut through them, as is every name and win title.
 - **Opening and crossings:** two painted doors with his seal shut, and he cuts them in half.
