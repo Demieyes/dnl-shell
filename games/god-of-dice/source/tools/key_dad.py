@@ -5,7 +5,7 @@ import subprocess, sys, numpy as np, cv2, os
 from PIL import Image
 G='games/god-of-dice/'; W,H=768,1344; OW,OH=864,1512; WANT=None; ROOM={'boom','bigwin','dance','bonus','throw','whirl'}
 # frames kept: the arm goes up twice as fast (the board waits for it)
-KEEP={'throw':lambda n:list(range(10,48,2))+list(range(48,62))+list(range(62,84,2)),'whirl':lambda n:list(range(6,30,2))+list(range(30,50))+list(range(50,72,2)),'boom':lambda n:list(range(0,28,2))+list(range(28,n)),'idle':lambda n:list(range(0,116)),'grab':lambda n:list(range(0,12,3))+list(range(12,58)),'idle3':lambda n:list(range(0,46)),'idle4':lambda n:list(range(0,56))}
+KEEP={'throw':lambda n:list(range(10,48,2))+list(range(48,62))+list(range(62,94,2))+[94],'whirl':lambda n:list(range(6,30,2))+list(range(30,50))+list(range(50,86,2))+[86],'boom':lambda n:list(range(0,28,2))+list(range(28,n)),'idle':lambda n:list(range(0,116)),'grab':lambda n:list(range(0,12,3))+list(range(12,58)),'idle3':lambda n:list(range(0,46)),'idle4':lambda n:list(range(0,56))}
 # his straps blow past the film's right edge: there they run out to a point of nothing instead of a straight cut
 RUNOUT=np.ones((H,W),np.float32); RUNOUT[:,-34:]=np.linspace(1,0,34)**.8
 os.makedirs(G+'assets/character',exist_ok=True)
