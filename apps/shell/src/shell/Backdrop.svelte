@@ -14,6 +14,8 @@
 
 	// she really moves on the cards (game.cardScene.clips): a still picture that only sways was called out (Dylan, 28 Dec 2026).
 	// The still stands in only if her clip is slow to come.
+	let tall = $state(typeof window !== 'undefined' && window.innerHeight > window.innerWidth);
+	const alone = $derived(figure === 'start' && Boolean(lively?.startAlone) && tall);
 	const clip = figure ? lively?.clips?.[figure] : undefined;
 	const zoom = clip ? game.character?.clipZoom?.[clip] : undefined;
 	const clipUrl = clip ? fileUrl(`character/${clip}.${noAlphaVideo ? 'webp' : 'webm'}`) : undefined;
@@ -38,15 +40,17 @@
 	}));
 </script>
 
-<div class="backdrop" style:--film={lively?.filmHeight} style:--film-up={lively?.uprightHeight} style:--film-bottom={lively?.filmHeight ? '0' : undefined} aria-hidden="true">
+<svelte:window onresize={() => (tall = window.innerHeight > window.innerWidth)} />
+
+<div class="backdrop" style:--film={lively?.filmHeight} style:--film-up={(figure === 'start' ? lively?.uprightStart : undefined) ?? lively?.uprightHeight} style:--film-bottom={lively?.filmHeight ? '0' : undefined} aria-hidden="true">
 	{#if picture}<div class="picture" class:lively class:bright={lively?.bright && !lively.crisp} class:crisp={lively?.crisp} class:soft={Boolean(soft) && !lively?.crisp} style:background-image="url({lively?.crisp ? picture : (soft ?? picture)})"></div>{/if}
 	{#if lively}<div class="vignette" class:bright={lively.bright} style:--glow={lively.glow}></div>{/if}
-	{#if clipUrl && noAlphaVideo}
+	{#if alone}<!-- the card has the screen to itself -->{:else if clipUrl && noAlphaVideo}
 		<img class="figure film" style:scale={zoom} class:left={lively?.left} class:upright src={clipUrl} alt="" draggable="false" />
 	{:else if clipUrl}
 		<video class="figure film" style:scale={zoom} class:left={lively?.left} class:upright class:moving src={clipUrl} autoplay loop muted playsinline preload="auto" onplaying={() => (moving = true)}></video>
 	{/if}
-	{#if figureUrl && (!clipUrl || (late && !moving && !noAlphaVideo))}<img class="figure" class:upright class:truck={Boolean(game.road)} src={figureUrl} style:right={upright ? lively?.uprightRight : lively?.figureRight} alt="" draggable="false" />{/if}
+	{#if figureUrl && !alone && (!clipUrl || (late && !moving && !noAlphaVideo))}<img class="figure" class:upright class:truck={Boolean(game.road)} src={figureUrl} style:right={upright ? lively?.uprightRight : lively?.figureRight} alt="" draggable="false" />{/if}
 	{#each motes as mote}
 		<i
 			style:left="{mote.left}%"

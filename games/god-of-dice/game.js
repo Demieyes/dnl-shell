@@ -12,7 +12,7 @@ export default {
 	id: 'god-of-dice',
 	studio: 'dice-studios',
 	title: 'God of Dice',
-	version: '0.5.2',
+	version: '0.5.3',
 
 	questionnaire: {
 		character: 'The God of Dice: a tall man in a burnt orange coat with an ivory dice for a head, one glowing red pip for an eye, an amber dice floating over his palm',
@@ -48,7 +48,7 @@ export default {
 	titleScreen: { caps: 'symbol:S', signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 5 }, filmsTop: 68, heroScale: 0.92, films: true, filmsColumn: true, filmsWide: '21vw', filmsAspect: '5 / 4' },
 	tease: { style: 'aura', clears: true, rare: true }, // only with 3 bonus dice down and a 4th still able to land, however seldom (Dylan, 1 Jan 2027); // inked flames, speed lines and gold bolts up the waiting columns (TeaseAura, 1 Jan 2027)
 	bonusStart: { style: 'storm' },
-	cardScene: { glow: '#ff8a2e', bright: true, clips: { start: 'bonus', end: 'bigwin' } },
+	cardScene: { startAlone: true, glow: '#ff8a2e', bright: true, clips: { start: 'bonus', end: 'bigwin' } },
 	wipe: { dice: true }, // into and out of the bonus: a giant dice rolls the next scene in (shell/DiceWipe.svelte)
 	entrance: { style: 'storm' },
 	digits: { width: 4679, height: 200, glyphs: { 0: [1, 22, 157, 150], 1: [170, 22, 107, 150], 2: [289, 22, 157, 150], 3: [458, 22, 149, 150], 4: [619, 22, 144, 150], 5: [775, 22, 147, 150], 6: [934, 22, 146, 150], 7: [1092, 22, 153, 150], 8: [1257, 22, 141, 150], 9: [1410, 22, 141, 150], '.': [1563, 121, 56, 51], ',': [1627, 127, 62, 72], x: [1697, 73, 141, 99], '+': [1850, 49, 114, 109], '$': [1976, 21, 154, 152], '€': [2142, 22, 171, 150], '£': [2325, 22, 150, 150], '¥': [2487, 22, 153, 150], A: [2652, 22, 165, 150], C: [2829, 22, 145, 150], X: [2986, 22, 215, 150], M: [3213, 22, 187, 150], R: [3412, 22, 159, 150], S: [3583, 22, 160, 150], G: [3755, 22, 165, 150], U: [3932, 22, 168, 150], D: [4112, 22, 176, 150], T: [4300, 22, 177, 150], B: [4489, 22, 175, 150] } },

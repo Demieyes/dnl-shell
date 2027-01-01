@@ -12,7 +12,7 @@ export default {
 	id: 'dice-yard',
 	studio: 'dice-studios',
 	title: 'Dice Yard',
-	version: '0.9.1',
+	version: '0.9.2',
 
 	questionnaire: {
 		character: 'Farm Dad: a dad with a big white dice for a head, an orange jacket, a cream vest and a grumpy brown hen under his arm',
@@ -50,7 +50,7 @@ export default {
 	character: { side: 'right', scale: 0.84, gapFit: 2.15, shift: 0.01, canvas: [768, 1344], portrait: true, portraitScale: 1.36, portraitIn: 2.5, cut: true, clipMs: 5167, clipLengths: { bigwin: 4375, bonus: 4083, idle: 16333, letdown: 4500, tease: 4750, win: 4375 }, tap: true, handOver: true, clipRest, fullWinFrom: 500, clipZoom: { bonus: 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484 } },
 	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, filmsWide: '21vw', filmsAspect: '5 / 4', heroRight: '-4vw', heroScale: 0.88 },
 	entrance: { style: 'barrow', barrow: 'decor/barrow.webp' },
-	cardScene: { filmHeight: '101vh', uprightHeight: '43vh', glow: '#ffb347', bright: true, crisp: true, sign: 'decor/win-sign.webp', clips: { start: 'bonus', end: 'bigwin' }, uprightRight: '1vw' },
+	cardScene: { filmHeight: '101vh', uprightHeight: '43vh', uprightStart: '35vh', glow: '#ffb347', bright: true, crisp: true, sign: 'decor/win-sign.webp', clips: { start: 'bonus', end: 'bigwin' }, uprightRight: '1vw' },
 	wipe: { stampede: { wall: 'decor/straw-wall.webp', hens: 'yard/hens.webp' } },
 	// 4 of the 6 eggs down with a reel to come (a reel can bring 4): about 1 spin in 31, 1 in 8 of them a bonus (tools/check-teases.py)
 	tease: { style: 'hay', long: 11, teaseAt: { base: 4, boost: 4 } },

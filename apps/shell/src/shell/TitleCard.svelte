@@ -80,7 +80,7 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && proceed()} />
 
-<button class="start" class:cast={Boolean(game.cardScene)} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} class:storm class:gold class:broadside class:blizzard class:sauce style:--drip={game.bonusStart?.drip} onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
+<button class="start" class:cast={Boolean(game.cardScene)} class:alone={game.cardScene?.startAlone} class:leftcast={game.cardScene?.left} class:road={Boolean(game.road)} class:storm class:gold class:broadside class:blizzard class:sauce style:--drip={game.bonusStart?.drip} onclick={proceed} aria-label="{props.overlay.name}: {props.overlay.spins} {props.overlay.spinsLabel ?? 'free spins'}. Press to continue">
 	<Backdrop figure="start" bonus />
 	{#if look && !game.cardScene?.clips}<div class="wash" style:background={look.light} aria-hidden="true"></div>{/if}
 	{#if storm && gold}
@@ -198,6 +198,8 @@
 	@media (orientation: landscape) { .road .big, .road .box, .road .tap { translate: -24vw 0; } .road .box { max-width: 46vw; --c: calc(min(44vw, 60vh, 560px) / 100); } }
 	@media (orientation: portrait) { .start.road .tap { left: 0; right: 0; width: auto; } }
 	@media (orientation: portrait) { .cast .big { --g: min(1.85vw, 1.6vh); } .cast .big, .cast .box { margin-top: -30vh; } .cast .opens { max-width: 82vw; box-sizing: border-box; text-align: center; text-wrap: balance; } .cast .tap { left: 5vw; right: auto; width: 38vw; bottom: 7vh; line-height: 1.3; z-index: 2; } }
+	/* game.cardScene.startAlone: no one under it on an upright screen, so it stands in the middle */
+	@media (orientation: portrait) { .cast.alone .big, .cast.alone .box { margin-top: -5vh; } .cast.alone .tap { left: 0; right: 0; width: auto; } }
 	.suds { position: absolute; left: -7%; right: -7%; top: calc(-13 * var(--c)); height: calc(20 * var(--c)); z-index: 1; display: flex; justify-content: space-between; }
 	.suds img { width: 26%; height: auto; align-self: flex-start; margin: 0 -3%; translate: 0 calc(var(--i) * var(--i) * 0.4% - var(--i) * 2%); animation: puff 620ms calc(120ms + var(--i) * 70ms) cubic-bezier(0.3, 1.7, 0.4, 1) both, heave 3.2s calc(700ms + var(--i) * -430ms) ease-in-out infinite alternate; }
 	@keyframes puff { from { transform: scale(0) rotate(-20deg); } }
