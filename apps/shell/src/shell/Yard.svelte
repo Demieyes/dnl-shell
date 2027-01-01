@@ -9,7 +9,7 @@
 
 	const { rect, portrait }: { portrait: boolean; rect: { left: number; top: number; width: number; height: number } } = $props();
 	const art = (name: string) => fileUrl(`yard/${name}.webp`);
-	const [tiles, egg, golden, coin, wheel, sign, shells, strip, prizes, hens, goldhen, cart] = ['tiles', 'egg', 'golden', 'coins', 'wheel', 'sign', 'shells', 'strip', 'prizes', 'hens', 'goldhen', 'cart'].map(art);
+	const [tiles, egg, golden, coin, wheel, sign, shells, prizes, hens, goldhen, cart] = ['tiles', 'egg', 'golden', 'coins', 'wheel', 'sign', 'shells', 'prizes', 'hens', 'goldhen', 'cart'].map(art);
 	const size = $derived(rect.width / 5);
 	// bronze, silver or gold by what the coin is worth (DiceDad, Dec 2026); a rolling one flickers through all three. Bumper Crop's coins are smaller, being paid times 64
 	const metal = (worth: number) => (worth <= (stateYard.crop ? 20 : 100) ? 0 : worth <= (stateYard.crop ? 200 : 400) ? 1 : 2);
@@ -76,14 +76,9 @@
 					{#key nest.hits}<i class="tile" class:pop={nest.hits > 0} style:background-image="url({tiles})" style:background-position="{(level / 7) * 100}% {nest.coin === 3 ? 100 : 0}%"></i>{/key}
 				</div>
 			{/each}
-			{#if stateYard.roll}
-				{#key stateYard.roll}
-					{#each [0, 1, 2, 3, 4] as reel}<i class="strip" class:long={stateYard.last} style:left="{reel * 20}%" style:background-image="url({strip})" style:background-position="{reel * 25}% 0" style:--d="{reel * 70}ms"></i>{/each}
-				{/key}
-			{/if}
 			{#each stateYard.cells as nest (`${nest.reel}:${nest.row}`)}
 				<div class="nest top" style:left="{nest.reel * 20}%" style:top="{nest.row * 25}%">
-					{#if nest.egg === 1}<img class="egg" src={nest.golden ? golden : egg} alt="" />{/if}
+					{#if nest.egg === 1}<img class="egg" class:dropped={nest.golden} src={nest.golden ? golden : egg} alt="" />{/if}
 					{#if nest.egg === 2}{#each SHARDS as [x, y, r], i}<i class="shard" style:background-image="url({shells})" style:background-position="{i * 33.333}% {nest.golden ? 100 : 0}%" style:--x="{x * size}px" style:--y="{y * size}px" style:--r="{r}deg"></i>{/each}{/if}
 					{#if nest.coin === 1 || nest.coin === 2}
 						<i class="coin" class:rolling={nest.coin === 1} style:background-image="url({coin})" style:background-position="{metal(nest.worth) * 50}% 0" style:--d="{((nest.reel * 7 + nest.row * 3) % 6) * -230}ms"></i>
@@ -92,6 +87,15 @@
 					{#if nest.coin === 3}{@render paid(nest)}{/if}
 				</div>
 			{/each}
+			{#if stateYard.reel}
+				{@const turning = stateYard.reel}
+				<i class="lane" class:slow={turning.slow} style:left="{turning.index * 20}%"></i>
+				{#key turning.key}
+					<div class="turn" class:slow={turning.slow} style:left="{turning.index * 20}%" style:height="{turning.items.length * 25}%" style:--ms="{turning.ms}ms">
+						{#each turning.items as there}<span style:height="{100 / turning.items.length}%">{#if there}<img class="egg" src={egg} alt="" />{/if}</span>{/each}
+					</div>
+				{/key}
+			{/if}
 		</div>
 
 		{#if stateYard.cart}<div class="cart" style:--ms="{stateYard.cart}ms"><img src={cart} alt="" /></div>{/if}
@@ -151,9 +155,18 @@
 	.tile { position: absolute; inset: 1.5%; background-size: 800% 200%; }
 	.pop { animation: pop calc(520ms * var(--p)) cubic-bezier(0.3, 1.7, 0.5, 1) both; }
 	@keyframes pop { 0% { transform: scale(0.55); } 100% { transform: scale(1); } }
-	.strip { position: absolute; top: 0; width: 20%; height: 250%; background-size: 500% 100%; transform: translateY(-100%); animation: roll calc(720ms * var(--p)) calc(var(--d) * var(--p)) linear both; }
-	@keyframes roll { from { transform: translateY(-100%); } to { transform: translateY(42%); } }
-	.egg { position: absolute; left: 14%; top: 12%; width: 72%; height: 76%; object-fit: contain; transform-origin: 50% 100%; animation: drop calc(360ms * var(--p)) both; }
+	/* one reel of eggs at a time: straight through, or slower and slower until its eggs sit in their nests */
+	.lane { position: absolute; top: 0; bottom: 0; width: 20%; background: rgba(26, 8, 8, 0.45); }
+	.lane.slow { box-sizing: border-box; border: calc(var(--s) * 0.045) solid #ffce18; border-radius: calc(var(--s) * 0.1); background: rgba(255, 190, 40, 0.16); animation: lane 300ms 400ms ease-in-out infinite alternate both; }
+	@keyframes lane { from { opacity: 0.45; } to { opacity: 1; } }
+	.turn { position: absolute; top: 0; width: 20%; will-change: transform; animation: through var(--ms) linear both; }
+	.turn span { display: block; position: relative; }
+	@keyframes through { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+	.turn.slow { animation-name: creep; }
+	/* (fast, then braking, then the last nest's height at a crawl) */
+	@keyframes creep { 0% { transform: translateY(-100%); } 35% { transform: translateY(-30%); animation-timing-function: cubic-bezier(0.3, 0.7, 0.6, 0.86); } 60% { transform: translateY(-9%); animation-timing-function: cubic-bezier(0.4, 0.5, 0.6, 1); } 93% { transform: translateY(0.5%); animation-timing-function: ease-in-out; } 100% { transform: translateY(0); } }
+	.egg { position: absolute; left: 14%; top: 12%; width: 72%; height: 76%; object-fit: contain; transform-origin: 50% 100%; }
+	.egg.dropped { animation: drop calc(360ms * var(--p)) both; }
 	@keyframes drop { 0% { transform: translateY(-330%); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); } 62% { transform: translateY(0) scale(1.18, 0.78); } 80% { transform: translateY(-9%) scale(0.95, 1.06); } 100% { transform: none; } }
 	.shard { position: absolute; left: 30%; top: 30%; width: 40%; aspect-ratio: 1; background-size: 400% 200%; animation: fly calc(620ms * var(--p)) cubic-bezier(0.2, 0.6, 0.5, 1) both; }
 	@keyframes fly { 0% { transform: none; opacity: 1; } 55% { transform: translate(var(--x), var(--y)) rotate(calc(var(--r) * 0.6)); opacity: 1; } 100% { transform: translate(calc(var(--x) * 1.35), calc(var(--s) * 0.35)) rotate(var(--r)); opacity: 0; } }
@@ -193,7 +206,6 @@
 	.prize { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 4.2); height: calc(var(--s) * 1.47); margin: calc(var(--s) * -0.735) 0 0 calc(var(--s) * -2.1); background-size: 100% 300%; animation: prize 420ms cubic-bezier(0.3, 1.8, 0.5, 1) both; }
 	@keyframes prize { from { transform: scale(0.2) rotate(-14deg); } to { transform: rotate(-3deg); } }
 	/* the build-ups: the last spin, the last coin, the golden hen looking in */
-	.strip.long { animation-duration: calc(760ms * var(--p)); animation-iteration-count: 2; }
 	.thump { position: absolute; inset: 0; box-sizing: border-box; border: calc(var(--s) * 0.07) solid #ffce18; outline: calc(var(--s) * 0.025) solid #120a08; border-radius: calc(var(--s) * 0.12); animation: thump 280ms cubic-bezier(0.3, 0, 0.4, 1) infinite alternate; }
 	@keyframes thump { from { transform: scale(0.985); } to { transform: scale(1.02); } }
 	.call { position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap; font: 400 calc(var(--s) * 0.78) / 1 'Titan One', sans-serif; color: #ffce18; -webkit-text-stroke: calc(var(--s) * 0.17) #120a08; paint-order: stroke fill; animation: call 900ms both; }

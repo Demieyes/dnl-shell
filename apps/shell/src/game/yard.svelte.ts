@@ -1,4 +1,4 @@
-// Dice Yard's bonus (game.yard): hold and win with eggs. Each spin rolls the 20 nests; every egg that lands doubles the number on its
+// Dice Yard's bonus (game.yard): hold and win with eggs. Each spin turns one reel of eggs after another; every egg that lands doubles the number on its
 // nest (x2 up to x128). A wagon wheel may turn up with more spins, five golden eggs, or a doubling of every marked nest. When the spins
 // are gone a coin rolls on every marked nest and is paid times its number, smallest first. What the maths sends: yardStart, yardSpin,
 // yardWheel, yardCoins (maths/dice-yard/README.md). Drawn by shell/Yard.svelte; this file holds the state and the running order.
@@ -42,8 +42,9 @@ const nests = (): YardCell[] => Array.from({ length: REELS * ROWS }, (_, i) => (
 export const stateYard = $state({
 	on: false,
 	cells: nests(),
-	/** counts the spins: each one rolls the nests again */
-	roll: 0,
+	/** the reel that is turning (one at a time), what is on it from the top down (its last four come to rest on the nests), and whether it slows down because an egg of
+	 *  it stays (Dylan, 1 Jan 2027: "eggs being spinning in a single reel at a time and actually slow tease the eggs dropping in if they are actually going to land") */
+	reel: null as null | { index: number; key: number; ms: number; slow: boolean; items: boolean[] },
 	left: 0,
 	/** the "+1 spin" flash on the sign */
 	extra: 0,
@@ -94,29 +95,52 @@ export const sweat = () => {
 
 /** The board of nests, with the eggs that started the bonus already on it (called as the scene changes). */
 export const yardOpen = (start: BookEventOfType<'yardStart'>) => {
-	Object.assign(stateYard, { on: true, cells: nests(), roll: 0, extra: 0, wheel: null, paying: false, total: 0, last: null, focus: null, crop: false, cart: 0 });
+	Object.assign(stateYard, { on: true, cells: nests(), reel: null, extra: 0, wheel: null, paying: false, total: 0, last: null, focus: null, crop: false, cart: 0 });
 	for (const tile of start.tiles) mark(tile);
 	stateYard.left = start.spins;
 };
 export const yardClose = () => {
-	Object.assign(stateYard, { on: false, crop: false, cart: 0, focus: null });
+	Object.assign(stateYard, { on: false, reel: null, crop: false, cart: 0, focus: null });
 };
 /** Bumper Crop's board at once: every nest on the same number (a skipped or picked-up round). */
 export const yardFill = (mult: number) => {
-	Object.assign(stateYard, { on: true, crop: true, cart: 0, cells: nests(), roll: 0, extra: 0, wheel: null, paying: true, total: 0, last: null, focus: null, mult: 0 });
+	Object.assign(stateYard, { on: true, crop: true, cart: 0, cells: nests(), reel: null, extra: 0, wheel: null, paying: true, total: 0, last: null, focus: null, mult: 0 });
 	for (const nest of stateYard.cells) nest.mult = mult;
 };
 
-/** Eggs drop on their nests one after another, crack, and each doubles its nest. */
-const hatch = async (eggs: { reel: number; row: number; mult: number }[], golden: boolean, slowly = false) => {
+/** The five reels turn one after the other. One with nothing for the nests runs through quickly; one with an egg that stays slows down, in every turbo, until the
+ *  egg creeps into its nest. */
+const turnReels = async (eggs: { reel: number; row: number; mult: number }[], last: boolean) => {
+	for (let index = 0; index < REELS; index += 1) {
+		if (stateShell.skipping) break;
+		const landing = eggs.filter((egg) => egg.reel === index);
+		const slow = landing.length > 0;
+		const pace = stateShellDerived.pace();
+		const ms = slow ? (last ? 2100 : 1500) * (stateShell.hurry ? pace : Math.max(0.75, pace)) : (last ? 620 : 430) * pace;
+		const rest = Array.from({ length: ROWS }, (_, row) => landing.some((egg) => egg.row - 1 === row));
+		stateYard.reel = { index, key: (stateYard.reel?.key ?? 0) + 1, ms, slow, items: [...rest, ...Array.from({ length: slow ? 10 : 5 }, (_, i) => i === 1 || Math.random() < 0.62)] };
+		audio.fx('roll', 1 + 0.05 * index);
+		await beat(slow ? ms : ms * 0.72);
+		for (const egg of landing) {
+			Object.assign(cell(egg), { egg: 1, golden: false });
+			if (stateYard.last) stateYard.last.need = Math.max(0, stateYard.last.need - 1);
+		}
+		if (slow) {
+			audio.fx('eggland');
+			await beat(150 * pace);
+		}
+	}
+	stateYard.reel = null;
+};
+/** Eggs on their nests crack, and each doubles its nest. `golden`: the wheel's five drop in first. */
+const hatch = async (eggs: { reel: number; row: number; mult: number }[], golden: boolean) => {
 	const pace = stateShellDerived.pace();
-	for (const egg of eggs) {
+	for (const egg of golden ? eggs : []) {
 		Object.assign(cell(egg), { egg: 1, golden });
 		audio.fx('eggland');
-		if (stateYard.last) stateYard.last.need = Math.max(0, stateYard.last.need - 1);
-		await beat((slowly ? 520 : 110) * pace);
+		await beat(110 * pace);
 	}
-	await beat(330 * pace);
+	await beat((golden ? 330 : 120) * pace);
 	for (const egg of eggs) {
 		cell(egg).egg = 2;
 		mark(egg);
@@ -158,12 +182,8 @@ export const yardHandlers = {
 			calm = () => (hush?.(), settle(), stateShellDerived.endTeaseClip());
 			await beat(750 * stateShellDerived.pace());
 		}
-		stateYard.roll += 1;
-		audio.fx('roll');
-		stateShellDerived.cheer(0.08);
-		await beat((last ? 1750 : 880) * stateShellDerived.pace());
-		if (last && event.eggs.length < 2) calm();
-		if (event.eggs.length) await hatch(event.eggs, false, last);
+		await turnReels(event.eggs, last);
+		if (event.eggs.length) await hatch(event.eggs, false);
 		calm();
 		stateYard.last = null;
 		if (event.addedSpins) {

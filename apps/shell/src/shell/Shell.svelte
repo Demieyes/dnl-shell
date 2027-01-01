@@ -207,7 +207,7 @@
 		<div class="canvas" bind:this={canvasBox}><Game />{#if game.bonus.looks}<BonusLook layer="front" {rect} />{/if}</div>
 		{#if game.tease?.style === 'hay' && stateShell.screen === 'game'}<TeaseHay {rect} />{/if}
 		{#if game.yard && stateShell.screen === 'game'}<Yard {rect} portrait={layoutType === 'portrait'} />{/if}
-		{#if game.polish?.bigWins && stateShell.screen === 'game'}<WinPunch {rect} />{/if}
+		{#if game.polish?.bigWins && game.polish.throwCoins !== false && stateShell.screen === 'game'}<WinPunch {rect} />{/if}
 
 		{#if stateShell.screen === 'game'}
 			{#if game.road}<!-- the truck is his place (Road.svelte) -->
