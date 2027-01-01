@@ -74,3 +74,5 @@ In ChatGPT through Dylan's Chrome, at his request, one prompt at a time in the c
 - Launch pictures: source/tools/make_launch.py (own art only).
 - 31 Dec 2026, front end 6. Playing and filming front end 5 showed two more: the gauge stayed over the normal board after the bonus until the
   next spin, and the daylight board flashed for 0.4 s between the start card and the foam. Both fixed, both now in tools/check-keeps.mjs.
+- 31 Dec 2026, 22:45: SUBMITTED for approval on Dylan's yes (front v6, maths v2, Stake only, 7.5% Guaranteed; he accepted the terms).
+  Engine's AI review checklist worked through first, nothing to fix. Not played on a real phone before it went in.

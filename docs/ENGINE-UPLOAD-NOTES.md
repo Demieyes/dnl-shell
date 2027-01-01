@@ -149,3 +149,9 @@ stop before Publish / Start Approval for Dylan to confirm.
 - 32 files up, 213 unchanged. One Double Wash on Engine: she sprayed, it paid $160 and stayed picked at $250.
 - Her canvas player on Dylan's PC (RX 580), measured on Engine's own page: 1.4 ms a picture, 63 of 63 film frames shown, none dropped.
 - A minimised File Explorer cannot be reached in the background: full control was asked for, once, to bring it back.
+
+## 31 Dec 2026, night: Full Service submitted (front v6, maths v2)
+
+- Start Approval has five steps: Readiness, Distribution, Compliance, Details, Review. Distribution: tick Stake alone for 7.5%.
+- The details box takes Markdown. Engine's review prompt is at /docs-content/prompt.md (52 guidelines, three reviewers, under 2 stars = 3 days' wait).
+- The terms box on the last step is a licence agreement: Dylan's yes every time.
