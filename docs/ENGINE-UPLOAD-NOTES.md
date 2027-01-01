@@ -178,3 +178,7 @@ stop before Publish / Start Approval for Dylan to confirm.
   Engine's own pane on a phone is that short.
 - God of Dice front v5 (0.2.4) uploaded 31 Dec 2026 with maths v1: low symbols are A, K, Q, J, 10 dice, title films refilmed. 26 files changed, 209 unchanged. One spin: $0.50 won, adds up. Not submitted.
 - Dice Yard front v9 (0.8.1) uploaded 31 Dec 2026 with maths v3: the spin after a resumed bought bonus is charged as a plain spin. 5 files changed, 290 unchanged. One spin: $0.30 won, adds up. Not submitted.
+- God of Dice media, 31 Dec 2026: 19 stills (`games/god-of-dice/source/tools/make_store_art.py`), three films (`make_store_films.py`, trailer 41 s), both tiles saved on the Media page through Claude in Chrome. Films over 3.8 MB: parts
+  into a temporary input, joined in the page (SHA-256), a File set on the page's own input (3 thumbnail, 9 trailer, 10 vertical).
+- Dice Studios may have ONE review open until its first game is live: God of Dice in review blocks Dice Yard's resubmission (Dylan chose God of Dice first, Stake only, Guaranteed 7.5%).
+- The form was filled up to Review (v5, maths v1); the licence contract tick and Submit are Dylan's own. `film-game.mjs` froze the board in one upright film (recorder only; a live run on two phone sizes was right): look at every film.
