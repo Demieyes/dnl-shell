@@ -113,6 +113,11 @@
 			{#if stateYard.extra}{#key stateYard.extraKey}<span class="extra"><PaintedNumber text="+{stateYard.extra}" height="{size * 0.62}px" /></span>{/key}{/if}
 		</div>
 
+		{#if stateYard.coming}
+			{@const { at, ms } = stateYard.coming}
+			<i class="rumble"></i>
+			<div class="small" style:transform="translateX({(at ? at - 0.5 : -0.75) * size}px)" style:transition-duration="{ms}ms"><div class="bump"><img src={wheel} alt="" style:transform="rotate({at * 155}deg)" style:transition-duration="{ms}ms" /></div></div>
+		{/if}
 		{#if stateYard.last}
 			<i class="thump"></i>
 			{#key stateYard.last.need}<span class="call">{stateYard.last.need === 3 ? 'LAST SPIN!' : stateYard.last.need ? `${stateYard.last.need} MORE!` : 'YES!'}</span>{/key}
@@ -131,7 +136,7 @@
 
 		{#if stateYard.wheel}
 			<div class="shade"></div>
-			<div class="wheelbox" class:shown={stateYard.wheel.shown}>
+			<div class="wheelbox" class:shown={stateYard.wheel.shown} class:rolled={stateYard.wheel.rolled}>
 				<img class="wheel" src={wheel} alt="" style:--turn="{turn}deg" />
 				<svg class="peg" viewBox="0 0 40 44"><path d="M4 4 H36 L20 40 Z" /></svg>
 			</div>
@@ -199,6 +204,15 @@
 	@keyframes extra { 0% { transform: scale(0.2); opacity: 0; } 16% { transform: scale(1.2); opacity: 1; } 26%, 70% { transform: none; opacity: 1; } 100% { transform: translate(-60%, -10%) scale(0.3); opacity: 0; } }
 	.shade { position: absolute; inset: 0; background: #1a0808; opacity: 0.72; border-radius: calc(var(--s) * 0.06); }
 	.wheelbox { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 3.7); height: calc(var(--s) * 3.7); margin: calc(var(--s) * -1.85) 0 0 calc(var(--s) * -1.85); animation: wheelin 420ms cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+	/* the small wheel on the rail: it waits at the left, goes along with the reels, and jumps up big from the right end */
+	.small { position: absolute; z-index: 2; left: calc(var(--s) * -0.45); top: calc(100% - var(--s) * 0.42); width: calc(var(--s) * 0.9); height: calc(var(--s) * 0.9); transition: transform 0ms linear; animation: rollin 420ms ease-out both; }
+	.small img { display: block; width: 100%; height: 100%; transition: transform 0ms linear; filter: drop-shadow(0 0 calc(var(--s) * 0.09) #ffce18); }
+	.bump { animation: bump 170ms ease-in-out infinite alternate; }
+	@keyframes rollin { from { translate: -160% 0; } }
+	@keyframes bump { to { translate: 0 -5%; } }
+	.rumble { position: absolute; inset: 0; box-sizing: border-box; border: calc(var(--s) * 0.06) solid #ffce18; border-radius: calc(var(--s) * 0.1); animation: lane 260ms ease-in-out infinite alternate; }
+	.wheelbox.rolled { animation: wheelup 620ms cubic-bezier(0.3, 1.25, 0.5, 1) both; }
+	@keyframes wheelup { 0% { transform: translate(calc(var(--s) * 2), calc(var(--s) * 2.03)) scale(0.243) rotate(-120deg); } 30% { transform: translate(calc(var(--s) * 1.7), calc(var(--s) * 0.4)) scale(0.4) rotate(-60deg); } 100% { transform: none; } }
 	@keyframes wheelin { from { transform: translateX(-220%) rotate(-200deg); } to { transform: none; } }
 	.wheel { width: 100%; height: 100%; animation: wheel calc(2750ms * var(--slow)) calc(420ms * var(--slow)) cubic-bezier(0.2, 0.55, 0.12, 1) both; }
 	@keyframes wheel { from { transform: rotate(0); } to { transform: rotate(var(--turn)); } }

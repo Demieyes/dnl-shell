@@ -49,7 +49,10 @@ export const stateYard = $state({
 	/** the "+1 spin" flash on the sign */
 	extra: 0,
 	extraKey: 0,
-	wheel: null as null | { prize: YardPrize; key: number; shown: boolean },
+	/** this spin brings the wagon wheel: a small one rolls along the board's lower rail as the reels turn, and becomes the big one. Only ever shown when it really comes
+	 *  (Dylan, 1 Jan 2027: "there should be a indication so players can get excited"). `at`: how far it is, in reels; `ms`: how long it takes to get there */
+	coming: null as null | { at: number; ms: number },
+	wheel: null as null | { prize: YardPrize; key: number; shown: boolean; /** it rolled in along the rail */ rolled: boolean },
 	/** Hen Stampede, over the reels in the main game: the flock on its run, then the golden hen; and what she multiplies the win by */
 	run: null as null | { key: number; gold: boolean; ms: number },
 	mult: 0,
@@ -95,16 +98,16 @@ export const sweat = () => {
 
 /** The board of nests, with the eggs that started the bonus already on it (called as the scene changes). */
 export const yardOpen = (start: BookEventOfType<'yardStart'>) => {
-	Object.assign(stateYard, { on: true, cells: nests(), reel: null, extra: 0, wheel: null, paying: false, total: 0, last: null, focus: null, crop: false, cart: 0 });
+	Object.assign(stateYard, { on: true, cells: nests(), reel: null, coming: null, extra: 0, wheel: null, paying: false, total: 0, last: null, focus: null, crop: false, cart: 0 });
 	for (const tile of start.tiles) mark(tile);
 	stateYard.left = start.spins;
 };
 export const yardClose = () => {
-	Object.assign(stateYard, { on: false, reel: null, crop: false, cart: 0, focus: null });
+	Object.assign(stateYard, { on: false, reel: null, coming: null, crop: false, cart: 0, focus: null });
 };
 /** Bumper Crop's board at once: every nest on the same number (a skipped or picked-up round). */
 export const yardFill = (mult: number) => {
-	Object.assign(stateYard, { on: true, crop: true, cart: 0, cells: nests(), reel: null, extra: 0, wheel: null, paying: true, total: 0, last: null, focus: null, mult: 0 });
+	Object.assign(stateYard, { on: true, crop: true, cart: 0, cells: nests(), reel: null, coming: null, extra: 0, wheel: null, paying: true, total: 0, last: null, focus: null, mult: 0 });
 	for (const nest of stateYard.cells) nest.mult = mult;
 };
 
@@ -116,9 +119,10 @@ const turnReels = async (eggs: { reel: number; row: number; mult: number }[], la
 		const landing = eggs.filter((egg) => egg.reel === index);
 		const slow = landing.length > 0;
 		const pace = stateShellDerived.pace();
-		const ms = slow ? (last ? 2100 : 1500) * (stateShell.hurry ? pace : Math.max(0.75, pace)) : (last ? 620 : 430) * pace;
+		const ms = slow ? (last ? 2100 : 1500) * (stateShell.hurry ? pace : Math.max(0.75, pace)) : (last || stateYard.coming ? 620 : 430) * pace;
 		const rest = Array.from({ length: ROWS }, (_, row) => landing.some((egg) => egg.row - 1 === row));
 		stateYard.reel = { index, key: (stateYard.reel?.key ?? 0) + 1, ms, slow, items: [...rest, ...Array.from({ length: slow ? 10 : 5 }, (_, i) => i === 1 || Math.random() < 0.62)] };
+		if (stateYard.coming) stateYard.coming = { at: index + 1, ms: slow ? ms + 150 * pace : ms * 0.72 };
 		audio.fx('roll', 1 + 0.05 * index);
 		await beat(slow ? ms : ms * 0.72);
 		for (const egg of landing) {
@@ -161,7 +165,7 @@ export const yardHandlers = {
 		stateShell.hurry = false;
 		await beat(700);
 	},
-	yardSpin: async (event: BookEventOfType<'yardSpin'>) => {
+	yardSpin: async (event: BookEventOfType<'yardSpin'>, { bookEvents }: { bookEvents: BookEvent[] }) => {
 		// the RGS is told which spin the player has reached, so a reload carries on from it
 		recordBookEvent({ bookEvent: event });
 		if (stateShell.freeSpins) stateShell.freeSpins.current += 1;
@@ -175,12 +179,17 @@ export const yardHandlers = {
 		setLeft(event.spinsLeft - event.addedSpins);
 		// the last spin: everything holds its breath, the nests roll longer and the eggs come one by one (3 of them give another spin)
 		const last = event.spinsLeft - event.addedSpins === 0;
+		const wheel = bookEvents[bookEvents.findIndex((each) => each.index === event.index) + 1]?.type === 'yardWheel';
 		let calm = () => {};
-		if (last) {
-			stateYard.last = { need: EGGS_FOR_MORE };
+		if (wheel) {
+			stateYard.coming = { at: 0, ms: 0 };
+			audio.fx('barrow');
+		}
+		if (last || wheel) {
+			if (last) stateYard.last = { need: EGGS_FOR_MORE };
 			const [hush, settle] = [audio.fxLoop('tease'), sweat()];
 			calm = () => (hush?.(), settle(), stateShellDerived.endTeaseClip());
-			await beat(750 * stateShellDerived.pace());
+			await beat((last ? 750 : 420) * stateShellDerived.pace());
 		}
 		await turnReels(event.eggs, last);
 		if (event.eggs.length) await hatch(event.eggs, false);
@@ -197,13 +206,15 @@ export const yardHandlers = {
 	},
 	yardWheel: async (event: BookEventOfType<'yardWheel'>) => {
 		recordBookEvent({ bookEvent: event });
+		const rolled = Boolean(stateYard.coming);
+		stateYard.coming = null;
 		if (stateShell.skipping) {
 			event.tiles.forEach(mark);
 			setLeft(event.spinsLeft);
 			return;
 		}
 		stateShell.hurry = false;
-		stateYard.wheel = { prize: event.prize, key: (stateYard.wheel?.key ?? 0) + 1, shown: false };
+		stateYard.wheel = { prize: event.prize, key: (stateYard.wheel?.key ?? 0) + 1, shown: false, rolled };
 		const settle = sweat();
 		audio.fx('wheel');
 		await beat(3300 * Math.max(0.5, stateShellDerived.pace()));

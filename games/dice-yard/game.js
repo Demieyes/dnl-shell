@@ -12,7 +12,7 @@ export default {
 	id: 'dice-yard',
 	studio: 'dice-studios',
 	title: 'Dice Yard',
-	version: '0.10.0',
+	version: '0.10.1',
 
 	questionnaire: {
 		character: 'Farm Dad: a dad with a big white dice for a head, an orange jacket, a cream vest and a grumpy brown hen under his arm',
@@ -124,7 +124,7 @@ export default {
 		'The eggs that started the bonus mark their nests: x2 in the Egg Bonus, x4 in the Super Egg Bonus.',
 		'Every egg that lands on an empty nest marks it x2. Every egg that lands on a marked nest doubles it, up to x128. Nests keep their number until the bonus ends.',
 		'3 or more eggs on one egg spin give 1 extra spin. A bonus has at most 15 egg spins.',
-		'The wagon wheel can turn up between egg spins. It gives 2 more spins (40%), 5 golden eggs (35%) or doubles every marked nest (25%).',
+		'The wagon wheel can turn up between egg spins. When a small one rolls along under the reels, it is coming. It gives 2 more spins (40%), 5 golden eggs (35%) or doubles every marked nest (25%).',
 		'When the egg spins are over, a coin worth 0.5x to 100x the bet rolls on every marked nest. Each coin is paid times the number on its nest. Bronze coins are worth up to 1x, silver 2x or 4x, gold 10x or more.',
 		'Extra Eggs costs 3x the bet a spin and the bonuses land about five times as often.',
 		'Hen Stampede costs 50x the bet a spin and every spin wins. It stays on until you turn it off. When the reels stop, hens run over them and turn 3 to 12 symbols on reels 2, 3 and 4 into wilds, at least one on each of these reels. Then a golden hen may follow and multiply the whole win by x2, x3, x5 or x10. No bonus eggs land in this spin.',
