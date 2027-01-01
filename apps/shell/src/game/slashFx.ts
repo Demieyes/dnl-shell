@@ -82,7 +82,7 @@ const blade = (g: Graphics, a: Point, b: Point, wide: number, color: number) => 
 };
 
 const tick = (ticker: Ticker) => {
-	const dt = ticker.deltaMS;
+	const dt = ticker.elapsedMS;
 	for (const s of streaks) {
 		s.t += dt;
 		const k = s.t / s.ms;

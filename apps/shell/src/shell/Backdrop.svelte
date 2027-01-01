@@ -16,6 +16,9 @@
 	// The still stands in only if her clip is slow to come.
 	const clip = figure ? lively?.clips?.[figure] : undefined;
 	const clipUrl = clip ? fileUrl(`character/${clip}.${noAlphaVideo ? 'webp' : 'webm'}`) : undefined;
+	// (a game with no still of its own for the card: the standing picture its clips start from, until the clip runs; without it a browser
+	// that is slow to play, or will not, showed an empty rock: Ribbit Ronin, 1 Jan 2027)
+	const poster = assetUrl('character.poster');
 	let moving = $state(false);
 	let late = $state(false);
 	$effect(() => {
@@ -45,6 +48,7 @@
 	{:else if clipUrl}
 		<video class="figure film" class:left={lively?.left} class:upright class:moving src={clipUrl} autoplay loop muted playsinline preload="auto" onplaying={() => (moving = true)}></video>
 	{/if}
+	{#if clipUrl && !figureUrl && !noAlphaVideo && !moving && poster}<img class="figure film moving" class:left={lively?.left} class:upright src={poster} alt="" draggable="false" />{/if}
 	{#if figureUrl && (!clipUrl || (late && !moving && !noAlphaVideo))}<img class="figure" class:upright class:truck={Boolean(game.road)} src={figureUrl} style:right={upright ? undefined : lively?.figureRight} alt="" draggable="false" />{/if}
 	{#each motes as mote}
 		<i

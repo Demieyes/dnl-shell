@@ -168,3 +168,7 @@ stop before Publish / Start Approval for Dylan to confirm.
 - The Media page has a "Requested art" panel: 12 kinds, 4 needed. Each row's hidden file input follows its button ("Upload Background" ...); several files at once are taken
   (bonus buy art, symbols). Engine tags them by the row they came in by. Thumbnail and cover are made in the tile editor and Save puts them on the game at once.
 - Every item says "In review" until Engine has looked at it, and the panel's count went back to "4 needed, 0 of 12 added" with all 31 files in it: it may count only what has been reviewed.
+
+## 1 January 2027, night: Ribbit Ronin front v6, v7 and maths v3, not submitted
+- Free spins that build, faster spins, the frog's clips repaired (rule 28). v7: his still picture stands on the bonus card until his clip runs, and the cut keeps true time on a slow device.
+- With Claude's browser pane hidden the page is slowed right down, so clips that do not start and effects that lag there are not proof of a fault. They do show what a very slow device would.
