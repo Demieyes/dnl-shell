@@ -12,6 +12,7 @@
 	import { audio } from './audio';
 	import { diceStage } from '../game/diceStage.svelte';
 
+	const context = getContext();
 	// on a phone held upright (game.character.portrait) he stands smaller, bottom-left, between the board and the bar
 	// room: the free width beside the board on his side (px), so a seat can shrink to it instead of covering symbols
 	const { portrait = false, room = Infinity }: { portrait?: boolean; room?: number } = $props();
@@ -212,6 +213,30 @@
 			video.pause();
 			video.currentTime = 0;
 		}, 760);
+	// game.character.quiet: his rest film has big acts in it (polishing the egg, a yawn). While spins are going he only breathes: the film goes back to its
+	// start where an act would begin (the same pose, to the pixel), and an act already begun is finished a little quicker. They come back once the player has
+	// paused (Dylan, 1 Jan 2027: "Why is he moving with every spin"; Ribbit Ronin's quietMs, for plain clips).
+	$effect(() => {
+		const acts = game.character.quiet;
+		if (!acts || !idleVideo) return;
+		const video = idleVideo;
+		let frame = 0;
+		let busy = performance.now();
+		let hurried = false;
+		const step = (now: number) => {
+			frame = requestAnimationFrame(step);
+			if (untrack(() => !context.stateXstateDerived.isIdle() || stateShell.overlay)) busy = now;
+			const quiet = now - busy < 4000;
+			if (video.paused || video.seeking) return;
+			const at = video.currentTime;
+			if (quiet && acts.some(([from]) => at >= from && at < from + 0.12)) return void (video.currentTime = 0);
+			const acting = quiet && acts.some(([from, to]) => at >= from + 0.12 && at < to);
+			if (acting !== hurried && (video.playbackRate === 1 || hurried)) video.playbackRate = acting ? 1.35 : 1;
+			hurried = acting;
+		};
+		frame = requestAnimationFrame(step);
+		return () => cancelAnimationFrame(frame);
+	});
 	// hidden under another clip his rest clip stands still, and it starts from its first frame as he comes back to rest
 	$effect(() => {
 		if (!handOver || !idleVideo) return;
@@ -443,7 +468,6 @@
 	// a tap on him (game.character.tap): if he is standing idle between spins he plays a reaction
 	// (the tap goes on to the scene: his clip's empty box lies over part of the board on a phone, and kept every tap there
 	// from stopping the reels. Dylan, Cauldron Queen, Dec 2026)
-	const context = getContext();
 	const tap = () => {
 		if (!context.stateXstateDerived.isIdle()) return;
 		if (stateShell.characterClip === 'idle' && !stateShell.canStop && !stateShell.overlay) stateShell.characterClip = pastimes.length > 3 && Math.random() < 0.75 ? nextPastime() : 'win';

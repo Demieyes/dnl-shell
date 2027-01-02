@@ -8,10 +8,11 @@ const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
 await page.goto('http://localhost:3001/?rgs_url=local&sessionID=dev');
 await page.waitForSelector('.title .tap.on, .intro:not(.title)', { timeout: 120000 }); await page.waitForTimeout(1500);
 await page.locator('.intro').click({ force: true }); await page.waitForSelector('.hud .bar'); await page.waitForTimeout(9000);
+const { default: game } = await import(`../games/${process.env.DNL_GAME}/game.js`); await page.evaluate((q) => { window.__quiet = q; }, game.character.quiet ?? []);
 await page.evaluate(() => {
 	const L = (window.__calm = { clips: [], hops: 0 }); const own = Element.prototype.animate;
 	Element.prototype.animate = function (...a) { if (this.classList?.contains('character')) L.hops += 1; return own.apply(this, a); };
-	let was = 'idle'; const f = () => { const c = window.__dnl.stateShell.characterClip; if (c !== was && c !== 'idle') L.clips.push(c); was = c; requestAnimationFrame(f); }; f();
+	const acts = window.__quiet ?? []; let was = 'idle'; const f = () => { const v = [...document.querySelectorAll('.character video')].find((x) => x.src.includes('/idle')); if (v && window.__dnl.stateShell.characterClip === 'idle') { L.rest = (L.rest ?? 0) + 1; if (acts.some(([a, b]) => v.currentTime > a + 0.15 && v.currentTime < b)) L.act = (L.act ?? 0) + 1; } const c = window.__dnl.stateShell.characterClip; if (c !== was && c !== 'idle') L.clips.push(c); was = c; requestAnimationFrame(f); }; f();
 });
 let hopped = 0, acted = 0, dead = 0, bonus = 0; const all = {};
 for (let i = 0; i < N; i++) {
@@ -29,5 +30,6 @@ for (let i = 0; i < N; i++) {
 	if (r.spins === before) { i -= 1; continue; }
 	dead += 1; hopped += r.hops > 0 && !r.clips.length; acted += r.clips.length > 0; for (const c of r.clips) all[c] = (all[c] ?? 0) + 1;
 }
-const bad = hopped > 0 || acted > dead / 4;
+const r = await page.evaluate(() => window.__calm); const busy = Math.round((100 * (r.act ?? 0)) / (r.rest || 1)); console.log(`in a big act of his rest film ${busy}% of the time he rests`);
+const bad = busy > 15 || hopped > 0 || acted > dead / 4;
 console.log(`${dead} spins: he hopped on ${hopped}, played a clip on ${acted}`, JSON.stringify(all)); console.log('CALM', bad ? 'FAIL' : 'PASS'); await browser.close(); process.exit(bad ? 1 : 0);

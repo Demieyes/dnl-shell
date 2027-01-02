@@ -490,3 +490,4 @@ spins; characters who act with their face. They also found that their own measur
 - No hop of the character in code on a spin or a win, in any game (`polish.bigWins` had one). He rests; his filmed clips answer the bonus, a tease, a banner win and a run of dead spins. `node tools/check-calm.mjs`.
 - No pop inside a clip: `python3 tools/check-webm-clips.py <id>`; a gap the film cannot fill is eased with his own clean drawings (`tools/ease-pops.py`).
 - No soft glow on what moves. The dice's sheets go to the graphics card before the first spin (`game/liveSymbols.ts`).
+- Big acts in a rest film wait for a pause (`character.quiet`): half of Dice Dad's 16 s rest was acts, so every spin caught him in one. While spins are going he only breathes. iPhones play the breathing alone.

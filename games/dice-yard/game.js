@@ -12,7 +12,7 @@ export default {
 	id: 'dice-yard',
 	studio: 'dice-studios',
 	title: 'Dice Yard',
-	version: '0.10.3',
+	version: '0.10.4',
 
 	questionnaire: {
 		character: 'Farm Dad: a dad with a big white dice for a head, an orange jacket, a cream vest and a grumpy brown hen under his arm',
@@ -47,7 +47,7 @@ export default {
 
 	// six clips, as Goat (1 Jan 2027, Dylan): his rest is four quiet ones in a row (he breathes, polishes the egg, breathes, yawns)
 	// his clips: MiniMax H3 through Layer, keyed by source/tools/keyvid.py; every one starts and ends in the same pose
-	character: { side: 'right', scale: 0.84, gapFit: 2.15, shift: 0.01, canvas: [768, 1344], portrait: true, portraitScale: 1.36, portraitIn: 2.5, cut: true, clipMs: 5167, clipLengths: { bigwin: 4375, bonus: 4083, idle: 16333, letdown: 4500, tease: 4750, win: 4375 }, tap: true, handOver: true, clipRest, fullWinFrom: 500, clipZoom: { bonus: 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484 } },
+	character: { side: 'right', scale: 0.84, gapFit: 2.15, shift: 0.01, canvas: [768, 1344], portrait: true, portraitScale: 1.36, portraitIn: 2.5, cut: true, clipMs: 5167, clipLengths: { bigwin: 4375, bonus: 4083, idle: 16333, letdown: 4500, tease: 4750, win: 4375 }, tap: true, handOver: true, clipRest, quiet: [[3.67, 8.25], [12.08, 16.25]], fullWinFrom: 500, clipZoom: { bonus: 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484 } },
 	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, filmsWide: '21vw', filmsAspect: '5 / 4', heroRight: '-4vw', heroScale: 0.88 },
 	entrance: { style: 'barrow', barrow: 'decor/barrow.webp' },
 	cardScene: { filmHeight: '101vh', uprightHeight: '43vh', uprightStart: '35vh', glow: '#ffb347', bright: true, crisp: true, sign: 'decor/win-sign.webp', clips: { start: 'bonus', end: 'bigwin' }, uprightRight: '1vw' },
