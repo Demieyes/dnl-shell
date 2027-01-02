@@ -181,3 +181,15 @@ stop before Publish / Start Approval for Dylan to confirm.
 ## 2 January 2027: Seven Dead Husbands v1 (maths 1, front 1), a new game page, not submitted
 - Dylan's yes covered: create the page, put up a test version. Maths 15 files (333 MB) and front end 265 files from one page script, two helpers: about two minutes.
 - Played on Engine with test money: title, one spin, a bought Funeral; refreshed in free spin 2 of 10 and it came back on spin 2 with the same husband seated.
+
+## 2 Jan 2027: Seven Dead Husbands front v2 and all its media (not submitted)
+- Media: the ten plain rows took files set on their own hidden inputs; thumbnail and cover came from the tile editor.
+- New in the tile editor: it measures the background and warns under 40% brightness. `make_launch.py` `bright()` lifts it to
+  about 50% in the middle tones with the colour kept; the editor's own Lighten greys it.
+- The editor shrinks the foreground to about 80%: on 16:9 click it and drag a corner handle to the canvas corner, or a figure
+  cut at the picture's foot hangs in the air. Put the character in the middle square ("Foreground focus") and on 3:4 keep
+  everything that matters above the title (the top 58%).
+- Typing in the title fields: set the inputs' values with an input event; the width slider takes arrow keys.
+- After the tiles are saved the panel's heading can read "4 needed, 0 of 12 added" although no row is marked Needed and every row shows its art.
+- A file with the same name written over one in a helper's folder is served at once; a new name is not.
+- Found in the phone film: the max win's sign lay on the spin button in the bonus. Fixed, and `tools/check-banner.mjs` now measures it.

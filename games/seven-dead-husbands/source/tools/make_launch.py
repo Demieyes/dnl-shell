@@ -22,18 +22,22 @@ def jpg(c, n): c.convert('RGB').save(f'{OUT}SevenDeadHusbands-{n}.jpg', quality=
 def png(c, n): c.save(f'{OUT}SevenDeadHusbands-{n}.png'); print(n, c.size)
 empty = lambda s: Image.new('RGBA', s)
 # the lobby tile: she laughs under the green moon, her husbands round her
-jpg(scene('bonus.portrait', (1200, 1600), y=.06, zoom=1.12), 'Tile-BG')
+def bright(i, aim=.47):
+    """Engine's tile editor wants a background at 40% brightness or more: lifted in the middle tones, the colour kept rich (not its own grey Lighten)"""
+    a = np.asarray(i.convert('RGB'), float) / 255; L = np.array([.2126, .7152, .0722]); lo, hi = .2, 1
+    for _ in range(30): g = (lo + hi) / 2; lo, hi = (lo, g) if (a ** g @ L).mean() < aim else (g, hi)
+    b = a ** g; l = (b @ L)[..., None]; b = np.clip(l + (b - l) * 1.45, 0, 1); return Image.fromarray((np.clip((b - .5) * 1.08 + .52, 0, 1) * 255).astype('uint8'))
+jpg(bright(scene('bonus.portrait', (1200, 1600), y=.06, zoom=1.12)), 'Tile-BG')
 c = empty((1200, 1600))
-# (all seven; the lower quarter is left to the title that Engine's editor writes there)
-for n, h, x, y, t in ((6, 310, 150, 165, 7), (5, 310, 140, 500, -5), (2, 320, 150, 845, 6), (1, 310, 1050, 165, -7), (4, 310, 1060, 860, 5)): put(c, man(n, h), x, y, t)
-w = fit(pose['laugh'], h=2050); put(c, w, 590, 190 + w.height / 2)
-for n, h, x, y, t in ((7, 350, 175, 1200, -5), (3, 350, 1030, 1200, 6)): put(c, man(n, h), x, y, t)
+# (all seven in an arch round her; the lower two fifths are left to the title that Engine's editor writes there)
+w = fit(pose['laugh'], h=2000); put(c, w, 590, 265 + w.height / 2)
+for n, h, x, y, t in ((6, 290, 135, 190, 8), (3, 290, 425, 148, 3), (2, 290, 765, 148, -3), (1, 290, 1060, 190, -8), (5, 290, 130, 500, -4), (7, 290, 140, 810, -6), (4, 290, 1065, 825, 6)): put(c, man(n, h), x, y, t)
 c = c.crop((0, 0, 1200, 1600)); png(c, 'Tile-FG')
-jpg(scene('bonus', (1920, 1080)), 'Wide-BG')
+jpg(bright(scene('bonus', (1920, 1080))), 'Wide-BG')
 c = empty((1920, 1080))
-for n, h, x, y, t in ((5, 350, 1110, 250, 6), (3, 350, 1420, 210, 0), (2, 350, 1730, 250, -6)): put(c, man(n, h), x, y, t)
-w = fit(pose['laugh'], h=1330); put(c, w, 520, 70 + w.height / 2)
-for n, h, x, y, t in ((4, 360, 1785, 740, -6), (7, 380, 1040, 750, 6), (1, 380, 1540, 780, -3), (6, 400, 1290, 770, 2)): put(c, man(n, h), x, y, t)
+# (Engine's editor marks the middle square as the focus: she stands there, the seven to either side)
+for n, h, x, y, t in ((6, 340, 180, 215, 7), (3, 340, 505, 200, 3), (5, 340, 185, 600, -5), (2, 340, 1420, 215, -3), (1, 340, 1740, 215, -7), (7, 340, 1420, 610, 4), (4, 340, 1740, 615, 5)): put(c, man(n, h), x, y, t)
+w = fit(pose['laugh'], h=1450); put(c, w, 890, 60 + w.height / 2); c = c.crop((0, 0, 1920, 1080))
 png(c, 'Wide-FG')
 # one by one
 jpg(scene('base', (1920, 1080)), 'Background')
