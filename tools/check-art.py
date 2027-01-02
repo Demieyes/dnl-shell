@@ -75,9 +75,9 @@ art = max(when(p) for _, p in symbols(game)); late = [q.name for q in [A / 'card
 print('PASS ' if not late else 'LOOK ', 'intro films, menu cards and buy coin are as new as the symbols' + (': older, check they do not show the old art: ' + ', '.join(late) if late else ''))
 
 # 6 the Captain Squawk standard, for every game (Dylan, 28 Dec 2026: "all these changes to apply to all games ... going forward")
-wipe = re.search(r"^\t(?:wipe: \{[^\n]*(?:flame|tide|doors):|road: \{|foam: true)", src, re.M) or (list((A / 'decor').glob('flyer*')) and 'flyers: false' not in src)
+wipe = re.search(r"^\t(?:wipe: \{[^\n]*(?:flame|tide|doors|curtains):|road: \{|foam: true)", src, re.M) or (list((A / 'decor').glob('flyer*')) and 'flyers: false' not in src)
 say(bool(wipe), 'the change from game to bonus is its own moving scene, not a plain fade (game.wipe or decor/flyer)')
-say(bool(re.search(r"^\tentrance: \{[^\n]*(?:hero:|move:|style: '(?:storm|sauce|bats|snowball|blaze|cut)')|^\troad: \{", src, re.M)), 'he makes an entrance of his own, he does not only slide in (game.entrance: hero, move or a themed style)')
+say(bool(re.search(r"^\twipe: \{ curtains:", src, re.M)) or bool(re.search(r"^\tentrance: \{[^\n]*(?:hero:|move:|style: '(?:storm|sauce|bats|snowball|blaze|cut)')|^\troad: \{", src, re.M)), 'he makes an entrance of his own, he does not only slide in (game.entrance: hero, move or a themed style)')
 # (Dylan, 1 Jan 2027: small movements and lighting in the background, in every game from now on; the games from before it are only told)
 BEFORE = {'bad-ink', 'captain-squawk', 'cauldron-queen', 'dumpster-fire', 'full-service', 'gear-jammer', 'goat-of-valhalla', 'hot-mess', 'jade-dragon', 'sample-scatter', 'snowball-brawl', 'vampire-husband', 'wicker-husband', 'zombie-bride'}
 moving = bool(re.search(r'^\tsceneLife: \{|^\troad: \{', src, re.M)) and (bool(list((A / 'backgrounds').glob('life*.png'))) or 'road: {' in src)

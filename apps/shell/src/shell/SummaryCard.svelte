@@ -83,6 +83,7 @@
 	}
 
 	.painted { width: calc(112 * var(--c)); max-width: 88vw; height: auto; }
+	:global(.noglow) .painted { margin: calc(-8 * var(--c)) 0; }
 	h2 {
 		margin: 0;
 		font: 400 calc(12 * var(--c)) / 1 var(--words, 'Titan One'), sans-serif;

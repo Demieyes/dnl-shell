@@ -33,7 +33,10 @@ for (const name of ['', '.portrait']) {
 }
 
 const pays = symbolIds.filter((id) => /^[HL]\d|^W$|^S$/.test(id));
-const still = pays.filter((id) => !game.react?.[id] && !game.liveSymbols?.clips?.[id] && !game.board?.l2d);
+// (a live rig moves it: its own file, or one for each face a wild wears, each with a `win` clip inside)
+const rigs = (id) => (game.rigs?.symbols ?? []).filter((name) => name === id || new RegExp(`^${id}\\d+$`).test(name)).map((name) => path.join(assetsDir, 'rigs', `${name}.l2db`));
+const rigged = (id) => rigs(id).length > 0 && rigs(id).every((file) => fs.existsSync(file) && fs.readFileSync(file).includes('win'));
+const still = pays.filter((id) => !rigged(id) && !game.react?.[id] && !game.liveSymbols?.clips?.[id] && !game.board?.l2d);
 check('every symbol moves when it wins', !still.length, still.length ? `nothing for ${still.join(', ')}` : `${pays.length} symbols`);
 
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', woff2: 'font/woff2', woff: 'font/woff' };

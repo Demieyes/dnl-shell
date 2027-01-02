@@ -248,7 +248,7 @@
 
 	/* game.noGlow: big painted name, big numbers, and the two lines large enough to read on a phone */
 	.bold { --c: calc(min(84vw, 62vh, 680px) / 100); }
-	.bold .lettering { width: min(118%, 92vw); }
+	.bold .lettering { width: min(118%, 92vw); margin: calc(-18 * var(--c)) 0 calc(-17 * var(--c)); } /* (the name lies in the middle of a tall picture) */
 	.bold .row { margin-top: calc(4 * var(--c)); }
 	.bold .row img { width: calc(25 * var(--c)); margin: 0 calc(-0.5 * var(--c)); }
 	.bold .count { font-size: calc(13 * var(--c)); margin-top: calc(4 * var(--c)); -webkit-text-stroke: calc(2 * var(--c)) #0c0810; color: #fff; }

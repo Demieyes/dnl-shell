@@ -103,7 +103,7 @@ const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
 		symbolHeight: SYMBOL_SIZE,
 		initialSymbols: INITIAL_BOARD[reelIndex],
 		initialSymbolState: INITIAL_SYMBOL_STATE,
-		onReelStopping: () => audio.play('sfx.reelstop'),
+		onReelStopping: () => { if (!audio.fx('reeltick')) audio.play('sfx.reelstop'); },
 		onSymbolLand: () => onReelLand(reelIndex),
 	});
 

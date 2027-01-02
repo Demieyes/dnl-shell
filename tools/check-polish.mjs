@@ -29,7 +29,12 @@ fs.mkdirSync(out, { recursive: true });
 // ---- without the game running ---------------------------------------------------------------------------------
 const badge = +(fs.readFileSync(path.join(root, 'apps/shell/src/game/constants.ts'), 'utf8').match(/WILD_BADGE = ([\d.]+)/)?.[1] ?? 9);
 check('multiplier badge', badge <= 0.42, `${badge} of a symbol (limit 0.42)`);
-check('tease', Boolean(game.tease?.style), game.tease?.style ? `animated, '${game.tease.style}'` : 'the waiting reels have no animated tease (game.tease.style)');
+// (Dylan, 31 Dec 2026, for all games: "No tease animation for her or the reels". A game without one is right when its maths really never holds a reel back)
+const held = (() => { const dir = path.join(gameDir, 'dev-books'); return fs.existsSync(dir) ? fs.readdirSync(dir).some((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).some((b) => b.events.some((e) => e.type === 'reveal' && e.anticipation?.some((n) => n > 0)))) : true; })();
+const noTease = !game.tease?.style && !held;
+check('tease', Boolean(game.tease?.style) || noTease, game.tease?.style ? `animated, '${game.tease.style}'` : noTease ? 'none, and no reel is ever held back (Dylan: no teases)' : 'reels are held back with no animated tease (game.tease.style)');
+// a live rig (game.character.rig) acts on the cards itself: there is no film
+const rig = game.character?.rig; const rigFile = rig && fs.existsSync(path.join(assetsDir, 'rigs', `${rig.file}.l2db`));
 // a sharp scene behind the board (docs/STUDIO-RULES.md: "no blur unless asked"; Dylan on Full Service, 31 Dec 2026: "The background is incredibly blurry")
 check('background is sharp', !game.polish?.backgroundBlur, game.polish?.backgroundBlur ? `game.polish.backgroundBlur is ${game.polish.backgroundBlur}: take it out` : 'no blur over it');
 // (and it can draw: Full Service named the 'brew' tease for a day with neither of its pictures there, so nothing showed and this passed: Dylan, 31 Dec 2026)
@@ -40,13 +45,13 @@ if (teaseArt.length) check('the tease has its pictures', !noArt.length, noArt.le
 const mathFile = (name) => { try { return JSON.parse(fs.readFileSync(path.join(gameDir, 'math', name), 'utf8')); } catch { return undefined; } };
 const seen = mathFile('teases.json');
 const stale = seen && (seen.from !== (game.tease?.teaseAt?.base ?? null) || seen.maths !== (mathFile('mode_stats.json')?.base?.profitChance ?? null));
-check('how often it teases', Boolean(seen?.pass) && !stale, !seen ? 'never measured: tools/check-teases.py <id> <maths library>' : stale ? 'the maths or game.tease changed since it was measured: run tools/check-teases.py again' : seen.oneIn ? `1 spin in ${seen.oneIn}, 1 in ${seen.realOneIn} of them a bonus (wanted: 1 in 20 to 1 in 60)` : 'never');
+if (!noTease) check('how often it teases', Boolean(seen?.pass) && !stale, !seen ? 'never measured: tools/check-teases.py <id> <maths library>' : stale ? 'the maths or game.tease changed since it was measured: run tools/check-teases.py again' : seen.oneIn ? `1 spin in ${seen.oneIn}, 1 in ${seen.realOneIn} of them a bonus (wanted: 1 in 20 to 1 in 60)` : 'never');
 const labels = [game.titleScreen?.signs?.max, ...(game.titleScreen?.signs?.films ?? [])].filter(Boolean);
 const named = game.titleScreen?.films ? (game.intro?.callouts ?? []).filter((c) => c.video).length : 0;
 check('title labels', (game.titleScreen?.maxWin === false || Boolean(game.titleScreen?.signs?.max)) && (game.titleScreen?.signs?.films?.length ?? 0) >= named && labels.every((f) => fs.existsSync(path.join(assetsDir, f))), labels.length ? `painted: ${labels.join(', ')}` : 'outlined pills: paint them (game.titleScreen.signs, see games/cauldron-queen/source/tools/make_signs.py)');
 const clips = game.cardScene?.clips ?? {};
 const there = (clip) => clip && ['webm', 'webp'].every((kind) => fs.existsSync(path.join(assetsDir, 'character', `${clip}.${kind}`)));
-for (const card of ['start', 'end']) check(`${card === 'start' ? 'Free Spins' : 'Total Win'} card`, there(clips[card]), there(clips[card]) ? `she acts there (${clips[card]})` : 'a still picture: give it a filmed clip (game.cardScene.clips)');
+for (const card of ['start', 'end']) check(`${card === 'start' ? 'Free Spins' : 'Total Win'} card`, rigFile ? Boolean(rig.clips[clips[card]]) : there(clips[card]), rigFile || there(clips[card]) ? `she acts there (${clips[card]})` : 'a still picture: give it a filmed clip (game.cardScene.clips)');
 /** how tall she stands on the film itself, in pixels, and as a share of the clip as it is used */
 const filmed = async (clip) => {
 	// the film as it was shot: source/character/<clip>-green.mp4, or the game's own folder of films on another flat colour
@@ -102,6 +107,16 @@ const start = async (page, feature, book) => {
 const acts = async (page, card, label) => {
 	await page.waitForTimeout(2500);
 	const look = () => page.evaluate(() => { const v = document.querySelector('.backdrop video'); const i = document.querySelector('.backdrop img.film'); const r = (v ?? i)?.getBoundingClientRect(); return { time: v?.currentTime, picture: Boolean(i), h: r?.height ?? 0 }; });
+	if (rig) {
+		// her rig is a canvas: two pictures of where she stands, a moment apart, must differ, and she must fill a real part of it
+		const box = await page.evaluate(() => { const r = document.querySelector('.backdrop .rig canvas')?.getBoundingClientRect(); return r && { x: Math.max(0, r.x), y: Math.max(0, r.y), width: Math.min(innerWidth, r.right) - Math.max(0, r.x), height: Math.min(innerHeight, r.bottom) - Math.max(0, r.y), h: r.height }; });
+		if (!box) { check(`${label}: she moves on the ${card} card`, false, 'her rig is not on it'); return 0; }
+		const clip = { x: box.x, y: box.y, width: box.width, height: box.height }; const take = async () => sharp(await page.screenshot({ type: 'png', clip })).resize(120, 200, { fit: 'fill' }).removeAlpha().raw().toBuffer();
+		sheet.push(await page.screenshot({ type: 'png' })); const one = await take(); await page.waitForTimeout(900); const two = await take(); sheet.push(await page.screenshot({ type: 'png' }));
+		let n = 0; for (let i = 0; i < one.length; i += 3) if (Math.abs(one[i] - two[i]) + Math.abs(one[i + 1] - two[i + 1]) + Math.abs(one[i + 2] - two[i + 2]) > 40) n++;
+		check(`${label}: she moves on the ${card} card`, n / (one.length / 3) > 0.02, `her live rig: ${(n / (one.length / 3) * 100).toFixed(1)}% of her picture changed in a second`);
+		return box.h;
+	}
 	const a = await look(); sheet.push(await page.screenshot({ type: 'png' })); await page.waitForTimeout(900); const b = await look(); sheet.push(await page.screenshot({ type: 'png' }));
 	check(`${label}: she moves on the ${card} card`, a.picture || (a.time !== undefined && a.time !== b.time), a.time === undefined && !a.picture ? 'no film on it' : `film at ${a.time?.toFixed(1)} s, then ${b.time?.toFixed(1)} s`);
 	return b.h;
@@ -115,7 +130,7 @@ const title = async (page, label) => {
 	if (r.sign && r.films.length) check(`${label}: title sign clear of the films`, r.films.every((f) => f[1] < r.sign[2] || f[0] > r.sign[3] || f[2] > r.sign[1] - r.h * 0.01), 'no frame over it'); // (left of it, right of it, or below it)
 	if (r.tags.length) check(`${label}: title labels on the screen`, r.tags.every((t) => t[0] >= 0 && t[1] <= r.w && t[3] <= r.h && (t[3] <= r.bar || t[1] < r.barLeft || t[0] > r.barRight)), `${r.tags.length} labels`);
 };
-const sharpEnough = (label, clip, drawn) => { const size = sizes[clip]; if (!clip) return; check(`${label}: sharp`, Boolean(size) && (drawn * size.share) / size.px <= 1.35, size ? `drawn ${Math.round(drawn * size.share)} px tall from ${size.px} px of film, ${((drawn * size.share) / size.px).toFixed(2)} times (limit 1.35)` : `no film source/character/${clip.replace(/^hero-/, '')}-green.mp4 to measure`); };
+const sharpEnough = (label, clip, drawn) => { const size = sizes[clip]; if (!clip) return; if (rig) { const k = drawn / rig.frame[3]; check(`${label}: sharp`, k > 0 && k <= 1.35, `her rig is drawn at ${k.toFixed(2)} times its painted size (limit 1.35)`); return; } check(`${label}: sharp`, Boolean(size) && (drawn * size.share) / size.px <= 1.35, size ? `drawn ${Math.round(drawn * size.share)} px tall from ${size.px} px of film, ${((drawn * size.share) / size.px).toFixed(2)} times (limit 1.35)` : `no film source/character/${clip.replace(/^hero-/, '')}-green.mp4 to measure`); };
 
 for (const [label, W, H, phone] of [['desktop', 1920, 1080, false], ['phone', 390, 844, true]]) {
 	if (labels.length && phone) { const page = await browser.newPage({ viewport: { width: 820, height: 1180 } }); await title(page, 'tablet'); await page.close(); }
@@ -140,8 +155,8 @@ for (const [label, W, H, phone] of [['desktop', 1920, 1080, false], ['phone', 39
 		}
 		if (seen) check(`${label}: transition keeps its colour`, dull >= 0.4, `least colourful moment ${dull.toFixed(2)} (grey is 0, limit 0.4), ${seen} looks`);
 		// on to the total, then the next spin
-		await page.waitForSelector('.bonus-btn.skip', { timeout: 120000 });
-		for (let i = 0; i < 24 && !(await page.locator('button.card').count()); i++) { await page.waitForTimeout(2500); if (await page.evaluate(() => { const yes = [...document.querySelectorAll('button')].find((x) => x.offsetWidth && x.innerText.trim().toUpperCase() === 'SKIP'); if (yes) { yes.click(); return true; } document.querySelector('.bonus-btn.skip')?.click(); return false; })) break; }
+		await page.waitForSelector('.bonus-btn.skip, button.skip', { timeout: 120000 });
+		for (let i = 0; i < 24 && !(await page.locator('button.card').count()); i++) { await page.waitForTimeout(2500); if (await page.evaluate(() => { const yes = [...document.querySelectorAll('button')].find((x) => x.offsetWidth && x.innerText.trim().toUpperCase() === 'SKIP'); if (yes) { yes.click(); return true; } document.querySelector('.bonus-btn.skip, button.skip')?.click(); return false; })) break; }
 		await page.waitForSelector('button.card', { timeout: 180000 });
 		const e = await acts(page, 'Total Win', label); if (!phone) sharpEnough('Total Win card', clips.end, e);
 		await page.locator('button.card').click(); await page.waitForTimeout(6000);

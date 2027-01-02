@@ -13,7 +13,7 @@ def on(p, w, h, k=1.0, top=None):
 # the letters grow with the win: each title stands a little larger than the last
 for n, w in (('nice', .62), ('amazing', .84), ('epic', .9), ('mega', .94), ('insane', .97), ('max', 1)): wr(f'banners/{n}.png', on(trim(rd(f'Transparent/win-{n}.png')), 1400, 500, w))
 for n, f in (('coffins', 'feature-1'), ('road', 'feature-4'), ('lastcall', 'feature-5'), ('funeral', 'feature-7'), ('wake', 'feature-8'), ('will', 'feature-9'), ('funeral', 'tier-3'), ('wake', 'tier-4'), ('plot', 'tier-5'), ('total', 'total-win')):
-    p = trim(rd(f'Transparent/name-{n}.png')); wr(f'titles/{f}.png', size(p, 1000 / p.shape[1]))
+    p = trim(rd(f'Transparent/name-{n}.png')); wr(f'titles/{f}.png', on(p, 1000, 460 if f.startswith('tier') else 300))
 for f, t, w in (('sign-max', 'ui/sign-max.webp', 1000), ('tag-1', 'ui/tag-1.webp', 800), ('tag-2', 'ui/tag-2.webp', 800), ('sign-skip', 'ui/skip.webp', 640)):
     p = trim(rd(f'Transparent/{f}.png')); wr(t, size(p, w / p.shape[1]))
 # the number sheet, packed close, 200 high, every digit on one line

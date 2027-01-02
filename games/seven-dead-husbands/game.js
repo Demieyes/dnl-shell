@@ -77,6 +77,17 @@ export default {
 	// a spin that pays nothing is over in about 1.3 s, 0.6 on turbo and 0.4 on super turbo (tools/check-timing.mjs)
 	spin: { normal: { reelPaddingMultiplierNormal: 0.28, reelSpinDelay: 52, reelPreSpinSpeed: 3.4, reelSpinSpeed: 4.5 }, turbo: { reelPreSpinSpeed: 3.4, reelSpinSpeed: 3.4 }, super: { reelPreSpinSpeed: 2.8, reelSpinSpeed: 2.8 } },
 
+	// one small band plays the songs and every win (source/music, source/tools/make_sounds.py); one win or bonus sound at a time, over a lowered song
+	audio: {
+		fx: { reeltick: ['audio/reel-1', 'audio/reel-2', 'audio/reel-3'], multtick: 'audio/watch', M1: 'audio/toast', family: 'audio/family', bonusEnd: 'audio/bonus-end', winlow: 'audio/winlow', winover: 'audio/winover', countup: 'audio/countup', countupEnd: 'audio/countup-end',
+			'tier-nice': 'audio/tier-1', 'tier-amazing': 'audio/tier-2', 'tier-epic': 'audio/tier-3', 'tier-mega': 'audio/stinger-bigwin', 'tier-insane': 'audio/tier-5', 'tier-max': 'audio/stinger-maxwin' },
+		lane: ['sfx.win', 'winlow', 'winover', 'sfx.bonusland', 'sfx.bonustrigger', 'sfx.transition', 'family', 'bonusEnd', 'tier-nice', 'tier-amazing', 'tier-epic', 'tier-mega', 'tier-insane', 'tier-max'],
+		duck: { M1: 0.55, 'sfx.bonusland': 0.6, 'sfx.bonustrigger': 0.15, 'sfx.transition': 0.3, family: 0.15, bonusEnd: 0.1, 'sfx.win': 0.6, winover: 0.5, 'tier-nice': 0.1, 'tier-amazing': 0.1, 'tier-epic': 0.08, 'tier-mega': 0.08, 'tier-insane': 0.08, 'tier-max': 0.08 },
+		limiter: true, oneWin: true,
+		levels: { base: ['audio/music-base'], bonus: ['audio/music-bonus'] },
+		musicVolume: 0.5,
+	},
+
 	// six options chosen for this game, at its own prices
 	strictLadder: false,
 	features: [

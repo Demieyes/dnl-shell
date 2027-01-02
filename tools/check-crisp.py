@@ -129,7 +129,9 @@ def check(game):
         pass
     sheets = {os.path.basename(p).split('.')[0]: p for p in glob.glob(base + 'assets/symbols/live/*') if p.lower().endswith(('.webp', '.png'))}
     rigged = 'l2d' in cfg
-    missing = [n for n in names if n not in sheets]
+    # (a live rig of its own is an animation too: assets/rigs/<id>.l2db; a wild that wears several faces has one each)
+    rigs = {os.path.basename(p)[:-5] for p in glob.glob(base + 'assets/rigs/*.l2db')}
+    missing = [n for n in names if n not in sheets and n not in rigs and n + '1' not in rigs]
     rows.append(('ok' if not missing or rigged else 'FAIL', f'symbols with their own animation: {len(names) - len(missing)} of {len(names)}' + (' (rigged set)' if rigged else '') + (f'; none for {", ".join(missing)}' if missing and not rigged else '')))
     m = re.search(r'liveSymbols:\s*\{[^\n]*?cols:\s*(\d+)', cfg); cols = int(m.group(1)) if m else 6
     cutoff = []

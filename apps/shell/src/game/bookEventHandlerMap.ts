@@ -751,9 +751,10 @@ const own = next < 0 ? after : after.slice(0, next);
 			// Seven Dead Husbands: the seventh is seated, and every multiplier on the board doubles in front of you, one after another
 			whoAt = new Map();
 			if (!stateShell.skipping) { stateShellDerived.react('bigwin'); audio.fx('family'); stateShell.sign = game.familySign; await waitForTimeout(650 * stateShellDerived.pace()); }
+			let doubled = 0;
 			for (const wild of [...bookEvent.wilds].sort((a, b) => a.reel - b.reel || a.row - b.row)) {
 				const reelSymbol = stateGame.board[wild.reel]?.reelState.symbols[wild.row];
-				if (reelSymbol) { reelSymbol.rawSymbol = { name: 'W', wild: true, multiplier: wild.multiplier, who: wild.who }; if (!stateShell.skipping) reelSymbol.symbolState = 'land'; }
+				if (reelSymbol) { reelSymbol.rawSymbol = { name: 'W', wild: true, multiplier: wild.multiplier, who: wild.who }; if (!stateShell.skipping) { reelSymbol.symbolState = 'land'; audio.fx('multtick', 1 + 0.05 * doubled++); } }
 				if (!stateShell.skipping) await waitForTimeout(170 * stateShellDerived.pace());
 			}
 			if (!stateShell.skipping) await waitForTimeout(900 * stateShellDerived.pace());

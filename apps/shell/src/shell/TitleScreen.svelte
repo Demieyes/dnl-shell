@@ -433,7 +433,7 @@
 	.portrait .hero.left { right: auto; left: -8vw; }
 	.portrait:has(.hero.left) .films.column { left: auto; right: 3vw; }
 	.portrait .hero.cropped { bottom: 8vh; mask-image: linear-gradient(#000 86%, transparent 99%); }
-	.title.portrait:has(.hero.rigged) .films.column { top: 35vh; }
+	.title.portrait:has(.hero.rigged) .films.column { top: max(35vh, calc(3vh + 70 * var(--t))); }
 	/* (the live rig fills its box to the hat: on a phone she is kept below the sign) */
 	.title.portrait .hero.rigged { height: 50vh; bottom: 13vh; left: -14vw; }
 	.hero.flip { scale: -1 1; }
