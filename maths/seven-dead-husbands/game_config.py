@@ -73,9 +73,9 @@ class GameConfig(Config):
         def bonus(criteria, quota, coffins):
             return Distribution(criteria=criteria, quota=quota, conditions={"reel_weights": normal, "force_wincap": False, "force_freegame": True, "scatter_triggers": {coffins: 1}})
 
-        def wincap(quota):
+        def wincap(quota, coffins=4):  # (a bought Funeral stays a Funeral on its max win too: 3 coffins, 1 husband)
             return Distribution(criteria="wincap", quota=quota, win_criteria=self.wincap, conditions={
-                "reel_weights": {self.basegame_type: {"BR0": 1}, self.freegame_type: {"CR0": 1}}, "force_wincap": True, "force_freegame": True, "scatter_triggers": {4: 1}})
+                "reel_weights": {self.basegame_type: {"BR0": 1}, self.freegame_type: {"CR0": 1}}, "force_wincap": True, "force_freegame": True, "scatter_triggers": {coffins: 1}})
 
         def one_spin(quota):
             return [Distribution(criteria="wincap", quota=quota, win_criteria=self.wincap, conditions={
@@ -92,7 +92,7 @@ class GameConfig(Config):
             mode("base", 1.0, [wincap(0.001), bonus("royal", 0.01, 5), bonus("super", 0.03, 4), bonus("freegame", 0.12, 3), zero, basegame]),
             mode("boost", 3.0, [wincap(0.001), bonus("royal", 0.01, 5), bonus("super", 0.04, 4), bonus("freegame", 0.2, 3), zero, basegame]),
             mode("attack", 20.0, one_spin(0.001)),
-            mode("swarm", 100.0, [wincap(0.002), bonus("freegame", 0.998, 3)], feature=False, buy=True),
+            mode("swarm", 100.0, [wincap(0.002, 3), bonus("freegame", 0.998, 3)], feature=False, buy=True),
             mode("mystery", 200.0, [wincap(0.002), bonus("royal", 0.05, 5), bonus("super", 0.35, 4), bonus("freegame", 0.598, 3)], feature=False, buy=True),
             mode("super", 300.0, [wincap(0.002), bonus("super", 0.998, 4)], feature=False, buy=True),
             mode("spins", 500.0, one_spin(0.002)),

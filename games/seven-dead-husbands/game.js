@@ -20,7 +20,7 @@ export default {
 	palette: { primary: '#0f6b4a', secondary: '#f0b43c' },
 
 	// her gold and wood frame (source/tools/make_assets.py measures its window)
-	frameArt: { size: [1408, 958], window: [71, 74, 1265, 811] },
+	frameArt: { size: [1464, 1014], window: [99, 102, 1265, 811] },
 	frameDye: false,
 	placement: {
 		desktop: { x: 872, y: 400, scale: 0.95 },
@@ -71,9 +71,11 @@ export default {
 	familySign: 'ui/tag-2.webp',
 	winToss: ['L2', 'H1', 'L1', 'S'],
 	cardScene: { glow: '#f0b43c', bright: true, sharp: true, left: true, clips: { start: 'bigwin', end: 'win' } },
+	// the background lives quietly (source/scene-life.json): flames, lanterns, ivy, the clouds round the moon. No light halos
+	sceneLife: { wide: { glow: true, drift: true }, tall: { glow: true, drift: true }, bonusWide: { glow: true, drift: true }, bonusTall: { glow: true, drift: true } },
 	ambient: {},
 	// a spin that pays nothing is over in about 1.3 s, 0.6 on turbo and 0.4 on super turbo (tools/check-timing.mjs)
-	spin: { normal: { reelPaddingMultiplierNormal: 0.28, reelSpinDelay: 75, reelPreSpinSpeed: 3.4, reelSpinSpeed: 4.5 }, turbo: { reelPreSpinSpeed: 3.4, reelSpinSpeed: 3.4 }, super: { reelPreSpinSpeed: 2.8, reelSpinSpeed: 2.8 } },
+	spin: { normal: { reelPaddingMultiplierNormal: 0.28, reelSpinDelay: 52, reelPreSpinSpeed: 3.4, reelSpinSpeed: 4.5 }, turbo: { reelPreSpinSpeed: 3.4, reelSpinSpeed: 3.4 }, super: { reelPreSpinSpeed: 2.8, reelSpinSpeed: 2.8 } },
 
 	// six options chosen for this game, at its own prices
 	strictLadder: false,

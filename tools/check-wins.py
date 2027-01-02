@@ -16,6 +16,7 @@ game = sys.argv[1]
 library = sys.argv[2] if len(sys.argv) > 2 else None
 root = os.path.join(os.path.dirname(__file__), "..", "games", game)
 fails = []
+family = 'seven-dead-husbands' in game
 
 pays = {}
 for entry in json.load(open(os.path.join(root, "math", "config_fe.json")))["symbols"]:
@@ -31,7 +32,16 @@ for file in sorted(os.listdir(os.path.join(root, "dev-books"))):
     checked = 0
     for book in json.load(open(os.path.join(root, "dev-books", file))):
         washed = {}
+        seated = {}
         for event in book["events"]:
+            # Seven Dead Husbands: the husbands a win runs through add their multipliers together and multiply it. Read off the board the
+            # player sees: the reveal, her toast (`move`), and the doubling when all seven are seated.
+            if event["type"] == "reveal":
+                seated = {(r, c): s["multiplier"] for r, reel in enumerate(event["board"]) for c, s in enumerate(reel) if family and s.get("wild") and s.get("multiplier")}
+            if event["type"] == "move":
+                seated.update({(w["reel"], w["row"]): w["multiplier"] for w in event.get("wilds", []) if family})
+            if event["type"] == "stickyWilds" and event.get("family"):
+                seated.update({(w["reel"], w["row"]): w["multiplier"] for w in event["wilds"]})
             # Full Service: the multipliers of the washed reels a win runs through are added together and multiply it. Read from the
             # spin's own pressureWash event (what the player sees), not from the win's own figures.
             if event["type"] == "reveal":
@@ -56,6 +66,7 @@ for file in sorted(os.listdir(os.path.join(root, "dev-books"))):
                     if "lineIndex" in meta:  # a line win: the line's added-up wild multipliers
                         want = round(want * max(meta.get("multiplier", 1), 1))
                 want *= sum(mult for reel, mult in washed.items() if not scatter and reel < kind) or 1
+                want *= sum(seated.get((p["reel"], p["row"]), 0) for p in win.get("positions", [])) or 1
                 want = min(want, cap)  # one win never shows more than the round can pay
                 if abs(want - win["win"]) > 1:
                     fails.append(f"{mode} book {book['id']}: {win['symbol']} x{kind} paid {win['win']/100}x, rules say {want/100}x")

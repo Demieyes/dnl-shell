@@ -27,6 +27,6 @@ for d in [f'{TOOL}/subjects/widow/out/rig'] + sorted(glob.glob(f'{TOOL}/subjects
         n = 'widow' if b.endswith('widow.l2db') else os.path.basename(d); os.makedirs(G + 'rigs', exist_ok=True); shutil.copy(b, f'{G}rigs/{n}.l2db'); t = open(b.replace('.l2db', '.atlas')).read(); pages = [l for l in t.split('\n') if l.endswith('.png')]; assert len(pages) == 1, pages
         cv2.imwrite(f'{G}rigs/{n}.webp', cv2.imread(f'{d}/{pages[0]}', -1), [cv2.IMWRITE_WEBP_QUALITY, 94]); open(f'{G}rigs/{n}.atlas', 'w').write(t.replace(pages[0], n + '.webp'))
 # the frame, with its window measured
-f = trim(rd('UI/Reel-Frame-Transparent.png')); m = f[..., 3] < 20; cy, cx = f.shape[0] // 2, f.shape[1] // 2; run = lambda v, i: (i - int(np.argmin(v[:i + 1][::-1])) + 1, i + int(np.argmin(v[i:])))
+f = cv2.copyMakeBorder(trim(rd('UI/Reel-Frame-Transparent.png')), 28, 28, 28, 28, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0)); m = f[..., 3] < 20; cy, cx = f.shape[0] // 2, f.shape[1] // 2; run = lambda v, i: (i - int(np.argmin(v[:i + 1][::-1])) + 1, i + int(np.argmin(v[i:])))
 x0, x1 = run(m[cy], cx); y0, y1 = run(m[:, cx], cy); wr('frame/reels.png', f); print('frameArt: size', f.shape[1::-1], 'window', [x0, y0, x1 - x0, y1 - y0])
 wr('titles/logo.png', fit(trim(rd('UI/Logo-Transparent.png')), 1100, 1000)); w = rd('Character/Widow.png')
