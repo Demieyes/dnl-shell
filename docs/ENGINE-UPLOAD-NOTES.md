@@ -172,3 +172,8 @@ stop before Publish / Start Approval for Dylan to confirm.
 ## 1 January 2027, night: Ribbit Ronin front v6, v7 and maths v3, not submitted
 - Free spins that build, faster spins, the frog's clips repaired (rule 28). v7: his still picture stands on the bonus card until his clip runs, and the cut keeps true time on a slow device.
 - With Claude's browser pane hidden the page is slowed right down, so clips that do not start and effects that lag there are not proof of a fault. They do show what a very slow device would.
+
+## 1 January 2027, night: Ribbit Ronin submitted (front v8, maths v3)
+- v8: the studio crest on the bonus button. Submitted on Dylan's yes, licence terms included; Stake alone, 7.5%.
+- The trailer, vertical clip and other media still show the earlier swing and bonus button.
+- The approval page can be opened straight at /approval; afterwards it is /approval/thread.
