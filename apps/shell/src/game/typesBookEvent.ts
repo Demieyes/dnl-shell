@@ -127,7 +127,7 @@ type CoverUp = { index: number; type: 'coverUp'; covered: string[]; new: string[
 // Cauldron Queen's bonus: the multiplier every spot remembers; the next wild that lands there adds to it
 type Spots = { index: number; type: 'spots'; spots: (Position & { multiplier: number })[] };
 // Wicker Husband: every sticky wild on the board this spin; isNew marks those that just landed (or grew)
-type StickyWilds = { index: number; type: 'stickyWilds'; wilds: (Position & { multiplier: number; isNew: boolean })[] };
+type StickyWilds = { index: number; type: 'stickyWilds'; wilds: (Position & { multiplier: number; isNew: boolean; who?: number })[]; /** Seven Dead Husbands: the seventh is seated and every multiplier has doubled */ family?: boolean };
 // Cauldron Queen: the Cauldron brings every potion on the board up to the highest multiplier
 type CauldronSync = { index: number; type: 'cauldronSync'; cauldron: Position; multiplier: number; potions: Position[] };
 // one Brewing spin: the shelf after it, the ingredients that landed (who they boosted) and the Cauldron if one landed

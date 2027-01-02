@@ -140,6 +140,8 @@ export type GameDefinition = {
 		calm?: boolean;
 		/** her clips are played on one canvas from assets/character/film (shell/CharacterFilm.svelte); the see-through videos are the fallback */
 		film?: boolean;
+		/** she is a live LLM2D rig (shell/CharacterRig.svelte): assets/rigs/<file>, its clip for each thing the shell asks for, and the part of its picture to show */
+		rig?: { file: string; clips: Record<string, string>; frame: [number, number, number, number] };
 		/** the size of its pictures (one half of a clip), where it is not 720 x 1280 */
 		filmSize?: [number, number]; /** his small win is a whole move too (not a nod near his rest): one on top of it is cut to, not faded */ bigMoves?: boolean;
 		/** calm: what he plays when the game asks for a reaction, over the usual calm set (null: nothing) */
@@ -204,7 +206,7 @@ export type GameDefinition = {
 	/** bleed: a published game whose frame may run a little past a phone's edge, kept at the size it passed review with */
 	frameArt?: { size: [number, number]; window: [number, number, number, number]; bleed?: boolean };
 	/** The character's named moves (the maths' `move` event): move symbol -> its name card, colour and drawn effect */
-	moves?: Record<string, { name: string; color: string; effect: 'fire' | 'splash' | 'quake' | 'mow' | 'burp' | 'frogs' | 'broom' | 'claws' | 'goo' | 'poof';
+	moves?: Record<string, { name: string; color: string; effect: /** poison from her glass (game/toastFx.ts), no scene over the board */ 'toast' | 'fire' | 'splash' | 'quake' | 'mow' | 'burp' | 'frogs' | 'broom' | 'claws' | 'goo' | 'poof';
 		/** his own clip for it, character/<move>.webm + .webp: ms into it the move lands (the effect starts there) */
 		windMs?: number;
 		/** where on that clip's picture it comes from (his mouth, his cup), as fractions of its width and height */
@@ -249,6 +251,10 @@ export type GameDefinition = {
 		tease?: boolean; /** with tease: the board is also held two bonus symbols short, while the columns still to come outnumber the symbols still needed by at least this many (stateTumble heldFor) */ teaseEarly?: number; /** an exported LLM2D symbol set (src/l2d), ids = symbol names in lower case */ l2d?: string; l2dFit?: Record<string, [number, number, number]>; /** symbols drawn without their rig (new art, no rig yet) */ l2dSkip?: string[]; /** the rig is the symbol at rest, landing and in a small win only; the game's drawn sheets (liveSymbols) still play a big win, a trigger, a boost and a glance, and the shell keeps its own squash and win timing (rule 21) */ l2dRest?: boolean; /** a plate behind each symbol: symbol name -> image (opt-in) */ tiles?: Record<string, string>; /** tile size as a share of a cell (default 0.96) */ tileSize?: number; /** the plate a winning (lit) symbol shows instead */ tileLit?: string;
 		/** a smooth fire strip over the bonus symbol's own fire: `at` its bottom centre and `w` its width, in parts of the symbol */
 		scatterFire?: Strip & { at: [number, number]; w: number; /** follow a bone of the symbol's skeleton, so the fire grows and moves with it: bone-space bottom centre [x, y up] and width, in skeleton units */ bone?: { name: string; at: [number, number]; w: number } } };
+	/** symbols on live LLM2D rigs (game/rigs.ts): the rigs to load, and how wide a rig's picture is against a cell */
+	rigs?: { symbols: string[]; scale: number };
+	/** no soft glow anywhere: no halo behind a winner, no glowing edges (players on Ribbit Ronin, 1 Jan 2027) */
+	noGlow?: boolean;
 	/** how each symbol reacts when it wins, drawn in code (game/react.ts); a symbol with its own clip plays that instead */
 	react?: Record<string, import('./react').ReactKind>;
 	idle?: Record<string, 'tick' | 'tip' | 'bob' | 'beat' | 'flap' | 'rock' | 'breathe'>;

@@ -1,0 +1,4 @@
+import { mkdirSync, writeFileSync } from 'node:fs'; import { join } from 'node:path'; import { openHarness, bundlePage } from '../../tools/render/harness.ts';
+const [out, ids, list, cols, cell] = process.argv.slice(2); mkdirSync(out, { recursive: true }); const H = await openHarness({ '/own': join(import.meta.dirname, 'out') }); await H.page.addScriptTag({ content: await bundlePage('subjects/widow_symbols/film_page.ts') });
+await H.page.evaluate(([a, b, c]) => (window as any).W.start(a, b, c), [ids.split(','), +cols, +cell] as const); let k = 0;
+for (const p of list.split(',')) { const [n, s] = p.split(':'); await H.page.evaluate((n) => (window as any).W.play(n), n); for (let l = Math.round(+s * 60); l > 0; l -= 20) for (const f of await H.page.evaluate((m) => (window as any).W.frames(m, 1 / 60), Math.min(20, l))) writeFileSync(join(out, `${String(k++).padStart(5, '0')}.jpg`), Buffer.from(f, 'base64')); } console.log(k); await H.close();

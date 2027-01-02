@@ -17,6 +17,8 @@
 	import { liveFrames, liveMs, liveScale } from '../game/liveSymbols';
 	import { stateGame } from '../game/stateGame.svelte';
 	import { coinLabel, COIN_TEXT } from '../game/coins';
+	import RigSymbol from './RigSymbol.svelte';
+	import { rigFor } from '../game/rigs';
 	import PaintedAmount, { canPaint, paintedWidth } from './PaintedAmount.svelte';
 
 	type Props = { state: SymbolState; rawSymbol: RawSymbol; oncomplete?: () => void };
@@ -54,6 +56,19 @@
 	const clip = new Tween(-1);
 	const frame = $derived(shown && clip.current >= 0 ? shown[Math.min(shown.length - 1, Math.floor(clip.current))] : undefined);
 
+	// A live rig (game.rigs): its own win, landing and pastime, posed for every frame the screen shows
+	const rig = $derived(game.rigs ? rigFor(props.rawSymbol) : undefined);
+	let rigClip = $state('static');
+	const rigPlay = async (name: string, seconds: number, pace: number) => {
+		rigClip = 'static';
+		await Promise.resolve();
+		rigClip = name;
+		rigSpeed = 1 / Math.max(0.3, pace);
+		await new Promise((resolve) => setTimeout(resolve, seconds * 1000 * Math.max(0.3, pace)));
+		if (rigClip === name) rigClip = 'static';
+	};
+	let rigSpeed = $state(1);
+
 	// Without a clip each symbol still has a move of its own (game.react)
 	const reacts = $derived(frames ? undefined : game.react?.[props.rawSymbol.name]);
 	const act = new Tween(0, { duration: 0 });
@@ -66,6 +81,11 @@
 
 	const playWin = async () => {
 		const pace = stateShell.special && !stateShell.hurry ? 1 : stateShellDerived.pace();
+		if (rig) {
+			await rigPlay('win', 1.7, pace);
+			props.oncomplete?.();
+			return;
+		}
 		if (frames) {
 			second = false;
 			await clip.set(0, { duration: 0 });
@@ -98,6 +118,7 @@
 	// A coin (game.liveAtRest) plays its clip on its own now and then while it rests, and every coin on show
 	// flashes it at each of Squawk's grabs (stateGame.coinShine), just before it flies.
 	const shine = async (other = false) => {
+		if (rig) return void (rigClip === 'static' && rigPlay('pass', 2.4, 1));
 		if (!frames || clip.current >= 0) return;
 		second = other && Boolean(more);
 		await clip.set(0, { duration: 0 });
@@ -141,6 +162,11 @@
 	const bump = new Tween(0);
 	const swell = $derived((star ? 1.16 : 1) * (1 + (star ? 0.42 * pop.current : reacts ? 0 : frame ? 0.1 * pop.current : 0.14 * pop.current) + 0.16 * bump.current));
 	const playLand = async () => {
+		if (rig) {
+			await rigPlay('land', 0.5, stateShellDerived.pace());
+			if (props.state === 'land') props.oncomplete?.();
+			return;
+		}
 		// a symbol in game.liveOnLand plays its clip as it lands (Captain Squawk arriving on the reel)
 		if (game.liveOnLand?.includes(props.rawSymbol.name)) shine(props.rawSymbol.scatter);
 		if (props.rawSymbol.wild || props.rawSymbol.scatter) {
@@ -156,6 +182,13 @@
 	// a symbol that takes a cut one's place pops up in its cell (Ribbit Ronin)
 	const grown = new Tween(props.rawSymbol.popIn ? 0.25 : 1, { duration: 0 });
 	if (props.rawSymbol.popIn) grown.set(1, { duration: 260 * stateShellDerived.pace(), easing: backOut });
+
+	// Poisoned: it droops, goes small and is gone
+	const wilted = new Tween(0, { duration: 0 });
+	$effect(() => {
+		if (props.rawSymbol.wilt) wilted.set(1, { duration: 230 * stateShellDerived.pace(), easing: cubicOut });
+		else wilted.set(0, { duration: 0 });
+	});
 
 	// Burnt to a crisp by the goat's lightning: the symbol chars, shakes, shrinks and crumbles in embers.
 	const crisp = new Tween(0);
@@ -191,7 +224,7 @@
 <!-- (game.plates.size: the plate's share of the cell, 0.95 unless set) -->
 <!-- A soft halo behind a winning symbol, in place of a box around it. -->
 <!-- a living symbol carries its own glow in its clip -->
-{#if pop.current > 0 && !frames}
+{#if pop.current > 0 && !frames && !game.noGlow}
 	{#each [1.3, 1.2, 1.1, 1.0, 0.9, 0.8, 0.7] as size}
 		<Rectangle
 			anchor={0.5}
@@ -204,7 +237,7 @@
 	{/each}
 {/if}
 
-<Container scale={grown.current}>
+<Container scale={{ x: grown.current * (1 - wilted.current), y: grown.current * (1 - wilted.current) }} rotation={wilted.current * 0.5} y={wilted.current * SYMBOL_SIZE * 0.16}>
 <!-- the high symbols sit on a gold-rimmed plate so they out-rank the lows (game.plates); lows may have their own (game.plates.sets) -->
 <!-- always mounted, shown or hidden: a plate block mounted later (a bat or bonus cell turning into a high or low)
      was added on top of the symbol, so the symbol only showed faintly through it (Dylan, Vampire Husband, Dec 2026) -->
@@ -283,7 +316,11 @@
 	alpha={1 - Math.max(0, c - 0.55) / 0.45}
 >
 	<!-- both stay mounted: the clip's frame shows over the picture's place while it plays -->
+	{#if rig}
+		{#key rig}<RigSymbol data={rig} clip={rigClip} speed={rigSpeed} size={big * game.rigs!.scale} multiplier={props.rawSymbol.name === 'W' ? props.rawSymbol.multiplier : undefined} />{/key}
+	{:else}
 	<Sprite {key} anchor={0.5} width={big} height={big} alpha={frame ? 0 : 1} tint={char} />
+	{/if}
 	{#if frames}
 		<BaseSprite texture={frame ?? frames[0]} anchor={0.5} width={big * liveScale()} height={big * liveScale()} alpha={frame ? 1 : 0} />
 	{/if}
@@ -311,6 +348,8 @@
 		<!-- (in the lower right corner, whole inside its plate) -->
 		{@const label = `x${props.rawSymbol.multiplier}`}
 		<PaintedAmount text={label} x={SYMBOL_SIZE * (0.43 - paintedWidth(label) * 0.21)} y={SYMBOL_SIZE * 0.25} height={SYMBOL_SIZE * 0.42} />
+	{:else if rig}
+		<!-- (his multiplier is on his own plaque) -->
 	{:else if props.rawSymbol.multiplier && props.rawSymbol.multiplier > 1 && game.wildBadge}
 		<!-- game.wildBadge: the number on a bold round badge in the corner, where the spots show theirs (SpotMark.svelte) -->
 		{@const m = props.rawSymbol.multiplier}

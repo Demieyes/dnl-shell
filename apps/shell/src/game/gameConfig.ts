@@ -12,6 +12,8 @@ import type { FeatureDefinition } from './gameTypes';
 export type RawSymbol = {
 	name: string;
 	multiplier?: number;
+	/** Seven Dead Husbands: which of the seven this wild is (1 to 7). */
+	who?: number;
 	/** Captain Squawk: a gold coin's value, x the bet. */
 	prize?: number;
 	/** Captain Squawk: the parrot that grabs the coins. */
@@ -22,6 +24,8 @@ export type RawSymbol = {
 	hidden?: boolean;
 	/** Set by the shell while this cell's cut symbol falls away (slashFx.ts): the cell is empty until its new symbol comes in. */
 	sliced?: boolean;
+	/** Set by the shell: poisoned, this symbol wilts away (Seven Dead Husbands). */
+	wilt?: boolean;
 	/** Set by the shell: the symbol pops up in its cell. */
 	popIn?: boolean;
 	/** Ribbit Ronin's Golden Cut: this symbol carries its multiplier on a gold plate. */

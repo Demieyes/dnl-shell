@@ -20,7 +20,7 @@ export const moveClock: { /** true once the clip for this move can play through 
 /** Full Service: seconds into her spraying clip, for the water that comes out of it (Character.svelte) */
 export const sprayClock: { now?: () => number } = {};
 /** the character on one canvas (CharacterFilm.svelte): `away` is how many ms she still is from her standing pose, 0 when anything may begin */
-export const characterFilm: { on?: boolean; /** the film on now (for the studio's checks) */ name?: () => string; away?: () => number } = {};
+export const characterFilm: { on?: boolean; /** the film on now (for the studio's checks) */ name?: () => string; away?: () => number; /** where her glass is, in the window's pixels */ glass?: () => { x: number; y: number } } = {};
 /** his own clip for a named move (game.moves with `windMs`) */
 export type MoveClip = 'M1' | 'M2' | 'M3' | 'M4' | 'M5';
 

@@ -9,6 +9,7 @@
 	import { stateShell, stateShellDerived, characterThrow, clipClock, moveClock, sprayClock, isSpoken, type MoveClip } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
 	import CharacterFilm from './CharacterFilm.svelte';
+	import CharacterRig from './CharacterRig.svelte';
 	import { later, noAlphaVideo } from './preload';
 	import { audio } from './audio';
 
@@ -561,7 +562,8 @@
 		<div class="layer" class:hidden={inOutfit}><CharacterLlm2d onfail={() => (llm2d = false)} onready={() => (llm2dReady = true)} /></div>
 	{:else if film}
 		{#if !filmReady && poster}<img class="still" src={poster} alt="" draggable="false" />{/if}
-		<CharacterFilm onfail={() => (film = false)} onready={() => (filmReady = true)} />
+		{#if game.character.rig}<CharacterRig onfail={() => (film = false)} onready={() => (filmReady = true)} />
+		{:else}<CharacterFilm onfail={() => (film = false)} onready={() => (filmReady = true)} />{/if}
 	{:else if inOutfit}
 		<!-- the outfit above stands in -->
 	{:else if usePictures && picture}

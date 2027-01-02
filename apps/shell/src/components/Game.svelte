@@ -14,6 +14,7 @@
 	import TumbleBoard from './TumbleBoard.svelte';
 	import { game } from '../game/gameConfig';
 	import { preloadLiveSymbols } from '../game/liveSymbols';
+	import { preloadRigs } from '../game/rigs';
 
 	const context = getContext();
 
@@ -30,6 +31,7 @@
 
 	onMount(() => {
 		preloadLiveSymbols();
+		void preloadRigs();
 		const { unsubscribe } = gameActor.subscribe((snapshot) => {
 			context.stateXstate.value = snapshot.value;
 		});

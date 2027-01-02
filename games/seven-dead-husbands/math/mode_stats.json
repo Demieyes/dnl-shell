@@ -1,0 +1,44 @@
+{
+ "base": {
+  "profitChance": 0.07106733039742436,
+  "anyBonusOneIn": 302.2,
+  "maxWinOneIn": 2384364.7,
+  "rounds": 100000
+ },
+ "boost": {
+  "profitChance": 0.04704404426493903,
+  "anyBonusOneIn": 71.7,
+  "maxWinOneIn": 776753.6,
+  "rounds": 100000
+ },
+ "attack": {
+  "profitChance": 0.23719647121110163,
+  "anyBonusOneIn": null,
+  "maxWinOneIn": 83333.3,
+  "rounds": 100000
+ },
+ "swarm": {
+  "profitChance": 0.18163716723410234,
+  "anyBonusOneIn": 1.0,
+  "maxWinOneIn": 12229.5,
+  "rounds": 50000
+ },
+ "mystery": {
+  "profitChance": 0.18634448109331772,
+  "anyBonusOneIn": 1.0,
+  "maxWinOneIn": 5689.5,
+  "rounds": 50000
+ },
+ "super": {
+  "profitChance": 0.14579362346322164,
+  "anyBonusOneIn": 1.0,
+  "maxWinOneIn": 2876.8,
+  "rounds": 50000
+ },
+ "spins": {
+  "profitChance": 0.3171849349314477,
+  "anyBonusOneIn": null,
+  "maxWinOneIn": 1666.7,
+  "rounds": 50000
+ }
+}

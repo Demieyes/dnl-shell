@@ -36,6 +36,7 @@ import { stateRoad } from './road.svelte';
 import { potionFx, fxPalette } from './snowFx';
 import { washFx, type Jet } from './washFx';
 import { slashFx, slashLine } from './slashFx';
+import { toastFx } from './toastFx';
 import { getSymbolX } from './utils';
 import { SYMBOL_SIZE } from './constants';
 /** Cauldron Queen: where a cell's middle is on the board, its row counting the padding row as the reels do */
@@ -198,11 +199,25 @@ const findNozzle = (): Jet => {
 	return Object.values(spot).every(Number.isFinite) ? spot : beside;
 };
 
+/** her glass, in the board's own units (Seven Dead Husbands) */
+const glassSpot = () => {
+	const root = document.querySelector<HTMLElement>('.dnl');
+	const at = characterFilm.glass?.();
+	if (!root || !at) return { x: -0.4 * SYMBOL_SIZE, y: 1.6 * SYMBOL_SIZE };
+	const css = getComputedStyle(root);
+	const px = (name: string) => parseFloat(css.getPropertyValue(`--board-${name}`));
+	const box = root.getBoundingClientRect();
+	const unit = (stateGame.board.length * SYMBOL_SIZE) / px('width');
+	return { x: (at.x - box.left - px('left')) * unit, y: (at.y - box.top - px('top')) * unit };
+};
+
 /** Cauldron Queen: true while a Brewing spin is revealed */
 let brewing = false;
 /** Cauldron Queen: the potions kept for the Pouring spins */
-let pourPotions: { reel: number; row: number; multiplier: number }[] = [];
-const holdPotions = (potions: { reel: number; row: number; multiplier: number }[]) =>
+let pourPotions: { reel: number; row: number; multiplier: number; who?: number }[] = [];
+/** Seven Dead Husbands: who is where on the board about to be shown */
+let whoAt = new Map<string, number>();
+const holdPotions = (potions: { reel: number; row: number; multiplier: number; who?: number }[]) =>
 	(stateGame.heldPotions = potions.map((potion) => ({ id: `potion:${potion.reel}:${potion.row}`, ...potion })));
 
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
@@ -212,6 +227,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 		stateGame.gameType = bookEvent.gameType;
 		stateShell.spinWin = 0;
+		for (const [at, who] of whoAt) { const [reel, row] = at.split(':').map(Number); const cell = bookEvent.board[reel]?.[row] as RawSymbol | undefined; if (cell?.name === 'W') cell.who = who; }
+		whoAt = new Map();
 		// game.polish.spinZoom: the board pushes in as each spin's symbols arrive (free spins too)
 		// ... but never on a spin with one of his moves, and its tease does not push in either (Dylan, Dec 2026)
 		const after = bookEvents.slice(bookEvents.indexOf(bookEvent) + 1);
@@ -302,7 +319,7 @@ const own = next < 0 ? after : after.slice(0, next);
 		// Cauldron Queen: kept potions stand still over the spinning reels during Pouring
 		if (!brewing && pourPotions.length && bookEvent.gameType === 'freegame') holdPotions(pourPotions);
 		// the cells under them spin in empty, so no second potion slides past the still one
-		const kept = stateGame.heldPotions.map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
+		const kept = stateGame.heldPotions.map(({ reel, row, multiplier, who }) => ({ reel, row, multiplier, who }));
 		const spinBoard = kept.length ? bookEvent.board.map((reel) => reel.map((symbol) => ({ ...symbol }))) : bookEvent.board;
 		for (const potion of kept) if (spinBoard[potion.reel]?.[potion.row]) spinBoard[potion.reel][potion.row] = { name: UNDER_HELD };
 		const spinning = stateGameDerived.enhancedBoard.spin({
@@ -317,7 +334,7 @@ const own = next < 0 ? after : after.slice(0, next);
 		if (!stateShell.skipping && !(next < 0 ? after : after.slice(0, next)).some((event) => ['winInfo', 'move', 'freeSpinTrigger'].includes(event.type))) stateGame.settled += 1;
 		for (const potion of kept) {
 			const reelSymbol = stateGame.board[potion.reel]?.reelState.symbols[potion.row];
-			if (reelSymbol) reelSymbol.rawSymbol = { name: 'W', wild: true, multiplier: potion.multiplier };
+			if (reelSymbol) reelSymbol.rawSymbol = { name: 'W', wild: true, multiplier: potion.multiplier, who: potion.who };
 		}
 		stateGame.heldPotions = [];
 		// Cauldron Queen: potions that land on a main-game or Pouring spin splash in (kept ones are already there)
@@ -729,7 +746,20 @@ const own = next < 0 ? after : after.slice(0, next);
 	},
 	stickyWilds: async (bookEvent: BookEventOfType<'stickyWilds'>) => {
 		// Wicker Husband: the wilds already stuck stand still over the next spin's reels; new ones land with it
-		pourPotions = bookEvent.wilds.filter((wild) => !wild.isNew).map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
+		whoAt = new Map(bookEvent.wilds.flatMap((wild) => (wild.who ? [[`${wild.reel}:${wild.row}`, wild.who] as const] : [])));
+		if (bookEvent.family) {
+			// Seven Dead Husbands: the seventh is seated, and every multiplier on the board doubles in front of you, one after another
+			whoAt = new Map();
+			if (!stateShell.skipping) { stateShellDerived.react('bigwin'); audio.fx('family'); }
+			for (const wild of [...bookEvent.wilds].sort((a, b) => a.reel - b.reel || a.row - b.row)) {
+				const reelSymbol = stateGame.board[wild.reel]?.reelState.symbols[wild.row];
+				if (reelSymbol) { reelSymbol.rawSymbol = { name: 'W', wild: true, multiplier: wild.multiplier, who: wild.who }; if (!stateShell.skipping) reelSymbol.symbolState = 'land'; }
+				if (!stateShell.skipping) await waitForTimeout(170 * stateShellDerived.pace());
+			}
+			if (!stateShell.skipping) await waitForTimeout(420 * stateShellDerived.pace());
+			return;
+		}
+		pourPotions = bookEvent.wilds.filter((wild) => !wild.isNew).map(({ reel, row, multiplier, who }) => ({ reel, row, multiplier, who }));
 	},
 	spots: async (bookEvent: BookEventOfType<'spots'>) => {
 		// Cauldron Queen: the wilds of this spin leave their multipliers in their spots (components/SpotMark.svelte)
@@ -927,7 +957,7 @@ const own = next < 0 ? after : after.slice(0, next);
 			reelSymbol.rawSymbol = raw;
 			if (lively) reelSymbol.symbolState = 'land';
 		};
-		const wildOf = (wild: { multiplier: number }) => ({ name: 'W', wild: true, multiplier: wild.multiplier }) as RawSymbol;
+		const wildOf = (wild: { multiplier: number; who?: number }) => ({ name: 'W', wild: true, multiplier: wild.multiplier, who: wild.who }) as RawSymbol;
 		if (stateShell.skipping) {
 			for (const change of bookEvent.changes) turn(change, { name: change.name } as RawSymbol, false);
 			for (const wild of bookEvent.wilds) turn(wild, wildOf(wild), false);
@@ -953,10 +983,11 @@ const own = next < 0 ? after : after.slice(0, next);
 		const order = [...bookEvent.changes.map((change) => ({ ...change, raw: { name: change.name } as RawSymbol })), ...bookEvent.wilds.map((wild) => ({ ...wild, raw: wildOf(wild) }))].sort((a, b) =>
 			(b.reel - a.reel) * (game.character?.side === 'left' ? -1 : 1) || (rising ? b.row - a.row : a.row - b.row),
 		);
+		const poison = game.moves?.[bookEvent.move]?.effect === 'toast';
 		const cells = order.map(({ reel, row }) => ({ reel, row }));
 		const scene = { id: bookEvent.move, power: bookEvent.power, key: ++moveKey, from: bookEvent.from, cells };
 		const from = cellOf(bookEvent.from);
-		if (from) from.symbolState = 'land';
+		if (from && !poison) from.symbolState = 'land';
 		// a game with a sound for each move (game.audio.fx, by the move's symbol) stays quiet until the move lands
 		const ownSound = Boolean(game.audio?.fx?.[bookEvent.move]);
 		if (!ownSound) audio.play('sfx.bonusland');
@@ -969,9 +1000,9 @@ const own = next < 0 ? after : after.slice(0, next);
 				await waitForTimeout(40);
 			}
 		}
-		stateShell.move = { ...scene, phase: 'name' };
+		if (!poison) stateShell.move = { ...scene, phase: 'name' };
 		await wait(260); // he is already winding up while the name lands
-		stateShell.move = { ...scene, phase: 'wind' };
+		if (!poison) stateShell.move = { ...scene, phase: 'wind' };
 		const { windMs } = game.moves?.[bookEvent.move] ?? {};
 		stateShellDerived.react(windMs ? (bookEvent.move as MoveClip) : 'bigwin');
 		if (windMs) {
@@ -986,6 +1017,27 @@ const own = next < 0 ? after : after.slice(0, next);
 		} else await wait(850);
 		stateShell.hurry = own ? false : stateShell.hurry;
 		landed = true;
+		if (poison) {
+			// a drop for each, one after the other; it breaks, the symbol wilts, and the husband is there in its place
+			audio.fx(bookEvent.move);
+			await Promise.all(order.map(async (cell, i) => {
+				await wait(150 * i);
+				const reelSymbol = cellOf(cell);
+				const glass = glassSpot();
+				const [x, y] = cellAt(cell);
+				if (stateShell.skipping) return turn(cell, cell.raw, false);
+				await toastFx.throw(glass, { x, y }, SYMBOL_SIZE, 430 * quick);
+				if (stateShell.skipping) return turn(cell, cell.raw, false);
+				toastFx.splash({ x, y }, SYMBOL_SIZE, quick);
+				if (reelSymbol) reelSymbol.rawSymbol = { ...reelSymbol.rawSymbol, wilt: true };
+				await wait(240);
+				if (!audio.fx('husband')) audio.play('sfx.wildland');
+				turn(cell, { ...cell.raw, popIn: true });
+			}));
+			await wait(520);
+			if (own) stateShell.hurry = false;
+			return;
+		}
 		stateShell.move = { ...scene, phase: 'hit' };
 		if (!audio.fx(bookEvent.move)) audio.play('sfx.wildland');
 		await wait(MOVE_HIT.lead);
@@ -1141,7 +1193,7 @@ const own = next < 0 ? after : after.slice(0, next);
 		// Cauldron Queen: left during Pouring, so the kept potions and the POURING counter come back
 		// Wicker Husband: the sticky wilds already on the board when the player left are held there again
 		const stuck = findLast('stickyWilds');
-		if (stuck && trigger) pourPotions = stuck.wilds.map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
+		if (stuck && trigger) pourPotions = stuck.wilds.map(({ reel, row, multiplier, who }) => ({ reel, row, multiplier, who }));
 		const brewed = findLast('brewEnd');
 		if (brewed) {
 			pourPotions = brewed.potions.map(({ reel, row, multiplier }) => ({ reel, row, multiplier }));
