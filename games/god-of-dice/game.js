@@ -12,7 +12,7 @@ export default {
 	id: 'god-of-dice',
 	studio: 'dice-studios',
 	title: 'God of Dice',
-	version: '0.5.3',
+	version: '0.5.4',
 
 	questionnaire: {
 		character: 'The God of Dice: a tall man in a burnt orange coat with an ivory dice for a head, one glowing red pip for an eye, an amber dice floating over his palm',

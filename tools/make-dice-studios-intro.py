@@ -1,7 +1,7 @@
 """Dice Studios' intro film, still logo and menu mark, from the client's own animated logo (498 x 281 GIF, 28 Dec 2026).
 
   python3 tools/make-dice-studios-intro.py
-Takes the first 4 s of his animation, enlarges and sharpens it, and sets STUDIOS under it. When he sends a bigger
+Takes the first 4 s of his animation, redrawn four times as large (tools/upscale-dice-logo.py), and sets STUDIOS under it. When he sends a bigger
 file, save it as studios/dice-studios/brand/logo-animated.* and change SRC.
 """
 import glob, os, shutil, subprocess, tempfile
@@ -9,7 +9,7 @@ import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 from fontTools.ttLib import TTFont
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-d = os.path.join(root, 'studios/dice-studios'); SRC = os.path.join(d, 'brand/logo-animated.gif')
+d = os.path.join(root, 'studios/dice-studios'); SRC = os.path.join(d, 'brand/logo-animated-x4.mp4')
 tmp = tempfile.mkdtemp()
 subprocess.run(['ffmpeg', '-v', 'error', '-i', SRC, f'{tmp}/s%04d.png'], check=True)
 f = TTFont(glob.glob(os.path.join(root, 'node_modules/.pnpm/@fontsource+titan-one*/node_modules/@fontsource/titan-one/files/titan-one-latin-400-normal.woff2'))[0])
@@ -17,16 +17,7 @@ f.flavor = None; f.save(f'{tmp}/t.ttf'); font = ImageFont.truetype(f'{tmp}/t.ttf
 
 def big(n, w):
     im = cv2.imread(f'{tmp}/s{n:04d}.png'); h = round(im.shape[0] * w / im.shape[1])
-    im = cv2.resize(im, (w, h), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
-    soft = cv2.GaussianBlur(im, (0, 0), 4)
-    return np.clip(im + 1.3 * (im - soft), 0, 255)
-
-def clean(n, w):
-    """his small GIF made smooth: dots of its 256 colours and jagged steps out first, then enlarged and its edges drawn tight again"""
-    im = cv2.imread(f'{tmp}/s{n:04d}.png'); im = cv2.bilateralFilter(im, 5, 28, 1.6)
-    im = cv2.resize(im, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC).astype(np.float32); im = cv2.GaussianBlur(im, (0, 0), 2.6)
-    im = np.clip(im + 1.9 * (im - cv2.GaussianBlur(im, (0, 0), 5)), 0, 255)
-    return cv2.resize(im, (w, round(im.shape[0] * w / im.shape[1])), interpolation=cv2.INTER_AREA)
+    return cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
 
 def words():
     im = Image.new('RGBA', (900, 150)); dr = ImageDraw.Draw(im); x = 60
@@ -40,11 +31,12 @@ W = words()
 def put(fr, im, cx, cy, s):
     im = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); h, w = im.shape[:2]; x, y = int(cx - w / 2), int(cy - h / 2)
     a = im[..., 3:] / 255; fr[y:y + h, x:x + w] = fr[y:y + h, x:x + w] * (1 - a) + im[..., :3] * a
+FW, FH = 2560, 1440; K = FW / 1920   # large enough for sharp phone and desktop screens
 N = 135; SIZE = .56   # of the old, screen-filling size: enlarged 3.9 times it looked pixelated (Dylan, 1 Jan 2027)
 for i in range(N):
-    fr = np.zeros((1080, 1920, 3), np.float32); w = round(1920 * SIZE); b = clean(i + 6, w); h = b.shape[0]; x0, y0 = (1920 - w) // 2, 560 - h // 2; fr[y0:y0 + h, x0:x0 + w] = b
+    fr = np.zeros((FH, FW, 3), np.float32); w = round(FW * SIZE); b = big(i + 6, w); h = b.shape[0]; x0, y0 = (FW - w) // 2, round(560 * K) - h // 2; fr[y0:y0 + h, x0:x0 + w] = b
     p = min(1, max(0, (i - 76) / 10))
-    if p: put(fr, W, 960, 760, SIZE * max(.05, 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2))
+    if p: put(fr, W, 960 * K, 760 * K, K * SIZE * max(.05, 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2))
     fr *= 1 - max(0, (i - 122) / 12)
     cv2.imwrite(f'{tmp}/o{i:04d}.png', fr)
 os.makedirs(f'{d}/assets/titles', exist_ok=True)
