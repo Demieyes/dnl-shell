@@ -33,7 +33,7 @@
 		100% { transform: translateX(145%); }
 	}
 	.track { position: absolute; left: 50%; top: 50%; width: 0; height: 0; animation: travel var(--ms) linear both; }
-	.track img { position: absolute; width: 74vmin; translate: -50% -56%; animation: turn var(--ms) linear both; filter: drop-shadow(0 0 3vmin #ff7a1ab0); }
+	.track img { position: absolute; width: 74vmin; translate: -50% -56%; animation: turn var(--ms) linear both; }
 	.two { top: 82%; animation-delay: 130ms; }
 	.two img { width: 34vmin; animation-duration: calc(var(--ms) * 0.7); }
 	@keyframes travel {

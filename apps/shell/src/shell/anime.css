@@ -69,7 +69,7 @@
 .dnl[data-skin='anime'] .dlg .face::after { --bolt: radial-gradient(circle at 42% 38%, #ff9a8a 0 12%, #f01a14 26% 52%, #1c0719 56% 70%, transparent 72%); background: var(--bolt) 98% 1.8%, var(--bolt) 2% 98.2%; background-size: calc(var(--w) * 0.05) calc(var(--w) * 0.05); background-repeat: no-repeat; border-radius: 0; }
 .dnl[data-skin='anime'] .dlg .pic { border-radius: 0; inset: calc(var(--w) * 0.05); --cut: calc(var(--w) * 0.095); clip-path: var(--slash); box-shadow: none; }
 .dnl[data-skin='anime'] .dlg .face:not([data-at='0']) { background: linear-gradient(168deg, #7b6a76 0 50%, #5e4d5a 50.5%); }
-.dnl[data-skin='anime'] .dlg .face.lit { filter: drop-shadow(0 0 calc(var(--f) * 7) #ffd31a); }
+.dnl[data-skin='anime'] .dlg .face.lit { filter: drop-shadow(0 0 0 #ffd31a) drop-shadow(calc(var(--f) * 2) 0 0 #ffd31a) drop-shadow(calc(var(--f) * -2) 0 0 #ffd31a); }
 .dnl[data-skin='anime'] .dlg .name { width: 122%; left: -11%; }
 .dnl[data-skin='anime'] .dlg .tag > span { background: #1c0719; color: #fff3df; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); font-size: calc(var(--w) * 0.056); }
 .dnl[data-skin='anime'] .dlg .ticket { border-radius: 0; --cut: calc(var(--f) * 16); clip-path: var(--slash); background: linear-gradient(168deg, #fff3df 0 62%, #ffd9a0 62.3%); }

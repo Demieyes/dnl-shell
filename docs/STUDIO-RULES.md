@@ -485,3 +485,8 @@ spins; characters who act with their face. They also found that their own measur
 - **A clip that ends somewhere else gets a real move back** (a duck and a hop: captain-squawk key_soft.py), never a fade.
 - **The intro films are filmed again** when the board or its symbols change.
 - An older game goes through the whole of package-release before it is shown: Captain Squawk's max-win title lay across his face.
+
+## Dice Studios: he is calm (Dylan, 1 January 2027: "Why is he moving with every spin. Take what we have learned in the dnl studio and apply it here")
+- No hop of the character in code on a spin or a win, in any game (`polish.bigWins` had one). He rests; his filmed clips answer the bonus, a tease, a banner win and a run of dead spins. `node tools/check-calm.mjs`.
+- No pop inside a clip: `python3 tools/check-webm-clips.py <id>`; a gap the film cannot fill is eased with his own clean drawings (`tools/ease-pops.py`).
+- No soft glow on what moves. The dice's sheets go to the graphics card before the first spin (`game/liveSymbols.ts`).

@@ -31,7 +31,7 @@
 	});
 
 	onMount(() => {
-		preloadLiveSymbols();
+		preloadLiveSymbols(() => context.stateApp.pixiApplication?.renderer);
 		const { unsubscribe } = gameActor.subscribe((snapshot) => {
 			context.stateXstate.value = snapshot.value;
 		});

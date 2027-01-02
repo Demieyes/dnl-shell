@@ -206,7 +206,7 @@
 	.wheelbox { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 3.7); height: calc(var(--s) * 3.7); margin: calc(var(--s) * -1.85) 0 0 calc(var(--s) * -1.85); animation: wheelin 420ms cubic-bezier(0.3, 1.5, 0.5, 1) both; }
 	/* the small wheel on the rail: it waits at the left, goes along with the reels, and jumps up big from the right end */
 	.small { position: absolute; z-index: 2; left: calc(var(--s) * -0.45); top: calc(100% - var(--s) * 0.42); width: calc(var(--s) * 0.9); height: calc(var(--s) * 0.9); transition: transform 0ms linear; animation: rollin 420ms ease-out both; }
-	.small img { display: block; width: 100%; height: 100%; transition: transform 0ms linear; filter: drop-shadow(0 0 calc(var(--s) * 0.09) #ffce18); }
+	.small img { display: block; width: 100%; height: 100%; transition: transform 0ms linear; }
 	.bump { animation: bump 170ms ease-in-out infinite alternate; }
 	@keyframes rollin { from { translate: -160% 0; } }
 	@keyframes bump { to { translate: 0 -5%; } }
