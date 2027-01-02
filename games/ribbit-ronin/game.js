@@ -52,7 +52,7 @@ export default {
 	// the painted win numbers (source/tools/make_assets.py digits)
 	digits: { width: 3804, height: 200, glyphs: { 0: [4, 12, 154, 176], 1: [162, 12, 111, 176], 2: [277, 12, 135, 176], 3: [416, 12, 133, 176], 4: [553, 12, 136, 176], 5: [693, 12, 133, 176], 6: [830, 12, 150, 176], 7: [984, 12, 142, 176], 8: [1130, 12, 155, 176], 9: [1289, 12, 143, 176], '.': [1436, 117, 73, 71], ',': [1513, 116, 73, 83], '$': [1590, 12, 135, 176], '€': [1729, 12, 152, 176], '£': [1885, 12, 146, 176], '¥': [2035, 12, 158, 176], x: [2197, 21, 142, 158], '+': [2343, 21, 142, 158], A: [2489, 12, 128, 176], C: [2621, 12, 128, 176], M: [2753, 12, 128, 176], R: [2885, 12, 128, 176], S: [3017, 12, 123, 176], G: [3144, 12, 128, 176], U: [3276, 12, 128, 176], D: [3408, 12, 128, 176], T: [3540, 12, 128, 176], B: [3672, 12, 128, 176] } },
 	plates: { symbols: ['H1', 'H2', 'H3', 'H4'], fill: 0x4a1418, rim: 0xf0b43a, glow: 0x7a4310, size: 0.93 },
-	hud: { skin: 'viking', accent: '#f6b83a', buyCoin: true, skipAside: true, skipCoin: true, skipFace: 'ui/skip.webp' },
+	hud: { skin: 'viking', accent: '#f6b83a', buyCoin: true, buyFace: 'ui/dnl-emblem.webp', skipAside: true, skipCoin: true, skipFace: 'ui/skip.webp' },
 	titleScreen: { stand: 'decor/pad.webp', caps: 'symbol:W', films: true, filmsColumn: true, signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], drop: 11 } },
 	cardScene: { glow: '#f6b83a', bright: true, sharp: true, clips: { start: 'win', end: 'win' } },
 	// two painted doors shut, and he cuts them open: out of the title, into the free spins and back
