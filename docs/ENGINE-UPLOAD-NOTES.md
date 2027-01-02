@@ -177,3 +177,7 @@ stop before Publish / Start Approval for Dylan to confirm.
 - v8: the studio crest on the bonus button. Submitted on Dylan's yes, licence terms included; Stake alone, 7.5%.
 - The trailer, vertical clip and other media still show the earlier swing and bonus button.
 - The approval page can be opened straight at /approval; afterwards it is /approval/thread.
+
+## 2 January 2027: Seven Dead Husbands v1 (maths 1, front 1), a new game page, not submitted
+- Dylan's yes covered: create the page, put up a test version. Maths 15 files (333 MB) and front end 265 files from one page script, two helpers: about two minutes.
+- Played on Engine with test money: title, one spin, a bought Funeral; refreshed in free spin 2 of 10 and it came back on spin 2 with the same husband seated.
