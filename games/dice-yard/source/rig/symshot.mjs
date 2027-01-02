@@ -1,0 +1,3 @@
+import { chromium } from '/home/claude/demieyes/dnl-shell/node_modules/playwright/index.mjs'; import fs from 'node:fs';
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' }); const p = await b.newPage({ viewport: { width: 1800, height: 1800 } });
+for (const s of ['H1', 'L1', 'L3']) { fs.mkdirSync(`sympng/${s}`, { recursive: true }); for (const f of fs.readdirSync(`symsvg/${s}`).map((x) => x.slice(0, -4)).filter((f) => !process.argv[2] || f === process.argv[2])) { await p.setContent(`<style>body{margin:0}svg{display:block}</style>${fs.readFileSync(`symsvg/${s}/${f}.svg`)}`); await p.screenshot({ path: `sympng/${s}/${f}.png`, omitBackground: true }); } } await b.close();
