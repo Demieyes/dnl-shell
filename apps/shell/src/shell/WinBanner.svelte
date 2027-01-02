@@ -297,6 +297,8 @@
 	.banner.plain { background: none; }
 	.banner.plain::before { content: ''; position: absolute; left: var(--board-left); top: var(--board-top); width: var(--board-width); height: var(--board-height); background: rgba(4, 6, 8, 0.7); }
 	.banner.plain .inner { position: absolute; left: calc(var(--board-left) + var(--board-width) / 2); top: calc(var(--board-top) + var(--board-height) / 2); translate: -50% -50%; filter: none; width: max-content; margin: 0; }
+	/* the max win's own drop (made for the big show) never applies here: on a phone it pushed the sign onto the spin button */
+	.banner.plain .inner.max, :global(.dnl[data-layout='portrait']) .banner.plain .inner.max { margin: 0; }
 	.banner.plain .lettering, .banner.plain .lettering img { width: calc(var(--board-width) * 1.06); height: auto; }
 	.banner.plain .amount { margin-top: calc(var(--board-height) * -0.05); }
 

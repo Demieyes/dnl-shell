@@ -36,6 +36,7 @@ node tools/check-character.mjs <id>   the character is the same size at rest and
                                       every picture game.js names is there (the Buy coin was a plain disc for want of its file)
 node tools/check-tap.mjs                a finger anywhere on the board reaches the reels, on three phone shapes
 node tools/check-roll.mjs               turning reels stop on the round's own symbols at any frame rate (board.roll games)
+node tools/check-banner.mjs "<bonus>" <max win book>   the big-win signs stay on the board and off the spin button, every screen size
 node tools/check-skip.mjs <id>        one tap stops a bonus spin at once (walking wilds included)
 python3 tools/review/style.py <id>    drawn like the games that passed (thick dark outlines), not like the rejected ones; then look at
                                       release/<id>/style-contact.jpg, and at the character beside Trash Alley's and Goat's
