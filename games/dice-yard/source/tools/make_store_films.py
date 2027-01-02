@@ -4,7 +4,7 @@
 #   node $T st "Hen Stampede" 32527 1 12.5 0 0 1280 720 
 #   SKIP=4 WAIT_FOR=.coin.rolling node $T pay "Super Egg Bonus" 47606 0 13 0 0 1280 720 
 #   WAIT_FOR=.cart node $T vert "Bumper Crop" 26531 0 17 0 0 720 1280 720 1280 
-#   node $T bonus "Super Egg Bonus" 47606 0.5 18.5 0 0 1280 720 
+#   node $T bonus "Super Egg Bonus" 47606 0.5 24.5 0 0 1280 720 
 import subprocess
 A='../demieyes/dnl-shell/games/dice-yard/assets/audio/';F=24;X=0.3
 def build(out,parts,size,crf,sounds=None,music=None,rate='6M'):
@@ -27,7 +27,7 @@ def build(out,parts,size,crf,sounds=None,music=None,rate='6M'):
     cmd=['ffmpeg','-v','error','-y',*inp,'-filter_complex',';'.join(fc),'-map',f'[{last}]']+(['-map','[aud]','-c:a','aac','-b:a','160k'] if music else ['-an'])+['-c:v','libx264','-preset','medium','-crf',str(crf),'-maxrate',rate,'-bufsize','12M','-pix_fmt','yuv420p','-r',str(F),'-movflags','+faststart',out]
     subprocess.run(cmd,check=True); print(out,round(total,2),[round(s,2) for s in starts])
 B='music-base.mp3';N='music-bonus.mp3'
-build('Dice-Yard-Trailer.mp4',[('../film5/card.png',0,44),('st',36,252),('bonus',70,392),('pay',0,308),('crop',0,456),('../film/card.png',0,64)],'1920:1080',19,
-  [('stinger-bigwin.mp3',1,166,.8),('sfx-bonustrigger.mp3',2,122,.8),('sfx-transition.mp3',2,192,.8),('stinger-bigwin.mp3',3,250,.8),('barrow.mp3',4,0,.9),('stinger-bigwin.mp3',4,322,.9)],[(B,0,1),(N,2,3),(B,4,5)],'3400k')
-build('Dice-Yard-Vertical.mp4',[('vert',0,408),('../film5/cardv.png',0,52)],'1080:1920',19,[('barrow.mp3',0,0,.9),('stinger-bigwin.mp3',0,320,.9)],[(B,0,1)],'4M')
-build('Dice-Yard-Animated-Thumbnail.mp4',[('st',36,244)],'1920:1080',19,rate='5M')
+build('Dice-Yard-Trailer-V20.mp4',[('../film5/card.png',0,44),('st',36,252),('bonus',60,236),('bonus',300,560),('pay',60,308),('crop',0,440),('../film/card.png',0,64)],'1920:1080',19,
+  [('stinger-bigwin.mp3',1,178,.8),('sfx-bonustrigger.mp3',2,142,.8),('sfx-transition.mp3',2,212,.8),('barrow.mp3',3,300,.8),('stinger-bigwin.mp3',4,252,.8),('barrow.mp3',5,0,.9),('stinger-bigwin.mp3',5,224,.9)],[(B,0,1),(N,2,4),(B,5,6)],'3400k')
+build('Dice-Yard-Vertical-V20.mp4',[('vert',0,408),('../film5/cardv.png',0,52)],'1080:1920',19,[('barrow.mp3',0,0,.9),('stinger-bigwin.mp3',0,332,.9)],[(B,0,1)],'4M')
+build('Dice-Yard-Animated-Thumbnail-V20.mp4',[('st',36,244)],'1920:1080',19,rate='5M')
