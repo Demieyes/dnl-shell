@@ -51,6 +51,8 @@ const recipe = (file) => {
 	if (/^character\/.*\.webm$/.test(file)) return { main: ['vp9-1280-49', 'webm', vp9(1280, 49)], phone: ['vp9-800-46', 'webm', vp9(800, 46)] };
 	if (/^character\/.*\.webp$/.test(file)) return { main: ['webp66', 'webp', moving(66)] };
 	if (/^cards\/.*\.mp4$/.test(file)) return { main: ['h264-768-28', 'mp4', h264(768, 28)], phone: ['h264-480-28', 'mp4', h264(480, 28)] };
+	// the studio's logo film: flat colour and hard edges, stretched to some 2000 px even on a phone, so it stays large and nearly lossless
+	if (file === 'titles/studio-intro.mp4') return { main: ['copy', 'mp4', async (input, out) => fs.copyFileSync(input, out)], phone: ['h264-1920-17', 'mp4', h264(1920, 17)] };
 	if (/\.mp4$/.test(file)) return { main: ['h264-1920-26', 'mp4', h264(1920, 26)], phone: ['h264-1280-28', 'mp4', h264(1280, 28)] };
 	return {};
 };
