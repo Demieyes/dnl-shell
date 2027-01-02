@@ -140,6 +140,8 @@ export type GameDefinition = {
 		calm?: boolean;
 		/** her clips are played on one canvas from assets/character/film (shell/CharacterFilm.svelte); the see-through videos are the fallback */
 		film?: boolean;
+		/** the size of its pictures (one half of a clip), where it is not 720 x 1280 */
+		filmSize?: [number, number]; /** his small win is a whole move too (not a nod near his rest): one on top of it is cut to, not faded */ bigMoves?: boolean;
 		/** calm: what he plays when the game asks for a reaction, over the usual calm set (null: nothing) */
 		calmPlays?: Partial<Record<'win' | 'bonus' | 'bigwin' | 'max' | 'letdown' | 'tease' | 'smallwin', string | null>>;
 		/** calm: how much of the resting clip, from its start, is only breathing; she stays in it when something is coming for her to do */

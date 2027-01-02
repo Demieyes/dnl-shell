@@ -39,6 +39,7 @@ export default {
 		duck: { 'sfx.bonusland': 0.6, 'sfx.transition': 0.25, 'sfx.bonustrigger': 0.15, 'stinger.bigwin': 0.12, 'stinger.maxwin': 0.12, petrol: 0.45, flood: 0.4 },
 	},
 
+	labelFont: 'Titan One',
 	logoWide: 396,
 	palette: { primary: '#d3261a', secondary: '#ffc933' },
 
@@ -85,8 +86,16 @@ export default {
 	wipe: { tide: 'decor/rider.png', tones: [{ back: '#ffb03a', mid: '#f4602a', front: '#d8301f', dark: '#aa1c17', ink: '#2b0708', foam: '#ffe6a6' }, { back: '#ff7a2a', mid: '#c4243f', front: '#821a4c', dark: '#5f123f', ink: '#22061c', foam: '#ffc27a' }] },
 	// the painted win numbers (source/tools/make_digits.py)
 	digits: { width: 3065, height: 150, glyphs: { 0: [4, 23, 112, 125], 1: [120, 21, 77, 123], 2: [201, 19, 98, 124], 3: [303, 22, 99, 125], 4: [406, 23, 99, 122], 5: [509, 21, 97, 125], 6: [610, 21, 105, 125], 7: [719, 22, 93, 123], 8: [816, 19, 103, 125], 9: [923, 21, 103, 125], '.': [1030, 89, 53, 56], ',': [1087, 77, 52, 67], x: [1143, 35, 115, 109], '+': [1262, 49, 88, 94], '$': [1354, 11, 102, 139], '€': [1460, 26, 104, 124], '£': [1568, 13, 100, 134], '¥': [1672, 22, 114, 124], A: [1790, 21, 119, 123], C: [1913, 24, 104, 125], X: [2021, 23, 116, 124], M: [2141, 23, 129, 122], R: [2274, 19, 116, 126], S: [2394, 20, 104, 125], G: [2502, 22, 105, 124], U: [2611, 22, 109, 123], D: [2724, 20, 114, 125], T: [2842, 22, 105, 124], B: [2951, 24, 110, 124] } },
-	hud: { accent: '#ffc933', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'heat'], tones: ['#200806', '#4a1711', '#e0301a', '#ffb347'] } },
+	hud: { skin: 'viking', accent: '#ffc933', skipCoin: true, buyCoin: true, buyFace: 'ui/dnl-emblem.webp', deck: { title: ['Pick your', 'heat'], tones: ['#200806', '#4a1711', '#e0301a', '#ffb347'] } },
 	polish: { stillCamera: true, spinZoom: false, smallWin: true, anticipation: true, livingBoard: true, litCharacter: true },
+	// the painting moves (tools/make-scene-life.py, source/scene-life.json; rule 26)
+	sceneLife: {
+		title: true,
+		wide: { glow: true, drift: true, water: 0.595, swings: [[0.022, 0.33, 0.075, 0.27]], fires: [[0.765, 0.745, 0.085]], lights: [[0.266, 0.03, 0.06], [0.358, 0.08, 0.06], [0.445, 0.105, 0.05], [0.689, 0.09, 0.055], [0.745, 0.075, 0.055], [0.271, 0.127, 0.045], [0.347, 0.177, 0.045], [0.182, 0.172, 0.09]] },
+		tall: { glow: true, drift: true, water: 0.585, fires: [[0.88, 0.722, 0.045]], lights: [[0.07, 0.147, 0.03], [0.215, 0.163, 0.03], [0.375, 0.172, 0.03], [0.515, 0.174, 0.03], [0.655, 0.17, 0.03], [0.795, 0.162, 0.03], [0.935, 0.147, 0.03], [0.085, 0.34, 0.05]] },
+		bonusWide: { glow: true, drift: true, water: 0.6, swings: [[0.022, 0.33, 0.075, 0.27]], flies: 8, fires: [[0.762, 0.75, 0.3], [0.065, 0.725, 0.09], [0.13, 0.875, 0.08]], lights: [[0.266, 0.03, 0.06], [0.358, 0.08, 0.06], [0.445, 0.105, 0.05], [0.689, 0.09, 0.055], [0.745, 0.075, 0.055], [0.271, 0.127, 0.045], [0.347, 0.177, 0.045], [0.182, 0.172, 0.09]] },
+		bonusTall: { glow: true, drift: true, water: 0.59, flies: 6, fires: [[0.88, 0.735, 0.19], [0.055, 0.845, 0.04]], lights: [[0.07, 0.147, 0.03], [0.215, 0.163, 0.03], [0.375, 0.172, 0.03], [0.515, 0.174, 0.03], [0.655, 0.17, 0.03], [0.795, 0.162, 0.03], [0.935, 0.147, 0.03], [0.085, 0.34, 0.05]] },
+	},
 
 	intro: {
 		volatility: 5,

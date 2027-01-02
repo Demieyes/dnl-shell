@@ -37,16 +37,16 @@ export default {
 	moves: {
 		M1: { name: 'Grill Flare', color: '#ff8a1e', effect: 'fire', windMs: 1458, source: [0.87, 0.33] },
 		M2: { name: 'Cup Toss', color: '#ffc94d', effect: 'splash', windMs: 1333, source: [0.88, 0.36] },
-		M3: { name: 'Belly Flop', color: '#e0a060', effect: 'quake', windMs: 1500, source: [0.5, 0.9] },
-		M4: { name: 'Lawn Mower', color: '#7ddc4a', effect: 'mow', windMs: 1625, source: [0.9, 0.35] },
-		M5: { name: 'Beer Burp', color: '#d3ec5a', effect: 'burp', windMs: 1208, source: [0.79, 0.4] },
+		M3: { name: 'Belly Flop', color: '#e0a060', effect: 'quake', windMs: 1479, source: [0.5, 0.9] },
+		M4: { name: 'Lawn Mower', color: '#7ddc4a', effect: 'mow', windMs: 1583, source: [0.9, 0.35] },
+		M5: { name: 'Beer Burp', color: '#d3ec5a', effect: 'burp', windMs: 1229, source: [0.79, 0.4] },
 	},
 
 	// he stands on the left, turned to the board (studio rule: the mascot always faces it)
-	character: { side: 'left', handOver: true, cropped: true, scale: 0.76, inset: -0.1, canvas: [720, 1280], portrait: true, portraitScale: 1.45, clipMs: 2250, tap: true,
+	character: { side: 'left', handOver: true, film: true, filmSize: [832, 1480], cropped: true, scale: 0.988, inset: 0.038, canvas: [936, 1664], portrait: true, portraitScale: 1.88, clipMs: 2250, tap: true,
 		// what he does while the reels turn and when left alone: a swig from his cup, a lean-in look at the reels (both cut from
 		// his own films, source/tools/key_moves.py BEATS)
-		extras: ['idle2', 'idle3'], spinBeats: ['idle3', 'idle2'], clipShift: { tease: -0.16 }, clipZoom: { M2: 1.29, M3: 1.29, win: 1.29, bigwin: 1.29, bonus: 1.29, tease: 1.29 }, clipLengths: { idle2: 1750, idle3: 1710, win: 2000, bigwin: 3950, bonus: 3660, letdown: 3410, M1: 3410, M2: 3160, M3: 3830, M4: 3330, M5: 3700 } },
+		extras: ['idle2', 'idle3'], spinBeats: ['idle3', 'idle2'], clipLengths: { idle2: 2229, idle3: 2458, win: 2688, bigwin: 4354, bonus: 4083, letdown: 3083, M1: 3479, M2: 3396, M3: 3729, M4: 3417, M5: 3979 } },
 
 	// one sound per move, picked by Dylan by ear (Dec 2026); the music is slow blues in both, so the moves stand out, and dips under them
 	audio: {
@@ -93,7 +93,7 @@ export default {
 	// the change from game to bonus: a wave of beer rises over the screen with the cooler riding its crest, the scene changes
 	// behind it, and it drains away (shell/Tide.svelte; painted waves for painted art). Amber by day, darker at dusk.
 	wipe: { tide: 'decor/rider.png', painted: true, tones: [{ back: '#ffd772', mid: '#f4a92c', front: '#d47d14', dark: '#9c540c', ink: '#3a1c05', foam: '#fff6d6' }, { back: '#ffb45a', mid: '#dc7420', front: '#a84c12', dark: '#702e0a', ink: '#2a1004', foam: '#ffe6b0' }] },
-	hud: { accent: '#ffc933', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Backyard', 'menu'], tones: ['#1c1006', '#43280f', '#d9561a', '#ffc65a'], frame: ['#f6d489', '#dba24a', '#a8671f'] } },
+	hud: { accent: '#ffc933', skipCoin: true, buyCoin: true, buyFace: 'ui/dnl-emblem.webp', deck: { title: ['Backyard', 'menu'], tones: ['#1c1006', '#43280f', '#d9561a', '#ffc65a'], frame: ['#f6d489', '#dba24a', '#a8671f'] } },
 	// signs: the three labels are cedar boards from his yard, painted in code (source/tools/make_signs.py), not outlined pills
 	titleScreen: { films: true, filmsColumn: true, signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'] } },
 	// the bonus's start and total cards keep the yard in view and he acts on them (his own filmed laugh and his cheer)

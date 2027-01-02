@@ -516,3 +516,16 @@ spins; characters who act with their face. They also found that their own measur
 
 ## Sounds, 1 January 2027
 - **Dylan on our own sound kit's effects: they all sound the same.** Effects are made with ElevenLabs Sound Effects through Layer (price first, his yes for the amount), cut and levelled by the game's `make_sounds.py`; a sound heard often (a sword cut) has several takes, and the same one never plays twice running.
+
+## Rule 29: one game at a time, and not the same game again (2 Jan 2027)
+Dylan, after Ribbit Ronin failed: "That ui is worse." (the inked bar: outlines, gold trim, sunk boxes, orange button; taken out again) and "Lets take a
+step back". A comparison of every live game followed; he chose its direction.
+- The next game looks like Vampire Bride and Voodoo Doll's league: large bare symbols with no plates, 20 to 24 on the board, a plain frame, a calm board,
+  one striking full-length lead character, six bonus options chosen for that game. Everything new, nothing copied from them.
+- Not the shared ten-mode price list or the nine-card menu.
+- The bar is the shell's own black bar, as on Voodoo Doll and Vampire Bride (Dylan, 1 Jan 2027: "No keep it black").
+- One game is worked on at a time. Our own checks find faults; they do not say a game is good enough. His eye decides that.
+- The lead is animated with LLM2D (same message: "use llm2d, for animation. Lets master that."). What makes a rig good is drawn before the rigging: one
+  picture with both arms clear of the body, then the same picture without head and arms (the whole body painted underneath), then each face as an edit of
+  the same picture with nothing else moved. All on one canvas, so nothing has to be lined up by guess.
+- Maths aims at 96.5%, not at the 96.7% ceiling: Dylan's checker (2 Jan 2027) reads Full Service's three priciest modes a hair over the line.

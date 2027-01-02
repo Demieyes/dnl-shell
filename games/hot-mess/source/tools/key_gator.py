@@ -16,6 +16,15 @@ def puff(q):  # (max) the steam from his ears thins out as it leaves him, in a r
     y, x = np.mgrid[0:H, 0:W].astype(np.float32); far = 1 - s(np.clip((np.hypot(x - W / 2, (y - 660) * 1.15) - 215) / 205, 0, 1))
     c = q[..., :3].astype(np.float32); hi = c.max(2); grey = np.clip((.42 - (hi - c.min(2)) / np.maximum(hi, 1)) / .12, 0, 1) * (np.arange(H) < .47 * H)[:, None]
     grey = cv2.GaussianBlur(cv2.morphologyEx(grey, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)), (7, 7), 0); q[..., 3] = (q[..., 3] * (1 - grey * (1 - far))).astype(np.uint8); return q
+def crumbs(q):  # (bigwin, max) grey dots and broken rings of steam left hanging in the air, joined to nothing: off (1 Jan 2027)
+    n, lab, st, _ = cv2.connectedComponentsWithStats((q[..., 3] > 14).astype(np.uint8)); big = 1 + int(np.argmax(st[1:, 4])) if n > 1 else 0
+    c = q[..., :3].astype(np.float32); hi = c.max(2); pale = (hi - c.min(2)) / np.maximum(hi, 1) < .4
+    for i in range(1, n):
+        x, y, w, h, area = st[i]
+        if i == big or area > 9000: continue
+        z = (slice(y, y + h), slice(x, x + w)); m = lab[z] == i
+        if pale[z][m].mean() > .55: q[z][m] = 0
+    return q
 def key(f, fire=False, edge=1):
     f = cv2.resize(f, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32); b, g, r = cv2.split(f); m = np.maximum(r, g)
     a = 1 - np.clip((b - m - 45) / 85, 0, 1); a = cv2.GaussianBlur(cv2.erode((a * 255).astype(np.uint8), np.ones((3, 3), np.uint8)), (3, 3), 0).astype(np.float32) / 255
@@ -55,7 +64,9 @@ for n in names:
     end = min(end, {'smallwin': 46}.get(n, end))  # back at rest by then: the rest is only breathing
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', '24', '-i', '-', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '33', '-deadline', 'good', '-cpu-used', '4', '-auto-alt-ref', '0', f'{OUT}{n}.webm'], stdin=subprocess.PIPE); ims = []
     for i in range(end):
-        f = clip[i]; q = key(clean_tooth(f) if n == 'tease' else f, n in ('bigwin', 'idle2', 'max'), melt(n, i)); q = puff(q) if n == 'max' and i < 42 else q; p.stdin.write(q.tobytes())
+        f = clip[i]; q = key(clean_tooth(f) if n == 'tease' else f, n in ('bigwin', 'idle2', 'max'), melt(n, i)); q = puff(q) if n == 'max' and i < 42 else q; q = crumbs(q) if n in ('bigwin', 'max') else q
+        if n == 'max' and i >= 36: hi = q[..., :3].max(2).astype(np.float32); q[(q[..., 3] < 110) & ((hi - q[..., :3].min(2)) / np.maximum(hi, 1) < .45) & (np.arange(H) < .42 * H)[:, None]] = 0   # the last rings of steam
+        p.stdin.write(q.tobytes())
         if i % 2 == 0: ims.append(Image.fromarray(cv2.cvtColor(q, cv2.COLOR_BGRA2RGBA)).resize((360, 640), Image.LANCZOS))
         if n == 'idle' and i == 0: Image.fromarray(cv2.cvtColor(q, cv2.COLOR_BGRA2RGBA)).save(OUT + 'poster.png')
     p.stdin.close(); p.wait(); ims[0].save(f'{OUT}{n}.webp', save_all=True, append_images=ims[1:], duration=83, loop=0, quality=78, method=4)

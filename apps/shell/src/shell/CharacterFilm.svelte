@@ -18,17 +18,25 @@
 
 	const { onfail, onready }: { onfail: () => void; onready?: () => void } = $props();
 	const context = getContext();
-	const W = 720;
-	const H = 1280;
-	type Name = 'rest' | 'rest2' | 'hair' | 'smallwin' | 'spray' | 'tease' | 'teaseout' | 'bigwin' | 'win' | 'letdown' | 'slash';
+	// (a game whose big moves need room round him films on a larger canvas: game.character.filmSize, one of its clips' two halves)
+	const [W, H] = game.character?.filmSize ?? [720, 1280];
+	type Name = string;
+	/** his own clips for the game's named moves: the board waits for them, so they come first */
+	const moves = Object.entries(game.moves ?? {}).filter(([, look]) => look.windMs).map(([id]) => id);
 	/** the films this game has, the ones wanted first at the front */
 	const has = (name: Name) => Boolean(fileUrl(`character/film/${name === 'rest2' ? 'rest' : name}.mp4`) ?? fileUrl(`character/film/${name === 'rest2' ? 'rest' : name}.webm`));
-	const ORDER = (['rest', 'spray', 'slash', 'smallwin', 'tease', 'teaseout', 'rest2', 'win', 'letdown', 'bigwin', 'hair'] as Name[]).filter(has);
+	const ORDER = (['rest', 'spray', 'slash', 'smallwin', 'tease', 'teaseout', 'rest2', 'win', 'letdown', 'bonus', 'bigwin', 'hair', ...(game.character?.extras ?? [])] as Name[]).filter((name, i, all) => all.indexOf(name) === i && has(name));
+	ORDER.splice(1, 0, ...moves.filter(has));
+	/** his many pastimes are not all kept waiting (a phone only holds so many films at once): one is fetched as it is asked for, and let go after */
+	const LAZY = new Set(ORDER.filter((name) => /^idle\d$/.test(name) && !game.character?.spinBeats?.includes(name as never)));
+	/** the film for what the game asks: his win stands in for a small win he has no film of, his tease for a look-up */
+	const filmFor = (clip: string): Name => (has(clip) ? clip : clip === 'smallwin' ? 'win' : clip === 'anticipate' ? 'tease' : clip);
 	/** left alone this long at rest, she looks about */
 	const ALONE = 5200;
 
 	let host: HTMLDivElement;
 	let canvas: HTMLCanvasElement;
+	let fetchFilm: ((name: Name) => void) | undefined;
 	let put: ((name: Name, fade?: number, from?: number) => void) | undefined;
 	let now: Name = 'rest';
 	let asked = '';
@@ -115,6 +123,7 @@ else{vec2 q=(vec2(mod(cell,8.),floor(cell/8.))+clamp(v,vec2(.007,.004),vec2(.993
 		// one after another, the ones wanted first at the front
 		let coming = 1;
 		const next = () => {
+			while (LAZY.has(ORDER[coming])) coming += 1;
 			if (coming >= ORDER.length) return;
 			const { video } = films[ORDER[coming++]];
 			const go = () => { clearTimeout(patience); next(); };
@@ -154,6 +163,7 @@ else{vec2 q=(vec2(mod(cell,8.),floor(cell/8.))+clamp(v,vec2(.007,.004),vec2(.993
 			was = films[now].drawn ? now : undefined;
 			if (name.startsWith('rest') && !now.startsWith('rest')) restSince = performance.now();
 			now = name;
+			if (moves.includes(name)) moveClock.id = name;
 			fadeFrom = 0;
 			fadeFor = fade;
 			films[name].video.playbackRate = 1;
@@ -167,6 +177,13 @@ else{vec2 q=(vec2(mod(cell,8.),floor(cell/8.))+clamp(v,vec2(.007,.004),vec2(.993
 			if (video.currentTime > 0) video.currentTime = 0;
 			films[name].at = -1;
 			films[name].drawn = false;
+			if (LAZY.has(name)) { video.preload = 'none'; video.load(); }
+		};
+		fetchFilm = (name) => {
+			const { video } = films[name] ?? {};
+			if (!video || video.preload === 'auto') return;
+			video.preload = 'auto';
+			video.load();
 		};
 		let changed = true;
 		const load = (name: Name, unit: number) => {
@@ -188,10 +205,12 @@ else{vec2 q=(vec2(mod(cell,8.),floor(cell/8.))+clamp(v,vec2(.007,.004),vec2(.993
 		characterFilm.on = true;
 		characterFilm.name = () => now;
 		// how far she is from her standing pose: 0 at rest; seconds do for the others, whose ends stand in it
-		characterFilm.away = () => (now.startsWith('rest') || now === 'smallwin' ? 0 : Math.max(0, left() * 1000));
+		characterFilm.away = () => (now.startsWith('rest') || (now === 'smallwin' && !game.character?.bigMoves) ? 0 : Math.max(0, left() * 1000));
 		moveClock.ready = (id) => (id in films ? ready(id as Name) : undefined);
 		clipClock.canHold = false;
 		clipClock.now = () => films[now].video.currentTime * 1000;
+		// how far he is into a move, so what it does to the board comes on his own hit
+		moveClock.now = () => (moves.includes(now) ? films[now].video.currentTime * 1000 : undefined);
 		sprayClock.now = () => (now === 'spray' || now === 'slash' ? films[now].video.currentTime : 0);
 
 		let frame = 0;
@@ -223,7 +242,9 @@ else{vec2 q=(vec2(mod(cell,8.),floor(cell/8.))+clamp(v,vec2(.007,.004),vec2(.993
 					if (video.paused && !holding) void video.play().catch(() => undefined);
 					rate(video, stateShell.slashing ? 1 / Math.max(0.55, stateShellDerived.pace()) : busy ? 1.25 : 1);
 				}
-			} else if (now === 'bigwin' || now === 'win' || now === 'letdown' || now === 'teaseout') rate(video, stateShell.clipRush ? 1.6 : 1);
+			} else if (now === 'bigwin' || now === 'win' || now === 'grab' || now === 'letdown' || now === 'teaseout') rate(video, stateShell.clipRush ? 1.6 : 1);
+			else if (moves.includes(now)) rate(video, stateShell.hurry ? 1.8 : stateShell.turbo ? 1.18 : 1);
+			else if (game.character?.spinBeats?.includes(now as never)) rate(video, stateShell.clipRush ? 1.8 : 1);
 			else rate(video, 1);
 			const over = video.ended || (video.duration > 0 && left() < 0.05);
 			if (over) {
@@ -283,12 +304,15 @@ else{vec2 q=(vec2(mod(cell,8.),floor(cell/8.))+clamp(v,vec2(.007,.004),vec2(.993
 
 	/** Starts a clip, or waits up to a second for one that is still on its way and joins it where it would be by then. One that never comes is
 	 *  given up, so he is not left waiting for it (Ribbit Ronin, 1 Jan 2027: asked for as the game opened, he stood still for good). */
-	const begin = (clip: Name, since: number) => {
-		if (stateShell.characterClip !== clip || !put) return;
+	const begin = (asks: Name, since: number) => {
+		if (stateShell.characterClip !== asks || !put) return;
+		const clip = filmFor(asks);
 		const late = performance.now() - since;
-		put(clip, characterFilm.away?.() ? 80 : 110, late > 60 ? late / 1000 : 0);
+		const idler = LAZY.has(clip);
+		if (idler) fetchFilm?.(clip);
+		put(clip, characterFilm.away?.() ? 80 : 110, late > 60 && !idler ? late / 1000 : 0);
 		if (now === clip) return;
-		if (late < 1000) requestAnimationFrame(() => begin(clip, since));
+		if (late < (idler ? 4000 : 1000)) requestAnimationFrame(() => begin(asks, since));
 		else stateShellDerived.clipEnded();
 	};
 	// what the game asks for (stateShell calmly)
@@ -300,7 +324,7 @@ else{vec2 q=(vec2(mod(cell,8.),floor(cell/8.))+clamp(v,vec2(.007,.004),vec2(.993
 		if (!before || !put) return;
 		if (clip === 'idle') {
 			if (before === 'tease' && now === 'tease') put('teaseout', 110);
-			else if (now === before) put('rest', 110);
+			else if (now === filmFor(before)) put('rest', 110);
 		} else begin(clip as Name, performance.now());
 	});
 </script>

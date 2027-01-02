@@ -176,7 +176,7 @@ const setTurbo = (level: TurboLevel) => {
 const cycleTurbo = () => setTurbo(((stateShell.turbo + 1) % (maxTurbo() + 1)) as TurboLevel);
 
 /** Card and banner timings shorten with turbo, never to zero. */
-const pace = () => (stateShell.hurry ? 0.12 : [1, 0.6, 0.35][stateShell.turbo]);
+const pace = () => (stateShell.hurry ? 0.12 : [1, game.board?.kind === 'tumble' ? 0.46 : 0.6, 0.35][stateShell.turbo]);
 
 const tierForMultiple = (multiple: number): WinTier | null => {
 	if (multiple >= maxWin) return 'max';

@@ -95,7 +95,7 @@ export default {
 	symbolScale: 0.96,
 	board: { kind: 'reels', winFx: 'potion', winBurst: { ground: 'sauce', symbols: { H1: ['star', 0xff6ad5], H2: ['bat', 0xa35bff], H3: ['bubble', 0xff5fc4], H4: ['bolt', 0x8a5bff], L1: ['bubble', 0xff5a4a], L2: ['flame', 0x4ab8ff], L3: ['bubble', 0x4ad0f0], L4: ['ghost', 0xb85aff], L5: ['star', 0xffb03a], W: ['bubble', 0xff5fc4], S: ['star', 0xffc43a] } } },
 	// Dec 27 2026 (Engine: poor bet UI bar): the studio's standard bar, the card menu, SKIP BONUS in the coin's place
-	hud: { accent: '#b6f45a', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ["What's", 'brewing?'], tones: ['#170a2c', '#331654', '#8a3fd1', '#c9f07a'], frame: ['#c79bff', '#8a4fd6', '#4c2390'] } },
+	hud: { accent: '#b6f45a', skipCoin: true, buyCoin: true, buyFace: 'ui/dnl-emblem.webp', deck: { title: ["What's", 'brewing?'], tones: ['#170a2c', '#331654', '#8a3fd1', '#c9f07a'], frame: ['#c79bff', '#8a4fd6', '#4c2390'] } },
 	wildBadge: true,
 	cardScene: { glow: '#7de04a', clips: { start: 'hero-cardstart', end: 'hero-cardwin' } },
 	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'] }, caps: 'bubble', films: true, filmsColumn: true },

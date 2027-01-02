@@ -518,7 +518,7 @@
 			// (one that has not loaded yet is left for a later spin: asked for early it showed him twice, the beat over his rest
 			// clip. The other one goes in its place if it is there.)
 			// (a character whose clips are not kept waiting, no handOver, loads a beat as he does any reaction)
-			const ready = [1, 2].map((step) => (beat + step) % beats.length).find((index) => usePictures || !handOver || arrived[beats[index]]);
+			const ready = [1, 2].map((step) => (beat + step) % beats.length).find((index) => (film ? moveClock.ready?.(beats[index]) : undefined) ?? (usePictures || !handOver || arrived[beats[index]]));
 			if (ready === undefined) return;
 			beat = ready;
 			beatOver = performance.now() + (game.character.clipLengths?.[beats[beat]] ?? 1700) + 300;
@@ -550,7 +550,7 @@
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} class:cropped={Boolean(game.character.cropped)} class:gutter={Boolean(game.character.fitGutter)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--gutter:{game.character.fitGutter ?? 9};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
+<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:port={portrait} class:cropped={Boolean(game.character.cropped)} class:gutter={Boolean(game.character.fitGutter)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:seated={Boolean(seat) && !portrait} style="{game.character.filmSize ? `--roomy:${game.character.canvas![0] / 720};` : ''}{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--gutter:{game.character.fitGutter ?? 9};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -663,7 +663,7 @@
 	/* clips cut at the knees with big moves (game.character.cropped): he is no wider than the room beside the board, so a
 	   raised arm or a swing stays on the screen, and his cut edge sits just under the bottom of it */
 	.character.cropped:not(.port) {
-		--h: min(calc(100vh * var(--char-scale, 1)), calc(var(--board-left) * 1400 / 900));
+		--h: min(calc(100vh * var(--char-scale, 1)), calc(var(--board-left) * 1400 / 900 * var(--roomy, 1)));
 		top: calc(103vh - var(--h));
 	}
 
@@ -831,6 +831,7 @@
 	}
 	/* clips cropped at the knees: on a phone their lower edge can clear the bar, so it melts away */
 	.character.port.cropped video,
+	.character.port.cropped :global(canvas),
 	.character.port.cropped img {
 		-webkit-mask-image: linear-gradient(180deg, #000 86%, transparent 99%);
 		mask-image: linear-gradient(180deg, #000 86%, transparent 99%);

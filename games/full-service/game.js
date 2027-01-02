@@ -49,7 +49,15 @@ export default {
 	labelFont: 'Titan One',
 	// the painted win numbers (source/tools/make_digits.py)
 	digits: { width: 3050, height: 200, glyphs: { 0: [4, 35, 112, 130], 1: [120, 36, 76, 128], 2: [200, 35, 97, 129], 3: [301, 35, 96, 130], 4: [401, 36, 99, 128], 5: [504, 36, 97, 129], 6: [605, 35, 104, 130], 7: [713, 36, 92, 127], 8: [809, 35, 104, 130], 9: [917, 35, 104, 130], '.': [1025, 102, 51, 58], ',': [1080, 102, 51, 77], x: [1135, 49, 113, 110], '+': [1252, 62, 89, 97], '$': [1345, 27, 104, 146], '€': [1453, 37, 101, 128], '£': [1558, 27, 97, 137], '¥': [1659, 37, 114, 127], A: [1777, 36, 120, 127], C: [1901, 35, 103, 130], X: [2008, 37, 118, 127], M: [2130, 37, 131, 127], R: [2265, 35, 112, 129], S: [2381, 35, 104, 130], G: [2489, 35, 106, 130], U: [2599, 36, 110, 129], D: [2713, 37, 111, 127], T: [2828, 37, 105, 127], B: [2937, 35, 109, 129] } },
-	hud: { accent: '#ffc83c', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'wash'], tones: ['#0a2f3a', '#12586a', '#c8202b', '#ffcf4a'] } },
+	hud: { accent: '#ffc83c', skipCoin: true, buyCoin: true, buyFace: 'ui/dnl-emblem.webp', deck: { title: ['Pick your', 'wash'], tones: ['#0a2f3a', '#12586a', '#c8202b', '#ffcf4a'] } },
+	// the painting moves (tools/make-scene-life.py, source/scene-life.json; rule 26)
+	sceneLife: {
+		title: true,
+		wide: { glow: true, drift: true, lights: [[0.366, 0.28, 0.06], [0.515, 0.332, 0.05], [0.63, 0.372, 0.04], [0.797, 0.685, 0.05], [0.912, 0.68, 0.045]] },
+		tall: { glow: true, drift: true, lights: [[0.193, 0.276, 0.035], [0.5, 0.292, 0.035], [0.79, 0.316, 0.03]] },
+		bonusWide: { glow: true, drift: true, lights: [[0.366, 0.28, 0.06], [0.515, 0.332, 0.05], [0.63, 0.372, 0.04], [0.797, 0.685, 0.06], [0.912, 0.68, 0.055], [0.875, 0.375, 0.1]], fireColor: [0.9, 0.3, 0.7] },
+		bonusTall: { glow: true, drift: true, lights: [[0.193, 0.276, 0.035], [0.5, 0.292, 0.035], [0.79, 0.316, 0.03]] },
+	},
 	titleScreen: { caps: 'symbol:L5', films: true, filmsColumn: true, signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'] } }, // source/tools/make_signs.py
 	cardScene: { glow: '#ff5fb0', bright: true, sharp: true, left: true, clips: { start: 'bigwin', end: 'bigwin' } },
 	// painted foam drops over the screen and slides off; the board comes in behind it. The same between the game and the free spins
