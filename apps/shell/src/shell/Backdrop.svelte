@@ -4,6 +4,7 @@
 	import { getContext } from '../game/context';
 	import { assetUrl, fileUrl } from '../game/assets';
 	import { game } from '../game/gameConfig';
+	import RigFigure from './RigFigure.svelte';
 	import { noAlphaVideo, softPicture } from './preload';
 
 	// game.cardScene: the scene stays bright and in the game's colours, and the character stands in it, celebrating
@@ -14,7 +15,7 @@
 
 	// she really moves on the cards (game.cardScene.clips): a still picture that only sways was called out (Dylan, 28 Dec 2026).
 	// The still stands in only if her clip is slow to come.
-	const clip = figure ? lively?.clips?.[figure] : undefined;
+	const clip = figure && !game.character?.rig ? lively?.clips?.[figure] : undefined;
 	const clipUrl = clip ? fileUrl(`character/${clip}.${noAlphaVideo ? 'webp' : 'webm'}`) : undefined;
 	// (a game with no still of its own for the card: the standing picture its clips start from, until the clip runs; without it a browser
 	// that is slow to play, or will not, showed an empty rock: Ribbit Ronin, 1 Jan 2027)
@@ -42,7 +43,8 @@
 
 <div class="backdrop" aria-hidden="true">
 	{#if picture}<div class="picture" class:lively class:bright={lively?.bright} class:sharp={lively?.sharp} class:soft={Boolean(soft)} style:background-image="url({soft ?? picture})"></div>{/if}
-	{#if lively}<div class="vignette" class:bright={lively.bright} style:--glow={lively.glow}></div>{/if}
+	{#if lively && !game.noGlow}<div class="vignette" class:bright={lively.bright} style:--glow={lively.glow}></div>{/if}
+	{#if game.character?.rig && figure && lively}<div class="figure film rigged" class:left={lively.left} class:upright><RigFigure clips={[lively.clips?.[figure] ?? 'win', 'idle']} /></div>{/if}
 	{#if clipUrl && noAlphaVideo}
 		<img class="figure film" class:left={lively?.left} class:upright src={clipUrl} alt="" draggable="false" />
 	{:else if clipUrl}
@@ -50,7 +52,7 @@
 	{/if}
 	{#if clipUrl && !figureUrl && !noAlphaVideo && !moving && poster}<img class="figure film moving" class:left={lively?.left} class:upright src={poster} alt="" draggable="false" />{/if}
 	{#if figureUrl && (!clipUrl || (late && !moving && !noAlphaVideo))}<img class="figure" class:upright class:truck={Boolean(game.road)} src={figureUrl} style:right={upright ? undefined : lively?.figureRight} alt="" draggable="false" />{/if}
-	{#each motes as mote}
+	{#each game.noGlow ? [] : motes as mote}
 		<i
 			style:left="{mote.left}%"
 			style:top="{mote.top}%"

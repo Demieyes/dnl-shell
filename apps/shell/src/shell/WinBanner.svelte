@@ -89,6 +89,10 @@
 	}));
 	const rich = $derived(['epic', 'mega', 'insane', 'max'].includes(tier));
 
+	// game.winToss: the game's own things are thrown up from the first tier on, more of them at each one; no rays, no sparkles
+	const tossed = game.winToss?.map((id) => assetUrl(`symbol.${id}`)).filter(Boolean) ?? [];
+	const thrown = $derived(tossed.length ? coins.slice(0, { nice: 6, amazing: 10, epic: 14, mega: 18, insane: 22, max: 24 }[tier]) : coins);
+
 	// board.winFx 'snow' (vfx/big-win): a blizzard blows across behind the lettering, heavier from Epic up, and
 	// presents and snowballs are thrown up in place of the gold coins, from the first tier
 	const snowy = game.board?.winFx === 'snow';
@@ -157,12 +161,13 @@
 
 <svelte:window onkeydown={(event) => (event.code === 'Space' || event.key === 'Enter') && press()} />
 
-<button class="scrim banner" class:lit={game.polish?.litCharacter && game.character.side === 'right'} class:road={Boolean(game.road)} data-tier={tier} onclick={press} aria-label="Win {formatMoney(bookAmountToMoney(target))}">
+<button class="scrim banner" class:plain={tossed.length > 0} class:lit={game.polish?.litCharacter && game.character.side === 'right'} class:road={Boolean(game.road)} data-tier={tier} onclick={press} aria-label="Win {formatMoney(bookAmountToMoney(target))}">
 	{#if game.winShow}
 		<WinShow tier={shownTier} max={isMax} {done} hit={HIT_MS} />
 	{:else if game.washShow}
 		<WashShow tier={shownTier} {done} />
 	{:else}
+	{#if !tossed.length}
 	<div class="confetti" aria-hidden="true">
 		{#each pieces as piece}
 			<i
@@ -176,6 +181,7 @@
 	</div>
 
 	<div class="rays" aria-hidden="true"></div>
+	{/if}
 	{#if snowy}
 		<div class="blizzard" class:rich aria-hidden="true">
 			{#each flakes as flake}
@@ -189,15 +195,19 @@
 			{/each}
 		</div>
 	{/if}
-	{#if rich || snowy}
-		<div class="coins" class:snow={snowy} aria-hidden="true">
-			{#each coins as coin}
+	{#if rich || snowy || tossed.length}
+		<div class="coins" class:snow={snowy} class:things={tossed.length > 0} aria-hidden="true">
+			{#each thrown as coin, index}
 				<i
+					style:background-image={tossed.length ? `url("${tossed[index % tossed.length]}")` : undefined}
+					style:--n={(index * 5) % 7}
+					style:--r="{(index * 67) % 360}deg"
+					style:--spin="{index % 2 ? 200 : -240}deg"
 					style:--x="{coin.x}vw"
 					style:--up="-{coin.up}vh"
 					style:width="calc({coin.size} * var(--u))"
 					style:animation-delay="{coin.delay}ms"
-					style:animation-duration="{coin.life}ms"
+					style:animation-duration="{tossed.length ? 2300 + ((index * 211) % 1500) : coin.life}ms"
 				></i>
 			{/each}
 		</div>
@@ -214,7 +224,7 @@
 				<h2 class="display">{shownTier === 'max' ? 'Max win' : shownTier}</h2>
 			{/if}
 		{/key}
-		<strong class="amount" class:done><PaintedNumber text={formatMoney(bookAmountToMoney(counted))} height={game.washShow ? `min(calc(158 * var(--u)), ${(148 / formatMoney(bookAmountToMoney(target)).length).toFixed(1)}vw)` : 'calc(96 * var(--u))'} /></strong>
+		<strong class="amount" class:done><PaintedNumber text={formatMoney(bookAmountToMoney(counted))} height={tossed.length ? 'calc(var(--board-height) * 0.2)' : game.washShow ? `min(calc(158 * var(--u)), ${(148 / formatMoney(bookAmountToMoney(target)).length).toFixed(1)}vw)` : 'calc(96 * var(--u))'} /></strong>
 		{#if (game.winShow || game.washShow || game.road) && isMax}<strong class="times" class:done><PaintedNumber text="{multiple.toLocaleString('en-US')}x" height="calc({game.washShow ? 112 : 70} * var(--u))" /></strong>{/if}
 	</div>
 </button>
@@ -279,6 +289,16 @@
 		opacity: 0;
 		animation: toss cubic-bezier(0.2, 0.7, 0.4, 1) infinite both;
 	}
+
+	/* game.winToss: they come down over the whole screen behind the title, turning as they fall */
+	.coins.things i { left: calc(50% + var(--x) * 1.02); top: 0; width: auto !important; height: calc(3vh + 4vmin + var(--n) * 0.8vmin); border-radius: 0; background: center / contain no-repeat; box-shadow: none; opacity: 1; animation: shower linear infinite both; }
+	@keyframes shower { from { transform: translate3d(-50%, -18vh, 0) rotate(var(--r)); } to { transform: translate3d(-50%, 112vh, 0) rotate(calc(var(--r) + var(--spin))); } }
+	/* only the board goes dark: its frame, the scene and she stay in full light */
+	.banner.plain { background: none; }
+	.banner.plain::before { content: ''; position: absolute; left: var(--board-left); top: var(--board-top); width: var(--board-width); height: var(--board-height); background: rgba(4, 6, 8, 0.7); }
+	.banner.plain .inner { position: absolute; left: calc(var(--board-left) + var(--board-width) / 2); top: calc(var(--board-top) + var(--board-height) / 2); translate: -50% -50%; filter: none; width: max-content; margin: 0; }
+	.banner.plain .lettering, .banner.plain .lettering img { width: calc(var(--board-width) * 1.06); height: auto; }
+	.banner.plain .amount { margin-top: calc(var(--board-height) * -0.05); }
 
 	/* the blizzard: flakes blown across from the left, faster and thicker from Epic up; it builds in over the slam */
 	.blizzard {

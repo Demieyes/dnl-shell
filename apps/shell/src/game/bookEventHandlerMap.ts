@@ -750,13 +750,14 @@ const own = next < 0 ? after : after.slice(0, next);
 		if (bookEvent.family) {
 			// Seven Dead Husbands: the seventh is seated, and every multiplier on the board doubles in front of you, one after another
 			whoAt = new Map();
-			if (!stateShell.skipping) { stateShellDerived.react('bigwin'); audio.fx('family'); }
+			if (!stateShell.skipping) { stateShellDerived.react('bigwin'); audio.fx('family'); stateShell.sign = game.familySign; await waitForTimeout(650 * stateShellDerived.pace()); }
 			for (const wild of [...bookEvent.wilds].sort((a, b) => a.reel - b.reel || a.row - b.row)) {
 				const reelSymbol = stateGame.board[wild.reel]?.reelState.symbols[wild.row];
 				if (reelSymbol) { reelSymbol.rawSymbol = { name: 'W', wild: true, multiplier: wild.multiplier, who: wild.who }; if (!stateShell.skipping) reelSymbol.symbolState = 'land'; }
 				if (!stateShell.skipping) await waitForTimeout(170 * stateShellDerived.pace());
 			}
-			if (!stateShell.skipping) await waitForTimeout(420 * stateShellDerived.pace());
+			if (!stateShell.skipping) await waitForTimeout(900 * stateShellDerived.pace());
+			stateShell.sign = undefined;
 			return;
 		}
 		pourPotions = bookEvent.wilds.filter((wild) => !wild.isNew).map(({ reel, row, multiplier, who }) => ({ reel, row, multiplier, who }));

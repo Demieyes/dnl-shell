@@ -146,7 +146,7 @@
 			<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M 0 20 V 9 q 5 -9 11 -2 t 12 0 t 13 -1 t 12 1 t 13 -1 t 12 1 t 13 -1 t 14 2 V 20 Z" /></svg>
 		</div>
 	{/if}
-	<div class="box" class:roomy={Boolean(game.slash)} style:--n={symbols || 1}>
+	<div class="box" class:roomy={Boolean(game.slash)} class:bold={game.noGlow} style:--n={symbols || 1}>
 		{#if game.foam}
 			<!-- the game's own painted foam lies over the card's top edge -->
 			<div class="suds" aria-hidden="true">{#each [2, 1, 3, 2, 1] as n, i}<img src={fileUrl(`decor/foam-${n}.png`)} alt="" draggable="false" style:--i={i} />{/each}</div>
@@ -175,7 +175,7 @@
 
 <style>
 	.wash { position: absolute; inset: 0; animation: fade 420ms ease both; }
-	.big { position: relative; --g: min(2.1vw, 1.75vh); display: grid; justify-items: center; margin-top: -5vh; font-family: 'Titan One', sans-serif; text-transform: uppercase; transform: rotate(-3deg); }
+	.big { position: relative; --g: min(2.1vw, 1.75vh); display: grid; justify-items: center; margin-top: -5vh; font-family: var(--words, 'Titan One'), sans-serif; text-transform: uppercase; transform: rotate(-3deg); }
 	.big b { font-weight: 400; }
 	.tag, .opens { font-size: calc(var(--g) * 1.9); letter-spacing: 0.03em; color: #1c0d05; background: #ffe08a; border: calc(var(--g) * 0.22) solid #1c0d05; padding: 0.25em 0.7em; transform: rotate(-2deg); animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 	.opens { margin-top: calc(var(--g) * 1.3); background: #fff; transform: rotate(1.5deg); animation-delay: 1000ms; }
@@ -246,6 +246,15 @@
 	.roomy .lettering { width: min(150%, 84vw); }
 	.roomy .row { gap: calc(3 * var(--c)); }
 
+	/* game.noGlow: big painted name, big numbers, and the two lines large enough to read on a phone */
+	.bold { --c: calc(min(84vw, 62vh, 680px) / 100); }
+	.bold .lettering { width: min(118%, 92vw); }
+	.bold .row { margin-top: calc(4 * var(--c)); }
+	.bold .row img { width: calc(25 * var(--c)); margin: 0 calc(-0.5 * var(--c)); }
+	.bold .count { font-size: calc(13 * var(--c)); margin-top: calc(4 * var(--c)); -webkit-text-stroke: calc(2 * var(--c)) #0c0810; color: #fff; }
+	.bold .count b { color: #ffd23e; -webkit-text-stroke-color: #0c0810; }
+	.bold .line { font-size: calc(6.6 * var(--c)); color: #fff3d6; -webkit-text-stroke: calc(1.6 * var(--c)) #0c0810; text-wrap: balance; }
+
 	.logo {
 		width: 78%;
 		filter: drop-shadow(0 calc(1 * var(--c)) calc(2 * var(--c)) rgba(0, 0, 0, 0.7));
@@ -254,7 +263,7 @@
 
 	.name {
 		margin: 0;
-		font: 400 calc(15 * var(--c)) / 1 'Titan One', sans-serif;
+		font: 400 calc(15 * var(--c)) / 1 var(--words, 'Titan One'), sans-serif;
 		text-transform: uppercase;
 		text-align: center;
 		color: #ffd21f;
@@ -280,7 +289,7 @@
 
 	.count {
 		margin: calc(7 * var(--c)) 0 0;
-		font: 400 calc(10 * var(--c)) / 1 'Titan One', sans-serif;
+		font: 400 calc(10 * var(--c)) / 1 var(--words, 'Titan One'), sans-serif;
 		text-transform: uppercase;
 		-webkit-text-stroke: calc(1.3 * var(--c)) #241a36;
 		paint-order: stroke fill;
@@ -297,7 +306,7 @@
 
 	.line {
 		margin: calc(4 * var(--c)) 0 0;
-		font: 400 calc(4.4 * var(--c)) / 1.3 'Titan One', sans-serif;
+		font: 400 calc(4.4 * var(--c)) / 1.3 var(--words, 'Titan One'), sans-serif;
 		text-align: center;
 		color: #d9cfe6;
 		-webkit-text-stroke: calc(0.8 * var(--c)) #1a0f2e;
@@ -309,7 +318,7 @@
 		left: 0;
 		right: 0;
 		bottom: 9vh;
-		font: 400 max(calc(4.6 * var(--c)), 13px) / 1 'Titan One', sans-serif;
+		font: 400 max(calc(4.6 * var(--c)), 13px) / 1 var(--words, 'Titan One'), sans-serif;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		text-align: center;

@@ -39,7 +39,7 @@
 	<Backdrop figure="end" bonus />
 	{#if game.washShow}<WashShow tier="amazing" done={false} />{/if}
 	<div class="inner">
-		{#if game.washShow || game.slash}<img class="painted" src={assetUrl('title.totalwin')} alt="Total win" draggable="false" />{:else if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}
+		{#if game.washShow || game.slash || game.noGlow}<img class="painted" src={assetUrl('title.totalwin')} alt="Total win" draggable="false" />{:else if game.digits}<h2>Total win</h2>{:else}<h2 class="own"><PaintedNumber text="TOTAL WIN" height="calc(21 * var(--c))" /></h2>{/if}
 		<strong class="amount"><PaintedNumber text={amount} height="calc({game.washShow ? Math.min(38, 170 / amount.length) : game.digits ? 23 : Math.min(34, 184 / amount.length)} * var(--c))" /></strong>
 	</div>
 	<span class="tap" class:ready>Press to continue</span>
@@ -85,7 +85,7 @@
 	.painted { width: calc(112 * var(--c)); max-width: 88vw; height: auto; }
 	h2 {
 		margin: 0;
-		font: 400 calc(12 * var(--c)) / 1 'Titan One', sans-serif;
+		font: 400 calc(12 * var(--c)) / 1 var(--words, 'Titan One'), sans-serif;
 		text-transform: uppercase;
 		-webkit-text-stroke: calc(1.4 * var(--c)) #241a36;
 		paint-order: stroke fill;
@@ -93,7 +93,7 @@
 
 	.amount {
 		margin-top: calc(3 * var(--c));
-		font: 400 calc(18 * var(--c)) / 1.05 'Titan One', sans-serif;
+		font: 400 calc(18 * var(--c)) / 1.05 var(--words, 'Titan One'), sans-serif;
 		color: #ffb81f;
 	}
 
@@ -102,7 +102,7 @@
 		left: 0;
 		right: 0;
 		bottom: 9vh;
-		font: 400 max(calc(4.6 * var(--c)), 13px) / 1 'Titan One', sans-serif;
+		font: 400 max(calc(4.6 * var(--c)), 13px) / 1 var(--words, 'Titan One'), sans-serif;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		text-align: center;

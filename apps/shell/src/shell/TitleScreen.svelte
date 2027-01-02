@@ -32,6 +32,7 @@
 	import SceneLife from './SceneLife.svelte';
 	import { audio } from './audio';
 	import LogoArt from './LogoArt.svelte';
+	import RigFigure from './RigFigure.svelte';
 	import { noAlphaVideo, openLater } from './preload';
 
 	const context = getContext();
@@ -118,7 +119,7 @@
 			stateRoad.cab = { left: cab.left, top: cab.top, width: cab.width, height: cab.height };
 			driving = true;
 			void stateShellDerived.wipe(enter, true);
-		} else if (game.wipe?.doors && !replay && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		} else if ((game.wipe?.doors || game.wipe?.curtains) && !replay && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			// Ribbit Ronin: the doors shut over the title and he cuts them open on the game
 			driving = true;
 			void stateShellDerived.wipe(enter);
@@ -150,7 +151,7 @@
 	{:else if scene}<img class="scene" src={scene} alt="" draggable="false" />{/if}
 	<div class="shade"></div>
 
-	<div class="tlogo"><LogoArt /></div>
+	<div class="tlogo" style:--lwide={game.titleScreen?.logoWide}><LogoArt /></div>
 	{#if game.titleScreen?.maxWin !== false}
 		{#if signs}
 			<div class="sign" style:--drop={signs.drop ?? 0}><img src={fileUrl(signs.max)} alt="Win up to {maxWin.toLocaleString('en-US')}x" draggable="false" /></div>
@@ -160,9 +161,11 @@
 	{/if}
 
 	{#if idle || poster}
-		<div class="hero" class:left={game.character?.side === 'left'} class:gutter={Boolean(game.character?.fitGutter)} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:driving class:flip={Boolean(game.character?.flip)}>
+		<div class="hero" class:rigged={Boolean(game.character?.rig)} class:left={game.character?.side === 'left'} class:gutter={Boolean(game.character?.fitGutter)} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:driving class:flip={Boolean(game.character?.flip)}>
 			{#if portrait && game.titleScreen?.stand}<img class="stand" src={fileUrl(game.titleScreen.stand)} alt="" draggable="false" />{/if}
-			{#if picture}
+			{#if game.character?.rig}
+				<RigFigure clips={['idle', 'idle3', 'idle', 'M1']} />
+			{:else if picture}
 				<img src={picture} alt="" draggable="false" />
 			{:else if idle}
 				<video src={idle} {poster} autoplay muted playsinline loop></video>
@@ -324,7 +327,7 @@
 		background: #2a1608;
 		border: 0.3vmin solid #f2b53a;
 		color: #ffe9a8;
-		font-family: 'Titan One', sans-serif;
+		font-family: var(--words, 'Titan One'), sans-serif;
 		font-size: max(8px, 1.9vmin);
 		letter-spacing: 0.05em;
 		white-space: nowrap;
@@ -344,7 +347,7 @@
 		color: #fff;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
-		font-family: var(--label, 'Germania One'), 'Titan One', sans-serif;
+		font-family: var(--label, 'Germania One'), var(--words, 'Titan One'), sans-serif;
 		/* one unit: a 100th of the screen's short side */
 		--t: min(1vh, 1.78vw);
 	}
@@ -375,7 +378,7 @@
 		position: absolute;
 		left: 50%;
 		top: 3vh;
-		width: calc(66 * var(--t));
+		width: calc(var(--lwide, 66) * var(--t));
 		transform: translateX(-50%);
 		filter: drop-shadow(0 calc(1 * var(--t)) calc(2 * var(--t)) rgba(0, 0, 0, 0.6));
 		animation: pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -430,6 +433,9 @@
 	.portrait .hero.left { right: auto; left: -8vw; }
 	.portrait:has(.hero.left) .films.column { left: auto; right: 3vw; }
 	.portrait .hero.cropped { bottom: 8vh; mask-image: linear-gradient(#000 86%, transparent 99%); }
+	.title.portrait:has(.hero.rigged) .films.column { top: 35vh; }
+	/* (the live rig fills its box to the hat: on a phone she is kept below the sign) */
+	.title.portrait .hero.rigged { height: 50vh; bottom: 13vh; left: -14vw; }
 	.hero.flip { scale: -1 1; }
 	.hero video,
 	.hero img {

@@ -4,7 +4,15 @@ import sys; import cv2, numpy as np
 G = 'games/seven-dead-husbands/assets/'; P = sys.argv[1]
 def rd(f): return cv2.imread(f, -1).astype(np.float32)
 def trim(p): ys, xs = np.where(p[..., 3] > 8); return p[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-sym = lambda n: trim(rd(f'{G}symbols/{n}.png') if n in ('H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S') else rd(f'/home/claude/llm2d/subjects/widow_symbols/layers/{n}/body.png'))
+# a husband's plaque never stands empty: his multiplier in the game's painted numbers
+def plate(p, n):
+    import re; d = rd(f'{G}ui/digits.png'); cut = {a.strip("'"): list(map(int, b.split(','))) for a, b in re.findall(r"('.'|\w): \[([\d, ]+)\]", re.search(r'digits: \{(.*)\}', open('games/seven-dead-husbands/game.js').read()).group(1))}
+    gs = [d[y:y + h, x:x + w] for x, y, w, h in (cut[c] for c in 'x' + str(n))]; H = max(g.shape[0] for g in gs); o = np.zeros((H, sum(g.shape[1] for g in gs), 4), np.float32); at = 0
+    for g in gs: o[H - g.shape[0]:, at:at + g.shape[1]] = g; at += g.shape[1]
+    q = p.copy(); cv = q[..., :3]; h = p.shape[0] * .15; put(cv, o, h, p.shape[1] / 2, p.shape[0] * .895); return q
+M = {1: 10, 2: 5, 3: 3, 4: 25, 5: 5, 6: 100, 7: 10}
+sym = lambda n: plate(husband(n), M[int(n[1])]) if n[0] == 'W' else husband(n)
+husband = lambda n: trim(rd(f'{G}symbols/{n}.png') if n in ('H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S') else rd(f'/home/claude/llm2d/subjects/widow_symbols/layers/{n}/body.png'))
 def put(cv, p, h, x, y, turn=0):
     k = h / p.shape[0]; q = p.copy(); q[..., :3] *= q[..., 3:] / 255; w = round(p.shape[1] * k); q = cv2.resize(q, (w, round(h)), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC)
     if turn: d = int(np.hypot(*q.shape[:2])) + 4; b = np.zeros((d, d, 4), np.float32); oy, ox = (d - q.shape[0]) // 2, (d - q.shape[1]) // 2; b[oy:oy + q.shape[0], ox:ox + q.shape[1]] = q; q = cv2.warpAffine(b, cv2.getRotationMatrix2D((d / 2, d / 2), turn, 1), (d, d), flags=cv2.INTER_CUBIC).clip(0, 255)

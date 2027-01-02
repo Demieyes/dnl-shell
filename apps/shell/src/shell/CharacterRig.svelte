@@ -71,12 +71,20 @@
 				clipClock.now = () => at * 1000;
 				let first = true;
 				app.ticker.add((ticker) => {
+					// (a card covers her: nothing is posed or drawn behind it)
+					const covered = stateShell.overlay?.type === 'title' || stateShell.overlay?.type === 'summary';
+					root.visible = !covered;
+					if (covered && now === 'idle') return;
 					const dt = Math.min(ticker.deltaMS, 100) / 1000;
+					// (a big win is counting up: she celebrates for as long as it does)
+					const banner = stateShell.overlay?.type === 'banner' ? stateShell.overlay : undefined;
+					const party = banner && !banner.quick ? (['nice', 'amazing'].includes(banner.tier) ? 'win' : 'bigwin') : undefined;
+					if (party && now === 'idle') begin!(party);
 					const want = now === 'idle' ? 1 : stateShell.clipRush ? 1.6 : game.moves?.[now] ? (stateShell.hurry ? 1.6 : stateShell.turbo ? 1.18 : 1) : 1;
 					rush += (want - rush) * 0.2;
 					at += dt * rush;
 					view!.update(dt * rush);
-					if (now !== 'idle' && at >= length - 0.02) stateShellDerived.clipEnded();
+					if (now !== 'idle' && at >= length - 0.02) { if (stateShell.characterClip === 'idle') begin!('idle'); else stateShellDerived.clipEnded(); }
 					if (first) { first = false; requestAnimationFrame(() => onready?.()); }
 				});
 				window.addEventListener('resize', place);

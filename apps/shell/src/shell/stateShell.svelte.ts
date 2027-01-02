@@ -106,6 +106,8 @@ export const stateShell = $state({
 	hurry: false,
 	// counts up each time the scene wipe plays; 0 while none is on screen
 	wipe: 0,
+	/** a painted sign hanging over the board for a moment (game.familySign) */
+	sign: undefined as string | undefined,
 	/** What the round in play pays in the end, in book units: lets Skip warn when a big win is still to come. */
 	roundWin: 0,
 });
@@ -137,10 +139,10 @@ const clearCard = () => {
 
 const dismissOverlay = () => {
 	const shown = stateShell.overlay;
-	if ((game.foam || game.wipe?.doors) && resolveOverlay && (shown?.type === 'summary' || (shown?.type === 'title' && !shown.retrigger))) {
+	if ((game.foam || game.wipe?.doors || game.wipe?.curtains) && resolveOverlay && (shown?.type === 'summary' || (shown?.type === 'title' && !shown.retrigger))) {
 		cardWaits = true;
 		const before = stateShell.wipe;
-		setTimeout(() => stateShell.wipe === before && clearCard(), 400); // (no change of scene follows: it goes by itself)
+		setTimeout(() => stateShell.wipe === before && clearCard(), game.wipe?.curtains ? 800 : 400); // (no change of scene follows: it goes by itself)
 	} else if (!cardWaits) stateShell.overlay = null;
 	const resolve = resolveOverlay;
 	resolveOverlay = undefined;
@@ -190,7 +192,7 @@ const tierForMultiple = (multiple: number): WinTier | null => {
 };
 
 /** How long the wipe takes; the scene changes under it at the half-way point. */
-export const WIPE_MS = game.wipe?.rider ? 2500 : game.wipe?.tide ? 2700 : game.wipe?.doors ? 2200 : 1900;
+export const WIPE_MS = game.wipe?.rider ? 2500 : game.wipe?.tide ? 2700 : game.wipe?.doors ? 2200 : game.wipe?.curtains ? 2100 : 1900;
 let wipes = 0;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const wipe = async (mid: () => void, quiet = false) => {

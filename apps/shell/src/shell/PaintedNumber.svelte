@@ -11,7 +11,7 @@
 
 	const sheet = assetUrl('ui.digits');
 	const map = game.digits;
-	const face = sheet && map ? 'Titan One' : (game.winFont ?? 'Titan One');
+	const face = sheet && map && !game.noGlow ? 'Titan One' : (game.winFont ?? 'Titan One');
 	const glyphs = $derived([...props.text].map((char) => ({ char, cut: sheet && map ? map.glyphs[char] : undefined })));
 </script>
 

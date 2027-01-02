@@ -175,6 +175,8 @@
 
 <div
 	class="dnl"
+	class:noglow={game.noGlow}
+	style:--words={game.noGlow && game.labelFont ? `'${game.labelFont}'` : undefined}
 	data-layout={layoutType}
 	class:entering={stateShell.entering}
 	data-entrance={game.entrance?.style}
@@ -213,6 +215,7 @@
 			{#if stateShell.gauge && game.wash && stateShell.scene === 'bonus'}<GaugeMeter {rect} portrait={layoutType === 'portrait'} />{/if}
 			{#if stateShell.cutMeter && game.slash?.meter && stateShell.scene === 'bonus'}<CutMeter {rect} upright={layoutType === 'portrait' || layoutType === 'tablet'} />{/if}
 			{#if game.frameName}<FrameName {rect} upright={layoutType === 'portrait' || layoutType === 'tablet'} />{/if}
+			{#if stateShell.sign && fileUrl(stateShell.sign)}<img class="dropSign" src={fileUrl(stateShell.sign)} alt="" draggable="false" />{/if}
 			<Logo />
 			<Ambient />
 			<Life layer="front" />
@@ -225,7 +228,7 @@
 	{#if stateShell.screen === 'game'}
 		<ControlBar />
 		{#if !game.hud?.skipCoin && stateShell.freeSpins && stateShell.scene === 'bonus' && !stateShell.overlay && !stateShell.skipping}
-			<button type="button" class="skip" class:aside={Boolean(game.hud?.skipAside)} class:gutter={gutterSkip} class:mirrored class:compact={compactSkip} style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (stateShell.askSkip = true)}>Skip bonus</button>
+			<button type="button" class="skip" class:aside={Boolean(game.hud?.skipAside)} class:gutter={gutterSkip} class:mirrored class:compact={compactSkip} class:sign={Boolean(game.hud?.skipSign)} style:--sign={game.hud?.skipSign ? `url("${fileUrl(game.hud.skipSign)}")` : undefined} style:top="{skipTop}px" style:height="{skipHeight}px" style:font-size="{skipHeight * 0.52}px" onclick={() => (stateShell.askSkip = true)}>Skip bonus</button>
 		{/if}
 		{#if stateShell.askSkip && stateShell.freeSpins}
 			<div class="ask" style:--ask={game.hud?.deck?.tones?.[0]} style:--askNo={game.hud?.deck?.tones?.[1]} role="dialog" aria-modal="true" aria-label="Skip bonus">
@@ -398,6 +401,11 @@
 		left: calc((var(--board-left) + var(--board-width) + 100vw) / 2);
 		max-width: calc(100vw - var(--board-left) - var(--board-width) - 16px);
 	}
+	/* game.hud.skipSign: the game's painted sign, its words in the picture (3.85 wide to 1) */
+	.skip.sign.sign, :global(.dnl[data-layout]) .skip.sign.sign { --sh: calc(var(--board-height) * 0.1); height: max(var(--sh), 34px) !important; width: auto; aspect-ratio: 3.85; padding: 0; font-size: 0 !important; border: 0; border-radius: 0; box-shadow: none; background: var(--sign) center / contain no-repeat; }
+	.dropSign { position: absolute; z-index: 3; left: calc(var(--board-left) + var(--board-width) * 0.265); top: calc(var(--board-top) - var(--board-width) * 0.085); width: calc(var(--board-width) * 0.47); pointer-events: none; animation: dropSign 520ms cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+	@keyframes dropSign { from { transform: translate3d(0, -130%, 0) rotate(-3deg); opacity: 0; } 30% { opacity: 1; } }
+	.skip.sign:active { scale: 0.95; }
 	.skip:hover {
 		filter: brightness(1.12);
 	}

@@ -194,3 +194,12 @@
 		transition-duration: 1ms !important;
 	}
 }
+
+/* game.noGlow (Ribbit Ronin's feedback, 1 Jan 2027: "glow a lot of places", low frame rate): nothing wears a soft glow or a blurred shadow,
+   which also cost the most to draw. Hard rims and hard offsets stay. */
+.dnl.noglow *, .dnl.noglow *::before, .dnl.noglow *::after { text-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.dnl.noglow :is(.number, .lettering, .lettering img, .logo, .tlogo, .tlogo *, .row img, .sign img, .tag, .hero *, .figure, .skipart, .painted, .carved) { filter: none !important; }
+.dnl.noglow :is(.bar, .menu, .spin, .cell, .ibtn, .pop, .face, .card, .film, .film *, .track, .cap, .overlay, .ask > div) { box-shadow: none; }
+.dnl.noglow .bonus-btn.coin { animation: none; box-shadow: 0 0 0 calc(var(--u) * 3) #2a1608, 0 0 0 calc(var(--u) * 6) #f2b53a; }
+/* a feature is on: the coin turns into a small cross, out of her way */
+.dnl.noglow .bonus-btn.coin.is-on { scale: 0.6; translate: -14% 16%; opacity: 1; }

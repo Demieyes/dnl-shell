@@ -51,8 +51,8 @@ export default {
 	intro: {
 		volatility: 4,
 		callouts: [
-			{ title: 'One for the Road', line: 'She raises her glass, and a symbol becomes a dead husband', featureSlot: 4 },
-			{ title: 'The Funeral', line: 'Every husband stays. Seat all seven and every multiplier doubles', featureSlot: 7 },
+			{ title: 'The Funeral', line: 'Free spins where every husband stays', featureSlot: 7, video: 'cards/intro-1.mp4' },
+			{ title: 'All Seven Double', line: 'Seat all seven husbands and every multiplier doubles', featureSlot: 8, video: 'cards/intro-2.mp4' },
 		],
 	},
 
@@ -62,8 +62,14 @@ export default {
 	labelFont: 'Limelight',
 	winFont: 'Limelight',
 	logoWide: 250,
-	hud: { accent: '#f0b43c', buyCoin: true, buyFace: 'ui/dnl-emblem.webp', skipAside: true, deck: { title: ['How shall', 'we play?'], tones: ['#0b2019', '#14402f', '#8a1430', '#f0b43c'] } },
-	titleScreen: {},
+	hud: { accent: '#f0b43c', buyCoin: true, buyFace: 'ui/dnl-emblem.webp', skipAside: true, skipGutter: true, skipSign: 'ui/skip.webp', deck: { title: ['How shall', 'we play?'], tones: ['#0b2019', '#14402f', '#8a1430', '#f0b43c'] } },
+	// the painted win numbers (source/tools/make_lettering.py)
+	digits: { width: 1409, height: 200, glyphs: { 0: [4, 13, 108, 163], 1: [116, 13, 64, 163], 2: [184, 13, 98, 163], 3: [286, 11, 96, 165], 4: [386, 14, 103, 162], 5: [493, 12, 98, 164], 6: [595, 11, 101, 165], 7: [700, 13, 92, 163], 8: [796, 11, 100, 165], 9: [900, 11, 100, 165], '.': [1004, 128, 44, 48], ',': [1052, 127, 45, 69], x: [1101, 53, 104, 123], '+': [1209, 52, 92, 111], '$': [1305, 4, 100, 188] } },
+	titleScreen: { logoWide: 50, films: true, filmsColumn: true, caps: 'symbol:S', signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], drop: 7 } },
+	// two velvet curtains, out of the title, into the free spins and back
+	wipe: { curtains: 'decor/curtains.webp', flyers: false },
+	familySign: 'ui/tag-2.webp',
+	winToss: ['L2', 'H1', 'L1', 'S'],
 	cardScene: { glow: '#f0b43c', bright: true, sharp: true, left: true, clips: { start: 'bigwin', end: 'win' } },
 	ambient: {},
 	// a spin that pays nothing is over in about 1.3 s, 0.6 on turbo and 0.4 on super turbo (tools/check-timing.mjs)
