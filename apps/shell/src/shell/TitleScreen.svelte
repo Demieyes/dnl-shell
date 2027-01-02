@@ -31,6 +31,7 @@
 	import { stateRoad } from '../game/road.svelte';
 	import { audio } from './audio';
 	import LogoArt from './LogoArt.svelte';
+	import RigFigure from './RigFigure.svelte';
 	import { noAlphaVideo, openLater } from './preload';
 
 	const context = getContext();
@@ -152,8 +153,10 @@
 	{/if}
 
 	{#if idle || poster}
-		<div class="hero" style:right={portrait ? game.titleScreen?.heroRight : undefined} style:scale={portrait ? game.titleScreen?.heroScale : undefined} style:transform-origin="100% 100%" class:left={game.character?.side === 'left'} class:gutter={Boolean(game.character?.fitGutter)} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:driving class:flip={Boolean(game.character?.flip)}>
-			{#if picture}
+		<div class="hero" class:rigged={Boolean(game.character?.rig)} style:right={portrait ? game.titleScreen?.heroRight : undefined} style:scale={portrait ? game.titleScreen?.heroScale : undefined} style:transform-origin="100% 100%" class:left={game.character?.side === 'left'} class:gutter={Boolean(game.character?.fitGutter)} class:cropped={game.character?.cropped} class:truck={Boolean(game.road)} class:driving class:flip={Boolean(game.character?.flip)}>
+			{#if game.character?.rig}
+				<RigFigure clips={['idle', 'win']} />
+			{:else if picture}
 				<img src={picture} alt="" draggable="false" />
 			{:else if idle}
 				<video src={idle} {poster} autoplay muted playsinline loop></video>
@@ -429,6 +432,7 @@
 		width: 100%;
 		height: auto;
 	}
+	.hero.rigged { bottom: -2vh; }
 	.portrait .hero { right: -10vw; bottom: 14vh; height: 60vh; }
 
 	.bar {

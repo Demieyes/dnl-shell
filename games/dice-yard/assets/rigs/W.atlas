@@ -1,0 +1,17 @@
+W.webp
+size:1998,455
+filter:Linear,Linear
+body
+bounds:16,16,390,353
+hat
+bounds:422,16,480,222
+sign
+bounds:918,16,352,138
+mouth
+bounds:1286,16,212,122
+eyes
+bounds:1514,16,224,100
+happy
+bounds:1754,16,228,68
+pupils
+bounds:16,385,158,54

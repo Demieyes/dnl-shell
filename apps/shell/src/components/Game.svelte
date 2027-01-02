@@ -16,6 +16,7 @@
 	import { stateBet, stateUrlDerived } from 'state-shared';
 	import { stateShell, stateShellDerived } from '../shell/stateShell.svelte';
 	import { preloadLiveSymbols } from '../game/liveSymbols';
+	import { preloadRigs } from '../game/rigs';
 
 	const context = getContext();
 
@@ -32,6 +33,7 @@
 
 	onMount(() => {
 		preloadLiveSymbols(() => context.stateApp.pixiApplication?.renderer);
+		void preloadRigs();
 		const { unsubscribe } = gameActor.subscribe((snapshot) => {
 			context.stateXstate.value = snapshot.value;
 		});

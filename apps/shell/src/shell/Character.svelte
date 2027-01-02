@@ -8,6 +8,7 @@
 	import { getContext } from '../game/context';
 	import { stateShell, stateShellDerived, characterThrow, clipClock, moveClock, sprayClock, isSpoken, type MoveClip } from './stateShell.svelte';
 	import CharacterLlm2d from './CharacterLlm2d.svelte';
+	import CharacterRig from './CharacterRig.svelte';
 	import { later, noAlphaVideo } from './preload';
 	import { audio } from './audio';
 	import { diceStage } from '../game/diceStage.svelte';
@@ -24,6 +25,10 @@
 	let llm2d = $state(Boolean(game.character.llm2d) && !(portrait && game.character.llm2dDesktopOnly && !webkitOnly));
 	// until the player has its first frame, the poster (the rest clip's first frame) stands in
 	let llm2dReady = $state(false);
+
+	// he is posed live on a rig (game.character.rig): no clip is ever loaded
+	const rigged = Boolean(game.character.rig);
+	let rigReady = $state(false);
 
 	const poster = assetUrl('character.poster');
 	// his named moves (game.moves with a clip of their own): fetched whole ahead of time, so a move starts on the spot
@@ -58,7 +63,7 @@
 	let arrived = $state<Record<string, boolean>>({});
 	let turn = $state(0);
 	$effect(() => {
-		if (stateShell.screen === 'loading' || turn >= clipOrder.length) return;
+		if (rigged || stateShell.screen === 'loading' || turn >= clipOrder.length) return;
 		const video = moveVideos[clipOrder[turn]];
 		const step = () => (turn += 1);
 		if (!video || video.readyState >= 3 || video.error) return void untrack(step);
@@ -79,9 +84,10 @@
 	const clipFor = (clip: string) => (!handOver || (extras as string[]).includes(clip) ? clip : clip === 'smallwin' ? 'win' : clip === 'anticipate' ? 'tease' : clip);
 	let moveVideos = $state<Partial<Record<string, HTMLVideoElement>>>({});
 	let idleVideo = $state<HTMLVideoElement>();
-	moveClock.ready = (id) => (moveVideos[id] ? moveVideos[id]!.readyState >= 3 || Boolean(moveVideos[id]!.error) : undefined);
+	if (!rigged) moveClock.ready = (id) => (moveVideos[id] ? moveVideos[id]!.readyState >= 3 || Boolean(moveVideos[id]!.error) : undefined);
 	let lastId = '';
 	$effect(() => {
+		if (rigged) return;
 		const id = clipFor(stateShell.characterClip);
 		const goesOn = id === lastId; // (a look-up that turns into the tease: one film, played on)
 		lastId = id;
@@ -167,7 +173,7 @@
 	// a swap between two poses that do not match happens inside a squash and bounce, as a cartoon does it
 	let figure = $state<HTMLElement>();
 	$effect(() => {
-		if (!stateShell.clipSquash || !figure) return;
+		if (rigged || !stateShell.clipSquash || !figure) return;
 		untrack(() => figure)?.animate([{ transform: 'scale(1.07, 0.9)' }, { transform: 'scale(0.965, 1.045)', offset: 0.45 }, { transform: 'scale(1.012, 0.988)', offset: 0.75 }, { transform: 'scale(1, 1)' }], { duration: 300, easing: 'ease-out', composite: 'add' });
 	});
 	// (He used to hop in code on every spin and every win with game.polish.bigWins. Dylan, 1 Jan 2027: "Why is he moving with every spin". He rests, and his
@@ -178,12 +184,14 @@
 		void stateShell.characterClip;
 		shownAt = performance.now();
 	});
-	clipClock.canHold = !(noAlphaVideo && Boolean(fileUrl('character/idle.webp')));
-	clipClock.now = () => {
-		if (!clipClock.canHold) return performance.now() - shownAt;
-		const video = moving ? moveVideos[clipFor(stateShell.characterClip)] : idleVideo;
-		return video && !video.error ? video.currentTime * 1000 : undefined;
-	};
+	if (!rigged) {
+		clipClock.canHold = !(noAlphaVideo && Boolean(fileUrl('character/idle.webp')));
+		clipClock.now = () => {
+			if (!clipClock.canHold) return performance.now() - shownAt;
+			const video = moving ? moveVideos[clipFor(stateShell.characterClip)] : idleVideo;
+			return video && !video.error ? video.currentTime * 1000 : undefined;
+		};
+	}
 	clipClock.restRate = (rate) => { if (idleVideo) idleVideo.playbackRate = rate; };
 	const leanRest = game.character.clipRest?.tease ?? [];
 	clipClock.straighten = (done) => {
@@ -329,7 +337,7 @@
 	const usePictures = noAlphaVideo && Boolean(pictures.idle);
 	// the pictures of his moves only have to be in the browser's cache
 	$effect(() => {
-		if (llm2d || !usePictures) return;
+		if (llm2d || rigged || !usePictures) return;
 		later([...clipOrder, 'win', 'bigwin', 'bonus', 'letdown', 'tease'].map((id) => pictures[id as MoveClip]));
 	});
 	// a small win or anticipation without its own picture plays the win or tease picture, at that clip's length
@@ -353,7 +361,7 @@
 	// length (game.character.clipMs; Goat's clips are 62 frames at 12 a second, 5.15 s): cutting a longer clip
 	// short made him jump back to idle mid-move.
 	$effect(() => {
-		if (!usePictures) return;
+		if (rigged || !usePictures) return;
 		const clip = stateShell.characterClip;
 		if (clip === 'idle' || clip === 'tease' || !pictures[clip]) return;
 		const timeout = setTimeout(() => {
@@ -569,7 +577,7 @@
 
 	// Without a reaction clip the poster gives a short bounce instead.
 	$effect(() => {
-		if (llm2d) return;
+		if (llm2d || rigged) return;
 		if (stateShell.characterClip === 'idle') return;
 		if (clips[stateShell.characterClip]) return;
 		// there is no stand-in for the let-down: a happy bounce would be the wrong reaction; without a tease
@@ -591,7 +599,7 @@
 	<div class="seat-fire" data-side={game.character.side} style="{seatVars};background-image:url({fileUrl(seat.fire)})"></div>
 {/if}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:cut={Boolean(game.character.cut)} class:port={portrait} class:cropped={Boolean(game.character.cropped)} class:gutter={Boolean(game.character.fitGutter)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:rolls={Boolean(game.diceRoll)} class:handup={diceStage.hand} class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--gap-fit:{game.character.gapFit ?? 99};--gutter:{game.character.fitGutter ?? 9};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-in:{game.character.portraitIn ?? 0}vw;--port-h:{portH}px;--port-top:{portTop}px">
+<div bind:this={figure} onclick={game.character.tap ? tap : undefined} class:tappable={Boolean(game.character.tap)} class="character" class:rigged class:cut={Boolean(game.character.cut)} class:port={portrait} class:cropped={Boolean(game.character.cropped)} class:gutter={Boolean(game.character.fitGutter)} data-side={game.character.side} class:flip={Boolean(game.character.flip)} class:reacting class:rolls={Boolean(game.diceRoll)} class:handup={diceStage.hand} class:seated={Boolean(seat) && !portrait} style="{seatVars ?? ''};--fade:{stateShell.clipFade}ms;--leave:{stateShell.clipFade < 100 ? 30 : stateShell.clipFade + 10}ms;--char-scale:{game.character.scale ?? 1};--gap-fit:{game.character.gapFit ?? 99};--gutter:{game.character.fitGutter ?? 9};--inset:{game.character.inset ?? 0};--push:{game.character.shift ?? 0};--port-in:{game.character.portraitIn ?? 0}vw;--port-h:{portH}px;--port-top:{portTop}px">
 	{#if inOutfit && outfitSrc}
 		{#key outfitSrc}
 			<video src={outfitSrc} poster={outfitPoster} autoplay muted playsinline loop={outfitLooping} onended={endedFor(outfitSrc)} in:fadeIn={{ duration: CROSS_MS }} out:holdOut={{ duration: CROSS_MS }}></video>
@@ -600,6 +608,9 @@
 	{#if llm2d}
 		{#if !llm2dReady && poster && !inOutfit}<img class="still" src={poster} alt="" draggable="false" />{/if}
 		<div class="layer" class:hidden={inOutfit}><CharacterLlm2d onfail={() => (llm2d = false)} onready={() => (llm2dReady = true)} /></div>
+	{:else if rigged}
+		{#if !rigReady && poster}<img class="still" src={poster} alt="" draggable="false" />{/if}
+		<CharacterRig onready={() => (rigReady = true)} />
 	{:else if inOutfit}
 		<!-- the outfit above stands in -->
 	{:else if usePictures && picture}
@@ -613,7 +624,7 @@
 	{:else if poster}
 		<img src={poster} alt="" draggable="false" />
 	{/if}
-	{#if !usePictures && !llm2d && !inOutfit}
+	{#if !usePictures && !llm2d && !rigged && !inOutfit}
 		{#each waitingClips as id (id)}
 			<video class="throwclip" class:handover={handOver} class:on={clipFor(stateShell.characterClip) === id} loop={id === 'tease' && stateShell.characterClip === 'tease'} style={`${game.character.clipZoom?.[id] ? `scale:${game.character.clipZoom[id]};transform-origin:50% 100%;` : ''}${game.character.clipShift?.[id] ? `translate:${game.character.clipShift[id] * 100}% 0` : ''}` || undefined} bind:this={moveVideos[id]} src={moveClips[id as MoveClip] ?? baseClips[id as 'win']} muted playsinline preload="none" onloadeddata={() => (arrived[id] = true)} onended={() => clipFor(stateShell.characterClip) === id && backToIdle()}></video>
 		{/each}
@@ -644,6 +655,9 @@
 		isolation: isolate;
 	}
 
+	/* on his rig he stands whole, feet on the ground at the foot of the screen */
+	.character.rigged:not(.port) { top: calc(101vh - var(--h)); }
+
 	/* God of Dice: while the giant hand is on the screen he is not beside the board: he drops out of sight, and comes back up as the
 	   dice land */
 	.character.rolls { transition: translate 260ms cubic-bezier(0.2, 0.9, 0.3, 1.08), opacity 120ms linear; }
@@ -653,6 +667,7 @@
 	.character.tappable {
 		transform-origin: 50% 100%;
 	}
+	.character.tappable :global(canvas),
 	.character.tappable video,
 	.character.tappable img {
 		pointer-events: auto;

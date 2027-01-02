@@ -2,17 +2,15 @@
 // changes per game) in a farmyard where every pay symbol is a dice with a face of its own. The bonus is hold and win with eggs.
 // Decisions: BRIEF.md. Maths: maths/dice-yard. Art: source/art and source/tools/make_art.py.
 //
-// Symbols (3D figures drawn in ink and three tones, source/tools/dice3d): H1 orange rooster, H2 milk can, H3 hay bale, H4 sprouting crate, L1 furious bull, L2 weeping cow, L3 queasy pig,
+// Symbols (drawn by hand in parts, source/rig/sym.py): H1 orange rooster, H2 milk can, H3 hay bale, H4 sprouting crate, L1 furious bull, L2 weeping cow, L3 queasy pig,
 // L4 winking goat, L5 shocked sheep, W the laughing white dice in a straw hat (wild), S the golden egg in its nest (bonus).
-
-import clipRest from './clip-rest.js';
 
 /** @type {import('../../apps/shell/src/game/gameTypes').GameDefinition} */
 export default {
 	id: 'dice-yard',
 	studio: 'dice-studios',
 	title: 'Dice Yard',
-	version: '0.10.5',
+	version: '0.11.0',
 
 	questionnaire: {
 		character: 'Farm Dad: a dad with a big white dice for a head, an orange jacket, a cream vest and a grumpy brown hen under his arm',
@@ -34,27 +32,21 @@ export default {
 	glass: { color: '#2a1312', alpha: 0.94 },
 	symbolScale: 0.87,
 	board: { kind: 'reels', winBurst: { ground: 'none', symbols: { H1: ['coin', 0xffd23a], H2: ['star', 0xdfe8f2], H3: ['straw', 0xffc62e], H4: ['splinter', 0xe0a060], L1: ['star', 0xff5a3c], L2: ['drop', 0x58b8ff], L3: ['drop', 0x7ddc3a], L4: ['star', 0xc07aff], L5: ['star', 0xff8ac0], W: ['straw', 0xffc62e], S: ['straw', 0xffd23a] } } },
-	plates: {
-		symbols: ['H1', 'H2', 'H3', 'H4'],
-		fill: 0x5a2c22,
-		rim: 0xf2a53a,
-		glow: 0x8a4a1c,
-		sets: [{ symbols: ['L1', 'L2', 'L3', 'L4', 'L5'], fill: 0x43211d, rim: 0x8a5a48, glow: 0x5a3228 }],
-	},
+	// every dice is a live rig, drawn by hand in parts (source/rig; 2 Jan 2027): large, bare, no plates behind them
+	rigs: { symbols: ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L5', 'S', 'W'], scale: 1.33 },
 
 	// the egg bonus (shell game/yard.svelte.ts and shell/Yard.svelte)
 	yard: true,
 
-	// six clips, as Goat (1 Jan 2027, Dylan): his rest is four quiet ones in a row (he breathes, polishes the egg, breathes, yawns)
-	// his clips: MiniMax H3 through Layer, keyed by source/tools/keyvid.py; every one starts and ends in the same pose
-	character: { side: 'right', scale: 0.84, gapFit: 2.15, shift: 0.01, canvas: [768, 1344], portrait: true, portraitScale: 1.36, portraitIn: 2.5, cut: true, clipMs: 5167, clipLengths: { bigwin: 4375, bonus: 4083, idle: 16333, letdown: 4500, tease: 4750, win: 4375 }, tap: true, handOver: true, clipRest, quiet: [[3.67, 8.25], [12.08, 16.25]], fullWinFrom: 500, clipZoom: { bonus: 1.1875, win: 1.484, bigwin: 1.484, letdown: 1.484 } },
+	// Dice Dad on a live rig (source/rig/draw.py, source/rig/dad; 2 Jan 2027): no film, drawn in parts with joints of his own
+	character: { side: 'right', scale: 0.94, gapFit: 2.3, shift: 0.045, portrait: true, portraitScale: 1.8, portraitIn: 2.5, tap: true, handOver: true, fullWinFrom: 500, extras: ['idle2', 'idle3'], rig: { file: 'dad', frame: [-620, -2065, 1360, 2115], clips: { idle: 'idle', idle2: 'idle2', idle3: 'idle3', win: 'win', smallwin: 'win', bigwin: 'bigwin', max: 'bigwin', bonus: 'bigwin', tease: 'tease', anticipate: 'tease', letdown: 'letdown' }, hold: { tease: [1, 3] } } },
 	titleScreen: { signs: { max: 'ui/sign-max.webp', films: ['ui/tag-1.webp', 'ui/tag-2.webp'], lift: 7.5 }, caps: 'symbol:S', films: true, filmsColumn: true, filmsWide: '21vw', filmsAspect: '5 / 4', heroRight: '-4vw', heroScale: 0.88 },
 	entrance: { style: 'barrow', barrow: 'decor/barrow.webp' },
-	cardScene: { filmHeight: '101vh', uprightHeight: '43vh', uprightStart: '35vh', glow: '#ffb347', bright: true, crisp: true, sign: 'decor/win-sign.webp', clips: { start: 'bonus', end: 'bigwin' }, uprightRight: '1vw' },
+	cardScene: { filmHeight: '122vh', uprightHeight: '52vh', uprightStart: '42vh', glow: '#ffb347', bright: true, crisp: true, sign: 'decor/win-sign.webp', clips: { start: 'bonus', end: 'bigwin' }, uprightRight: '1vw' },
 	wipe: { stampede: { wall: 'decor/straw-wall.webp', hens: 'yard/hens.webp' } },
 	// 4 of the 6 eggs down with a reel to come (a reel can bring 4): about 1 spin in 31, 1 in 8 of them a bonus (tools/check-teases.py)
 	tease: { style: 'hay', long: 11, teaseAt: { base: 4, boost: 4 } },
-	winShow: { size: 0.7, lift: '12vh', sizeUp: 0.86, toss: ['S', 'H1', 'L1', 'L2', 'L4', 'H3'], hero: ['bigwin', 'win'], step: { from: 'epic', clips: ['bigwin'] }, raised: true, flat: ['#ff8a1e', '#ffb53c'], bits: 'straw' },
+	winShow: { size: 1.02, lift: '9vh', sizeUp: 1.1, toss: ['S', 'H1', 'L1', 'L2', 'L4', 'H3'], hero: ['bigwin', 'win'], step: { from: 'epic', clips: ['bigwin'] }, raised: true, flat: ['#ff8a1e', '#ffb53c'], bits: 'straw' },
 	// the painted win numbers (tools/make-digits.py)
 	digits: { width: 2470, height: 150, glyphs: { 0: [4, 26, 90, 103], 1: [98, 26, 62, 102], 2: [164, 25, 78, 103], 3: [246, 26, 78, 103], 4: [328, 27, 80, 101], 5: [412, 26, 78, 103], 6: [494, 25, 83, 104], 7: [581, 25, 74, 103], 8: [659, 26, 82, 103], 9: [745, 25, 83, 104], '.': [832, 76, 43, 49], ',': [879, 76, 43, 64], x: [926, 36, 90, 88], '+': [1020, 45, 72, 80], '$': [1096, 20, 83, 115], '€': [1183, 27, 81, 102], '£': [1268, 19, 78, 109], '¥': [1350, 26, 90, 102], A: [1444, 27, 94, 101], C: [1542, 26, 82, 103], X: [1628, 26, 93, 102], M: [1725, 26, 106, 103], R: [1835, 25, 90, 103], S: [1929, 26, 83, 103], G: [2016, 25, 85, 104], U: [2105, 26, 89, 103], D: [2198, 27, 89, 101], T: [2291, 26, 84, 102], B: [2379, 25, 87, 103] } },
 	hud: { plank: 'bar', accent: '#ffd23a', skipCoin: true, buyCoin: true, buyFace: 'ui/buy-coin.webp', deck: { title: ['Pick your', 'eggs'], tones: ['#2a120c', '#5a2a16', '#f0700c', '#ffd23a'] } },
@@ -71,16 +63,7 @@ export default {
 		musicVolume: 0.45,
 	},
 
-	// every dice is a 3D figure drawn in ink and three hard tones (source/tools/dice3d, free): its own win move, and what it does while it waits
-	liveSymbols: { frame: 256, cols: 6, scale: 768 / 560, clips: {
-		H1: { frames: 36, ms: 1700, anchorY: 0.57 }, H2: { frames: 36, ms: 1550, anchorY: 0.57 }, H3: { frames: 36, ms: 1500, anchorY: 0.57 }, H4: { frames: 36, ms: 1700, anchorY: 0.57 }, L1: { frames: 36, ms: 1600, anchorY: 0.57 }, L2: { frames: 36, ms: 1800, anchorY: 0.57 }, L3: { frames: 36, ms: 1700, anchorY: 0.57 }, L4: { frames: 36, ms: 1500, anchorY: 0.57 }, L5: { frames: 36, ms: 1500, anchorY: 0.57 }, S: { frames: 36, ms: 1900, anchorY: 0.57 }, W: { frames: 36, ms: 1600, anchorY: 0.57 },
-		H12: { frames: 48, ms: 2150, frame: 232, scale: 720 / 560 }, H22: { frames: 48, ms: 2050, frame: 232, scale: 720 / 560 }, H32: { frames: 48, ms: 2150, frame: 232, scale: 720 / 560 }, H42: { frames: 48, ms: 2150, frame: 232, scale: 720 / 560 }, L12: { frames: 48, ms: 2000, frame: 232, scale: 720 / 560 }, L22: { frames: 48, ms: 2050, frame: 232, scale: 720 / 560 }, L32: { frames: 48, ms: 2150, frame: 232, scale: 720 / 560 }, L42: { frames: 48, ms: 2150, frame: 232, scale: 720 / 560 }, L52: { frames: 48, ms: 2000, frame: 232, scale: 720 / 560 }, S2: { frames: 48, ms: 2150, frame: 232, scale: 720 / 560 }, W2: { frames: 48, ms: 1700, frame: 232, scale: 720 / 560 } } },
 	liveIdle: true,
-	landing: { H1: 'strut', H2: 'clank', H3: 'flop', H4: 'rattle', W: 'party', S: 'wobble', L1: 'stomp', L2: 'blub', L3: 'reel', L4: 'swagger', L5: 'gasp' },
-	react: { H1: 'jump', H2: 'swing', H3: 'hop', H4: 'nod', L1: 'sizzle', L2: 'slap', L3: 'roll', L4: 'flip', L5: 'pop', W: 'flare', S: 'unfold' },
-	idle: { H1: 'strut', H2: 'boil', H3: 'munch', H4: 'sprout', W: 'laugh', S: 'hatch', L1: 'rage', L2: 'sob', L3: 'woozy', L4: 'swagger', L5: 'startle' },
-	idleWave: true,
-	idleGain: 0.15,
 	farm: true, // scarecrow, clouds, hens, lantern (source/tools/make_farm.py)
 	ambient: {},
 

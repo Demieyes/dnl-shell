@@ -8,6 +8,7 @@
 	import type { WinTier } from '../game/gameTypes';
 	import { game } from '../game/gameConfig';
 	import { fileUrl } from '../game/assets';
+	import RigFigure from './RigFigure.svelte';
 	import { winShow } from './winShow';
 
 	const { tier, max, done, hit, stepped = false }: { tier: WinTier; max: boolean; done: boolean; hit: number; /** he steps into the middle for this one (game.winShow.step) */ stepped?: boolean } = $props();
@@ -95,7 +96,9 @@
 <div class="show" class:max class:lit class:stepped={!max && stepped} class:flat={Boolean(flat)} bind:clientWidth={w} bind:clientHeight={h} aria-hidden="true">
 	{#if flat}<div class="burst" class:full={max && lit} style:--a={flat[0]} style:--b={flat[1]} style:--k={max ? 0.5 : 0.42 + POWER[tier] * 0.75}><i></i></div>{/if}
 	<div class="layer" bind:this={behind}></div>
-	{#if clip && (max || stepped)}
+	{#if acts.length && game.character?.rig && (max || stepped)}
+		<div class="hero rigged" class:cut={true} class:raised={game.winShow?.raised} style:--grow={game.winShow?.grow ?? 1} style:--size={game.winShow?.size ?? 1} style:--lift={game.winShow?.lift ?? '0'} style:--size-up={game.winShow?.sizeUp ?? 1} style:visibility={up ? undefined : 'hidden'}><RigFigure clips={acts} on={up} /></div>
+	{:else if clip && (max || stepped)}
 		<div class="hero" class:cut={game.character?.cut} class:raised={game.winShow?.raised} style:--grow={game.winShow?.grow ?? 1} style:--size={game.winShow?.size ?? 1} style:--lift={game.winShow?.lift ?? '0'} style:--size-up={game.winShow?.sizeUp ?? 1}>
 			{#if pictures}
 				{#if up}{#key act}<img style:scale={zoom} src="{clip}#{act}" alt="" in:fade={{}} out:fade={{ hold: true }} />{/key}{/if}

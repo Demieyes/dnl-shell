@@ -76,7 +76,7 @@ def banner(name,words,tones,bits):
 P=lambda n: tight(op(R+f'prop_cel/{n}.png'))
 e,g,k,c,co=P('egg'),P('golden'),P('chick'),P('C'),Y('H1')
 banner('nice','NICE WIN',CREAM,[(e,190,120,300,14)]); banner('amazing','AMAZING',SKY,[(k,230,120,290,10)]); banner('epic','EPIC WIN',GOLD,[(g,250,110,280,14),(e,150,220,390,-10)])
-banner('mega','MEGA WIN',RED,[(c,240,120,260,14),(g,170,215,390,-12)]); banner('insane','INSANE',PLUM,[(P('hen1'),330,140,260,6)]); banner('max','MAX WIN',GOLD,[(co,310,145,250,8),(c,170,250,400,-10)])
+banner('mega','MEGA WIN',RED,[(c,240,120,260,14),(g,170,215,390,-12)]); banner('insane','INSANE',PLUM,[(P('hen1'),330,140,260,6)]); banner('max','MAX WIN',GOLD,[(co,290,158,255,8),(c,170,250,400,-10)])
 lettering(['TOTAL WIN'],1000,300,[GOLD]).save(A+'titles/total-win.png')
 for n_,l,t in ((1,'EXTRA EGGS',CREAM),(7,'EGG BONUS',CREAM),(8,'SUPER EGGS',GOLD)): lettering([l],1000,300,[t]).save(A+f'titles/feature-{n_}.png')
 lettering(['EGG','BONUS'],1000,460,[CREAM,GOLD]).save(A+'titles/tier-4.png'); lettering(['SUPER EGG','BONUS'],1000,460,[RED,GOLD]).save(A+'titles/tier-5.png')

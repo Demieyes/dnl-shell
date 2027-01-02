@@ -135,11 +135,18 @@ def check(game):
         if "kind: 'tumble'" in cfg and 'livingBoard: true' in cfg:
             m = re.search(r"^\tidle: \{([^}]*)\}", cfg, re.M); kinds = dict(re.findall(r"(\w+): '(\w+)'", m.group(1))) if m else {}
             big = set('strut boil munch sprout laugh hatch rage sob woozy swagger startle'.split()); idles |= {n for n, k in kinds.items() if k in big and list(kinds.values()).count(k) == 1 and os.path.exists(base + f'assets/symbols/live/{n}.webp')}
+        # (a live rig carries both inside it: its clips `land` and `pass`)
+        for n in [os.path.basename(p)[:-5] for p in glob.glob(base + 'assets/rigs/*.l2db')]:
+            b = open(base + f'assets/rigs/{n}.l2db', 'rb').read()
+            if b'land' in b: lands.add(n)
+            if b'pass' in b: idles.add(n)
         for what, have in (('a landing of its own', lands), ('an idle act of its own', idles)):
             short = [n for n in names if n not in have]; rows.append(('FAIL' if short else 'ok', f'every symbol has {what}: ' + (f'missing {short}' if short else f'{len(names)} of {len(names)}')))
     sheets = {os.path.basename(p).split('.')[0]: p for p in glob.glob(base + 'assets/symbols/live/*') if p.lower().endswith(('.webp', '.png'))}
     rigged = 'l2d' in cfg
-    missing = [n for n in names if n not in sheets]
+    # (a live rig of its own is an animation too: assets/rigs/<id>.l2db; a wild that wears several faces has one each)
+    rigs = {os.path.basename(p)[:-5] for p in glob.glob(base + 'assets/rigs/*.l2db')}
+    missing = [n for n in names if n not in sheets and n not in rigs and n + '1' not in rigs]
     rows.append(('ok' if not missing or rigged else 'FAIL', f'symbols with their own animation: {len(names) - len(missing)} of {len(names)}' + (' (rigged set)' if rigged else '') + (f'; none for {", ".join(missing)}' if missing and not rigged else '')))
     m = re.search(r'liveSymbols:\s*\{[^\n]*?cols:\s*(\d+)', cfg); cols = int(m.group(1)) if m else 6
     cutoff = []

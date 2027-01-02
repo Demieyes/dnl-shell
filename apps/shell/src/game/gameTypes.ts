@@ -116,6 +116,8 @@ export type GameDefinition = {
 	entrance?: { /** he swings in on a rope (shell/HeroSwing.svelte): his picture in his clips' canvas, where his fist is in it, the clip he goes into as he lands */ hero?: { art: string; grip: [number, number]; flourish?: 'dance' | 'win' | 'bigwin' | 'max' }; /** style 'barrow': the picture of the wheelbarrow he rides in on */ barrow?: string; style?: 'barrow' | 'storm' | 'rise' | 'snowball' | 'blaze' | 'bats' | 'move' | 'sauce'; /** 'sauce': the liquid's six colours, back sheet then front sheet (dark, mid, light); ink for Bad Ink */ tones?: string[]; /** 'move': the board rises, he strolls in and plays this named move of his with its effect and sound (Wicker Husband burps) */ move?: string; /** 'bats': a flapping bat strip (frames in one row) for the swarm and the burst */ bat?: Strip; /** 'blaze': realistic fire strip for the flare-ups */ fire?: Strip; /** 'blaze': fireball strip played once where the character appears */ burst?: Strip & { ms?: number } }; /* 'blaze' (a fire game): flare-ups and embers, the character pops out of a fireball */
 	/** every symbol drawn at this share of its cell (1 = the whole cell); below 1 leaves room for frame corners */
 	symbolScale?: number;
+	/** symbols on live LLM2D rigs (game/rigs.ts): the rigs to load, and how wide a rig's picture is against a cell */
+	rigs?: { symbols: string[]; scale: number };
 	/** draw the frame art over the spinning symbols (for frames whose bars reach into the window) */
 	frameOnTop?: boolean;
 	/** style: the look of the tease. teaseAt: for a bought mode where fewer bonus symbols can never give a bonus,
@@ -159,6 +161,8 @@ export type GameDefinition = {
 		shift?: number;
 		/** his height against the screen's (1 = full height); smaller so what he holds fits beside the board */
 		scale?: number;
+		/** he is a live LLM2D rig (shell/CharacterRig.svelte): assets/rigs/<file>, its clip for each thing the shell asks for, the part of its picture to show, and for a clip that lasts as long as its moment, the seconds of it that go round */
+		rig?: { file: string; clips: Record<string, string>; frame: [number, number, number, number]; hold?: Record<string, [number, number]> };
 		/** how long one play of a reaction clip lasts, in ms (default 5150, Goat's); the iPhone pictures go back to idle after it */
 		clipMs?: number; /** one clip cuts straight to the next, with no fade between them: a flat cartoon whose clips all start and end in one pose showed two bodies (a third arm) while they crossed (Dylan, 29 Dec 2026) */ cut?: boolean;
 		/** he throws at the board (Snowball Brawl): a bomb that falls in stays hidden until a snowball from `from` (his

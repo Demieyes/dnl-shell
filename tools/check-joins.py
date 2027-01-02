@@ -23,7 +23,7 @@ def clip(p, name):
         a = a.copy(); a[..., :3] *= a[..., 3:] / 255; o = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR); out.append(o[..., :3] + 90 * (1 - o[..., 3:] / 255))
     return out
 films = {os.path.basename(p)[:-5]: p for p in sorted(glob.glob(base + 'assets/character/*.webm'))}
-if 'idle' not in films: sys.exit('no filmed character: nothing to check')
+if 'idle' not in films: print('no filmed character: nothing to check'); sys.exit(0)
 rest = clip(films['idle'], 'idle')[0]; bad = 0
 for name, p in films.items():
     f = clip(p, name); k = (W * H) / 1000

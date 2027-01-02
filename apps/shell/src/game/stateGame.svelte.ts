@@ -137,6 +137,8 @@ export const stateGame = $state({
 	/** Full Service: the reels washed on this spin; the tall wild (game/washFx.ts) stands in for their cells */
 	washed: [] as number[],
 	spots: [] as { reel: number; row: number; multiplier: number }[],
+	/** every symbol's live rig is in (game/rigs.ts) */
+	rigsReady: false,
 	heldPotions: [] as { id: string; reel: number; row: number; multiplier: number }[],
 	heldCoins: [] as { id: string; reel: number; row: number; prize: number; isNew: boolean; hidden?: boolean }[],
 	/** Captain Squawk: coins on their way into a parrot. */

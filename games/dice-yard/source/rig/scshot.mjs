@@ -1,0 +1,3 @@
+import { chromium } from '/home/claude/demieyes/dnl-shell/node_modules/playwright/index.mjs'; import fs from 'node:fs';
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' });
+for (const [n, w, h] of [['base', 2560, 1440], ['bonus', 2560, 1440], ['base.portrait', 1440, 2560], ['bonus.portrait', 1440, 2560], ['backing', +process.argv[2], +process.argv[3]]]) { const p = await b.newPage({ viewport: { width: w, height: h } }); await p.setContent(`<style>body{margin:0}svg{display:block}</style>${fs.readFileSync(`sc/${n}.svg`, 'utf8').replace('WW', w).replace('HH', h)}`); await p.screenshot({ path: `sc/${n}.png` }); await p.close(); } await b.close();

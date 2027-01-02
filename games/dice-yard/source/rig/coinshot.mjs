@@ -1,0 +1,2 @@
+import { chromium } from '/home/claude/demieyes/dnl-shell/node_modules/playwright/index.mjs'; import fs from 'node:fs';
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' }); const p = await b.newPage({ viewport: { width: 512, height: 512 } }); await p.setContent(`<style>body{margin:0}svg{display:block}</style>${fs.readFileSync('sc/coin.svg')}`); await p.screenshot({ path: 'sc/coin.png', omitBackground: true }); await b.close();

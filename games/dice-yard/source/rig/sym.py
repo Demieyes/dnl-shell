@@ -57,11 +57,13 @@ S['L3']=[('ear_l',shape([(150,190,1),(70,196),(24,150),(22,96),(44,78),(120,84),
  ('thermo',f'<g transform="translate(236,414) rotate(34)">'+shape([(-22,-13),(66,-13),(66,13),(-22,13)],WH,[],11,raw='M-20,-13H64A13,13 0 0 1 64,13H-20A13,13 0 0 1 -20,-13Z')+f'<path d="M0,0H64" stroke="{R}" stroke-width="9" stroke-linecap="round"/>'+shape([],R,[],11,raw='M58,0A22,22 0 1 0 102,0A22,22 0 1 0 58,0Z')+dot(74,-8,6,5,'#ff9a8c')+'</g>',(228,410)),
  ('snout',shape([(204,328),(252,338),(268,366),(252,394),(204,404),(156,394),(140,366),(156,338)],hi,[([(130,374),(204,384),(280,370),(280,420),(130,420)],c)],13)+dot(184,366,11,17)+dot(226,366,11,17),(204,366)),
  ('drop',shape([(0+356,196,1),(380,240),(378,266),(356,276),(334,266),(332,240)],'#7fd0ff',[([(330,254),(356,262),(384,250),(384,290),(330,290)],'#3c97e0')],11)+dot(346,246,5,9,WH,18),(356,230))]
+exec(open('sym2.py').read())
+HIDE=dict(H2=['blink','splash'],H3=['eyes','pupils','open'],H4=['blink'],L2=['blink','jaw'],L4=['blink','eye2'],L5=['blink'],S=['eyes','pupils','open'],W=['eyes','pupils'])
 HID={'blink','mouth','steam_l','steam_r','open','jaw','low'}
 svg=lambda b: f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-44 -44 600 600" width="1800" height="1800">{b}</svg>'
 meta={}
 for k,ls in S.items():
     os.makedirs(f'symsvg/{k}',exist_ok=True); meta[k]=[]
-    for n_,b,p in ls: open(f'symsvg/{k}/{n_}.svg','w').write(svg(b)); meta[k].append(dict(name=n_,at=p,hidden=(n_ in HID and not (k=='L3' and n_=='mouth'))))
+    for n_,b,p in ls: open(f'symsvg/{k}/{n_}.svg','w').write(svg(b)); meta[k].append(dict(name=n_,at=p,hidden=(n_ in HIDE[k] if k in HIDE else n_ in HID and not (k=='L3' and n_=='mouth'))))
     open(f'symsvg/{k}/_all.svg','w').write(svg(''.join(b for (n_,b,p),m in zip(ls,meta[k]) if not m['hidden'])))
 json.dump(meta,open('symsvg/meta.json','w'))

@@ -38,9 +38,11 @@ check('how often it teases', Boolean(seen?.pass) && !stale, !seen ? 'never measu
 const labels = [game.titleScreen?.signs?.max, ...(game.titleScreen?.signs?.films ?? [])].filter(Boolean);
 const named = game.titleScreen?.films ? (game.intro?.callouts ?? []).filter((c) => c.video).length : 0;
 check('title labels', (game.titleScreen?.maxWin === false || Boolean(game.titleScreen?.signs?.max)) && (game.titleScreen?.signs?.films?.length ?? 0) >= named && labels.every((f) => fs.existsSync(path.join(assetsDir, f))), labels.length ? `painted: ${labels.join(', ')}` : 'outlined pills: paint them (game.titleScreen.signs, see games/cauldron-queen/source/tools/make_signs.py)');
+// a live rig (game.character.rig) acts on the cards itself: there is no film
+const rig = game.character?.rig; const rigFile = rig && fs.existsSync(path.join(assetsDir, 'rigs', `${rig.file}.l2db`));
 const clips = game.cardScene?.clips ?? {};
 const there = (clip) => clip && ['webm', 'webp'].every((kind) => fs.existsSync(path.join(assetsDir, 'character', `${clip}.${kind}`)));
-for (const card of ['start', 'end']) check(`${card === 'start' ? 'Free Spins' : 'Total Win'} card`, there(clips[card]), there(clips[card]) ? `she acts there (${clips[card]})` : 'a still picture: give it a filmed clip (game.cardScene.clips)');
+for (const card of ['start', 'end']) check(`${card === 'start' ? 'Free Spins' : 'Total Win'} card`, rigFile ? Boolean(rig.clips[clips[card]]) : there(clips[card]), rigFile || there(clips[card]) ? `she acts there (${clips[card]})` : 'a still picture: give it a filmed clip (game.cardScene.clips)');
 /** how tall she stands on the film itself, in pixels, and as a share of the clip as it is used */
 const filmed = async (clip) => {
 	// the film as it was shot: source/character/<clip>-green.mp4, or the game's own folder of films on another flat colour
@@ -96,6 +98,16 @@ const start = async (page, feature, book) => {
 const acts = async (page, card, label) => {
 	await page.waitForTimeout(2500);
 	const look = () => page.evaluate(() => { const v = document.querySelector('.backdrop video'); const i = document.querySelector('.backdrop img.film'); const r = (v ?? i)?.getBoundingClientRect(); return { time: v?.currentTime, picture: Boolean(i), h: r?.height ?? 0 }; });
+	if (rig) {
+		// her rig is a canvas: two pictures of where she stands, a moment apart, must differ, and she must fill a real part of it
+		const box = await page.evaluate(() => { const r = document.querySelector('.backdrop .rig canvas')?.getBoundingClientRect(); return r && { x: Math.max(0, r.x), y: Math.max(0, r.y), width: Math.min(innerWidth, r.right) - Math.max(0, r.x), height: Math.min(innerHeight, r.bottom) - Math.max(0, r.y), h: r.height }; });
+		if (!box) { check(`${label}: she moves on the ${card} card`, false, 'her rig is not on it'); return 0; }
+		const clip = { x: box.x, y: box.y, width: box.width, height: box.height }; const take = async () => sharp(await page.screenshot({ type: 'png', clip })).resize(120, 200, { fit: 'fill' }).removeAlpha().raw().toBuffer();
+		sheet.push(await page.screenshot({ type: 'png' })); const one = await take(); await page.waitForTimeout(900); const two = await take(); sheet.push(await page.screenshot({ type: 'png' }));
+		let n = 0; for (let i = 0; i < one.length; i += 3) if (Math.abs(one[i] - two[i]) + Math.abs(one[i + 1] - two[i + 1]) + Math.abs(one[i + 2] - two[i + 2]) > 40) n++;
+		check(`${label}: she moves on the ${card} card`, n / (one.length / 3) > 0.02, `her live rig: ${(n / (one.length / 3) * 100).toFixed(1)}% of her picture changed in a second`);
+		return box.h;
+	}
 	const a = await look();
 	// (game.cardScene.startAlone: the owner wants the upright Free Spins card without the character. Then there must really be nobody)
 	if (game.cardScene?.startAlone && card === 'Free Spins' && page.viewportSize().height > page.viewportSize().width) { sheet.push(await page.screenshot({ type: 'png' })); return check(`${label}: nobody on the ${card} card, as asked`, a.time === undefined && !a.picture, a.time === undefined && !a.picture ? 'it stands alone' : 'the character is still there'); }
@@ -112,7 +124,9 @@ const title = async (page, label) => {
 	if (r.sign && r.films.length) check(`${label}: title sign clear of the films`, r.films.every((f) => f[1] < r.sign[2] || f[0] > r.sign[3] || f[2] > r.sign[1] - r.h * 0.01), 'no frame over it'); // (left of it, right of it, or below it)
 	if (r.tags.length) check(`${label}: title labels on the screen`, r.tags.every((t) => t[0] >= 0 && t[1] <= r.w && t[3] <= r.h && (t[3] <= r.bar || t[1] < r.barLeft || t[0] > r.barRight)), `${r.tags.length} labels`);
 };
-const sharpEnough = (label, clip, drawn) => { const size = sizes[clip]; if (!clip) return; check(`${label}: sharp`, Boolean(size) && (drawn * size.share) / size.px <= 1.35, size ? `drawn ${Math.round(drawn * size.share)} px tall from ${size.px} px of film, ${((drawn * size.share) / size.px).toFixed(2)} times (limit 1.35)` : `no film source/character/${clip.replace(/^hero-/, '')}-green.mp4 to measure`); };
+// (Dice Dad's chin, as a share of the box his rig is drawn in)
+if (rig) sizes.rig = { head: 0, share: 1.4 };
+const sharpEnough = (label, clip, drawn) => { const size = sizes[clip]; if (!clip) return; if (rig) { const k = drawn / rig.frame[3]; check(`${label}: sharp`, k > 0 && k <= 1.35, `her rig is drawn at ${k.toFixed(2)} times its painted size (limit 1.35)`); return; } check(`${label}: sharp`, Boolean(size) && (drawn * size.share) / size.px <= 1.35, size ? `drawn ${Math.round(drawn * size.share)} px tall from ${size.px} px of film, ${((drawn * size.share) / size.px).toFixed(2)} times (limit 1.35)` : `no film source/character/${clip.replace(/^hero-/, '')}-green.mp4 to measure`); };
 
 for (const [label, W, H, phone] of [['desktop', 1920, 1080, false], ['phone', 390, 844, true]]) {
 	if (labels.length && phone) { const page = await browser.newPage({ viewport: { width: 820, height: 1180 } }); await title(page, 'tablet'); await page.close(); }
@@ -158,8 +172,8 @@ for (const [label, W, H, phone] of [['desktop', 1920, 1080, false], ['phone', 39
 			const r = await page.evaluate(() => {
 				if (!document.querySelector('.show.max.lit')) return null;
 				const box = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && b.height ? [b.top, b.bottom, b.left, b.right] : null; };
-				const film = document.querySelector('.hero video.up, .hero img'); const f = film?.getBoundingClientRect();
-				return { film: f && [f.top, f.height, film.src.split('/').pop().replace(/\.web.*/, '')], title: box('.inner.max .lettering, .inner.max h2'), amount: box('.inner.max .amount'), times: box('.inner.max .times.done'), h: innerHeight, w: innerWidth };
+				const film = document.querySelector('.show .hero.rigged:not([style*="hidden"]) canvas, .hero video.up, .hero img'); const f = film?.getBoundingClientRect();
+				return { film: f && [f.top, f.height, (film.src ?? 'rig').split('/').pop().replace(/\.web.*/, '')], title: box('.inner.max .lettering, .inner.max h2'), amount: box('.inner.max .amount'), times: box('.inner.max .times.done'), h: innerHeight, w: innerWidth };
 			});
 			if (!r) break;
 			if (!r.film) gone++; else { tall = r.film[1]; last = r.film[2]; const size = sizes[last]; if (size && r.title) { const chin = r.film[0] + r.film[1] * (size.head + size.share * 0.42); over = Math.max(over, chin - (r.title[0] + (r.title[1] - r.title[0]) * 0.12)); } }
