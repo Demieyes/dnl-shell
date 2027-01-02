@@ -529,3 +529,8 @@ step back". A comparison of every live game followed; he chose its direction.
   picture with both arms clear of the body, then the same picture without head and arms (the whole body painted underneath), then each face as an edit of
   the same picture with nothing else moved. All on one canvas, so nothing has to be lined up by guess.
 - Maths aims at 96.5%, not at the 96.7% ceiling: Dylan's checker (2 Jan 2027) reads Full Service's three priciest modes a hair over the line.
+- Player feedback on Ribbit Ronin (Discord, sent by Dylan 1 Jan 2027): "low fps as shit, claude glow a lot of places, poor assets, poor animations". So, for
+  every game from Seven Dead Husbands on:
+  - **No soft glow.** No blurred shadows, glowing edges, halos or blurred panels on buttons, cards, symbols or text. Light is painted in the art.
+  - **Smooth is measured, on a slowed-down machine, before Dylan sees a build**: the plain spin, the busiest bonus spin and a big win. A moving background that
+    costs frames is cut before anything else. Ronin was never measured this way.
